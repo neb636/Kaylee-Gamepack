@@ -1,7 +1,7 @@
-// What a modelled toy's pieces are made of (Dad and Mom): a knitted tee, twill shorts, satin vinyl skin, glossy
-// hooves and horn. The engine's looks shade every toon material alike, so without this a shirt, a hoof and a horn all
-// read as the same matte putty. Here each piece answers the light in its own way, on top of whichever look the scene
-// draws it in (daylight or golden): it only adds to the paint before the light and to the light after it.
+// What a modelled toy's pieces are made of (Dad, Mom and the rebuilt Kaylee): a knitted tee, twill shorts and dresses, and
+// matte everywhere else. Nothing here shines: with a satin or glossy layer of their own they looked like plastic, and the
+// soft light the scene's own look (daylight or golden) gives everything is enough. Cloth adds its weave to the paint
+// before the light, and the soft light on its fibers after it.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4 } from 'three'
 import { toonGradient } from '../../../engine3d/toon'
 
@@ -9,12 +9,6 @@ import { toonGradient } from '../../../engine3d/toon'
 export const TOY_GLOW_BIAS = -0.012
 
 export interface Finish {
-  /** A broad satin shine toward the sun: how strong, and how wide (lower = wider). */
-  sheen: number
-  wide: number
-  /** A small wet-looking highlight on the whole piece, and on its lilac parts only (hooves on a mint limb). */
-  gloss?: number
-  hoof?: number
   /** Cloth: a soft light on the fibers at its edges, the weave, how strongly it shows and its threads per model meter. */
   fuzz?: number
   weave?: 'knit' | 'twill'
@@ -39,12 +33,11 @@ export interface Blush {
 }
 
 export const FINISHES = {
-  skin: { sheen: 0.1, wide: 16, hoof: 0.3 },
-  horn: { sheen: 0.16, wide: 14, gloss: 0.42 },
-  hair: { sheen: 0.07, wide: 9 },
-  tee: { sheen: 0.03, wide: 5, fuzz: 0.16, weave: 'knit', show: 0.16, threads: 105 },
-  dress: { sheen: 0.05, wide: 7, fuzz: 0.14, weave: 'twill', show: 0.07, threads: 150 },
-  shorts: { sheen: 0.02, wide: 5, fuzz: 0.12, weave: 'twill', show: 0.16, threads: 130 },
+  /** Skin, hooves, horn and hair. */
+  matte: {},
+  tee: { fuzz: 0.16, weave: 'knit', show: 0.16, threads: 105 },
+  dress: { fuzz: 0.14, weave: 'twill', show: 0.07, threads: 150 },
+  shorts: { fuzz: 0.12, weave: 'twill', show: 0.16, threads: 130 },
 } satisfies Record<string, Finish>
 
 /** Stitches across one repeat of the weave texture. */
@@ -79,7 +72,6 @@ function weaveTexture() {
 }
 
 const FRAGMENT = /* glsl */ `
-uniform vec4 uShine;
 #ifdef TOY_BLUSH
 uniform vec4 uBlush;
 uniform vec4 uCheek;
@@ -112,24 +104,16 @@ const BLUSH = /* glsl */ `
 }
 `
 
-/** The added light. `lit` is how much sun reaches here (none in a cast shadow, little at night), read back from what the
- *  scene's own look just worked out. */
+/** The light on the cloth's fibers, at its edges. `lit` is how much sun reaches here (none in a cast shadow, little at
+ *  night), read back from what the scene's own look just worked out. */
 const LIGHT = /* glsl */ `
 #include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
 {
   const vec3 toyLuma = vec3( 0.299, 0.587, 0.114 );
   float lit = saturate( dot( reflectedLight.directDiffuse, toyLuma ) / max( dot( diffuseColor.rgb, toyLuma ), 0.03 ) * 1.4 );
-  vec3 eye = normalize( vViewPosition );
-  float facing = saturate( dot( normal, normalize( directionalLights[ 0 ].direction + eye ) ) );
-  float hoof = smoothstep( 0.04, 0.16, diffuseColor.b - diffuseColor.g );
-  float shine = uShine.x * pow( facing, uShine.y );
-  shine += ( uShine.z + uShine.w * hoof ) * smoothstep( 0.0, 1.0, pow( facing, 90.0 ) );
-  totalEmissiveRadiance += shine * lit * mix( vec3( 1.0 ), diffuseColor.rgb, 0.35 );
-  #ifdef TOY_CLOTH
-    float edge = 1.0 - saturate( dot( normal, eye ) );
-    totalEmissiveRadiance += uWeave.x * edge * edge * edge * ( 0.35 + 0.65 * lit ) * diffuseColor.rgb;
-  #endif
+  float edge = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) );
+  totalEmissiveRadiance += uWeave.x * edge * edge * edge * ( 0.35 + 0.65 * lit ) * diffuseColor.rgb;
 }
 #endif
 `
@@ -144,11 +128,9 @@ export function finished(f: Finish): MeshToonMaterial {
   if (cloth) m.defines = { ...m.defines, TOY_CLOTH: '' }
   const { blush } = f
   if (blush) m.defines = { ...m.defines, TOY_BLUSH: '' }
-  const shine = new Vector4(f.sheen, f.wide, f.gloss ?? 0, f.hoof ?? 0)
   const weave = new Vector3(f.fuzz ?? 0, (f.threads ?? 100) / REPEAT, f.weave === 'twill' ? 1 : 0)
   const show = (f.show ?? 0).toFixed(3)
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uShine = { value: shine }
     if (blush) {
       const { r, g, b } = new Color(blush.color)
       shader.uniforms.uBlush = { value: new Vector4(r, g, b, blush.strength) }
@@ -164,13 +146,11 @@ export function finished(f: Finish): MeshToonMaterial {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvToy = position;\n\tvToyNormal = normal;')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT}`)
-      .replace('#include <lights_fragment_end>', LIGHT)
     if (blush) shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${BLUSH}`)
     if (cloth)
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>\n\tdiffuseColor.rgb *= 1.0 + ${show} * ( toyWeave() - 0.62 );`,
-      )
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>\n\tdiffuseColor.rgb *= 1.0 + ${show} * ( toyWeave() - 0.62 );`)
+        .replace('#include <lights_fragment_end>', LIGHT)
   }
   m.customProgramCacheKey = () => `toy-finish-${show}`
   materials.set(f, m)

@@ -34,50 +34,43 @@ const PURPLE = '#8C49B8'
 /** Her right shoulder, from her feet (three.js axes): the pivot her arm turns on. */
 const SHOULDER = [0.11, 0.4, 0.04]
 
-/** What she's made of: matte, as the Tripo model was. The other toys' satin shine (FINISHES) made her look like plastic;
- *  the light and the soft sheen the scene's own look gives everything are enough. */
-const SKIN: Finish = { sheen: 0, wide: 16 }
-const HORN: Finish = { sheen: 0, wide: 14 }
-const STRANDS: Finish = { sheen: 0, wide: 9 }
-const CLOTH: Finish = { ...FINISHES.dress, sheen: 0 }
-
 /** Her blush, in meters from the head pivot. */
 const BLUSH: Blush = { color: '#F78F97', at: [0.1428, 0.0925, 0.185], turn: 0.62, wide: 0.038, tall: 0.031, core: 0.66, strength: 0.9 }
-const MASK: Finish = { ...SKIN, blush: BLUSH }
+const MASK: Finish = { ...FINISHES.matte, blush: BLUSH }
 
 /** Every piece of her head: its color, and what it's made of. (The names start like the Tripo model's: the paint pots,
  *  bandsOf, and the wardrobe go by them.) */
 const HEAD: HeadPieces = {
-  face: [SKIN, { face: LILAC }],
+  face: [FINISHES.matte, { face: LILAC }],
   face_mask: [MASK, { face_mask: CREAM }],
-  ear_L: [SKIN, { ear_L: LILAC }],
-  ear_R: [SKIN, { ear_R: LILAC }],
-  ear_in_L: [SKIN, { ear_in_L: '#F9969B' }],
-  ear_in_R: [SKIN, { ear_in_R: '#F9969B' }],
-  hair: [STRANDS, { hair: HAIR }],
-  hair_bangs: [STRANDS, { hair_bangs: HAIR }],
-  hair_pink: [STRANDS, { hair_pink: PINK }],
-  hair_mint: [STRANDS, { hair_mint: MINT }],
-  braid_plait: [STRANDS, { braid_plait: PINK }],
-  braid_tie: [STRANDS, { braid_tie: PINK }],
-  braid_tuft: [STRANDS, { braid_tuft: PINK }],
-  horn: [HORN, { horn: '#F5AE42' }],
-  nose: [HORN, { nose: '#F5909A' }],
+  ear_L: [FINISHES.matte, { ear_L: LILAC }],
+  ear_R: [FINISHES.matte, { ear_R: LILAC }],
+  ear_in_L: [FINISHES.matte, { ear_in_L: '#F9969B' }],
+  ear_in_R: [FINISHES.matte, { ear_in_R: '#F9969B' }],
+  hair: [FINISHES.matte, { hair: HAIR }],
+  hair_bangs: [FINISHES.matte, { hair_bangs: HAIR }],
+  hair_pink: [FINISHES.matte, { hair_pink: PINK }],
+  hair_mint: [FINISHES.matte, { hair_mint: MINT }],
+  braid_plait: [FINISHES.matte, { braid_plait: PINK }],
+  braid_tie: [FINISHES.matte, { braid_tie: PINK }],
+  braid_tuft: [FINISHES.matte, { braid_tuft: PINK }],
+  horn: [FINISHES.matte, { horn: '#F5AE42' }],
+  nose: [FINISHES.matte, { nose: '#F5909A' }],
 }
 
-const arm = (s: 'L' | 'R'): Row[] => [[SKIN, { [`arm_skin${s}`]: LILAC, [`arm_hoof${s}`]: PURPLE }], [CLOTH, { [`arm_cuff${s}`]: DEEP }]]
-const leg = (s: 'L' | 'R'): Row[] => [[SKIN, { [`leg_skin${s}`]: LILAC, [`leg_hoof${s}`]: PURPLE }]]
+const arm = (s: 'L' | 'R'): Row[] => [[FINISHES.matte, { [`arm_skin${s}`]: LILAC, [`arm_hoof${s}`]: PURPLE }], [FINISHES.dress, { [`arm_cuff${s}`]: DEEP }]]
+const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.matte, { [`leg_skin${s}`]: LILAC, [`leg_hoof${s}`]: PURPLE }]]
 /** What hangs on each pivot of her body. (Her sleeves are part of the dress, and bend with her arms: bendSleeves.) */
 const WORN = {
   body: [
-    [CLOTH, { body_light: LIGHT, body_deep: DEEP, body_hem: LIGHT, body_collar: LIGHT }],
-    [SKIN, { body_neck: CREAM }],
+    [FINISHES.dress, { body_light: LIGHT, body_deep: DEEP, body_hem: LIGHT, body_collar: LIGHT }],
+    [FINISHES.matte, { body_neck: CREAM }],
   ],
   armL: arm('L'),
   armR: arm('R'),
   legL: leg('L'),
   legR: leg('R'),
-  tail: [[STRANDS, { tail_swish: HAIR }]],
+  tail: [[FINISHES.matte, { tail_swish: HAIR }]],
 } satisfies Worn
 
 /** Her eyes: drawn like the ones on her Tripo model (eyes.ts, `doll`). */

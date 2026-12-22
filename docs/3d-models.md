@@ -92,8 +92,8 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   scene builds. There's no code-built fallback.
 - **Look** (Kaylee): her texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
   via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
-- **What it's made of** (Dad and Mom): `characters/finish.ts` gives each piece its own answer to the light, on top of the scene's
-  look: a knitted tee, twill shorts, satin skin, glossy hooves and horn. Keep the weave faint and the hair plain.
+- **What it's made of** (Dad, Mom and the rebuilt Kaylee): `characters/finish.ts`. Cloth gets a faint weave (a knitted tee, twill
+  shorts and dresses); skin, hooves, horn and hair are plain **matte**. Don't add a shine: it made them look like plastic.
 - **Caps on cut limbs:** give their faces one point of the texture each. Left alone, their UVs smear across the whole
   atlas and spoil any bake or repaint.
 - **Walking.** Keep the hip pivots for sitting and kicks. Clone each moving leg's geometry per actor before
@@ -184,8 +184,6 @@ and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
 - **Dress:** one surface from the hem to the sleeves, cut into its stripes at `STRIPES`. Her sleeves bend with her arms:
   `bendSleeves` (`characters/kaylee-rebuilt.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
   put is left empty when she reaches forward.
-- **Matte:** her finishes have no shine of their own (`SKIN`, `STRANDS`, `HORN`, `CLOTH`): with Dad's and Mom's satin she
-  looked like plastic beside the old one.
 - **Linings:** a hem or cuff is an open ring, so tell `piece` which way it faces (`forward=(0, 0, -1)`). Guessed, it came out
   inside out, and from a low camera you could see through it.
 - **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her eyes are the `doll` style in `eyes.ts` (`TOY_EYES`), measured

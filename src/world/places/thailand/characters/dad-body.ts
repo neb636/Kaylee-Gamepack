@@ -20,21 +20,21 @@ const THREAD = '#D0A67B'
  *  the walk bends its points, engine3d/characters/legs.ts.) */
 type Row = [made: Finish, pieces: Record<string, string>]
 const arm = (s: 'L' | 'R'): Row[] => [
-  [FINISHES.skin, { [`arm_skin${s}`]: MINT, [`arm_hoof${s}`]: LILAC }],
+  [FINISHES.matte, { [`arm_skin${s}`]: MINT, [`arm_hoof${s}`]: LILAC }],
   [FINISHES.tee, { [`sleeve${s}`]: SHIRT }],
 ]
-const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.skin, { [`leg_skin${s}`]: MINT, [`leg_hoof${s}`]: LILAC }]]
+const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.matte, { [`leg_skin${s}`]: MINT, [`leg_hoof${s}`]: LILAC }]]
 const WORN = {
   body: [
     [FINISHES.tee, { tee: SHIRT }],
-    [FINISHES.skin, { neck: MINT }],
+    [FINISHES.matte, { neck: MINT }],
     [FINISHES.shorts, { shorts: KHAKI, cuffs: KHAKI, seam: THREAD, fly: THREAD, pocketL: THREAD, pocketR: THREAD }],
   ],
   armL: arm('L'),
   armR: arm('R'),
   legL: leg('L'),
   legR: leg('R'),
-  tail: [[FINISHES.skin, { tail_swirl: LILAC }]],
+  tail: [[FINISHES.matte, { tail_swirl: LILAC }]],
 } satisfies Record<string, Row[]>
 
 /** Hangs his body on his pivots. */
