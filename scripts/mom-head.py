@@ -17,7 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, around, brow, cut, ear, empty, finer, fit, grid, ico, join, normal_at, nose, on_surface, piece, rope, save, spline, surface, unit
+from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, join, normal_at, nose, on_surface, piece, rope, save, spline, surface, unit
 
 CREAM, BROWN, PEACH, GOLD, BROW, ROSE = '#F9CCA3', '#6B3516', '#F4A876', '#F2AC09', '#6B3412', '#E8788C'
 
@@ -30,17 +30,17 @@ NAPE = -0.052      # behind this (y), under her hair, her head is brown
 # The hair: how far it is softened (meters), and the line along the bottom of its brim at the sides (y, z).
 SOFT = 0.0095
 BRIM = ((-0.121, 0.6800), (0.056, 0.5860))
-PART = (0.8235, 0.50)   # the point her hair parts at under the horn (z), and how steeply it falls away from it
+PART = (0.8200, 0.50)   # the point her hair parts at under the horn (z), and how steeply it falls away from it
 # The curl beside each cheek and the one at her nape, on the +x side: a wide ribbon that comes down (x, y, z, radius) and
 # rolls up round a soft middle. `roll`: the middle (x, y, z), how far round it starts and ends (degrees, 0 is outward,
 # 90 is up), how far from the middle it is at both, and the ribbon's radius at both. `wide`: how much wider it is from front to back.
 CHEEK_CURL = {
     'down': [(0.146, -0.066, 0.742, 0.0130), (0.169, -0.079, 0.700, 0.0170), (0.1765, -0.082, 0.665, 0.0175), (0.1850, -0.084, 0.630, 0.0185)],
-    'roll': ((0.1695, -0.086, 0.5830), (12, -300), (0.0232, 0.0135), (0.0208, 0.0105)), 'wide': 1.75,
+    'roll': ((0.1695, -0.086, 0.5830), (12, -330), (0.0232, 0.0098), (0.0208, 0.0112)), 'wide': 1.75,
 }
 NAPE_CURL = {
     'down': [(0.012, 0.036, 0.622, 0.0170), (0.042, 0.066, 0.5870, 0.0205)],
-    'roll': ((0.0590, 0.080, 0.5340), (58, -240), (0.0268, 0.0155), (0.0245, 0.0125)), 'wide': 1.7,
+    'roll': ((0.0590, 0.080, 0.5340), (58, -270), (0.0268, 0.0115), (0.0245, 0.0130)), 'wide': 1.7,
 }
 # The bun, turned round a line that leans back: the middle of its puff, its radius and half its height, its pleats (how many and how deep) and
 # the roll of hair it sits on (how far below, its radius, and how thick it is).
