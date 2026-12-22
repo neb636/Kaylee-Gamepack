@@ -93,6 +93,10 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **A buffalo on all fours** (Nan's farm, road, cup and map) is `buildWaterBuffalo` in
+  `thailand/characters/waterBuffalo.ts`: an animal's head on
+  purpose. **Only characters who stand on two legs get a person's face** (whites, brows, blush, a smile; the user,
+  2026-12-21). Pass a lower `detail` when it stands far off.
 - **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
   a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use

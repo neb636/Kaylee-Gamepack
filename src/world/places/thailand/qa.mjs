@@ -2139,6 +2139,28 @@ const filmDone = (id) => async (page) => {
   await page.waitForFunction((f) => window.__thaiNanQA?.().films.done.includes(f) || window.__thaiNanQA?.().films.skipped.includes(f), id, { timeout: 180000 })
 }
 motion.push(
+  {
+    // The buffalo in its wallow: it chews, then a tap brings its head up, its tail round and a moo.
+    name: 'nan-wallow',
+    seconds: 7,
+    setup: (page, base) => riceReady(page, base, 'grow'),
+    act: async (page) => {
+      await page.waitForTimeout(1500)
+      await tapAnchor(page, 'buffalo')
+      await page.waitForTimeout(3000)
+      await tapAnchor(page, 'buffalo')
+    },
+  },
+  {
+    // The valley road's buffalo ambles across and Mom stops for it.
+    name: 'nan-buffalo-road',
+    seconds: 7,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/thailand/nan-trip/drive`)
+      await page.waitForFunction(() => window.__thaiNanQA?.()?.traffic?.buffalo?.[0] === 'cross', null, { timeout: 60000 })
+    },
+    act: async (page) => page.waitForTimeout(6000),
+  },
   { name: 'nan-story', seconds: 75, setup: (page, base) => riceReady(page, base, 'story'), act: filmDone('intro') },
   { name: 'nan-nest', seconds: 30, setup: (page, base) => riceReady(page, base, 'nest'), act: filmDone('nest') },
   {
