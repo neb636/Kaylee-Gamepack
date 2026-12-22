@@ -1,0 +1,3 @@
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a29c7b-cb30-0000-a362-ae207aa00a83";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="0b47fa0e-ad18-5346-8c47-d6d67113139f")}catch(e){}}();
+async function e(e,t){try{return await navigator.clipboard.writeText(e),`${t} copied`}catch{return window.prompt(`Copy ${t.toLowerCase()}:`,e),`Copy the text from the dialog`}}export{e as t};
+//# chunkId=0b47fa0e-ad18-5346-8c47-d6d67113139f
