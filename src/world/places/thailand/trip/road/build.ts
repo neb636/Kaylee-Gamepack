@@ -47,6 +47,16 @@ export interface RoadLook {
   bloom?: number
   /** How sharply the road bends away as it runs on past its ends (radians every 26 m; the Nan look). */
   runOn?: number
+  /** A real place (Khaothong Hill): how high its real land is at (x, z), instead of made-up hills. The road stops at its
+   *  own ends, and what's past the land (the sea, the far hills) is the place's own to build. */
+  land?: (x: number, z: number) => number
+  /** The last word on the ground's height (a flat parking lot, a turnaround): given the height so far and the meters to
+   *  the road's middle. */
+  shape?: (x: number, z: number, h: number, d: number) => number
+  /** A one-lane private road (the Nan look): this color all over, no painted lines and no kilometer stones. */
+  lane?: string
+  /** More to keep clear of plants and poles, by place instead of by road. */
+  clears?: Clear[]
 }
 
 const ASPHALT = '#8E88A3'
@@ -132,13 +142,13 @@ export class HeightField {
     const d = Math.sqrt(best)
     const base = swy / sw
     const amp = look.hills.near + (look.hills.far - look.hills.near) * smooth(road.half + 6, 130, d)
-    let h = base + amp * fbm(x / 55, z / 55, look.seed)
+    let h = look.land ? look.land(x, z) : base + amp * fbm(x / 55, z / 55, look.seed)
     if (look.wall) h += look.wall * smooth(90, 260, d) * (0.65 + 0.35 * fbm(x / 30, z / 30, look.seed + 7))
     if (look.paddies && d < 120) h = base - 0.4 + (h - base) * smooth(70, 120, d)
     if (look.terraces && d < 140) h = Math.round(h / look.terraces) * look.terraces
     // Flat under the road and its verges, easing out into the hills.
     const flat = yNear - 0.25
-    h = flat + (h - flat) * smooth(road.half + 1.6, road.half + 9, d)
+    h = flat + (h - flat) * smooth(road.half + 1.6, road.half + (look.land ? 14 : 9), d)
     // (After the flattening: the river runs right under the bridge.)
     if (look.river) {
       const r = road.spotAt(look.river.s + this.s0)
@@ -147,6 +157,7 @@ export class HeightField {
       const off = Math.abs((x - r.x) * p.tx + (z - r.z) * p.tz)
       h = -3 + (h + 3) * smooth(look.river.width / 2, look.river.width / 2 + 10, off)
     }
+    if (look.shape) h = look.shape(x, z, h, d)
     return { h, d, y: yNear, s: sNear }
   }
 
@@ -339,7 +350,7 @@ export interface ClearSpot {
 export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: ClearSpot[] = []): RoadScene {
   const root = new Group()
   // (The Nan look: the road runs on into the hills past both ends, drawn and planted round like the rest of it.)
-  const { drawn, s0 } = look.jungle ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
+  const { drawn, s0 } = look.jungle && !look.land ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
   const field = new HeightField(drawn, look, s0)
   for (let i = 1; i < road.samples.length; i++)
     bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half, 3.1)
@@ -414,6 +425,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const p = drawn.spotAt(c.s + s0, c.lat)
       return { x: p.x, z: p.z, r: c.r }
     })
+    clears.push(...(look.clears ?? []))
     if (look.river) {
       const r = drawn.spotAt(look.river.s + s0)
       const t = drawn.sampleAt(look.river.s + s0)
@@ -425,9 +437,9 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       clears.push(...v.clears)
     }
     if (look.paddies && !look.terraces) root.add(paddyFields(field, look, clears, bag))
-    root.add(roadside(drawn, field, railed, s0, clears, bag))
+    root.add(roadside(drawn, field, railed, s0, clears, bag, !look.lane))
     root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bag))
-    root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag))
+    if (!look.land) root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----
     const trees: BufferGeometry[] = []
@@ -587,7 +599,7 @@ function paddyFields(field: HeightField, look: RoadLook, clears: Clear[], bag: B
 
 /** Along the road (the Nan look): concrete power poles on one side with three sagging wires, and a white kilometer stone
  *  with a red cap every so often on her side. Kept clear of the rails, the bridge and the clear spots. */
-function roadside(road: Road, field: HeightField, railed: (s: number, side: number) => boolean, s0: number, clears: Clear[], bag: Bag) {
+function roadside(road: Road, field: HeightField, railed: (s: number, side: number) => boolean, s0: number, clears: Clear[], bag: Bag, stones = true) {
   const half = road.half
   const g = new Group()
   const parts: BufferGeometry[] = []
@@ -625,7 +637,7 @@ function roadside(road: Road, field: HeightField, railed: (s: number, side: numb
     last = tops
   }
   // Kilometer stones (a toy's kilometer: one every 120 m) on her side, where there's no rail.
-  for (let s = 40; s < road.length - 20; s += 120) {
+  for (let s = 40; stones && s < road.length - 20; s += 120) {
     if (railed(s - s0, 1)) continue
     const p = road.spotAt(s, half + 1.6)
     const t = road.sampleAt(s)
@@ -648,6 +660,10 @@ function ribbon(road: Road, look: RoadLook, bag: Bag) {
     cuts = [-(h + 1.5), -(h + 0.25), -h, -h + 0.35, -h + 0.55, -0.1, 0.1, h - 0.55, h - 0.35, h, h + 0.25, h + 1.5]
     const mid = (s: number) => (look.middle === 'dashed' && Math.floor(s / 3) % 2 ? J_ASPHALT : J_MIDDLE)
     color = (j: number, s: number) => [J_VERGE, J_KERB, J_ASPHALT, LINE, J_ASPHALT, mid(s), J_ASPHALT, LINE, J_ASPHALT, J_KERB, J_VERGE][j]
+  }
+  if (look.lane) {
+    const lane = look.lane
+    color = (j: number) => (j === 0 || j === 10 ? J_VERGE : j === 1 || j === 9 ? J_KERB : lane)
   }
   const last = cuts.length - 2
   const lift = (j: number) => (j === 0 || j === last ? -0.03 : 0.03)
@@ -694,8 +710,9 @@ export interface Puddle {
 }
 
 /** The road after rain: the asphalt a shade darker and puddles here and there that she can drive through (splash!).
- *  Two meshes, laid just over the ribbon. */
-export function buildWet(road: Road, seed: number, bag: Bag): { root: Group; puddles: Puddle[] } {
+ *  Two meshes, laid just over the ribbon. `gap`: meters between puddles (at least, and up to this much more); `more`:
+ *  puddles placed by hand. */
+export function buildWet(road: Road, seed: number, bag: Bag, o: { gap?: [number, number]; more?: Puddle[] } = {}): { root: Group; puddles: Puddle[] } {
   const rand = rng(seed * 7 + 3)
   const root = new Group()
   const h = road.half
@@ -725,10 +742,12 @@ export function buildWet(road: Road, seed: number, bag: Bag): { root: Group; pud
   const col: number[] = []
   const c = new Color()
   const puddles: Puddle[] = []
-  for (let s = 18 + rand() * 20; s < road.length - 30; s += 22 + rand() * 30) {
-    const p: Puddle = { s, lat: (rand() < 0.6 ? 1 : -1) * (0.8 + rand() * 2), r: 0.7 + rand() * 0.7 }
-    puddles.push(p)
-    // An ellipse, longer along the road, a paler rim round a sky-blue middle.
+  const [gap, spread] = o.gap ?? [22, 30]
+  for (let s = 18 + rand() * 20; s < road.length - 30; s += gap + rand() * spread) puddles.push({ s, lat: (rand() < 0.6 ? 1 : -1) * (0.8 + rand() * 2), r: 0.7 + rand() * 0.7 })
+  puddles.push(...(o.more ?? []))
+  for (const p of puddles) {
+    const { s } = p
+    // An ellipse, longer along the road, a paler rim round a sky-blue middle, lying on the road's slope.
     const t = road.sampleAt(s)
     const N = 14
     for (const [k, color, y] of [[1, '#F4F8FF', 0.065], [0.78, '#B3CDEE', 0.07]] as const)
@@ -738,7 +757,7 @@ export function buildWet(road: Road, seed: number, bag: Bag): { root: Group; pud
         const at = (a: number): V3 => {
           const along = Math.cos(a) * p.r * 1.6 * k
           const across = p.lat + Math.sin(a) * p.r * k
-          return [t.x + t.tx * along + t.lx * across, t.y + y, t.z + t.tz * along + t.lz * across]
+          return [t.x + t.tx * along + t.lx * across, t.y + t.grade * along + y, t.z + t.tz * along + t.lz * across]
         }
         const m: V3 = [t.x + t.lx * p.lat, t.y + y, t.z + t.lz * p.lat]
         c.set(color)

@@ -11,7 +11,8 @@
 // (the plane takes off, then the stamp); home (step 5) is the old way home through Agong's house, by its link only.
 // `replay=1` plays it as a trip she has done before (Mom's yes offers 🧳 or 🚤, and the flight is shorter). Loaded at
 // startup: keep three.js out of this file.
-// Khaothong Hill (hill/hill.ts), the map's third place: a cafe on a cliff where she paints the sunset with a french fry.
+// Khaothong Hill, the map's third place: the hill's own truck up from the parking lot (ride/ride.ts), then a cafe on a
+// cliff where she paints the sunset with a french fry (hill/hill.ts).
 import { defineSections } from '../../../../kit/sections'
 import { DEFAULT_PACKED, ITEMS } from '../../trip/packing'
 
@@ -54,6 +55,7 @@ const BOAT_SECTIONS = defineSections('thailand', 'boat-trip', {
     { id: 'podium', name: 'The race podium and the trophy', params: ['packed', 'ribbons', 'been'], group: 'Phang Nga Bay' },
     { id: 'nail', name: 'The Nail Island and the photo', params: ['packed', 'ribbons', 'stops', 'photos', 'found', 'been'], group: 'Phang Nga Bay' },
     { id: 'sunset', name: 'The ride back at sunset, and the porpoise (then 🗺️ back to the Krabi map)', params: ['packed', 'ribbons', 'photos', 'found', 'been'], group: 'Phang Nga Bay' },
+    { id: 'truck', name: 'Khaothong Hill: the truck up from the parking lot, through the puddles', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'hill', name: 'Khaothong Hill: paint Pui the cloud, then the sky, with a french fry', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'juices', name: 'Khaothong Hill: dragonfruit and blue flower juice, and the lime trick', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'clouds', name: 'Khaothong Hill: coconut milk clouds puff up into animals', params: ['packed', 'been'], group: 'Khaothong Hill' },

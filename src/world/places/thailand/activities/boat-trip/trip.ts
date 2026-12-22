@@ -33,7 +33,7 @@ export const BOAT_TRIP: TripDef = {
 }
 
 /** Which 3D world each section runs in (one mount each; switching worlds goes behind the boarding pass). */
-export type TripWorld = 'house' | 'airport' | 'plane' | 'map' | 'bay' | 'race' | 'chang' | 'hill'
+export type TripWorld = 'house' | 'airport' | 'plane' | 'map' | 'bay' | 'race' | 'chang' | 'truck' | 'hill'
 export const WORLD_OF: Record<BoatSection, TripWorld> = {
   invite: 'house',
   pack: 'house',
@@ -51,6 +51,7 @@ export const WORLD_OF: Record<BoatSection, TripWorld> = {
   favorites: 'chang',
   lamyai: 'chang',
   splash: 'chang',
+  truck: 'truck',
   hill: 'hill',
   juices: 'hill',
   clouds: 'hill',

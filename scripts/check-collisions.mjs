@@ -171,6 +171,39 @@ try {
     const r = new Track(id)
     buildRoadScene(r.road, r.def.look, bag)
   })
+  const hill = thai + 'activities/boat-trip/ride/'
+  const { CLEAR, exitRoad, HALF, hillLook, hillRoad, SWAY, topOf } = await load(hill + 'layout')
+  const { buildRideSet } = await load(hill + 'set')
+  const { TRUCK } = await load(hill + 'truck')
+  audit('Khaothong Hill truck', bag => {
+    // The truck stays on the road's own corridor, and drives out of the lot along the reserved way.
+    assert.ok(SWAY + TRUCK.half <= HALF, 'the truck hangs off the road')
+    const road = hillRoad()
+    const { field } = buildRoadScene(road, hillLook(road), bag, CLEAR)
+    buildRideSet(road, field, bag)
+    const { path, joins } = exitRoad(road)
+    assert.ok(path.half >= TRUCK.half)
+    const on = road.sampleAt(joins), off = path.sampleAt(path.length)
+    assert.ok(Math.hypot(off.x - on.x, off.z - on.z) < HALF && off.tx * on.tx + off.tz * on.tz > 0.98, 'the way out joins the road')
+    // The whole body along the way out and up the road, bend by bend, against the parked cars, the shelter and the trees.
+    const c = bag.collisions
+    const run = (r, from, to, lats) => {
+      for (const lat of lats) for (let s = from; s < to; s++) {
+        const a = r.spotAt(s, lat), b = r.spotAt(s + 1, lat)
+        for (const at of [-1.7, -0.6, 0.6, 1.6]) {
+          const p = q => ({ x: q.x + Math.sin(q.heading) * at, z: q.z + Math.cos(q.heading) * at })
+          const hit = c.sweep(p(a), p(b), TRUCK.half, a.y + 0.05, a.y + TRUCK.top)
+          assert.ok(!hit, 'the truck hits the ' + hit?.id + ' at ' + s + ' m, ' + lat + ' m across')
+        }
+      }
+    }
+    run(path, 2, path.length - 1, [0])
+    run(road, joins, topOf(road).stop - 1, [-SWAY, 0, SWAY])
+    let climb = 0, tight = 0
+    for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }
+    console.log('  ', road.length, 'm, steepest', climb.toFixed(2), ', tightest radius', (1 / tight).toFixed(1), 'm')
+    assert.ok(1 / tight > HALF + 1.5, 'the road folds over itself in the hairpin')
+  })
   const { Course } = await load('places/canada/activities/bike/trail')
   const { buildForest } = await load('places/canada/activities/bike/scenery')
   const { Bear } = await load('places/canada/activities/bike/critters')

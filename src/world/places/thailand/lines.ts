@@ -460,6 +460,27 @@ export const L = {
   // Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she
   // paints the sunset with a french fry dipped in juice. Pui is a little cloud who lost her color in the rain.
   hill: {
+    // `truck`, the ride up from the parking lot.
+    truck: {
+      // As it opens, all three behind the truck.
+      start: ji('The rain stopped! Up we go!'),
+      // Sparkle, right after (the truck glows).
+      hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
+      // Out on the hill's road (and again if she isn't steering).
+      steer: onDevice('Steer the truck with your finger.', 'Click and drag to steer the truck.'),
+      // The first puddles.
+      puddle: nick('Ooh, puddles! Splash them!'),
+      // Water comes in at the back, over Dad (every few splashes, in turn).
+      wet: [nick('Hey! I got all wet!'), nick('My socks are soggy!'), ji('Splash him again!')],
+      // The steepest part.
+      steep: ji('Whoa, so steep!'),
+      // Into the hairpin bend.
+      turn: nick('Hold on tight!'),
+      // The puddle right across the road, just before the top.
+      huge: nick('Uh oh. That one is huge!'),
+      // Down on the gravel at the top.
+      top: ji('We made it to the top!'),
+    },
     // `hill`, as it opens: Dad at the table.
     fries: nick('Pizza and french fries!'),
     // Pui floats down, all grey.

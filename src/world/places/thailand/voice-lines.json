@@ -1077,6 +1077,46 @@
   "Elephants eat almost all day long.",
   "In Thailand, everyone has a fun nickname.",
   {
+    "text": "The rain stopped! Up we go!",
+    "voice": "ji"
+  },
+  "Tap the truck to hop in.",
+  "Click the truck to hop in.",
+  "Steer the truck with your finger.",
+  "Click and drag to steer the truck.",
+  {
+    "text": "Ooh, puddles! Splash them!",
+    "voice": "nick"
+  },
+  {
+    "text": "Hey! I got all wet!",
+    "voice": "nick"
+  },
+  {
+    "text": "My socks are soggy!",
+    "voice": "nick"
+  },
+  {
+    "text": "Splash him again!",
+    "voice": "ji"
+  },
+  {
+    "text": "Whoa, so steep!",
+    "voice": "ji"
+  },
+  {
+    "text": "Hold on tight!",
+    "voice": "nick"
+  },
+  {
+    "text": "Uh oh. That one is huge!",
+    "voice": "nick"
+  },
+  {
+    "text": "We made it to the top!",
+    "voice": "ji"
+  },
+  {
     "text": "Pizza and french fries!",
     "voice": "nick"
   },

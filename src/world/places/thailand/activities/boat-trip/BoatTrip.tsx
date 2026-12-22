@@ -14,8 +14,9 @@
 //   pier ... sunset         Phang Nga Bay by longtail boat (bay/bay.ts and its parts): the ribbons, open water, the
 //                           village, the cave and the hong, the Nail Island photo, the sunset ride back; at the pier her
 //                           album opens and a big 🗺️ takes her back to the Krabi map
-//   hill ... stars          Khaothong Hill (hill/hill.ts): a cafe on a cliff over the bay, where she dips a french fry
-//                           in juice and paints the sunset
+//   truck, hill ... stars   Khaothong Hill: the hill's truck up from the parking lot, through the puddles (ride/ride.ts),
+//                           then a cafe on a cliff over the bay (hill/hill.ts), where she dips a french fry in juice
+//                           and paints the sunset
 //   chang ... splash        Baan Chang Cafe in Krabi (chang/chang.ts, plan: thailand/baan-chang.md (retired; in git history)): the
 //                           songthaew to the entrance and a pose photo at the bamboo sign (🥤 after it), the cafe,
 //                           where she makes her chocolate milk (chang/cafe.ts; a big 🐘 when it's ready), down the
@@ -78,6 +79,8 @@ import { isStraw, type StrawColor } from './chang/layout'
 import { Debug } from './Debug'
 import { HILL_ANCHORS, HillTerrace } from './hill/hill'
 import type { HillSection } from './hill/layout'
+import { SteerHint, SteerWheel } from '../../../../engine3d/SteerWheel'
+import { TRUCK_ANCHORS, TruckRide } from './ride/ride'
 import { KrabiMap } from './map/KrabiMap'
 import type { PlaceId as MapPlace } from './map/layout'
 import { useInnerBack } from '../../../../kit/innerBack'
@@ -98,7 +101,7 @@ interface Progress {
   /** Krabi's places done on this trip (the pier, then 🐘 still to come; cleared at home). */
   been?: Been[]
 }
-const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier', 'hill']
+const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier', 'truck', 'hill']
 const RESUME_AT: Partial<Record<BoatSection, BoatSection>> = {
   fly: 'takeoff',
   land: 'takeoff',
@@ -132,7 +135,7 @@ const GLOWS = Object.keys(ARROW_ICONS)
 const FLIGHT = BOAT_TRIP.legs.find((l) => l.kind === 'fly') as { from: [number, number]; to: [number, number] }
 
 /** The boarding pass's leg for a section (the bay's sections are all the boat, Baan Chang's all the elephants). */
-const legOf = (s: BoatSection) => PUNCH[s] ?? (WORLD_OF[s] === 'bay' ? 'pier' : WORLD_OF[s] === 'chang' ? 'chang' : WORLD_OF[s] === 'hill' ? 'hill' : null)
+const legOf = (s: BoatSection) => PUNCH[s] ?? (WORLD_OF[s] === 'bay' ? 'pier' : WORLD_OF[s] === 'chang' ? 'chang' : WORLD_OF[s] === 'hill' || WORLD_OF[s] === 'truck' ? 'hill' : null)
 /** The legs already punched before `next` (leaving out the one being punched now). Krabi's places go in any
  *  order, so each counts only once `been` says it's done. */
 function doneBefore(legs: typeof PASS, next: BoatSection, punch: string | null, been: Been[]) {
@@ -154,6 +157,7 @@ const ANCHORS_OF: Record<TripWorld, typeof BAY_ANCHORS> = {
   bay: BAY_ANCHORS,
   race: RACE_ANCHORS,
   chang: CHANG_ANCHORS,
+  truck: TRUCK_ANCHORS,
   hill: HILL_ANCHORS,
 }
 
@@ -243,6 +247,9 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   const worldRef = useRef<World3D | null>(null)
   const tripRef = useRef<TripHouse | null>(null)
   const hintRef = useRef<HTMLDivElement>(null)
+  // The truck up Khaothong Hill: her steering circle and its 👆.
+  const steerRef = useRef<HTMLDivElement>(null)
+  const steerHintRef = useRef<HTMLDivElement>(null)
   const state = useRef({ section, packed, mount, busy: false, saved, ribbons, stops, photos, found, fed, straw, been })
   state.current = { ...state.current, section, packed, mount, saved, ribbons, stops, photos, found, fed, straw, been }
   // Read once, when the world opens.
@@ -272,7 +279,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       return
     }
     const world = WORLD_OF[state.current.section]
-    if (world === 'bay' || world === 'chang' || world === 'hill') enter(state.current.section, params(state.current.packed))
+    if (world === 'bay' || world === 'chang' || world === 'truck' || world === 'hill') enter(state.current.section, params(state.current.packed))
   }, [ribbons, stops, photos, found, fed, straw, been])
 
   // Someone says something, out loud (Sparkle in the corner shows the words for Dad). Not while the bay is only
@@ -463,11 +470,12 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   /** A place picked on the Krabi map (its pin tapped): that part of the trip, or (the airport) home. */
   const fromMap = (place: 'chang' | 'pier' | 'hill' | 'airport') => {
     if (place === 'airport') return endTrip()
-    finish(place, null)
+    // (The hill starts with its truck, down in the parking lot.)
+    finish(place === 'hill' ? 'truck' : place, null)
   }
   // Away from the Krabi map (at Baan Chang, in the bay, at the race, up on the hill): the top-left button and the browser's Back go back
   // to the map, not off to the Thailand map. (Not on the way there or at home.)
-  const awayFromMap = mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race' || mount.world === 'hill') && !prep.current
+  const awayFromMap = mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race' || mount.world === 'truck' || mount.world === 'hill') && !prep.current
   const backToMap = () => {
     if (state.current.busy) return
     sounds.pop()
@@ -579,6 +587,12 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
         state.current.fed,
         state.current.straw,
       )
+    }
+    else if (world === 'truck') {
+      // (The hill is one leg on the boarding pass: it's punched when her sunset is done.)
+      const ride = new TruckRide(renderer, { ...leg, done: (next) => finish(next as BoatSection, null) }, items)
+      ride.setSteerElements(steerRef.current, steerHintRef.current)
+      w = ride
     }
     else if (world === 'hill') {
       setOnward(false)
@@ -709,6 +723,12 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
                   <div style={{ position: 'absolute', left: -34, top: -34, width: 68, height: 68, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(255,200,61,.9)', border: '4px solid #fff', boxShadow: '0 0 16px 4px rgba(255,200,61,.6)', fontSize: 30 }}>{ARROW_ICONS[g]}</div>
                 </div>
               ))}
+            {mount.world === 'truck' && (
+              <>
+                <SteerWheel ref={steerRef} />
+                <SteerHint ref={steerHintRef} />
+              </>
+            )}
             {/* After a while with nothing touched: a finger pressing where to touch. */}
             <div ref={hintRef} aria-hidden style={{ position: 'absolute', left: 0, top: 0, display: 'none', pointerEvents: 'none', zIndex: 20000 }}>
               <motion.div
@@ -837,6 +857,10 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       {/* On the plane: skip ahead (the cabin to the landing, the landing to Krabi) if the ride gets long. */}
       {mount.world === 'plane' && !pass && mode === 'webgl' && (
         <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as PlaneRide | null)?.skip() }} style={{ zIndex: 33 }} />
+      )}
+      {/* She has painted a sunset up there before: the truck ride can be skipped. */}
+      {mount.world === 'truck' && sunset && !pass && mode === 'webgl' && (
+        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as TruckRide | null)?.leave() }} style={{ zIndex: 33 }} />
       )}
       <PhotoFan
         photos={photos}

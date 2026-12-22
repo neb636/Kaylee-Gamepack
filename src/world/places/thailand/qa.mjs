@@ -471,7 +471,7 @@ export const screens = [
   // The boat trip: every section (the trip kit's legs, then the bay), a full suitcase, the x-ray showing what she
   // packed, the seat-back screen, the boarding pass between legs, and the beach after landing (the photo).
   // (The house's shaders compile on the first one: it waits a little longer.)
-  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset', 'hill', 'juices', 'clouds', 'stars'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
+  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset', 'truck', 'hill', 'juices', 'clouds', 'stars'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
   // The Krabi map (the trip's hub): fresh, with Baan Chang's stamp landing, and both done (the plane's pin glows); then
   // the elephants' pin picked (it hops, the camera starts its dive), and the plane taking off home.
   { name: 'boat-trip-map', hash: '#/world/thailand/boat-trip/map', reset: true, wait: 7000 },
@@ -819,6 +819,7 @@ export const pacing = [
   { name: 'thailand baan chang: feeding mali and khanom', id: 'chang-feed', hash: '#/world/thailand/boat-trip/feed', reset: true, next: 'favorites' },
   { name: 'thailand baan chang: favorites', id: 'chang-favorites', hash: '#/world/thailand/boat-trip/favorites', reset: true, next: 'lamyai' },
   { name: 'thailand baan chang: lamyai and the sneaky sips', id: 'chang-lamyai', hash: '#/world/thailand/boat-trip/lamyai', reset: true, next: 'splash' },
+  { name: 'thailand khaothong hill: the truck up', id: 'hill-truck', hash: '#/world/thailand/boat-trip/truck', reset: true },
   { name: 'thailand khaothong hill: paint pui, then the sky', id: 'hill-paint', hash: '#/world/thailand/boat-trip/hill', reset: true },
   { name: 'thailand khaothong hill: the new juices', id: 'hill-juices', hash: '#/world/thailand/boat-trip/juices', reset: true },
   { name: 'thailand khaothong hill: cloud animals', id: 'hill-clouds', hash: '#/world/thailand/boat-trip/clouds', reset: true },
@@ -1319,6 +1320,25 @@ const hillTap = async (page, id) => {
 }
 const hillQa = (page) => page.evaluate(() => window.__thaiBoatQA())
 motion.push(
+  // The truck up the hill: into the back, then a finger steering for the puddles, all the way to the turnaround.
+  changMoment('hill-truck', 75, 'truck', async (page) => {
+    await page.waitForTimeout(2600)
+    await hillTap(page, 'truck')
+    await page.waitForFunction(() => window.__thaiBoatQA().mode === 'drive', null, { timeout: 25000 })
+    const [ox, oy] = [vp.width * 0.5, vp.height * 0.74]
+    await page.mouse.move(ox, oy)
+    await page.mouse.down()
+    for (let i = 0; i < 600; i++) {
+      const q = await page.evaluate(() => window.__thaiBoatQA?.())
+      if (!q || q.mode !== 'drive') break
+      const want = q.puddles?.[0]?.lat ?? 1.3
+      await page.mouse.move(ox + Math.max(-1, Math.min(1, (q.lat - want) * 0.8)) * 74, oy, { steps: 2 })
+      await page.waitForTimeout(110)
+    }
+    await page.mouse.up()
+    await page.waitForFunction(() => window.__thaiBoatQA().mode === 'top', null, { timeout: 20000 })
+    await page.waitForTimeout(4000)
+  }),
   changMoment('hill-pui', 14, 'hill', async (page) => {
     await page.waitForTimeout(2600)
     for (let i = 0; i < 7 && !(await hillQa(page)).pui.sneezed; i++) {
