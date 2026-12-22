@@ -61,12 +61,13 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 <p><a href="table-read/world-shelf-games.html">Read along: who says what, and when</a></p></div>
 
-<h2>Your call</h2><ol><li><p>Is a white page right, or would you like a very pale pink?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/890">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Is a white page right, or would you like a very pale pink?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Nothing on the home screen opens the globe, passport and coloring book now. Add a last row for them?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/890">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/">Open the home screen</a></p>
 </main>
 <script>
-const qs=["Is a white page right, or would you like a very pale pink?"],titles=[]
+const qs=["Is a white page right, or would you like a very pale pink?","Nothing on the home screen opens the globe, passport and coloring book now. Add a last row for them?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
