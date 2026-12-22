@@ -46,8 +46,10 @@ CUFF = 0.0026
 
 # The arm: how far along, its radius from the side, how far its middle sits toward the front (-) or back, half its
 # thickness from the front, and how far its middle bows up. Then a round hoof.
+# (Its end is nearly flat, just inside her sleeve: a round shoulder pokes out of the dress's back when her arms reach
+# forward, as in the wai, and an end any lower shows in her cuff when she waves.)
 ARM = [
-    (0.0, 0.0290, 0.0006, 0.0290, -0.0018), (0.036, 0.0297, 0.0006, 0.0299, -0.0015), (0.060, 0.0316, 0.0005, 0.0321, -0.0013), (0.096, 0.0351, 0.0005, 0.0352, -0.0015),
+    (0.003, 0.0100, 0.0006, 0.0100, -0.0018), (0.006, 0.0225, 0.0006, 0.0225, -0.0018), (0.012, 0.0288, 0.0006, 0.0288, -0.0017), (0.036, 0.0297, 0.0006, 0.0299, -0.0015), (0.060, 0.0316, 0.0005, 0.0321, -0.0013), (0.096, 0.0351, 0.0005, 0.0352, -0.0015),
     (0.132, 0.0395, 0.0005, 0.0382, -0.0015), (0.156, 0.0426, 0.0005, 0.0401, -0.0016), (0.170, 0.0434, 0.0005, 0.0405, -0.0014),
 ]
 ARM_END = 0.0400
