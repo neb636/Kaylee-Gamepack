@@ -63,6 +63,22 @@ test('a game opened from the home screen goes back to it, and she finds it there
   await expect(page.getByRole('button', { name: 'World map' })).toBeVisible({ timeout: 20_000 })
 })
 
+test('a Thailand trip opened from the home screen ends there too, stamp and all', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'thailand/barber': { score: 300, last: Date.now() - 1000 } })))
+  await page.goto('./')
+  await page.locator('.home-cover').first().click()
+  await expect(page).toHaveURL(/#\/world\/thailand\/mall-trip\/barber/)
+  // (A stamp earned while the 3D scene is still loading is lost with it: finish again until the stamp shows.)
+  const onward = page.getByRole('button', { name: 'Back to the map' })
+  await expect(async () => {
+    await page.evaluate(() => window.__kayleeWorld?.finish?.())
+    await expect(onward).toBeVisible({ timeout: 5000 })
+  }).toPass({ timeout: 40_000 })
+  await onward.click({ force: true })
+  await expect(page.getByTestId('home')).toBeVisible()
+})
+
 test('the home screen has no dock; the globe has it, with country pins and the way back to the games', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('./')

@@ -44,6 +44,8 @@ export default function Place(props: PlaceProps) {
     layer: true,
     facts: (info) => (info.id === 'boat-trip' ? TRIP_FACTS : info.id === 'nan-trip' ? NAN_FACTS : info.id === 'samet-trip' ? SAMET_FACTS : MALL_FACTS),
     after: (info) => {
+      // Opened from the home screen: back there, to the next pick (PlaceFrame).
+      if (props.home) return backToMap()
       location.hash = info.id === 'mall-trip' ? worldLink(meta.id, 'hub', 'downstairs', { at: 'photos' }) : worldLink(meta.id, 'hub', 'map', { stamp: info.id })
     },
   })
