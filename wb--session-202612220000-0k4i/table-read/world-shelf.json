@@ -7,130 +7,10 @@
   "page": "world-shelf.html",
   "audio": "world-shelf.mp3",
   "lines": 91,
-  "seconds": 105,
-  "missing": 17,
+  "seconds": 129,
+  "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "shelf.kinds.again",
-      "text": "Play again.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.dressup",
-      "text": "Dress up.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.play",
-      "text": "Playtime.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.animals",
-      "text": "Animals.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.yummy",
-      "text": "Yummy things.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.zoom",
-      "text": "Go fast.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.make",
-      "text": "Make something.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.explore",
-      "text": "Adventures.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.kinds.places",
-      "text": "Visit a country.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.places.thailand",
-      "text": "Thailand.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.places.poles",
-      "text": "The Poles.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.thailand/boardgames",
-      "text": "Board games.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/floe",
-      "text": "The ice floes.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/narwhal",
-      "text": "The narwhal ride.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/coats",
-      "text": "Snow coats.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/slide",
-      "text": "The penguin slide.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/night",
-      "text": "The longest night.",
-      "flags": [
-        "not recorded"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -211,11 +91,12 @@
       "key": "shelf.kinds.again",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1704,
+      "flags": [],
+      "span": [
+        8,
+        9.66
+      ]
     },
     {
       "path": [
@@ -228,11 +109,12 @@
       "key": "shelf.kinds.dressup",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1152,
+      "flags": [],
+      "span": [
+        10.01,
+        11.09
+      ]
     },
     {
       "path": [
@@ -245,11 +127,12 @@
       "key": "shelf.kinds.play",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 960,
+      "flags": [],
+      "span": [
+        11.44,
+        12.35
+      ]
     },
     {
       "path": [
@@ -262,11 +145,12 @@
       "key": "shelf.kinds.animals",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 912,
+      "flags": [],
+      "span": [
+        12.7,
+        13.56
+      ]
     },
     {
       "path": [
@@ -279,11 +163,12 @@
       "key": "shelf.kinds.yummy",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1560,
+      "flags": [],
+      "span": [
+        13.91,
+        15.4
+      ]
     },
     {
       "path": [
@@ -296,11 +181,12 @@
       "key": "shelf.kinds.zoom",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        15.75,
+        17.07
+      ]
     },
     {
       "path": [
@@ -313,11 +199,12 @@
       "key": "shelf.kinds.make",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        17.42,
+        18.75
+      ]
     },
     {
       "path": [
@@ -330,11 +217,12 @@
       "key": "shelf.kinds.explore",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1128,
+      "flags": [],
+      "span": [
+        19.1,
+        20.16
+      ]
     },
     {
       "path": [
@@ -347,11 +235,12 @@
       "key": "shelf.kinds.places",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1536,
+      "flags": [],
+      "span": [
+        20.51,
+        21.98
+      ]
     },
     {
       "path": [
@@ -364,11 +253,12 @@
       "key": "shelf.places.thailand",
       "part": "shelf › places",
       "when": "The countries' round pictures.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 816,
+      "flags": [],
+      "span": [
+        23.61,
+        24.36
+      ]
     },
     {
       "path": [
@@ -384,8 +274,8 @@
       "ms": 898,
       "flags": [],
       "span": [
-        8,
-        8.9
+        24.71,
+        25.61
       ]
     },
     {
@@ -402,8 +292,8 @@
       "ms": 689,
       "flags": [],
       "span": [
-        9.25,
-        9.94
+        25.96,
+        26.65
       ]
     },
     {
@@ -420,8 +310,8 @@
       "ms": 658,
       "flags": [],
       "span": [
-        10.29,
-        10.95
+        27,
+        27.66
       ]
     },
     {
@@ -438,8 +328,8 @@
       "ms": 598,
       "flags": [],
       "span": [
-        11.3,
-        11.9
+        28.01,
+        28.61
       ]
     },
     {
@@ -456,8 +346,8 @@
       "ms": 699,
       "flags": [],
       "span": [
-        12.25,
-        12.95
+        28.96,
+        29.66
       ]
     },
     {
@@ -474,8 +364,8 @@
       "ms": 614,
       "flags": [],
       "span": [
-        13.3,
-        13.91
+        30.01,
+        30.62
       ]
     },
     {
@@ -489,11 +379,12 @@
       "key": "shelf.places.poles",
       "part": "shelf › places",
       "when": "The countries' round pictures.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1080,
+      "flags": [],
+      "span": [
+        30.97,
+        31.98
+      ]
     },
     {
       "path": [
@@ -509,8 +400,8 @@
       "ms": 1426,
       "flags": [],
       "span": [
-        15.54,
-        16.97
+        33.6,
+        35.03
       ]
     },
     {
@@ -527,8 +418,8 @@
       "ms": 986,
       "flags": [],
       "span": [
-        17.32,
-        18.3
+        35.38,
+        36.36
       ]
     },
     {
@@ -545,8 +436,8 @@
       "ms": 1005,
       "flags": [],
       "span": [
-        18.65,
-        19.66
+        36.71,
+        37.72
       ]
     },
     {
@@ -560,11 +451,12 @@
       "key": "shelf.games.thailand/boardgames",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1272,
+      "flags": [],
+      "span": [
+        38.07,
+        39.29
+      ]
     },
     {
       "path": [
@@ -580,8 +472,8 @@
       "ms": 1122,
       "flags": [],
       "span": [
-        20.01,
-        21.13
+        39.64,
+        40.76
       ]
     },
     {
@@ -598,8 +490,8 @@
       "ms": 698,
       "flags": [],
       "span": [
-        21.48,
-        22.18
+        41.11,
+        41.81
       ]
     },
     {
@@ -616,8 +508,8 @@
       "ms": 965,
       "flags": [],
       "span": [
-        22.53,
-        23.49
+        42.16,
+        43.12
       ]
     },
     {
@@ -634,8 +526,8 @@
       "ms": 1257,
       "flags": [],
       "span": [
-        23.84,
-        25.1
+        43.47,
+        44.73
       ]
     },
     {
@@ -652,8 +544,8 @@
       "ms": 1687,
       "flags": [],
       "span": [
-        25.45,
-        27.14
+        45.08,
+        46.77
       ]
     },
     {
@@ -670,8 +562,8 @@
       "ms": 1775,
       "flags": [],
       "span": [
-        27.49,
-        29.26
+        47.12,
+        48.89
       ]
     },
     {
@@ -688,8 +580,8 @@
       "ms": 1484,
       "flags": [],
       "span": [
-        29.61,
-        31.09
+        49.24,
+        50.73
       ]
     },
     {
@@ -706,8 +598,8 @@
       "ms": 1502,
       "flags": [],
       "span": [
-        31.44,
-        32.95
+        51.08,
+        52.58
       ]
     },
     {
@@ -724,8 +616,8 @@
       "ms": 1226,
       "flags": [],
       "span": [
-        33.3,
-        34.52
+        52.93,
+        54.15
       ]
     },
     {
@@ -742,8 +634,8 @@
       "ms": 1892,
       "flags": [],
       "span": [
-        34.87,
-        36.76
+        54.5,
+        56.39
       ]
     },
     {
@@ -760,8 +652,8 @@
       "ms": 866,
       "flags": [],
       "span": [
-        37.11,
-        37.98
+        56.74,
+        57.61
       ]
     },
     {
@@ -778,8 +670,8 @@
       "ms": 1327,
       "flags": [],
       "span": [
-        38.33,
-        39.66
+        57.96,
+        59.29
       ]
     },
     {
@@ -796,8 +688,8 @@
       "ms": 1653,
       "flags": [],
       "span": [
-        40.01,
-        41.66
+        59.64,
+        61.29
       ]
     },
     {
@@ -814,8 +706,8 @@
       "ms": 1678,
       "flags": [],
       "span": [
-        42.01,
-        43.7
+        61.64,
+        63.32
       ]
     },
     {
@@ -832,8 +724,8 @@
       "ms": 1453,
       "flags": [],
       "span": [
-        44.05,
-        45.5
+        63.67,
+        65.12
       ]
     },
     {
@@ -850,8 +742,8 @@
       "ms": 1575,
       "flags": [],
       "span": [
-        45.85,
-        47.43
+        65.47,
+        67.06
       ]
     },
     {
@@ -868,8 +760,8 @@
       "ms": 1186,
       "flags": [],
       "span": [
-        47.78,
-        48.96
+        67.41,
+        68.59
       ]
     },
     {
@@ -886,8 +778,8 @@
       "ms": 1358,
       "flags": [],
       "span": [
-        49.31,
-        50.67
+        68.94,
+        70.3
       ]
     },
     {
@@ -904,8 +796,8 @@
       "ms": 1571,
       "flags": [],
       "span": [
-        51.02,
-        52.59
+        70.65,
+        72.22
       ]
     },
     {
@@ -922,8 +814,8 @@
       "ms": 1251,
       "flags": [],
       "span": [
-        52.94,
-        54.19
+        72.57,
+        73.82
       ]
     },
     {
@@ -940,8 +832,8 @@
       "ms": 1682,
       "flags": [],
       "span": [
-        54.54,
-        56.22
+        74.17,
+        75.85
       ]
     },
     {
@@ -958,8 +850,8 @@
       "ms": 1352,
       "flags": [],
       "span": [
-        56.57,
-        57.93
+        76.2,
+        77.56
       ]
     },
     {
@@ -976,8 +868,8 @@
       "ms": 1519,
       "flags": [],
       "span": [
-        58.28,
-        59.79
+        77.91,
+        79.43
       ]
     },
     {
@@ -994,8 +886,8 @@
       "ms": 1386,
       "flags": [],
       "span": [
-        60.14,
-        61.53
+        79.78,
+        81.16
       ]
     },
     {
@@ -1012,8 +904,8 @@
       "ms": 954,
       "flags": [],
       "span": [
-        61.88,
-        62.83
+        81.51,
+        82.47
       ]
     },
     {
@@ -1030,8 +922,8 @@
       "ms": 1619,
       "flags": [],
       "span": [
-        63.18,
-        64.8
+        82.82,
+        84.43
       ]
     },
     {
@@ -1048,8 +940,8 @@
       "ms": 1499,
       "flags": [],
       "span": [
-        65.15,
-        66.65
+        84.78,
+        86.28
       ]
     },
     {
@@ -1066,8 +958,8 @@
       "ms": 1754,
       "flags": [],
       "span": [
-        67,
-        68.76
+        86.63,
+        88.39
       ]
     },
     {
@@ -1084,8 +976,8 @@
       "ms": 1445,
       "flags": [],
       "span": [
-        69.11,
-        70.55
+        88.74,
+        90.18
       ]
     },
     {
@@ -1102,8 +994,8 @@
       "ms": 2901,
       "flags": [],
       "span": [
-        70.9,
-        73.81
+        90.53,
+        93.43
       ]
     },
     {
@@ -1120,8 +1012,8 @@
       "ms": 1399,
       "flags": [],
       "span": [
-        74.16,
-        75.56
+        93.78,
+        95.18
       ]
     },
     {
@@ -1138,8 +1030,8 @@
       "ms": 1216,
       "flags": [],
       "span": [
-        75.91,
-        77.13
+        95.53,
+        96.75
       ]
     },
     {
@@ -1156,8 +1048,8 @@
       "ms": 1643,
       "flags": [],
       "span": [
-        77.48,
-        79.12
+        97.1,
+        98.74
       ]
     },
     {
@@ -1174,8 +1066,8 @@
       "ms": 1385,
       "flags": [],
       "span": [
-        79.47,
-        80.85
+        99.09,
+        100.48
       ]
     },
     {
@@ -1192,8 +1084,8 @@
       "ms": 1180,
       "flags": [],
       "span": [
-        81.2,
-        82.38
+        100.83,
+        102.01
       ]
     },
     {
@@ -1210,8 +1102,8 @@
       "ms": 1333,
       "flags": [],
       "span": [
-        82.73,
-        84.07
+        102.36,
+        103.69
       ]
     },
     {
@@ -1228,8 +1120,8 @@
       "ms": 1739,
       "flags": [],
       "span": [
-        84.42,
-        86.16
+        104.04,
+        105.78
       ]
     },
     {
@@ -1246,8 +1138,8 @@
       "ms": 1926,
       "flags": [],
       "span": [
-        86.51,
-        88.43
+        106.13,
+        108.05
       ]
     },
     {
@@ -1264,8 +1156,8 @@
       "ms": 1327,
       "flags": [],
       "span": [
-        88.78,
-        90.11
+        108.4,
+        109.73
       ]
     },
     {
@@ -1282,8 +1174,8 @@
       "ms": 1349,
       "flags": [],
       "span": [
-        90.46,
-        91.81
+        110.08,
+        111.44
       ]
     },
     {
@@ -1300,8 +1192,8 @@
       "ms": 1841,
       "flags": [],
       "span": [
-        92.16,
-        94
+        111.79,
+        113.63
       ]
     },
     {
@@ -1318,8 +1210,8 @@
       "ms": 1686,
       "flags": [],
       "span": [
-        94.35,
-        96.04
+        113.98,
+        115.67
       ]
     },
     {
@@ -1336,8 +1228,8 @@
       "ms": 1605,
       "flags": [],
       "span": [
-        96.39,
-        97.99
+        116.02,
+        117.62
       ]
     },
     {
@@ -1354,8 +1246,8 @@
       "ms": 1529,
       "flags": [],
       "span": [
-        98.34,
-        99.87
+        117.97,
+        119.5
       ]
     },
     {
@@ -1372,8 +1264,8 @@
       "ms": 1091,
       "flags": [],
       "span": [
-        100.22,
-        101.31
+        119.85,
+        120.94
       ]
     },
     {
@@ -1390,8 +1282,8 @@
       "ms": 1566,
       "flags": [],
       "span": [
-        101.66,
-        103.24
+        121.29,
+        122.86
       ]
     },
     {
@@ -1408,8 +1300,8 @@
       "ms": 1514,
       "flags": [],
       "span": [
-        103.59,
-        105.1
+        123.21,
+        124.72
       ]
     },
     {
@@ -1426,8 +1318,8 @@
       "ms": 1421,
       "flags": [],
       "span": [
-        105.45,
-        106.87
+        125.07,
+        126.49
       ]
     },
     {
@@ -1444,8 +1336,8 @@
       "ms": 776,
       "flags": [],
       "span": [
-        107.22,
-        108
+        126.84,
+        127.62
       ]
     },
     {
@@ -1462,8 +1354,8 @@
       "ms": 2076,
       "flags": [],
       "span": [
-        108.35,
-        110.42
+        127.97,
+        130.04
       ]
     },
     {
@@ -1480,8 +1372,8 @@
       "ms": 1970,
       "flags": [],
       "span": [
-        110.77,
-        112.74
+        130.39,
+        132.36
       ]
     },
     {
@@ -1498,8 +1390,8 @@
       "ms": 1857,
       "flags": [],
       "span": [
-        113.09,
-        114.95
+        132.71,
+        134.57
       ]
     },
     {
@@ -1516,8 +1408,8 @@
       "ms": 2012,
       "flags": [],
       "span": [
-        115.3,
-        117.31
+        134.92,
+        136.93
       ]
     },
     {
@@ -1534,8 +1426,8 @@
       "ms": 1626,
       "flags": [],
       "span": [
-        117.66,
-        119.29
+        137.28,
+        138.91
       ]
     },
     {
@@ -1552,8 +1444,8 @@
       "ms": 1684,
       "flags": [],
       "span": [
-        119.64,
-        121.32
+        139.26,
+        140.94
       ]
     },
     {
@@ -1570,8 +1462,8 @@
       "ms": 1841,
       "flags": [],
       "span": [
-        121.67,
-        123.51
+        141.29,
+        143.13
       ]
     },
     {
@@ -1588,8 +1480,8 @@
       "ms": 1164,
       "flags": [],
       "span": [
-        123.86,
-        125.03
+        143.48,
+        144.65
       ]
     },
     {
@@ -1606,8 +1498,8 @@
       "ms": 1775,
       "flags": [],
       "span": [
-        125.38,
-        127.15
+        145,
+        146.77
       ]
     },
     {
@@ -1624,8 +1516,8 @@
       "ms": 1662,
       "flags": [],
       "span": [
-        127.5,
-        129.16
+        147.12,
+        148.78
       ]
     },
     {
@@ -1642,8 +1534,8 @@
       "ms": 1586,
       "flags": [],
       "span": [
-        129.51,
-        131.11
+        149.13,
+        150.72
       ]
     },
     {
@@ -1660,8 +1552,8 @@
       "ms": 1457,
       "flags": [],
       "span": [
-        131.46,
-        132.92
+        151.07,
+        152.53
       ]
     },
     {
@@ -1675,11 +1567,12 @@
       "key": "shelf.games.poles/floe",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2136,
+      "flags": [],
+      "span": [
+        152.88,
+        154.96
+      ]
     },
     {
       "path": [
@@ -1692,11 +1585,12 @@
       "key": "shelf.games.poles/narwhal",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1752,
+      "flags": [],
+      "span": [
+        155.31,
+        156.99
+      ]
     },
     {
       "path": [
@@ -1709,11 +1603,12 @@
       "key": "shelf.games.poles/coats",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1440,
+      "flags": [],
+      "span": [
+        157.34,
+        158.71
+      ]
     },
     {
       "path": [
@@ -1726,11 +1621,12 @@
       "key": "shelf.games.poles/slide",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1728,
+      "flags": [],
+      "span": [
+        159.06,
+        160.74
+      ]
     },
     {
       "path": [
@@ -1743,11 +1639,12 @@
       "key": "shelf.games.poles/night",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2016,
+      "flags": [],
+      "span": [
+        161.09,
+        163.06
+      ]
     }
   ]
 }
