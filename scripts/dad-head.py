@@ -1,10 +1,10 @@
-# Dad's head rebuilt by hand (docs/3d-models.md, "Dad and Mom, rebuilt"): smooth pieces traced from the Tripo head, one
+# Dad's head (docs/3d-models.md, "Dad"): smooth pieces traced from the Tripo head he started as, one
 # piece per color and no texture, so no edge is ever a row of pixels. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-head.py
 #
 # Reads art/source/models/dad/dad-rig.blend (the shape to trace; it isn't changed) and writes dad-head.blend beside it
-# and the lab's src/world/places/thailand/characters/models/dad-head.glb. The colors are in characters/dad-head.ts.
+# and the game's src/world/places/thailand/characters/models/dad-head.glb. The colors are in characters/dad-head.ts.
 #
 # How: the old head is measured by rays from its middle, and one smooth surface (spherical harmonics) is fitted through
 # them, leaving out the eye sockets, nose, brows and ears. Every piece is made from that surface: the face is cut along
@@ -38,6 +38,7 @@ FRINGE = [
 HAIR = 0.010       # how thick the hair stands on his head
 SWEEP = 0.006      # how much thicker the fringe is
 EDGE = 0.011       # how far in the hair's rounded edge reaches
+UNDER = 0.005      # how far under the scalp shaved hair lies
 # The muzzle from the front (x, z), the right half.
 MUZZLE = [(0, 0.6825), (0.022, 0.6795), (0.046, 0.668), (0.078, 0.6575), (0.108, 0.647), (0.126, 0.630), (0.124, 0.605),
           (0.101, 0.584), (0.058, 0.5705), (0, 0.566)]
@@ -150,17 +151,18 @@ scene = bpy.context.scene
 
 HEAD = empty('head', NECK)
 bpy.context.view_layer.update()
-SWATCH = {'face': '#C6EDCF', 'muzzle': '#FBEBE0', 'hair': '#94644A', 'ears': '#C6EDCF', 'ears_in': '#FF929A',
+SWATCH = {'face': '#C6EDCF', 'scalp': '#C6EDCF', 'muzzle': '#FBEBE0', 'hair': '#94644A', 'ears': '#C6EDCF', 'ears_in': '#FF929A',
           'horn': '#FFC224', 'brow_L': '#6A4636', 'brow_R': '#6A4636', 'nose': '#FF8792', 'nostrils': '#5A2630'}
 
 
-def piece(name, v, f, n=None):
+def piece(name, v, f, n=None, down=None):
     # (The lining of the ears is an open bowl.)
-    return make(name, v, f, SWATCH[name], HEAD, n, forward=name == 'ears_in')
+    return make(name, v, f, SWATCH[name], HEAD, n, forward=name == 'ears_in', down=down)
 
 
 # The face: one skin cut along the muzzle, with round cheeks (their blush fades, so
-# characters/dad-head.ts paints it). The part well under the hair is left out.
+# characters/dad-head.ts paints it). The part well under the hair is a piece of its own, `scalp`: the same skin, cut from
+# the same points so no seam shows. Only the barber shows it (games/barber/cap.ts), where the hair is shaved.
 half = spline(MUZZLE)
 muz = np.concatenate([half, [MUZZLE[-1]], (half * [-1, 1])[::-1][:-1]])
 MUZZLE_LINE = on_skull(muz[:, 0], muz[:, 1])
@@ -189,21 +191,23 @@ def skin(d):
 
 
 v, f = ico(5)
-f = f[in_hair(v)[f].min(1) < 0.03]
 v, f = finer(v, f, lambda d: (np.abs(in_muzzle(d)) < 0.05) | (in_cheek(d) > -0.1))
 v, f, tag, side = cut(v, f, in_muzzle)
 tag = side.astype(int)
 P = C + v * skin(v)[:, None]
 print('@@ cheek, from the head pivot:', (C + cheek_at[1] * skin(np.array(cheek_at))[1] - NECK).round(4))
 N = normal_at(v, skin)
-for i, name in enumerate(('face', 'muzzle')):
-    piece(name, P, f[tag == i], N)
+covered = in_hair(v)[f].min(1) >= 0.03
+for name, part in (('face', (tag == 0) & ~covered), ('muzzle', tag == 1), ('scalp', (tag == 0) & covered)):
+    piece(name, P, f[part], N)
 
-# The hair: a shell that rises from the skin in a quarter circle all along its edge.
-v, f = ico(6)
-f = f[in_hair(v)[f].max(1) > -0.012]
+# The hair: a shell that rises from the skin in a quarter circle all along its edge, in small triangles there and larger
+# ones over the smooth rest.
+v, f = ico(5)
+f = f[in_hair(v)[f].max(1) > -0.016]
+v, f = finer(v, f, lambda d: np.abs(in_hair(d) - 0.003) < 0.012)
 v, f = finer(v, f, lambda d: (np.abs(in_hair(d) - 0.003) < 0.007) & (d[:, 1] < -0.2) & (d[:, 2] > 0.2))
-for a in (0, 14, 30, 48, 68, 90):
+for a in (0, 22, 50, 90):
     s = EDGE * (1 - math.cos(math.radians(a)))
     v, f, _, side = cut(v, f, lambda d, s=s: in_hair(d) - s)
     if a == 0:
@@ -224,10 +228,11 @@ out = -(du[:, None] * u + dw[:, None] * w)
 out /= np.maximum(1e-9, np.linalg.norm(out, axis=1, keepdims=True))
 out = unit(out - (out * top).sum(1, keepdims=True) * top)
 turned = np.where(far < 1, np.arccos(np.clip(1 - far, -1, 1)), math.pi / 2)[:, None]
-piece('hair', P, f, unit(np.sin(turned) * top + np.cos(turned) * out))
+# (`down`: sunk under the scalp, where the barber shaves it.)
+piece('hair', P, f, unit(np.sin(turned) * top + np.cos(turned) * out), C + v * (skull(v) - UNDER)[:, None])
 
 # The ears: a full back, a soft round rim and a hollow lined in pink. The root of the rim runs on into his head.
-rows, hollow = ear(EAR, EAR_BACK, EAR_HOLLOW, EAR_DIP)
+rows, hollow = ear(EAR, EAR_BACK, EAR_HOLLOW, EAR_DIP, light=True)
 for name, r in (('ears', rows), ('ears_in', hollow)):
     v, f = grid(np.array(r), True)
     piece(name, np.concatenate([v, v * mx]), np.concatenate([f, f[:, ::-1] + len(v)]))
@@ -238,13 +243,13 @@ up = unit(tip - root)
 side_x = np.array([1.0, 0, 0])
 front = np.cross(up, side_x)
 tall = np.linalg.norm(tip - root)
-ang = np.linspace(0, 2 * math.pi, 52, endpoint=False)
+ang = np.linspace(0, 2 * math.pi, 36, endpoint=False)
 V, F, count, under = [], [], 0, None
 for low, high, wide, neck in TIERS:
     lip = 0.34 * (high - low)
     inner = (under or wide) - 0.0015
-    prof = [(inner + (wide - inner) * math.sin(a), low + lip * (1 - math.cos(a))) for a in np.linspace(0, math.pi / 2, 7)]
-    prof += [(neck + (wide - neck) * math.cos(a) ** 0.9, low + lip + (high - low - lip) * math.sin(a)) for a in np.linspace(0, math.pi / 2, 11)[1:-1]]
+    prof = [(inner + (wide - inner) * math.sin(a), low + lip * (1 - math.cos(a))) for a in np.linspace(0, math.pi / 2, 5)]
+    prof += [(neck + (wide - neck) * math.cos(a) ** 0.9, low + lip + (high - low - lip) * math.sin(a)) for a in np.linspace(0, math.pi / 2, 8)[1:-1]]
     prof += [(neck, high)] + ([(neck * 0.8, high + 0.002)] if neck else [])
     rows = []
     for r, t in prof:
@@ -261,13 +266,13 @@ piece('horn', np.concatenate(V), np.concatenate(F))
 
 # The brows: a soft tapered roll along his forehead (they keep the old names and move with his expressions).
 for s, name in ((-1, 'brow_L'), (1, 'brow_R')):
-    piece(name, *brow(C, skull, BROW, s))
+    piece(name, *brow(C, skull, BROW, s, light=True))
 
 # The nose: a soft rounded triangle, and two small nostrils lying on it.
 o = NOSE
 d = on_skull(0, o['z'])
 at = (C + d * skull(d)[:, None])[0] + [0, 0.003, 0]
-v, f = ico(4)
+v, f = ico(3)
 
 P = nose(v, at, o['wide'], o['tall'], o['deep'])
 piece('nose', P, f)
@@ -281,5 +286,19 @@ for s in (-1, 1):
     vv, ff = ico(2)
     V.append(vv * [0.0044, 0.0012, 0.0031] @ np.array(turn).T + np.array(p)); F.append(ff + k); k += len(vv)
 piece('nostrils', np.concatenate(V), np.concatenate(F))
+
+# What the game hangs on his head, from the head pivot (characters/dad-head.ts, DOME and HAT).
+over = lambda d: skull(d) + thickness(d)
+v, _ = ico(5)
+v = v[in_hair(v) > 0.02]
+P = C + v * over(v)[:, None]
+fit = np.linalg.lstsq(np.concatenate([P * P, P], 1), np.ones(len(P)), rcond=None)[0]
+mid = -fit[3:] / (2 * fit[:3])
+half = np.sqrt((1 + (fit[:3] * mid * mid).sum()) / fit[:3])
+print('@@ hair as an ellipsoid: middle', (mid - NECK).round(4), 'half-sizes', half.round(4))
+P = C + v * over(v)[:, None]
+for z in (0.80, 0.82, 0.84, 0.86):
+    row = P[np.abs(P[:, 2] - z) < 0.006]
+    print(f'@@ his head at z {z}: {2 * np.abs(row[:, 0]).max():.3f} wide, y {row[:, 1].min():.3f} to {row[:, 1].max():.3f}, top {P[:, 2].max():.3f}')
 
 save('dad', 'dad-head')

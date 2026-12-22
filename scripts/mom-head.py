@@ -1,4 +1,4 @@
-# Mom's head rebuilt by hand (docs/3d-models.md, "Dad and Mom, rebuilt"): smooth pieces traced from the Tripo head, one
+# Mom's head rebuilt by hand (docs/3d-models.md, "Mom, rebuilt"): smooth pieces traced from the Tripo head, one
 # piece per color and no texture, so no edge is ever a row of pixels. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-head.py

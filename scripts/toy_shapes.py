@@ -1,5 +1,6 @@
 # What the rebuilt toys' scripts share (dad-head.py, dad-body.py, mom-head.py, mom-body.py): curves, smooth surfaces and
-# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad and Mom, rebuilt").
+# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad" and "Mom, rebuilt").
+# `light`: the same shape in fewer triangles (Dad's, who is in every scene).
 import math, os
 import bpy
 import numpy as np
@@ -138,20 +139,21 @@ def on_surface(C, skull, x, z):
     return unit(np.stack([x, y, z], 1) - C)
 
 
-def brow(C, skull, table, side):
+def brow(C, skull, table, side, light=False):
     """A soft tapered roll along a forehead. `table`: ((x, z), radius) from the nose out."""
-    path = spline([(x, z, r) for (x, z), r in table], n=7)
+    path = spline([(x, z, r) for (x, z), r in table], n=4 if light else 7)
     path = np.concatenate([path, [[*table[-1][0], table[-1][1]]]])
     d = on_surface(C, skull, side * path[:, 0], path[:, 1])
     mid = C + d * skull(d)[:, None]
     n = normal_at(d, skull)
     along = unit(np.gradient(mid, axis=0))
     wide = unit(np.cross(n, along))
-    ring = np.linspace(0, 2 * math.pi, 24, endpoint=False)
+    ring = np.linspace(0, 2 * math.pi, 16 if light else 24, endpoint=False)
+    k = 5 if light else 7
     rows = []
-    caps = [(0, -math.cos(t), math.sin(t)) for t in np.linspace(0, math.pi / 2, 7)[:-1]]
+    caps = [(0, -math.cos(t), math.sin(t)) for t in np.linspace(0, math.pi / 2, k)[:-1]]
     caps += [(i, 0, 1) for i in range(len(path))]
-    caps += [(len(path) - 1, math.cos(t), math.sin(t)) for t in np.linspace(math.pi / 2, 0, 7)[1:]]
+    caps += [(len(path) - 1, math.cos(t), math.sin(t)) for t in np.linspace(math.pi / 2, 0, k)[1:]]
     for i, k, w in caps:
         r = path[i, 2]
         rows.append([mid[i] + along[i] * k * r + w * r * (wide[i] * math.cos(a) + n[i] * 0.62 * math.sin(a)) for a in ring])
@@ -259,21 +261,24 @@ def finer(v, f, where):
     return np.array(pts), np.array(out)
 
 
-def ear(table, back_at, hollow_at, dip):
+def ear(table, back_at, hollow_at, dip, light=False):
     """An ear on the +x side: a full back, a soft round rim and a hollow. `table`: round its rim, the outer edge (x, z) and
     how far back it is (y), the rim's front (y), and the edge of the hollow (x, z, y). Returns its rows and the hollow's."""
     rim = spline([(*o, back, front, *i) for o, back, front, i in table], closed=True, n=6)
     for _ in range(6):
         # (Evened out a little, so its outline has no waves.)
         rim = (np.roll(rim, 1, 0) + 2 * rim + np.roll(rim, -1, 0)) / 4
+    if light:
+        t = np.arange(52) / 52 * len(rim)
+        rim = rim[t.astype(int)] + (t % 1)[:, None] * (np.roll(rim, -1, 0)[t.astype(int)] - rim[t.astype(int)])
     ox, oz, back, front, ix, iz, iy = rim.T
-    quarter = np.linspace(0, math.pi / 2, 9)
+    quarter = np.linspace(0, math.pi / 2, 6 if light else 9)
     mid, low = np.array(back_at), np.array(hollow_at)
     rows = []
     for a in quarter:
         k = math.sin(a)
         rows.append(np.stack([mid[0] + (ox - mid[0]) * k, back + (mid[1] - back) * math.cos(a), mid[2] + (oz - mid[2]) * k], 1))
-    for b in np.linspace(0, math.pi, 15)[1:]:
+    for b in np.linspace(0, math.pi, 10 if light else 15)[1:]:
         k, y = (1 - math.cos(b)) / 2, back if b <= math.pi / 2 else iy
         rows.append(np.stack([ox + (ix - ox) * k, y + (front - y) * math.sin(b), oz + (iz - oz) * k], 1))
     # (The hollow is a tilted dish: a plane through its edge, dipping in the middle.)
@@ -369,14 +374,15 @@ class Arm:
     `lip` off the skin, from `hoof(a)` along (a little on the slant). A row can also say how thick the arm is
     from the front (half) and how far its middle sits up there, for an arm that isn't round. `domed`: its top is closed with a dome (an arm with no sleeve of its own)."""
 
-    def __init__(self, shoulder, rest, rows, end, hoof, lip, domed=False):
+    def __init__(self, shoulder, rest, rows, end, hoof, lip, domed=False, light=False):
         self.at = np.array(shoulder)
         self.down = np.array([math.sin(rest), 0, -math.cos(rest)])
         self.back = np.array([0, 1.0, 0])
         self.across = np.cross(self.down, self.back)
         self.rows, self.end, self.hoof_line, self.lip, self.domed = rows, end, hoof, lip, domed
         self.line = np.concatenate([spline(rows, n=8), [rows[-1]]])
-        self.a = around(40)
+        self.light = light
+        self.a = around(30 if light else 40)
 
     def turned(self, profile, middle=lambda t: 0):
         """Rings round the arm: (along, radius) pairs, either of them a number or one per angle."""
@@ -401,9 +407,9 @@ class Arm:
     def sleeve(self, ball, to, wide, thick):
         """A ball on the shoulder, then a short tube with a round hem."""
         edge = thick / 2
-        rows = [(-ball * math.cos(b), ball * math.sin(b)) for b in np.linspace(0, math.pi / 2, 9)]
+        rows = [(-ball * math.cos(b), ball * math.sin(b)) for b in np.linspace(0, math.pi / 2, 7 if self.light else 9)]
         rows += [(t, ball + (wide - ball) * smooth(t / (0.8 * to))) for t in (0.32 * to, 0.64 * to)]
-        rows += [(to - edge + edge * math.sin(b), wide - edge + edge * math.cos(b)) for b in np.linspace(0, math.pi, 7)]
+        rows += [(to - edge + edge * math.sin(b), wide - edge + edge * math.cos(b)) for b in np.linspace(0, math.pi, 6 if self.light else 7)]
         rows += [(0.56 * to, wide - thick - 0.001)]
         return grid(self.turned(rows), True)
 
@@ -420,7 +426,7 @@ class Arm:
         lip, last, end, line = self.lip, self.rows[-1][0], self.end, self.hoof_line(self.a)
         rows = [(line + lip * (1 - math.cos(b)), self.radius(line) + lip * math.sin(b) - 0.0004 * (b == 0)) for b in np.linspace(0, math.pi / 2, 4)]
         start = line + lip
-        for k in np.linspace(0, 1, 13)[1:]:
+        for k in np.linspace(0, 1, 9 if self.light else 13)[1:]:
             # (By angle over the round end, so the rows stay even.)
             b0 = np.arcsin(np.clip((start - last) / end, -1, 1))
             b = b0 + (math.pi / 2 - b0) * k
@@ -429,11 +435,11 @@ class Arm:
         return grid(self.turned(rows, self.off), True)
 
 
-def leg(table, hoof, lip):
+def leg(table, hoof, lip, light=False):
     """A leg from the floor up, and its hoof. `table`, height by height: its middle (x), half its width, its front and its
     back (y). `hoof`: how high the hoof comes at the back and at the toes."""
     line_at = np.concatenate([spline(table, n=6), [table[-1]]])
-    a = around(48)
+    a = around(36 if light else 48)
     squarish = 2 / 2.2
 
     def ring(z, grow=0.0, shrink=1.0):
@@ -446,19 +452,19 @@ def leg(table, hoof, lip):
     k = np.maximum(0, (np.cos(a) + 0.25) / 1.25) ** 2
     line = hoof[0] + (hoof[1] - hoof[0]) * k / (0.55 * k + 0.45)
     top = table[-1][0]
-    skin = [ring(line - 0.004 + (top - line + 0.004) * k) for k in np.linspace(0, 1, 13)]
-    for b in np.linspace(0, math.pi / 2, 6)[1:]:
+    skin = [ring(line - 0.004 + (top - line + 0.004) * k) for k in np.linspace(0, 1, 11 if light else 13)]
+    for b in np.linspace(0, math.pi / 2, 5 if light else 6)[1:]:
         r = ring(top, shrink=math.cos(b))
         r[:, 2] += 0.045 * math.sin(b)
         skin.append(r)
     low = table[0][0]
     foot = [ring(low, 0.0, 0.0) * [1, 1, 0]]
-    for b in np.linspace(math.pi / 2, 0, 8):
+    for b in np.linspace(math.pi / 2, 0, 6 if light else 8):
         r = ring(low, lip, 1 - 0.45 * (1 - math.cos(b)))
         r[:, 2] = low * (1 - math.sin(b))
         foot.append(r)
-    foot += [ring(low + (line - lip - low) * k, lip) for k in np.linspace(0, 1, 7)[1:]]
-    for b in np.linspace(0, math.pi / 2, 4)[1:]:
+    foot += [ring(low + (line - lip - low) * k, lip) for k in np.linspace(0, 1, 5 if light else 7)[1:]]
+    for b in np.linspace(0, math.pi / 2, 3 if light else 4)[1:]:
         foot.append(ring(line - lip + lip * math.sin(b), lip * math.cos(b) - 0.0004 * (b > 1.5)))
     return grid(np.array(skin), True), grid(np.array(foot), True)
 
@@ -581,13 +587,14 @@ def empty(name, at, parent=None):
     return o
 
 
-def piece(name, v, f, color, pivot, n=None, forward=False):
+def piece(name, v, f, color, pivot, n=None, forward=False, down=None):
     """A piece under `pivot`, in one color. `n`: its normals, or None to work them out from its faces. Every triangle
     faces out (the game doesn't draw a back): the way its normals point, or away from its inside, or (`forward`: an open
-    bowl) toward the front."""
+    bowl) toward the front. `down`: where each point goes in the piece's `down` shape (a morph target)."""
     used, f = np.unique(f, return_inverse=True)
     f = f.reshape(-1, 3)
     v = v[used]
+    at = np.array(pivot.matrix_world.translation)
     ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
     ok = (np.linalg.norm(np.cross(ab, ac), axis=1) > 1e-10) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
     f = f[ok]
@@ -597,7 +604,7 @@ def piece(name, v, f, color, pivot, n=None, forward=False):
     if facing < 0:
         f = f[:, ::-1]
     m = bpy.data.meshes.new(name)
-    m.from_pydata((v - np.array(pivot.matrix_world.translation)).tolist(), [], f.tolist())
+    m.from_pydata((v - at).tolist(), [], f.tolist())
     m.polygons.foreach_set('use_smooth', [True] * len(m.polygons))
     if n is not None:
         m.normals_split_custom_set_from_vertices(n[used].tolist())
@@ -608,6 +615,9 @@ def piece(name, v, f, color, pivot, n=None, forward=False):
     o = bpy.data.objects.new(name, m)
     bpy.context.scene.collection.objects.link(o)
     o.parent = pivot
+    if down is not None:
+        o.shape_key_add(name='Basis')
+        o.shape_key_add(name='down').data.foreach_set('co', (down[used] - at).ravel())
     print(f'@@ {name}: {len(f)} triangles')
     return o
 
@@ -621,5 +631,5 @@ def save(who, name):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCES, who, f'{name}.blend'), compress=True)
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=False,
-                              export_materials='NONE', export_texcoords=False)
+                              export_materials='NONE', export_texcoords=False, export_morph=True, export_morph_normal=False)
     print(f'@@ wrote {os.path.relpath(glb, REPO)}, {os.path.getsize(glb) // 1024} KB')

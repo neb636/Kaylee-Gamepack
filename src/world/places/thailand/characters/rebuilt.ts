@@ -1,5 +1,4 @@
-// What the rebuilt toys share (Dad: dad-head.ts and dad-body.ts; Mom: mom-rebuilt.ts; docs/3d-models.md, "Dad and Mom,
-// rebuilt"): smooth one-color pieces from Blender, colored here and hung on the old model's pivots, and a smile drawn on
+// Dresses a Tripo toy's rig in rebuilt pieces (Mom: mom-rebuilt.ts; docs/3d-models.md, "Mom, rebuilt"): smooth one-color pieces from Blender, colored here and hung on the old model's pivots, and a smile drawn on
 // the new face.
 import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -33,7 +32,7 @@ export function wearBody(rig: Rig, glb: GlbModel, worn: Worn, size: number, bag:
         return bake(g.clone(), color, {}, true)
       })))
       canGlow(geometry)
-      const mesh = new Mesh(geometry, finished(made, null))
+      const mesh = new Mesh(geometry, finished(made))
       // (Scaled here, not in its points: the weave of the cloth counts its threads in model meters, finish.ts.)
       mesh.scale.setScalar(size)
       mesh.name = Object.keys(pieces)[0]
@@ -58,7 +57,7 @@ export function wearHead(head: Group, glb: GlbModel, pieces: HeadPieces, skin: s
     if (!piece) throw new Error(`${glb.url} has a piece with no color: ${o.name}`)
     const geometry = bag.add(bake(o.geometry.clone(), piece[0], { scale: [size, size, size] }, true))
     canGlow(geometry)
-    const mesh = new Mesh(geometry, finished(piece[1], null))
+    const mesh = new Mesh(geometry, finished(piece[1]))
     mesh.name = o.name
     parts.set(o.name, geometry)
     head.add(mesh)

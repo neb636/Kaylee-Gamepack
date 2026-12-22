@@ -6,7 +6,7 @@
 // CharacterLab.tsx owns the state (it lives in the URL) and pushes it here with apply(); the studio reports the camera
 // back after a drag (onOrbit) so a shared link opens on the same view.
 //
-// Inside DimSum (M5), when a modelled character's GLB changes (an agent's turn, Dad's recolor), the lab builds a new
+// Inside DimSum (M5), when a modelled character's GLB changes (an agent's turn), the lab builds a new
 // studio and hands it the model from before (setBefore): that character then stands twice, the old one on the left,
 // both framed together, doing the same pose and actions.
 import { Box3, CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
@@ -29,10 +29,8 @@ import { photoCamera, snapPhoto } from '../../../engine3d/photo'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
-import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { beforeMark, withBefore } from './models'
-import { buildDadHeadRig } from '../characters/dad-head'
-import { dadModel } from '../characters/dad-model'
+import { beforeMark, withBefore, type Befores } from './models'
+import { buildDadRig } from '../characters/dad-model'
 import { momModel } from '../characters/mom-model'
 import { buildMomRebuiltRig } from '../characters/mom-rebuilt'
 import { sfx } from '../sfx'
@@ -144,7 +142,7 @@ export class Studio implements World3D {
   private floorMat = new MeshBasicMaterial({ color: '#E7E7EA' })
   private actors: Actor[] = []
   /** Models from before a change, by cast id (setBefore). */
-  private olds = new Map<string, GLTF>()
+  private olds: Befores = new Map()
   private view: StudioView | null = null
   private w = 1
   private h = 1
@@ -212,7 +210,7 @@ export class Studio implements World3D {
       const entry = castById(id)
       if (!entry) continue
       const eye = id === v.selected ? v.eye : ''
-      // The model from before a change, first (on the left), built from the old GLTF for the moment it takes.
+      // The model from before a change, first (on the left), built from the old GLBs for the moment it takes.
       const mark = beforeMark(id, this.olds)
       if (mark) {
         const key = `before|${mark}|${keyOf(id)}`
@@ -241,7 +239,7 @@ export class Studio implements World3D {
   }
 
   /** The models from before a change, by cast id (empty: none shown). */
-  setBefore(olds: Map<string, GLTF>) {
+  setBefore(olds: Befores) {
     this.olds = new Map(olds)
     if (this.view) this.apply(this.view)
   }
@@ -280,16 +278,11 @@ export class Studio implements World3D {
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
       const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
-      // (On trial: the rebuilt Dad and Mom, as the family members they'd replace.)
-      const trial = entry.id === 'dad-head'
-        ? { as: 'nick', rig: buildDadHeadRig(dadModel(), bag, tried) }
-        : entry.id === 'mom-rebuilt'
-        ? { as: 'ji', rig: buildMomRebuiltRig(momModel(), bag, tried) }
-        : undefined
-      char = trial
-        ? new Member({ ...FAMILY.find((m) => m.id === trial.as)!, spot: null }, bag, undefined, entry.voice, trial.rig)
+      char = entry.id === 'mom-rebuilt'
+        // (On trial: the rebuilt Mom, as the family member she'd replace.)
+        ? new Member({ ...FAMILY.find((m) => m.id === 'ji')!, spot: null }, bag, undefined, entry.voice, buildMomRebuiltRig(momModel(), bag, tried))
         : own
-        ? new Member({ ...own, spot: null }, bag, look, entry.voice)
+        ? new Member({ ...own, spot: null }, bag, look, entry.voice, tried && own.id === 'nick' ? buildDadRig(bag, tried) : undefined)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
       char.place(0, 0, 0, 0)
     } else if (entry.critter) critter = buildCritter(entry.critter, bag, tried)
@@ -802,7 +795,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, pace: v?.pace, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, marks: Object.fromEntries(this.beforeIds.map((id) => [id, beforeMark(id, this.olds)])), loop: this.loop, last: this.last?.kind, pose: v?.pose, pace: v?.pace, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

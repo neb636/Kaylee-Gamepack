@@ -2,7 +2,7 @@
 // hooves and horn. The engine's looks shade every toon material alike, so without this a shirt, a hoof and a horn all
 // read as the same matte putty. Here each piece answers the light in its own way, on top of whichever look the scene
 // draws it in (daylight or golden): it only adds to the paint before the light and to the light after it.
-import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4, type Mesh, type Texture } from 'three'
+import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4 } from 'three'
 import { toonGradient } from '../../../engine3d/toon'
 
 export interface Finish {
@@ -131,14 +131,12 @@ const LIGHT = /* glsl */ `
 #endif
 `
 
-const made = new Map<Texture | null, Map<Finish, MeshToonMaterial>>()
-/** The toon material for a piece made of `f`, painted by `map`, or (none) by its vertices. Shared by every copy of him. */
-export function finished(f: Finish, map: Texture | null): MeshToonMaterial {
-  let kinds = made.get(map)
-  if (!kinds) made.set(map, (kinds = new Map()))
-  let m = kinds.get(f)
+const materials = new Map<Finish, MeshToonMaterial>()
+/** The toon material for a piece made of `f`, painted by its vertices. Shared by every copy of him. */
+export function finished(f: Finish): MeshToonMaterial {
+  let m = materials.get(f)
   if (m) return m
-  m = new MeshToonMaterial({ map, vertexColors: !map, gradientMap: toonGradient() })
+  m = new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() })
   const cloth = !!f.weave
   if (cloth) m.defines = { ...m.defines, TOY_CLOTH: '' }
   const { blush } = f
@@ -172,19 +170,6 @@ export function finished(f: Finish, map: Texture | null): MeshToonMaterial {
       )
   }
   m.customProgramCacheKey = () => `toy-finish-${show}`
-  kinds.set(f, m)
+  materials.set(f, m)
   return m
-}
-
-/** Gives a modelled piece its finish, keeping its texture (or its vertices' colors). */
-export function finishPiece(m: Mesh, f: Finish) {
-  const map = (m.material as { map?: Texture | null }).map ?? null
-  m.material = finished(f, map)
-  if (map) m.userData.map = map
-}
-
-/** The character lab, done with a model it loaded again: drops (and frees) the materials made for its texture. */
-export function forgetFinishes(map: Texture) {
-  for (const m of made.get(map)?.values() ?? []) m.dispose()
-  made.delete(map)
 }

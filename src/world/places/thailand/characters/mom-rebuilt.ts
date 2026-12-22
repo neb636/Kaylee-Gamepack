@@ -1,4 +1,4 @@
-// Mom rebuilt by hand, on trial in the character lab (`#/world/characters/mom-rebuilt`; docs/3d-models.md, "Dad and Mom,
+// Mom rebuilt by hand, on trial in the character lab (`#/world/characters/mom-rebuilt`; docs/3d-models.md, "Mom,
 // rebuilt"), the way Dad was (dad-head.ts): smooth pieces from Blender (scripts/mom-head.py, scripts/mom-body.py), each
 // one plain color from this file, in place of the Tripo model's painted texture, so an edge is as sharp as the screen.
 // Her eyes are the shared painted ones (eyes.ts), which were drawn after the Tripo Mom's. The game's Mom (mom-model.ts)

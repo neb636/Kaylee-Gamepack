@@ -1,10 +1,10 @@
-# Dad's body rebuilt by hand (docs/3d-models.md, "Dad and Mom, rebuilt"): smooth pieces in the old body's measurements, one piece
+# Dad's body (docs/3d-models.md, "Dad"): smooth pieces in the measurements of the Tripo body he started as, one piece
 # per color and no texture. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-body.py
 #
-# Writes art/source/models/dad/dad-body.blend and the lab's characters/models/dad-body.glb. The colors are in
-# characters/dad-body.ts. Every pivot is where the old model has it, so he walks, sits and waves as before. Model
+# Writes art/source/models/dad/dad-body.blend and the game's characters/models/dad-body.glb. The colors are in
+# characters/dad-body.ts. The pivots here are the ones the game moves him by. Model
 # meters, Blender axes: z up, the face toward -y. His right-hand pieces (on +x) are drawn, the left ones mirrored.
 import math, os, sys
 import bpy, mathutils
@@ -107,22 +107,22 @@ def ring(r, a):
 
 
 # The tee: its rings, and below them a round hem that turns in and up inside.
-a = around(64)
-tee = np.concatenate([spline(TEE, n=3), [TEE[-1]]])
+a = around(52)
+tee = np.concatenate([spline(TEE, n=2), [TEE[-1]]])
 rows = []
 half = CLOTH / 2
 for inset, up in [(CLOTH + 0.004, 0.045), (CLOTH + 0.001, 0.02)] + [(half - half * math.cos(b), -half * math.sin(b) + half) for b in np.linspace(math.pi, 0, 6)]:
     r = np.array(TEE[0]) + [-inset, inset, -inset, up, up, up]
     rows.append(ring(r, a))
 rows += [ring(r, a) for r in tee[1:]]
-piece('tee', *join(grid(np.array(rows), True), tube(ring(TEE[-1], around(72)), COLLAR, 9)), YELLOW, BODY)
-piece('neck', *grid(np.array([ring(r, a) for r in np.concatenate([spline(NECK, n=4), [NECK[-1]]])]), True), MINT, BODY)
+piece('tee', *join(grid(np.array(rows), True), tube(ring(TEE[-1], around(52)), COLLAR, 8)), YELLOW, BODY)
+piece('neck', *grid(np.array([ring(r, a) for r in np.concatenate([spline(NECK, n=2), [NECK[-1]]])]), True), MINT, BODY)
 
-arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1265 + 0.0105 * np.cos(a) - 0.0085 * np.sin(a), LIP)
+arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1265 + 0.0105 * np.cos(a) - 0.0085 * np.sin(a), LIP, light=True)
 both('sleeve', ARMS, *arm.sleeve(BALL, **SLEEVE), YELLOW)
 both('arm_skin', ARMS, *arm.skin(), MINT)
 both('arm_hoof', ARMS, *arm.hoof(), LILAC)
-skin, foot = leg(LEG, HOOF, LIP)
+skin, foot = leg(LEG, HOOF, LIP, light=True)
 both('leg_skin', LEGS, *skin, MINT)
 both('leg_hoof', LEGS, *foot, LILAC)
 
@@ -150,7 +150,27 @@ def shorts(p):
 
 
 v, f, n = surface(shorts, (-0.2001, -0.1501, 0.1501), (0.2001, 0.1601, 0.3601), 0.0085)
-piece('shorts', v, f, KHAKI, BODY, n)
+
+def lighter(v, f, field, keep):
+    """`keep` of a surface's triangles, the fewest where it's flat, its points back on it exactly, with their normals."""
+    m = bpy.data.meshes.new('lighter')
+    m.from_pydata(v.tolist(), [], f.tolist())
+    o = bpy.data.objects.new('lighter', m)
+    bpy.context.scene.collection.objects.link(o)
+    o.modifiers.new('fewer', 'DECIMATE').ratio = keep
+    bpy.context.view_layer.update()
+    got = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    got.calc_loop_triangles()
+    v = np.array([p.co for p in got.vertices])
+    f = np.array([t.vertices for t in got.loop_triangles])
+    bpy.data.objects.remove(o, do_unlink=True)
+    for _ in range(4):
+        d = slope(field, v)
+        v = v - np.clip(field(v)[:, None] * d / np.maximum(1e-3, (d * d).sum(1, keepdims=True)), -0.002, 0.002)
+    return v, f, unit(slope(field, v))
+
+
+piece('shorts', *(lambda v, f, n: (v, f, KHAKI, BODY, n))(*lighter(v, f, shorts, 0.42)))
 
 # The lines sewn on them, lying on the cloth.
 cloth = BVHTree.FromPolygons(v.tolist(), f.tolist())
@@ -158,7 +178,7 @@ cloth = BVHTree.FromPolygons(v.tolist(), f.tolist())
 
 def thread(line, side):
     """A thread along a line drawn from the front, or (`side`) from his +x side."""
-    path = np.concatenate([spline(line, n=7), [line[-1]]])
+    path = np.concatenate([spline(line, n=5), [line[-1]]])
     way = np.array([-1.0, 0, 0] if side else [0, 1.0, 0])
     at = []
     for s, z in path:
@@ -172,7 +192,7 @@ def thread(line, side):
     along = unit(np.gradient(at, axis=0))
     wide = unit(np.cross(n, along))
     n = np.cross(along, wide)
-    b = around(10)
+    b = around(7)
     rows = []
     for i, k, w in [(0, -1, 0.01), (0, -0.7, 0.7)] + [(i, 0, 1) for i in range(len(at))] + [(-1, 0.7, 0.7), (-1, 1, 0.01)]:
         rows.append(at[i] + SEAM * (0.35 * n[i] + k * along[i] + w * (np.outer(np.cos(b), wide[i]) + np.outer(np.sin(b), n[i]))))
@@ -185,7 +205,7 @@ for name, (tv, tf) in zip(('seam', 'fly', 'pocketR', 'pocketL'), threads):
     piece(name, tv, tf, THREAD, BODY)
 
 # Their cuffs: a flat band folded up round each leg.
-a = around(48)
+a = around(36)
 c = np.cos(a)
 sx, cy = np.sin(a), -np.cos(a)
 px, py = np.sign(sx) * np.abs(sx) ** (2 / 2.15), np.sign(cy) * np.abs(cy) ** (2 / 2.15)
@@ -193,7 +213,7 @@ low = tilted(c, *CUFF['low'])
 round_ = 0.0045
 outline = []
 for x, z, b0 in ((CUFF['out'] - round_, round_, -math.pi / 2), (CUFF['out'] - round_, CUFF['tall'] - round_, 0), (-CUFF['in'] + round_, CUFF['tall'] - round_, math.pi / 2), (-CUFF['in'] + round_, round_, math.pi)):
-    outline += [(x + round_ * math.cos(b0 + b), z + round_ * math.sin(b0 + b)) for b in np.linspace(0, math.pi / 2, 4)]
+    outline += [(x + round_ * math.cos(b0 + b), z + round_ * math.sin(b0 + b)) for b in np.linspace(0, math.pi / 2, 3)]
 rows = []
 for out, up in outline + outline[:1]:
     z = low + up
@@ -203,6 +223,6 @@ v, f = grid(np.array(rows), True)
 piece('cuffs', *join((v, f), (v * MIRROR, f[:, ::-1])), KHAKI, BODY)
 
 # The tail.
-piece('tail_swirl', *rope(SWIRL), LILAC, TAILS)
+piece('tail_swirl', *rope(SWIRL, n=4, sides=16), LILAC, TAILS)
 
 save('dad', 'dad-body')

@@ -61,7 +61,7 @@ export function distClash(ctx: ExtensionContext, taskId: string): string | undef
  * made during an agent's turn as that turn's, whoever made it, so one of these run mid-turn would be undone by "Undo
  * turn". The lab refuses them until the turn ends.
  */
-export const WRITES_TRACKED = new Set(["voice.lines", "voice.plan", "voice.record", "sfx.make", "dad.texture"]);
+export const WRITES_TRACKED = new Set(["voice.lines", "voice.plan", "voice.record", "sfx.make"]);
 export const MID_TURN = "The agent is mid-turn: wait for it to finish (a run now would become part of its Undo).";
 
 /**

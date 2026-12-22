@@ -1,4 +1,4 @@
-# Mom's body rebuilt by hand (docs/3d-models.md, "Dad and Mom, rebuilt"): smooth pieces in the old body's measurements,
+# Mom's body rebuilt by hand (docs/3d-models.md, "Mom, rebuilt"): smooth pieces in the old body's measurements,
 # one piece per color and no texture. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-body.py
