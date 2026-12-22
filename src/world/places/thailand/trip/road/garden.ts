@@ -6,7 +6,7 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { planted, type Spot } from '../../../../engine3d/foliage'
 import type { HeightField } from './build'
 import type { Clear } from './forest'
-import { areca, banana, blossoms, bush, hedged, inBloom, spiky } from './greens'
+import { areca, banana, blossoms, bush, spiky } from './greens'
 import type { Road } from './road'
 
 export const GREENS = ['#4E8044', '#41713F', '#5C8E49', '#3A6A45', '#6B9A4C']
@@ -86,7 +86,7 @@ export class Garden {
 
   plant(root: Group) {
     const { bag } = this
-    root.add(planted(bush(33), this.hedge, bag, hedged()), planted(blossoms(), this.flowers, bag, inBloom()))
+    root.add(planted(bush(33), this.hedge, bag, { tile: 30 }), planted(blossoms(), this.flowers, bag, { tile: 30, shade: false }))
     root.add(planted(banana(), this.bananas, bag), planted(areca(), this.palms, bag), planted(spiky(), this.spikes, bag))
   }
 }
