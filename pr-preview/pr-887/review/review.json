@@ -1,11 +1,15 @@
 {
  "title": "Nan: the drive into town, rebuilt from your photos",
  "checkIn": "fix",
- "kaylee": "All four Nan roads now share the town road's plants: deeper, rained-on greens, flowering hedges, bananas and garden palms, and no more pink or gold trees. New since you last looked: the number 3 road matches too. The 3 still shows clearly from the viewpoint.",
+ "kaylee": "New since you last looked: the race ground at the end of the town road now belongs to the village. A timber gate with a checkered board, the rivals' own karts, the gold Cup on a crate, a plank grandstand under rusty tin, flags on bamboo poles, in a dirt yard with a house either side. The power lines no longer cross the view when the van stops.",
  "questions": [
-  "Does it feel like Nan now?"
+  "Does the race ground fit the town now?"
  ],
  "links": [
+  {
+   "label": "Drive into town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city"
+  },
   {
    "label": "Drive the number 3 road",
    "hash": "#/world/thailand/nan-trip/drive?road=three"
@@ -17,10 +21,6 @@
   {
    "label": "Drive the sky road",
    "hash": "#/world/thailand/nan-trip/drive?road=sky"
-  },
-  {
-   "label": "Drive into town",
-   "hash": "#/world/thailand/nan-trip/drive?road=city"
   }
  ],
  "scenes": [
