@@ -1,41 +1,29 @@
 // The truck ride's scenery, all from the real place (visitors' photos, satellite pictures): the parking lot with its
 // painted bays, cones and parked cars; the waiting shelter with its plank deck, cream posts, fringe of dry palm leaves,
 // round rattan lamps and the sunset painted on the gift shop's wall; the red-roofed huts and the solar panels by the
-// hairpin; and at the top the long pavilion with two trees growing through it, the striped barrier, the cafe's sign and
-// the stone path on to it. Round the land: the sea to the west with its rock islands, and hills going up to the east.
+// hairpin; and the top (top.ts). Round the land: the sea to the west with its rock islands, and hills going up to the east.
 //
 // Everything solid goes into the collision index, and the truck's way out of the lot is reserved in it
 // (docs/collisions.md). The words on the wall and the sign are canvas text, never generated pictures.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Group, Matrix4, Mesh, MeshToonMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { hazy } from '../../../../../engine3d/far'
 import { instancePlants, type Placed } from '../../../../../engine3d/forest'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { fbm } from '../../../../../engine3d/noise'
-import { toonGradient } from '../../../../../engine3d/toon'
 import { Water } from '../../../../../engine3d/water'
 import type { HeightField } from '../../../trip/road/build'
 import { nanKinds, type NanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
-import { boulder } from '../chang/nature'
-import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, ROWS, SHELTER, SOLAR, topOf } from './layout'
+import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, ROWS, SHELTER, SOLAR } from './layout'
+import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
+import { buildTop } from './top'
 
-const PLANK = ['#A87B5A', '#9C7050', '#B38663']
-const CREAM = '#F4EAD2'
-const OSB = '#DDBB84'
-const TIN = '#A9AEB8'
-const TIN_DARK = '#8D929E'
-const FRINGE = ['#B08A58', '#9C7848', '#C29C68']
-const RATTAN = '#E2B878'
-const SLAT = '#9A5A3E'
 const ASPHALT = '#B4B1BA'
-const GRAVEL = '#C6C2BC'
 const PAINT = '#FBFAFD'
 const STONE = '#E2DDD2'
-/** The cafe's sign, on the far side of the pavilion (local to it). */
-const SIGN = { x: 8.6, z: 4.6, yaw: -0.85 }
 
 export interface RideSet {
   root: Group
@@ -45,25 +33,6 @@ export interface RideSet {
   /** The cafe's sign at the top. */
   sign: Vector3
   mural: Vector3
-}
-
-/** Parts built round the origin, turned to `yaw` and moved. */
-const place = (parts: BufferGeometry[], x: number, y: number, z: number, yaw = 0) =>
-  merge(parts).applyMatrix4(new Matrix4().makeRotationY(yaw).setPosition(x, y, z))
-
-/** A flat picture (canvas) facing +z, `w` by `h` meters. Nothing without a page (the collision checks). */
-function picture(bag: Bag, w: number, h: number, px: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void) {
-  const root = new Group()
-  if (typeof document === 'undefined') return root
-  const c = document.createElement('canvas')
-  c.width = Math.round(w * px)
-  c.height = Math.round(h * px)
-  draw(c.getContext('2d')!, c.width, c.height)
-  const tex = bag.add(new CanvasTexture(c))
-  tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 8
-  root.add(new Mesh(bag.add(new PlaneGeometry(w, h)), bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))))
-  return root
 }
 
 /** The gift shop's wall: a coral half sun going down into a band of turquoise. */
@@ -90,95 +59,6 @@ function mural(g: CanvasRenderingContext2D, W: number, H: number) {
   g.font = `600 ${H * 0.115}px "Avenir Next", "Helvetica Neue", sans-serif`
   g.fillText('I find my happiness', cx, H * 0.5)
   g.fillText('where the sun shines.', cx, H * 0.65)
-}
-
-/** The cafe's sign: a red sun in a half round of yellow sky, navy islands on a blue sea. */
-function cafeSign(g: CanvasRenderingContext2D, W: number, H: number) {
-  g.fillStyle = '#FFFFFF'
-  g.fillRect(0, 0, W, H)
-  const cx = W / 2
-  const y = H * 0.5
-  const R = W * 0.36
-  g.save()
-  g.beginPath()
-  g.arc(cx, y, R, 0, Math.PI * 2)
-  g.clip()
-  g.fillStyle = '#FFD45C'
-  g.fillRect(0, 0, W, H)
-  g.fillStyle = '#F0564A'
-  g.beginPath()
-  g.arc(cx, y - R * 0.28, R * 0.3, 0, Math.PI * 2)
-  g.fill()
-  g.fillStyle = '#FFFFFF'
-  for (const [dx, dy, r] of [[-0.55, -0.42, 0.13], [-0.38, -0.46, 0.17], [-0.22, -0.4, 0.11], [0.42, -0.6, 0.12], [0.58, -0.56, 0.15]]) {
-    g.beginPath()
-    g.arc(cx + dx * R, y + dy * R, r * R, 0, Math.PI * 2)
-    g.fill()
-  }
-  g.fillStyle = '#22386B'
-  for (const [dx, w, h] of [[-0.62, 0.34, 0.5], [-0.3, 0.24, 0.3], [0.36, 0.3, 0.38], [0.7, 0.36, 0.56]]) {
-    g.beginPath()
-    g.ellipse(cx + dx * R, y + R * 0.12, w * R * 0.5, h * R, 0, Math.PI, 0)
-    g.fill()
-  }
-  g.fillStyle = '#3E8FD6'
-  g.fillRect(0, y + R * 0.1, W, H)
-  g.restore()
-  g.strokeStyle = '#FFFFFF'
-  g.lineWidth = H * 0.012
-  for (const [dx, dy, l] of [[-0.4, 0.28, 0.4], [0.2, 0.24, 0.3], [-0.1, 0.44, 0.5], [0.3, 0.56, 0.3]]) {
-    g.beginPath()
-    g.moveTo(cx + (dx - l / 2) * R, y + dy * R)
-    g.lineTo(cx + (dx + l / 2) * R, y + dy * R)
-    g.stroke()
-  }
-  // (The sea stops in a straight line under the words.)
-  g.fillStyle = '#FFFFFF'
-  g.fillRect(0, y + R * 0.68, W, H)
-  g.fillStyle = '#22386B'
-  g.textAlign = 'center'
-  g.font = `800 ${H * 0.105}px "Avenir Next", "Helvetica Neue", sans-serif`
-  g.fillText('KHAOTHONG HILL', cx, H * 0.85)
-  g.font = `600 ${H * 0.07}px "Thonburi", "Noto Sans Thai", sans-serif`
-  g.fillText('เขาทอง ฮิลล์', cx, H * 0.94)
-}
-
-/** An open waiting pavilion, `w` along x and `d` deep, its long open side to +z: a plank deck, cream posts with braces,
- *  a chipboard ceiling under a corrugated roof, a fringe of dry palm leaves, benches along the back. */
-function pavilion(w: number, d: number, seed: number): BufferGeometry[] {
-  const out: BufferGeometry[] = []
-  const n = Math.round(w / 0.5)
-  for (let i = 0; i < n; i++) out.push(P.box(w / n - 0.03, 0.14, d, PLANK[(i * 7 + seed) % 3], { at: [-w / 2 + ((i + 0.5) * w) / n, 0.13, 0] }))
-  const bays = Math.max(2, Math.round(w / 4.2))
-  const H = 3.15
-  for (let i = 0; i <= bays; i++) {
-    const x = -w / 2 + 0.15 + (i * (w - 0.3)) / bays
-    for (const z of [d / 2 - 0.2, -d / 2 + 0.2]) {
-      out.push(P.box(0.17, H, 0.17, CREAM, { at: [x, H / 2 + 0.1, z] }))
-      for (const s of [-1, 1]) if (i + s >= 0 && i + s <= bays) out.push(P.box(0.1, 0.95, 0.1, CREAM, { at: [x + s * 0.32, H - 0.27, z], rot: [0, 0, -s * 0.8] }))
-    }
-    out.push(P.box(0.14, 0.18, d, CREAM, { at: [x, H + 0.05, 0] }))
-  }
-  for (const z of [d / 2 - 0.2, -d / 2 + 0.2]) out.push(P.box(w, 0.2, 0.15, CREAM, { at: [0, H + 0.14, z] }))
-  out.push(P.box(w + 0.5, 0.06, d + 0.6, OSB, { at: [0, H + 0.28, 0] }))
-  // The roof: ridges of tin running front to back, a little higher in front.
-  const m = Math.round(w / 0.55)
-  for (let i = 0; i < m; i++) out.push(P.box((w + 1) / m, i % 2 ? 0.1 : 0.16, d + 1.3, i % 2 ? TIN_DARK : TIN, { at: [-(w + 1) / 2 + ((i + 0.5) * (w + 1)) / m, H + 0.4, 0.1], rot: [-0.05, 0, 0] }))
-  // The fringe hanging from its front edge.
-  const f = Math.round(w / 0.32)
-  for (let i = 0; i < f; i++) {
-    const k = Math.abs(Math.sin(i * 12.9 + seed))
-    out.push(P.cone(0.21, 0.5 + k * 0.3, FRINGE[i % 3], { at: [-(w + 0.8) / 2 + ((i + 0.5) * (w + 0.8)) / f, H + 0.16 - k * 0.08, d / 2 + 0.62], rot: [Math.PI, 0, (k - 0.5) * 0.3], scale: [1, 1, 0.45] }, 5))
-  }
-  return out
-}
-const bench = (x: number, z: number, w: number, yaw = 0) =>
-  place([P.rbox(w, 0.09, 0.5, 0.03, PLANK[2], { at: [0, 0.5, 0] }), ...[-1, 1].flatMap((s) => [P.box(0.1, 0.46, 0.44, CREAM, { at: [s * (w / 2 - 0.2), 0.23, 0] })])], x, 0.2, z, yaw)
-
-/** A round rattan lamp on its cord (its top at the origin, so it swings from there). */
-function lamp(bag: Bag) {
-  const g = solid(merge([P.cyl(0.015, 0.015, 0.5, '#5E5468', { at: [0, -0.25, 0] }, 5), P.sphere(0.3, RATTAN, { at: [0, -0.74, 0], scale: [1, 0.86, 1] }, 12), P.torus(0.3, 0.03, '#C99550', { at: [0, -0.74, 0], rot: [Math.PI / 2, 0, 0] }), P.torus(0.21, 0.03, '#C99550', { at: [0, -0.58, 0], rot: [Math.PI / 2, 0, 0] }), P.torus(0.21, 0.03, '#C99550', { at: [0, -0.9, 0], rot: [Math.PI / 2, 0, 0] })]), bag)
-  return g
 }
 
 /** A parked car facing -z: an SUV, or the bright blue pickup. */
@@ -324,94 +204,21 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   solids.add(box('solar panels', SOLAR.x, SOLAR.z, SOLAR.w / 2, SOLAR.d / 2, sy, sy + 2.4))
 
   // ---------------------------------------------------------------- the top
-  const top = topOf(road)
-  // (Local to the pavilion: +z is the road's side, +x runs on past the end of the road, to the cafe.)
-  const face = Math.atan2(-top.end.lx, -top.end.lz)
-  const g = new Group()
-  g.position.set(top.pavilion.x, top.y, top.pavilion.z)
-  g.rotation.y = face
-  root.add(g)
-  const PW = 13
-  const PD = 5
-  const at: BufferGeometry[] = [
-    // The gravel, out over the end of the road and round the pavilion.
-    P.cyl(10.5, 10.5, 0.1, GRAVEL, { at: [1.5, 0.03, 4.6], scale: [1.1, 1, 0.8] }, 36),
-    ...pavilion(PW, PD, 8),
-    bench(-3.6, -1.7, 3.2), bench(0.6, -1.7, 3.2), bench(4.4, -1.7, 2.6),
-    // The railing along the back, the string of bulbs along the front.
-    ...[0.75, 1.15].map((y) => P.box(PW - 0.3, 0.07, 0.07, CREAM, { at: [0, y, -PD / 2 + 0.2] })),
-    ...Array.from({ length: 14 }, (_, i) => P.sphere(0.07, '#FFE9A8', { at: [-PW / 2 + 0.6 + i * 0.9, 2.82 - Math.sin(((i % 5) / 4) * Math.PI) * 0.16, PD / 2 - 0.05] }, 8)),
-    // Two big old trees growing up through the deck (planted below), each with a ring round its foot.
-    ...[-4.9, 2.6].flatMap((x) => [P.torus(0.5, 0.05, '#7A5A42', { at: [x, 0.22, -0.7], rot: [Math.PI / 2, 0, 0] })]),
-    // A yellow and white barrier, and the white bin.
-    P.box(0.12, 1.0, 0.12, '#8B8794', { at: [-PW / 2 - 0.8, 0.5, 2.2] }),
-    ...Array.from({ length: 6 }, (_, i) => P.box(0.36, 0.13, 0.09, i % 2 ? PAINT : '#FFC93C', { at: [-PW / 2 - 0.95 - i * 0.36, 0.92, 2.2] })),
-    P.cyl(0.3, 0.26, 0.8, PAINT, { at: [-PW / 2 + 0.6, 0.45, 3.2] }, 14), P.cyl(0.32, 0.32, 0.08, '#DDE1EA', { at: [-PW / 2 + 0.6, 0.88, 3.2] }, 14),
-    // The way on to the cafe: pale stones curving off, cream umbrellas over stools on one side.
-    ...Array.from({ length: 11 }, (_, i) => P.rbox(1.25, 0.1, 0.72, 0.05, STONE, { at: [PW / 2 + 1.6 + i * 0.92, 0.08, 1.6 - (i / 10) ** 2 * 2.4], rot: [0, -0.12 - i * 0.03, 0] })),
-    ...[[11.4, 4.3], [15, 3.0]].flatMap(([x, z]) => [
-      P.cyl(0.05, 0.05, 2.7, '#8A5A3C', { at: [x, 1.35, z] }, 7), P.cone(1.65, 0.62, CREAM, { at: [x, 2.7, z] }, 8), P.cyl(0.5, 0.5, 0.07, PLANK[2], { at: [x, 0.8, z] }, 14),
-      ...[0, 1, 2].map((k) => P.cyl(0.2, 0.17, 0.46, PLANK[k % 3], { at: [x + Math.sin(k * 2.1) * 0.95, 0.25, z + Math.cos(k * 2.1) * 0.95] }, 10)),
-    ]),
-    // The round of woven vines people take photos in.
-    P.torus(1.15, 0.17, '#A07A52', { at: [17.4, 1.4, -1.0], rot: [0, -1.25, 0] }), P.torus(1.12, 0.1, '#86623F', { at: [17.4, 1.42, -1.0], rot: [0.06, -1.3, 0.1] }),
-    // The cafe's sign on its posts, turned to face her as she comes up, bougainvillea round its foot.
-    place([
-      ...Array.from({ length: 9 }, (_, i) => P.sphere(0.34 + (i % 3) * 0.08, ['#FF5FA2', '#FF8F7E', '#5FA855'][i % 3], { at: [(i - 4) * 0.28, 0.3 + (i % 2) * 0.22, 0.2 + Math.sin(i * 2) * 0.22], scale: [1, 0.85, 1] }, 8)),
-      ...[-1, 1].map((s) => P.box(0.12, 2.6, 0.12, '#8A5A3C', { at: [s * 0.95, 1.3, 0] })),
-      P.box(2.12, 2.12, 0.12, '#8A5A3C', { at: [0, 1.75, 0] }),
-    ], SIGN.x, 0, SIGN.z, SIGN.yaw),
-  ]
-  g.add(solid(merge(at), bag))
-  for (const x of [-2.8, 0.2, 4.6]) {
-    const l = lamp(bag)
-    l.position.set(x, 3.36, 1.2)
+  const top = buildTop(road, field, bag, plant)
+  root.add(top.root)
+  for (const l of top.lamps) {
     l.userData.pick = `lamp:${lamps.length}`
-    g.add(l)
     lamps.push(l)
-  }
-  const sign = picture(bag, 1.92, 1.92, 200, cafeSign)
-  sign.position.set(SIGN.x + Math.sin(SIGN.yaw) * 0.075, 1.75, SIGN.z + Math.cos(SIGN.yaw) * 0.075)
-  sign.rotation.y = SIGN.yaw
-  g.add(sign)
-  g.updateMatrixWorld(true)
-  const world = (x: number, y: number, z: number) => new Vector3(x, y, z).applyMatrix4(g.matrixWorld)
-  const p0 = world(0, 0, 0)
-  solids.add(box('top pavilion', p0.x, p0.z, PW / 2, PD / 2, top.y, top.y + 3.8, face))
-  const s0 = world(SIGN.x, 0, SIGN.z)
-  solids.add(box('cafe sign', s0.x, s0.z, 1.1, 0.12, top.y, top.y + 2.9, face + SIGN.yaw))
-  for (const [x, z] of [[11.4, 4.3], [15, 3.0]]) {
-    const u = world(x, 0, z)
-    solids.add(disc('umbrella', u.x, u.z, 1.2, top.y, top.y + 3))
-  }
-  for (const x of [-4.9, 2.6]) {
-    const w = world(x, 0, -0.7)
-    plant('tall', w.x, top.y, w.z, 0.66, 0)
-  }
-  // Bananas and trees close behind it, where the hillside goes on up.
-  for (const [x, z, k] of [[-6.5, -5, 1.1], [-3, -5.6, 1.3], [1.5, -5.4, 1.1], [5.5, -5.2, 1.25], [8.6, -3.4, 1]] as const) {
-    const w = world(x, 0, z)
-    plant('banana', w.x, field.at(w.x, w.z), w.z, k, 0.5)
-  }
-  for (const [x, z, k] of [[9, -8, 1.2], [1, -9.5, 1.3], [-6, -9, 1.2], [21, -4, 1.1], [20.5, 4.5, 1]] as const) {
-    const w = world(x, 0, z)
-    plant('near', w.x, field.at(w.x, w.z), w.z, k)
-  }
-  for (const [dx, dz, r] of [[12.4, -1.6, 0.7], [-10.4, 0.2, 0.8]] as const) {
-    const w = world(dx, 0, dz)
-    const rock = boulder(w.x, w.z, r, r * 0.8, r, dx, 1).translate(0, top.y, 0)
-    rock.deleteAttribute('uv')
-    bits.push(rock)
   }
 
   root.add(solid(merge(bits), bag))
   root.add(instancePlants(plants, K, bag))
 
   // ---------------------------------------------------------------- the sea, the islands and the far hills
-  const water = new Water({ size: 3600, deep: '#7F9DB0', shallow: '#93B2BF', haze: '#CBD6DF', hazeNear: 220, hazeFar: 900 }, bag)
+  const water = new Water({ size: 3600, deep: '#5FA0B0', shallow: '#7FBCC2', haze: '#CBD6DF', hazeNear: 380, hazeFar: 1700 }, bag)
   water.mesh.position.y = 0
   root.add(water.mesh)
-  const isles = new Mesh(bag.add(merge(([[-300, -210, 26, 62], [-350, -120, 18, 44], [-420, -10, 32, 80], [-330, 70, 15, 36], [-460, 160, 30, 66], [-520, -260, 40, 96], [-380, -330, 22, 54]] as const).flatMap(([x, z, r, h]) => tower({ x, z, r, h } as never, { seg: 9 })))), hazy(0.45, bag))
+  const isles = new Mesh(bag.add(merge(([[-300, -210, 26, 62], [-350, -120, 18, 44], [-420, -10, 32, 80], [-330, 70, 15, 36], [-460, 160, 30, 66], [-520, -260, 40, 96], [-380, -330, 22, 54], [-215, 300, 13, 40], [-290, 330, 24, 62], [-340, 250, 13, 34], [-310, 500, 34, 84]] as const).flatMap(([x, z, r, h]) => tower({ x, z, r, h } as never, { seg: 9 })))), hazy(0.45, bag))
   isles.userData.castShadow = false
   root.add(isles)
   root.add(farLand(field, bag))
@@ -419,7 +226,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   const { path } = exitRoad(road)
   for (let i = 1; i < path.samples.length; i++) solids.corridor('the way out of the lot', path.samples[i - 1], path.samples[i], path.half, 3)
 
-  return { root, water, lamps, sign: world(SIGN.x, 1.75, SIGN.z), mural: muralAt }
+  return { root, water, lamps, sign: top.sign, mural: muralAt }
 }
 
 /** The land going on past the ground she drives over: the coast north and south, and the hills rising inland, forest

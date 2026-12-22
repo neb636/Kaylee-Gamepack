@@ -1,21 +1,25 @@
-// Khaothong Hill's terrace (`hill`): the wooden deck and rail on the cliff's edge, orange bean bags, the table with the
+// Khaothong Hill's terrace (`hill`): the pale plank deck and its rail on the cliff's edge, banana leaves under it, orange bean bags, the table with the
 // pizza, the fries and the glasses of juice she paints with, jungle down the slope, and the bay's islands far below.
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry, type BufferGeometry } from 'three'
+import { Color, DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, RingGeometry, Vector3, type BufferGeometry } from 'three'
 import { box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { crown, planted, type Spot as LeafSpot } from '../../../../../engine3d/foliage'
+import { instancePlants, type Placed } from '../../../../../engine3d/forest'
 import { merge, P, sculpt, solid } from '../../../../../engine3d/geo'
 import { surfaces } from '../../../../../engine3d/surface'
 import { PAL } from '../../../../../engine3d/toon'
 import { rng } from '../../../trip/plants'
+import { nanKinds, type NanKinds } from '../../../trip/road/greens'
 import { glass as glassMat } from '../../mall-trip/games/cafe/props'
 import { buildSlice, panHome, panTurn, type Slice } from '../../mall-trip/pizza/share'
 import { foamRing, tower } from '../bay/scenery'
 import { DECK, GLASSES, ISLES, RAIL, SEA_Y, SEATS, TABLE } from './layout'
 import type { Dip } from './paint'
 
-const WOOD = '#C98F62'
-const POST = '#8C6A55'
+// (The same pale planks, cream posts and wooden counter as the deck she arrives on: ride/top.ts.)
+const WOOD = '#D9BD97'
+const POST = '#F4EAD2'
+const CAP = '#B98A66'
 const ORANGE = '#F28A3C'
 const FRY = '#FFD468'
 
@@ -78,14 +82,14 @@ function buildDrink(dip: Dip, bag: Bag) {
 export function buildTerrace(bag: Bag): Terrace {
   const root = new Group()
   const R = rng(20261221)
-  const wood = surfaces({ [WOOD]: ['wood', '#D8A273'], [POST]: ['wood', '#9C7458'] })
+  const wood = surfaces({ [WOOD]: ['wood', '#E6CFAF'], [CAP]: ['wood', '#C99C78'] })
   // ---- The deck, its rail, the posts under it ----
   const depth = DECK.z1 - DECK.z0
   const mid = (DECK.z0 + DECK.z1) / 2
   const parts: BufferGeometry[] = [wood.P.box(DECK.w, 0.16, depth, WOOD, { at: [0, -0.09, mid] })]
-  for (let z = DECK.z0 + 0.4; z < DECK.z1; z += 0.42) parts.push(P.box(DECK.w, 0.012, 0.03, '#A8744E', { at: [0, -0.008, z] }))
-  for (let x = -DECK.w / 2 + 0.25; x < DECK.w / 2; x += 1.45) parts.push(wood.P.cyl(0.055, 0.065, RAIL.h, POST, { at: [x, RAIL.h / 2, RAIL.z] }, 8), wood.P.cyl(0.11, 0.13, 5, POST, { at: [x, -2.6, RAIL.z + 0.3] }, 8))
-  parts.push(wood.P.rbox(DECK.w, 0.075, 0.13, 0.03, WOOD, { at: [0, RAIL.h, RAIL.z] }), wood.P.cyl(0.026, 0.026, DECK.w, POST, { at: [0, RAIL.h * 0.52, RAIL.z], rot: [0, 0, Math.PI / 2] }, 8))
+  for (let z = DECK.z0 + 0.4; z < DECK.z1; z += 0.42) parts.push(P.box(DECK.w, 0.012, 0.03, '#A98A68', { at: [0, -0.008, z] }))
+  for (let x = -DECK.w / 2 + 0.25; x < DECK.w / 2; x += 1.45) parts.push(P.box(0.1, RAIL.h, 0.1, POST, { at: [x, RAIL.h / 2, RAIL.z] }), P.box(0.2, 5, 0.2, POST, { at: [x, -2.6, RAIL.z + 0.3] }))
+  parts.push(wood.P.rbox(DECK.w, 0.075, 0.42, 0.03, CAP, { at: [0, RAIL.h, RAIL.z] }), P.box(DECK.w, 0.06, 0.06, POST, { at: [0, RAIL.h * 0.52, RAIL.z] }))
   root.add(wood.solid(wood.merge(parts), bag))
   bag.collisions.add(box('hill rail', 0, RAIL.z, DECK.w / 2, 0.08, 0, RAIL.h))
 
@@ -97,6 +101,14 @@ export function buildTerrace(bag: Bag): Terrace {
     spots.push({ at: [x, -4.6 + Math.abs(x) * 0.15 + R() * 0.9, -5 - R() * 6], s: [1.5 + R(), 1.2 + R() * 0.9, 1.5 + R()], turn: R() * 6.28, c: ['#4E9E58', '#3F8A52', '#6DB25A', '#5BA763'][i % 4] })
   }
   root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 11, leaf: 0.3, cover: 0.85 }), spots, bag, { shade: false }))
+  // Big banana leaves right under the rail, their tips just over it.
+  const K = nanKinds()
+  const bananas: Placed[] = Array.from({ length: 11 }, (_, i) => {
+    const x = (i - 5) * 1.75 + (R() - 0.5) * 0.7
+    const k = 0.62 + R() * 0.16
+    return { m: new Matrix4().makeRotationY(R() * 6.28).scale(new Vector3(k, k, k)).setPosition(x, -2.1 + R() * 0.3, RAIL.z - 1.7 - R() * 0.8), c: new Color(K.banana.colors[i % K.banana.colors.length]) }
+  })
+  root.add(instancePlants(new Map<keyof NanKinds, Placed[]>([['banana', bananas]]), K, bag))
 
   // ---- The islands, far below ----
   const bay = new Group()

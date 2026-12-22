@@ -6,7 +6,9 @@
 //               the east. Visitors leave their cars here and the hill's own truck takes them up
 //   the road    leaves along the lot's south side and climbs east through the jungle, bends north past a few red-roofed
 //               huts to a hairpin, then runs back south along the ridge
-//   the top     a gravel turnaround with a long waiting pavilion on the left, and the path on to the cafe
+//   the top     the road bends left along the ridge and runs level beside the cafe, as in the user's photos: the jungle's red
+//               bank on the left; on the right a pavilion with trees through its roof, then the long plank deck, its
+//               rail, banana leaves and the bay far below; at the end a thatched hut and the path on
 import { clamp, smoothstep } from '../../../../../../sdk/math'
 import { Road, type RoadPoint } from '../../../trip/road/road'
 import type { ClearSpot, RoadLook } from '../../../trip/road/build'
@@ -45,9 +47,11 @@ export const WAIT: Record<Who, [number, number, number]> = {
   ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
   nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
 }
-/** How far across the road the truck stops at the top, and where everyone hops down (along from the truck, across the road). */
+/** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
-export const DOWN: Record<Who, [number, number]> = { kaylee: [-5.5, 1.3], ji: [-5.9, 2.7], nick: [-4.3, 0.6] }
+export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7] }
+/** Then up onto the deck, by the rail (the same way round). */
+export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-3.4, -5.6], ji: [-4.6, -4.9], nick: [-2.1, -5.1] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },
@@ -64,14 +68,34 @@ export function exitRoad(road: Road) {
   return { path, joins: s }
 }
 
-/** The turnaround at the top: the road's last meters. */
-export const STOP_BACK = 9
+/** How far before the road's end the truck stops: level with the start of the open deck, the rest of it ahead. */
+export const STOP_BACK = 23
+/** The top's own axes, from where the truck stops: x on along the road, z to its right (toward the bay). The last
+ *  stretch of road is straight and level, so everything up there is laid out in them. */
 export function topOf(road: Road) {
   const stop = road.length - STOP_BACK
-  // The pavilion on the left (south) of the truck, its long open side to the road.
-  const pavilion = road.spotAt(road.length - 8, HALF + 5.4)
-  const end = road.sampleAt(road.length)
-  return { stop, pavilion, y: end.y, end }
+  const o = road.sampleAt(stop)
+  const at = (x: number, z: number) => ({ x: o.x + o.tx * x - o.lx * z, z: o.z + o.tz * x - o.lz * z })
+  const local = (x: number, z: number) => ({ x: (x - o.x) * o.tx + (z - o.z) * o.tz, z: -(x - o.x) * o.lx - (z - o.z) * o.lz })
+  return { stop, y: o.y, face: Math.atan2(-o.lx, -o.lz), at, local }
+}
+/** The deck beside the road, in the top's axes (x and z from, to), the pavilion over its first part, the hut past its end. */
+export const DECK = { x0: -21, x1: 18, z0: 3.75, z1: 8.9 }
+export const PAVILION = { x: -14.5, z: 6.5, w: 13, d: 5 }
+export const HUT = { x: 23, z: 8.4, y: -0.9 }
+/** The lower terrace with its white tables, down the slope among the bananas. */
+export const LOWER = { x: 9, z: 19, y: -5, w: 15, d: 6 }
+
+/** The ground up there: level under the road and the deck, falling away to the bay past the rail, and the jungle's bank
+ *  going up on the left. */
+function topGround(x: number, z: number, y: number, top: number) {
+  if (z > 0) {
+    const out = Math.max(0, z - DECK.z1)
+    const low = top - 0.35 - 0.5 * Math.min(out, 24) - 0.28 * Math.max(0, out - 24)
+    return out ? Math.min(y, low) : top - 0.35
+  }
+  // (Behind the red bank's face, which top.ts draws.)
+  return x < -9 || z > -7 ? Math.min(y, top - 0.3) : Math.max(y, top + Math.min(3, (-z - 7) * 0.9 + 0.9))
 }
 
 /** The huts by the bend, and the white one above the hairpin with the solar panels behind it. */
@@ -104,9 +128,9 @@ const inside = (x: number, z: number, x0: number, x1: number, z0: number, z1: nu
 /** How the land is drawn (trip/road/build.ts): the real heights, with the lot, the coast road and the turnaround flat. */
 export function hillLook(road: Road): RoadLook {
   const top = topOf(road)
-  const { x: px, z: pz } = top.pavilion
-  // (Where the camera stands to look at the pavilion, across the road from it.)
-  const eye = road.spotAt(top.stop - 13, -11)
+  // (Where the camera stands at the top, behind the truck and to the left.)
+  const eye = top.at(-16, -5)
+  const deck = [-16, -8, 0, 8, 16].map((x) => ({ ...top.at(x, 6.5), r: 5 }))
   return {
     hills: { near: 0, far: 0 },
     trees: 0,
@@ -120,19 +144,30 @@ export function hillLook(road: Road): RoadLook {
       const off = smoothstep(HALF + 1.2, HALF + 5, d)
       let y = h + (LOT_Y - 0.12 - h) * inside(x, z, LOT.x0 - 1, LOT.x1 + 1, LOT.z0 - 4, LOT.z1 - 1, 10) * off
       y += (LOT_Y - 0.12 - y) * inside(x, z, COAST_X - 6, COAST_X + 7, -400, 400, 9) * (z > 4 || z < -4 ? 1 : off)
-      return y + (top.y - 0.1 - y) * inside(x, z, px - 15, px + 9, pz - 4, pz + 4, 9)
+      const p = top.local(x, z)
+      const k = inside(p.x, p.z, -24, 34, -14, 70, 12)
+      return k ? y + (topGround(p.x, p.z, y, top.y) - y) * k : y
     },
     clears: [
       { x: 13, z: -24, r: 27 },
       { x: COAST_X, z: 0, r: 0, across: { tx: 1, tz: 0, w: 7 } },
-      { x: px - 3, z: pz - 1, r: 10 },
-      { x: px - 13, z: pz - 1, r: 6 },
-      { x: top.end.x, z: top.end.z, r: 9 },
-      { x: eye.x, z: eye.z, r: 11 },
+      ...deck,
+      { ...top.at(24, 5), r: 8 },
+      { ...top.at(LOWER.x - 4, LOWER.z), r: 4.5 },
+      { ...top.at(LOWER.x + 4, LOWER.z), r: 4.5 },
+      { ...eye, r: 7 },
       ...HUTS.map((h) => ({ x: h.x, z: h.z, r: 4.5 })),
       { x: SOLAR.x, z: SOLAR.z, r: 9 },
     ],
   }
 }
-/** Nothing more to keep clear by road. */
-export const CLEAR: ClearSpot[] = []
+/** The slope below the deck: its plants stay low, so the whole bay shows over them from the road. */
+export const viewOf = (road: Road): ClearSpot[] => {
+  const { stop } = topOf(road)
+  return [-16, -4, 8, 23].flatMap((ds) => [
+    { s: stop + ds, lat: -17, r: 13, low: 0.2 },
+    { s: stop + ds, lat: -40, r: 22, low: -5 },
+    { s: stop + ds, lat: -72, r: 34, low: -13 },
+    { s: stop + ds, lat: -120, r: 50, low: -24 },
+  ])
+}

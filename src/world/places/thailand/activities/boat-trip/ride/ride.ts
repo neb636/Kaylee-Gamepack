@@ -8,7 +8,8 @@
 //            across the road. Let go and it eases back to the left. The edge of the road brushes the wet leaves;
 //            everyone slides about on the benches round the bends; truck number 3 comes down and waves; chickens, a
 //            monkey
-//   top      the turnaround by the long pavilion: everyone hops down, and it's on to the cafe (hill.ts)
+//   top      along the cafe's deck, the bay below on the right: everyone hops down and up onto the planks, and it's on to
+//            the table by the rail (hill.ts)
 //
 // Nothing can go wrong: it can't leave the road or hit anything, and with no finger down it gets there by itself. The
 // road and the hill are the real ones (layout.ts). Its position is just how far along the road it is and how far across.
@@ -29,7 +30,7 @@ import { wearing } from '../../../trip/packing'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { CLEAR, DOWN, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, PARKED, STOP_LAT, SWAY, topOf, WAIT, type Who } from './layout'
+import { DOWN, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, SWAY, topOf, viewOf, WAIT, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
 import { buildHillTruck, DOORWAY, type HillTruck } from './truck'
 
@@ -49,6 +50,8 @@ const STEER = knobs('truckSteer', 'Steering the truck', FILE, {
 type Phase = 'lot' | 'board' | 'out' | 'drive' | 'arrive' | 'top'
 const WHO: Who[] = ['kaylee', 'ji', 'nick']
 const deg = Math.PI / 180
+/** At the top the camera stands this many degrees round to the left of straight behind the truck. */
+const VIEW = 28
 const STUCK_S = 8
 /** Where the chickens peck and the monkey sits (shares of the road). */
 const CHICKENS = [0.2, 0.66]
@@ -131,7 +134,7 @@ export class TruckRide extends Stage {
     this.sky = buildSky(bag)
     this.sky.set(new Color('#9FB2C8'), haze)
     scene.add(this.sky.mesh)
-    this.world = buildRoadScene(road, hillLook(road), bag, CLEAR)
+    this.world = buildRoadScene(road, hillLook(road), bag, viewOf(road))
     scene.add(this.world.root)
     this.set = buildRideSet(road, this.world.field, bag)
     scene.add(this.set.root)
@@ -211,22 +214,27 @@ export class TruckRide extends Stage {
     this.wheel.up()
     sounds.sparkle()
     sfx.brake()
-    // Down onto the gravel, on the pavilion's side.
+    // Down onto the gravel, then up onto the deck on the right, the bay behind them.
     const at = (ds: number, lat: number) => this.road.spotAt(this.top.stop + ds, lat)
     this.scene.updateMatrixWorld()
+    const face = this.heading / deg + 180 - VIEW
     WHO.forEach((id, i) => {
       const p = at(...DOWN[id])
+      const q = at(...ON_DECK[id])
       this.hop(this.riders[id], this.truck.body, v.set(...DOORWAY.at), {
         face: 180, delay: 0.6 + i * 0.45, dur: 0.35, arc: 0.2,
         done: () => this.hop(this.riders[id], this.scene, v.set(p.x, this.top.y + 0.08, p.z), {
-          face: this.heading / deg + 180 + 38 + (i - 1) * 12, dur: 0.45, arc: 0.45,
-          done: () => i === 0 && this.riders.kaylee.react('hop'),
+          face, dur: 0.4, arc: 0.45,
+          done: () => this.hop(this.riders[id], this.scene, v.set(q.x, this.top.y + 0.2, q.z), {
+            face: face + (i - 1) * 12, dur: 0.6, arc: 0.6,
+            done: () => i === 0 && this.riders.kaylee.react('hop'),
+          }),
         }),
       })
     })
     this.later(1300, () => this.events.say(L.hill.truck.top))
-    this.later(2600, () => WHO.forEach((id) => this.riders[id].react(id === 'kaylee' ? 'hop' : 'wave')))
-    this.later(4700, () => this.leave())
+    this.later(3400, () => WHO.forEach((id) => this.riders[id].react(id === 'kaylee' ? 'hop' : 'wave')))
+    this.later(5600, () => this.leave())
   }
 
   /** On to the cafe (also the ⏭ button, once she has been up before). */
@@ -548,9 +556,9 @@ export class TruckRide extends Stage {
     if (this.phase === 'lot' || this.phase === 'board')
       return { center: new Vector3(this.x + 2.3, this.y + 1.5, this.z), half: new Vector3(5.2 - 0.6 * tall, 2.1, 1.5), yaw: this.unwrap(-9), pitch: 9, minDist: 7, maxDist: 40 }
     if (this.phase === 'top') {
-      // From the right, so the pavilion, the sign and the way on to the cafe are behind them.
-      const c = this.road.spotAt(this.top.stop - 0.6, 2.6)
-      return { center: new Vector3(c.x, this.y + 1.9, c.z), half: new Vector3(6.2 - 1.8 * tall, 2.6, 4), yaw: this.unwrap(this.camHeading / deg + 180 + 38), pitch: 9, minDist: 9, maxDist: 40, follow: true }
+      // From behind on the left, looking over the deck at the bay.
+      const c = this.road.spotAt(this.top.stop - 0.5, -3)
+      return { center: new Vector3(c.x, this.y + 1.7, c.z), half: new Vector3(5.6 - 1.8 * tall, 2.6, 3), yaw: this.unwrap(this.camHeading / deg + 180 - VIEW), pitch: 11, minDist: 9, maxDist: 24, follow: true }
     }
     const sp = clamp(this.speed / 14, 0, 1)
     const fx = Math.sin(this.camHeading)

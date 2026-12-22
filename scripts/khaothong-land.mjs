@@ -12,11 +12,13 @@ const OUT = path.resolve(import.meta.dirname, '..', 'src/world/places/thailand/a
 const LAT = 8.172434
 const LON = 98.748978
 /** The road's middle, meters east and south of there: past the parking lot, the bend north, the long curve, the
- *  hairpin, and back along the ridge to the turnaround above the cafe. */
+ *  hairpin, back along the ridge, and round to the left at the top (the same track), south along the cafe's deck with
+ *  the bay on the right. */
 const ROAD = [
   [0, 0], [28, -3], [56, -6.5], [97, -10.5], [139, -13.5], [180, -16.5], [201, -24], [210, -42], [216, -65.5], [225, -80.5], [239, -85.5],
   [269, -85], [298, -87.5], [328, -101], [357.5, -117], [387, -133.5], [402, -151], [411, -175], [412, -201.5], [408, -228], [402.5, -250],
-  [405, -262.5], [416.5, -262], [431.5, -246], [452, -221], [476, -192.5], [499.5, -166], [508.5, -145.5], [507, -116], [499.5, -95], [487.5, -82], [470, -80.5], [452, -80.5],
+  [405, -262.5], [416.5, -262], [431.5, -246], [452, -221], [476, -192.5], [499.5, -166], [508.5, -145.5], [507, -116], [499.5, -95], [487.5, -82], [471, -79.5], [456, -74], [444.5, -64],
+  [437.5, -50], [431, -32], [424.5, -14], [418, 4],
 ]
 const CELL = 30
 const X0 = -210
@@ -90,6 +92,10 @@ const mid = line.map((v, i) => (v + low[i]) / 2)
 const LOT = 25
 const lotY = mid[Math.round(LOT / STEP)]
 for (let i = 0; i * STEP < LOT; i++) mid[i] = lotY
+// (So is the top, all along the deck.)
+const TOP = 95
+const topAt = mid.length - 1 - Math.round(TOP / STEP)
+for (let i = topAt; i < mid.length; i++) mid[i] = mid[topAt]
 const up = s.map((d) => {
   let sum = 0
   let w = 0
@@ -113,7 +119,7 @@ export const LAND = { x0: ${X0}, z0: ${Z0}, cell: ${CELL}, nx: ${NX}, nz: ${NZ} 
 export const HEIGHTS = [
 ${rows.join('\n')}
 ]
-/** The road from the coast road to the turnaround above the cafe: east, south, up. */
+/** The road from the coast road to the end of the cafe's deck: east, south, up. */
 export const HILL_ROAD: RoadPoint[] = [
 ${ROAD.map(([x, z], i) => `  [${x}, ${z}, ${up[i].toFixed(1)}],`).join('\n')}
 ]

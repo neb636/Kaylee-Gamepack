@@ -186,14 +186,14 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { CLEAR, DOWN, exitRoad, HALF, hillLook, hillRoad, PARKED, STOP_LAT, SWAY, topOf, WAIT } = await load(hill + 'layout')
+  const { DECK, DOWN, exitRoad, HALF, hillLook, hillRoad, ON_DECK, PARKED, STOP_LAT, SWAY, topOf, viewOf, WAIT } = await load(hill + 'layout')
   const { buildRideSet } = await load(hill + 'set')
   const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
   audit('Khaothong Hill truck', bag => {
     // The truck stays on the road's own corridor, and drives out of the lot along the reserved way.
     assert.ok(SWAY + TRUCK.half <= HALF, 'the truck hangs off the road')
     const road = hillRoad()
-    const { field } = buildRoadScene(road, hillLook(road), bag, CLEAR)
+    const { field } = buildRoadScene(road, hillLook(road), bag, viewOf(road))
     buildRideSet(road, field, bag)
     const { path, joins } = exitRoad(road)
     assert.ok(path.half >= TRUCK.half)
@@ -224,6 +224,14 @@ try {
           const gap = Math.hypot(Math.max(0, DOORWAY.half - Math.abs(x)), Math.max(0, Math.abs(z - DOORWAY.z) - 0.05))
           assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
         }
+    }
+    // Then up onto the deck at the top, clear of its rail, its tables and the pavilion.
+    const { stop, y } = topOf(road)
+    for (const id of ['kaylee', 'ji', 'nick']) {
+      const [a, b] = [DOWN[id], ON_DECK[id]].map(([ds, lat]) => road.spotAt(stop + ds, lat))
+      const hit = c.sweep(a, b, 0.4, y + 0.25, y + 1.9)
+      assert.ok(!hit, id + ' hops into the ' + hit?.id)
+      assert.ok(-ON_DECK[id][1] > DECK.z0 + 0.3 && -ON_DECK[id][1] < DECK.z1 - 0.8, id + ' lands off the deck')
     }
     let climb = 0, tight = 0
     for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }
