@@ -7,10 +7,12 @@ import { HUB } from './kit/sections'
 import { WORLD_LINES } from './lines'
 import type { PlaceEntry } from './registry'
 
-/** A square photo of a moment in the game: 400 px for a card in a row, 960 px for a big cover. */
+/** A photo of a moment in the game: a square one, 400 px for a card in a row and 960 px for a cover, and the same moment
+ *  wider (1280 px across) for the covers on their side. */
 export interface Shot {
   small: string
   large: string
+  wide?: string
 }
 
 export interface Game {
@@ -39,7 +41,7 @@ const banners = import.meta.glob<string>('./shelf/banners/*.svg', { eager: true,
 /** A game's photo: `shot('thailand/vet')` is shelf/shots/thailand/vet.webp. A country's own is `<place>/map`. */
 export const shot = (path: string): Shot | undefined => {
   const large = shots[`./shelf/shots/${path}.webp`]
-  return large ? { large, small: shots[`./shelf/shots/${path}.small.webp`] ?? large } : undefined
+  return large ? { large, small: shots[`./shelf/shots/${path}.small.webp`] ?? large, wide: shots[`./shelf/shots/${path}.wide.webp`] } : undefined
 }
 export const banner = (place: string): string | undefined => banners[`./shelf/banners/${place}.svg`]
 

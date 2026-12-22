@@ -1,7 +1,7 @@
 # The games' pictures
 
 **The home screen's cards are photos of the games** (the user, 2026-12-21: the drawn icons looked like a cheesy kids'
-game): `src/world/shelf/shots/<place>/<card>.webp`, and `<place>/map.webp` for each country, taken from the running game
+game): `src/world/shelf/shots/<place>/<card>.webp` (square, plus `.small` for the rows and `.wide` for the big cover), and `<place>/map.webp` for each country, taken from the running game
 by `scripts/shelf-shots.mjs` (how, and what makes a good one, is at its top). A new game gets its photo in the same PR.
 Until then its card shows the activity's emoji.
 

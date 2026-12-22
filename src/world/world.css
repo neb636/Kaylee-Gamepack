@@ -280,11 +280,11 @@
   --dock-h: calc(var(--dock-tile) + 30px);
   --dock-w: 0px;
   /* The home screen: its side margin, the gap between cards, a card in a row, the hello, the row of Sparkle. */
-  --edge: clamp(12px, 2.6vw, 28px);
-  --gap: clamp(10px, 2vmin, 20px);
-  --tile: clamp(108px, 21vmin, 176px);
-  --hello: clamp(28px, 5.6vw, 46px);
-  --head: clamp(80px, 12vw, 108px);
+  --edge: clamp(16px, 3.4vw, 44px);
+  --gap: clamp(12px, 2.2vmin, 22px);
+  --tile: clamp(136px, 25vmin, 216px);
+  --hello: clamp(26px, 4.6vw, 38px);
+  --head: clamp(84px, 12vw, 108px);
 }
 @media (max-width: 430px) {
   .world .world-home,
@@ -300,8 +300,8 @@
     --dock-gap: 12px;
     --dock-h: 0px;
     --dock-w: calc(var(--dock-tile) + 24px);
-    --hello: clamp(26px, 5.6vh, 44px);
-    --head: clamp(64px, 11vh, 96px);
+    --hello: clamp(24px, 4.4vh, 36px);
+    --head: clamp(72px, 11.5vh, 100px);
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -557,22 +557,27 @@
     animation: none;
   }
 }
-/* ---- The home screen (home/Home.tsx): big covers, then a strip of games per kind of play. ---- */
-/* Quiet on purpose, so the photos of the games carry the color: a pale lilac page, ink text, soft shadows.
-   A photo of snow, sand or a cream room is as pale as the page, so every picture card is a print: a white rim, a hairline
-   around it and a deeper shadow (`--print`). Buttons keep the light `--lift`. */
+/* ---- The home screen (home/Home.tsx): covers in mixed shapes, then a strip of games per kind of play. ---- */
+/* Like a film shelf: a nearly white page, plain dark titles, and the photos carry the color. No frames around the pictures:
+   a cover floats on a soft glow of its own colors (.home-glow), and a hairline inside each picture (.home-art::after) keeps
+   the edge of a pale one (snow, sand, a cream room). One flat violet for the present. */
 .world .world-home {
-  --page: #f5f2f9;
-  --text: #3b3247;
-  --lift: 0 1px 2px rgba(59, 50, 71, 0.08), 0 8px 22px rgba(59, 50, 71, 0.12);
-  --rim: clamp(2px, 0.45vmin, 4px);
-  --print:
-    0 0 0 var(--rim) #fff, 0 0 0 calc(var(--rim) + 1px) rgba(76, 56, 112, 0.2), 0 3px 7px rgba(76, 56, 112, 0.16),
-    0 12px 24px rgba(76, 56, 112, 0.24);
+  --page: #fbfafd;
+  --text: #1f1a2b;
+  --quiet: #8b849b;
+  --violet: #7a5cf5;
+  --round: clamp(18px, 2.9vmin, 28px);
+  --shade: 0 1px 2px rgba(42, 30, 70, 0.06), 0 10px 24px -8px rgba(42, 30, 70, 0.22);
   color: var(--text);
+  /* Apple's own rounded letters (every device she plays on has them): plainer than the games' Fredoka. */
+  font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, 'Fredoka', sans-serif;
+  letter-spacing: -0.01em;
+}
+.world .world-home button {
+  font-family: inherit;
 }
 .world .world-home.decorated {
-  background: linear-gradient(180deg, #ebe5f5 0%, var(--page) 38%) var(--page);
+  background: var(--page);
 }
 .world .home-scroll {
   position: absolute;
@@ -584,13 +589,13 @@
   scrollbar-width: none;
   --left: max(var(--edge), env(safe-area-inset-left, 0px));
   --right: max(var(--edge), env(safe-area-inset-right, 0px));
-  padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 28px);
+  padding: calc(var(--safe-top) + 6px) 0 calc(var(--safe-bottom) + 28px);
 }
 .world .home-scroll::-webkit-scrollbar,
 .world .home-strip::-webkit-scrollbar {
   display: none;
 }
-/* Under the status bar the cards fade into the sky instead of scrolling into the clock. */
+/* Under the status bar the cards fade into the page instead of scrolling into the clock. */
 .world .home-topfade {
   position: absolute;
   top: 0;
@@ -598,37 +603,43 @@
   right: 0;
   z-index: 30;
   height: var(--safe-top);
-  background: linear-gradient(180deg, #ebe5f5 55%, rgba(235, 229, 245, 0));
+  background: linear-gradient(180deg, var(--page) 55%, rgba(251, 250, 253, 0));
   pointer-events: none;
 }
 .world .home-head {
   display: flex;
   align-items: center;
-  gap: clamp(6px, 1.6vw, 18px);
+  gap: clamp(12px, 1.6vw, 18px);
   height: var(--head);
   padding: 0 var(--right) 0 var(--left);
 }
-.world .home-sparkle {
-  flex: 0 0 auto;
-  height: 100%;
-  min-width: 64px;
-  padding: 0;
+.world .home-head h1 {
+  letter-spacing: -0.02em;
 }
-.world .home-surprise {
+/* Sparkle's face in a circle, like a profile picture. */
+.world .home-sparkle {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: clamp(64px, calc(var(--head) * 0.7), 88px);
-  aspect-ratio: 1;
+  min-width: 64px;
+  height: 64px;
   padding: 0;
+}
+.world .home-sparkle-face {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
   overflow: hidden;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--lift);
-  color: var(--text);
+  background: #ece6fd;
 }
-.world .home-surprise .home-art {
-  border-radius: 50%;
+.world .home-sparkle-face > * {
+  position: absolute !important;
+  top: 5px;
+  left: 50%;
+  height: 92px !important;
+  translate: -40% 0;
 }
 
 /* A picture in its rounded card. */
@@ -640,8 +651,15 @@
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 16%;
-  background: #e4deee;
+  border-radius: var(--round);
+  background: #ece8f3;
+}
+.world .home-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(42, 30, 70, 0.08);
 }
 .world .home-art > img {
   position: absolute;
@@ -660,185 +678,238 @@
   font-size: 46cqw;
 }
 
-/* The covers: one big square, and small ones beside it, two high. `--cell` is a small one. */
+/* The covers: a wide one, and columns beside it, each cut its own way. `--cell` is a column; the big one is two. */
 .world .home-covers {
   --cell: calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns));
+  /* The big cover's shape is the wide photos' (WIDE in scripts/shelf-shots.mjs). */
+  --high: calc((2 * var(--cell) + var(--gap)) / 1.4);
   display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(2, var(--cell));
-  grid-auto-columns: var(--cell);
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  grid-auto-rows: var(--high);
   gap: var(--gap);
-  margin: clamp(4px, 1vmin, 10px) var(--right) clamp(14px, 3vmin, 28px) var(--left);
+  margin: 2px var(--right) clamp(20px, 4vmin, 40px) var(--left);
 }
-@media (orientation: landscape) {
-  .world .home-covers {
-    /* As wide as the screen allows, but never so tall that the first row hides under the fold. */
-    --cell: min(calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns)), 40vh);
-  }
-}
-.world .home-cover {
-  --round: clamp(16px, 2.6vmin, 24px);
-  position: relative;
-  overflow: hidden;
-  padding: 0;
-  border-radius: var(--round);
-  background: #e4deee;
-  box-shadow: var(--print);
-}
-.world .home-cover-big {
-  --round: clamp(22px, 3.6vmin, 34px);
-  grid-row: span 2;
+.world .home-cover-hero {
   grid-column: span 2;
 }
-.world .home-cover .home-art {
+/* Upright, the big cover takes the whole width and the columns stand under it. */
+.world .home-covers-upright {
+  grid-template-rows: calc((100vw - var(--left) - var(--right)) / 1.5);
+  grid-auto-rows: calc(var(--cell) * 1.42);
+}
+.world .home-covers-upright .home-cover-hero {
+  grid-column: 1 / -1;
+}
+.world .home-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+.world .home-stack > .home-cover {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.world .home-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--round);
+}
+.world .home-cover > .home-art {
+  position: absolute;
+  inset: 0;
   height: 100%;
   aspect-ratio: auto;
-  border-radius: inherit;
 }
-.world .home-cover-foot {
+/* The photo again, small and blurred, under its own card. */
+.world .home-glow {
+  position: absolute;
+  left: 6%;
+  bottom: -14px;
+  width: 88%;
+  height: 60%;
+  object-fit: cover;
+  object-position: bottom;
+  border-radius: var(--round);
+  filter: blur(16px) saturate(1.3);
+  opacity: 0.5;
+}
+.world .home-foot {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
-  align-items: center;
-  gap: 0.4em;
-  padding: 2.4em 0.8em 0.7em;
-  background: linear-gradient(180deg, rgba(30, 22, 40, 0), rgba(30, 22, 40, 0.62));
+  flex-direction: column;
+  gap: 0.22em;
+  padding: 2.6em 1.05em 0.9em;
+  border-radius: 0 0 var(--round) var(--round);
+  background: linear-gradient(180deg, rgba(24, 16, 40, 0), rgba(24, 16, 40, 0.2) 40%, rgba(24, 16, 40, 0.62));
   color: #fff;
-  font-size: clamp(12px, 2.1vmin, 19px);
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: clamp(14px, 2.2vmin, 19px);
+  line-height: 1.15;
   text-align: left;
 }
-.world .home-cover-big .home-cover-foot {
-  padding: 2em 0.8em 0.8em;
-  font-size: clamp(19px, 3.2vmin, 30px);
+.world .home-cover-hero .home-foot {
+  padding: 2.2em 0.95em 0.85em;
+  font-size: clamp(23px, 4vmin, 36px);
 }
-/* On a phone the small covers keep their room for the name. */
-@media (max-width: 430px), (max-height: 560px) {
-  .world .home-cover:not(.home-cover-big) .home-cover-foot > :not(.home-cover-name) {
-    display: none !important; /* the flag sets its own display */
-  }
-}
-.world .home-cover-name {
+.world .home-cover-name,
+.world .home-cover-place {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.world .home-play {
-  position: absolute;
-  right: 4%;
-  bottom: 4%;
-  display: grid;
-  place-items: center;
-  width: clamp(52px, 8.5vmin, 80px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 4px 16px rgba(30, 22, 40, 0.25);
-  color: var(--text);
-  animation: home-breathe 2.4s ease-in-out infinite;
+.world .home-cover-name {
+  font-weight: 600;
 }
-.world .home-play > svg {
-  width: 48%;
-  height: 48%;
+.world .home-cover-place {
+  font-size: max(12px, 0.78em);
+  font-weight: 400;
+  opacity: 0.82;
 }
-@keyframes home-breathe {
-  50% {
-    transform: scale(1.05);
+.world .home-cover-hero .home-cover-place {
+  font-size: 0.56em;
+}
+/* On a phone on its side the columns are narrow: smaller names, so they fit. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .world .home-cover:not(.home-cover-hero) .home-foot {
+    padding: 2.2em 0.8em 0.75em;
+    font-size: 12.5px;
   }
 }
-/* A sparkle: something new on a cover. A gold star: a stamp she earned, on a tile. */
-.world .home-new,
-.world .home-stamp {
+/* The low ones keep their room for the picture. */
+.world .home-cover-wide .home-cover-place {
+  display: none;
+}
+
+/* The present: the one flat block of color, with two big soft circles in it. */
+.world .home-surprise {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  height: calc(var(--high) - var(--gap) - var(--cell));
+  min-height: 64px;
+  padding: 0 0.6em;
+  overflow: hidden;
+  border-radius: var(--round);
+  background:
+    radial-gradient(circle at 88% 110%, rgba(255, 255, 255, 0.14) 0 38%, transparent 38.5%),
+    radial-gradient(circle at 6% -20%, rgba(255, 255, 255, 0.1) 0 34%, transparent 34.5%),
+    var(--violet);
+  box-shadow: 0 14px 26px -12px rgba(122, 92, 245, 0.7);
+  color: #fff;
+  font-size: clamp(16px, 2.6vmin, 23px);
+  font-weight: 600;
+}
+.world .home-covers-upright .home-surprise {
+  height: calc(var(--cell) * 0.42 - var(--gap));
+}
+.world .home-gift {
+  flex: 0 0 auto;
+  width: 1.6em;
+  height: 1.6em;
+}
+.world .home-surprise > .home-art {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* A smoked glass chip. A sparkle: something new on a cover. A gold star: a stamp she earned, on a tile. */
+.world .home-badge {
   position: absolute;
   z-index: 2;
+  top: clamp(8px, 1.4vmin, 14px);
+  right: clamp(8px, 1.4vmin, 14px);
   display: block;
-  width: clamp(24px, 3.8vmin, 34px);
-  height: clamp(24px, 3.8vmin, 34px);
-  padding: 5px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(30, 22, 40, 0.18);
-  color: #eeb21c;
-}
-.world .home-new {
-  top: 5%;
-  left: 5%;
-  color: #d9648f;
+  width: clamp(28px, 4.2vmin, 38px);
+  height: clamp(28px, 4.2vmin, 38px);
+  padding: clamp(6px, 0.9vmin, 9px);
+  border-radius: 34%;
+  background: rgba(38, 26, 62, 0.36);
+  color: #fff;
 }
 .world .home-stamp {
-  top: 5%;
-  right: 5%;
+  width: clamp(26px, 3.6vmin, 32px);
+  height: clamp(26px, 3.6vmin, 32px);
+  padding: 5px;
+  color: #ffd25e;
 }
 /* A kind of play: its title and its strip, which runs off both edges of the screen so she sees there is more. */
 .world .home-row {
-  margin-bottom: clamp(10px, 2.2vmin, 22px);
+  position: relative;
+  margin-bottom: clamp(14px, 2.8vmin, 30px);
+}
+.world .home-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--right) 0 var(--left);
 }
 .world .home-title {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.5em;
   min-height: 64px;
-  margin-left: var(--left);
   padding: 0 12px 0 0;
-  font-size: clamp(20px, 3.1vmin, 28px);
+  font-size: clamp(20px, 3vmin, 27px);
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--text);
-}
-.world .halloween .home-title,
-.world .halloween .home-name {
-  color: var(--ink);
 }
 .world .home-kind {
   flex: 0 0 auto;
-  width: 1.6em;
-  height: 1.6em;
-  padding: 0.32em;
-  border-radius: 50%;
-}
-.world .home-strip-box {
-  position: relative;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--violet);
 }
 .world .home-strip {
   display: flex;
-  gap: clamp(12px, 2.2vmin, 22px);
+  gap: var(--gap);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
   scroll-padding-left: var(--left);
-  /* Room for the stamps and the press lips, which stick out of the cards. */
-  padding: 10px var(--right) 8px var(--left);
+  /* Room for the shadows under the cards. */
+  margin-bottom: -20px;
+  padding: 2px var(--right) 32px var(--left);
 }
 .world .home-tile {
   flex: 0 0 var(--tile);
   width: var(--tile);
   padding: 0;
   scroll-snap-align: start;
-  text-align: center;
+  text-align: left;
 }
 .world .home-frame {
   position: relative;
   display: block;
-}
-.world .home-frame .home-art {
-  box-shadow: var(--print);
+  border-radius: var(--round);
+  box-shadow: var(--shade);
 }
 .world .home-name {
   display: block;
   overflow: hidden;
-  margin-top: 14px;
-  font-size: clamp(14px, 2vmin, 18px);
+  margin: 12px 2px 0;
+  font-size: clamp(14px, 2vmin, 17px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
 }
-/* A country is a wider card than a game. */
+/* A country is a wider card than a game, with its name on the picture. */
 .world .home-place {
   --wide: calc(var(--tile) * 1.5);
   flex-basis: var(--wide);
@@ -847,60 +918,78 @@
 .world .home-place .home-art {
   aspect-ratio: auto;
   height: var(--tile);
-  border-radius: calc(var(--tile) * 0.16);
 }
-.world .home-place .home-name {
+.world .home-place .home-foot {
+  gap: 0.65em;
+}
+.world .home-place-name {
   display: flex;
   align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+}
+.world .home-flag {
+  flex: 0 0 auto;
+  display: flex;
   justify-content: center;
-  gap: 0.45em;
+  width: 1.35em;
+  height: 1.35em;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
 }
 .world .home-stamps {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 7%;
   display: flex;
   gap: 4px;
 }
 .world .home-stamps > span {
   flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 1px 3px rgba(30, 22, 40, 0.3);
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.42);
 }
 .world .home-stamps > span[data-on] {
-  background: var(--gold);
+  background: #ffd25e;
 }
 /* Arrows for a mouse, which can't swipe a strip. A finger never sees them. */
-.world .home-arrow {
+.world .home-arrows {
   display: none;
-  position: absolute;
-  z-index: 3;
-  top: calc(10px + var(--tile) / 2 - 32px);
-  width: 64px;
-  height: 64px;
-  padding: 0;
+  gap: 16px;
+}
+.world .home-arrow {
+  position: relative;
+  display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--lift);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 30, 70, 0.06), 0 4px 12px rgba(42, 30, 70, 0.1);
   color: var(--text);
 }
-.world .home-arrow > svg {
-  width: 52%;
-  height: 52%;
+/* A full-size target around a small button. */
+.world .home-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
 }
-.world .home-arrow-left {
-  left: 8px;
-}
-.world .home-arrow-right {
-  right: calc(var(--right) + 4px);
+.world .home-arrow:disabled {
+  box-shadow: 0 0 0 1px rgba(42, 30, 70, 0.06);
+  color: var(--quiet);
+  opacity: 0.5;
 }
 @media (hover: hover) and (pointer: fine) {
-  .world .home-arrow {
-    display: grid;
+  .world .home-arrows {
+    display: flex;
+  }
+  .world .home-art > img {
+    transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .world .home-cover:hover > .home-art > img,
+  .world .home-tile:hover .home-art > img {
+    scale: 1.05;
   }
 }
 
@@ -926,7 +1015,7 @@
 .world .home-grow-card > .home-art {
   aspect-ratio: auto;
   height: 100%;
-  box-shadow: 0 0 0 var(--rim) #fff, 0 24px 60px rgba(59, 50, 71, 0.28);
+  box-shadow: 0 30px 70px -10px rgba(42, 30, 70, 0.4);
 }
 .world .home-grow-name {
   position: absolute;
@@ -939,8 +1028,8 @@
   color: var(--text);
 }
 @media (prefers-reduced-motion: reduce) {
-  .world .home-play {
-    animation: none;
+  .world .home-art > img {
+    transition: none;
   }
 }
 

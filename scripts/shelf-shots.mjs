@@ -8,7 +8,8 @@
 // #/world link) on an iPad on its side with the controls hidden, and keeps a frame every half second:
 // qa-output/shelf-shots/<place>_<card>/<source>@<n>.jpg, and one contact sheet per card beside them (<place>_<card>.jpg).
 // Look at the sheet, write the best one in shelf-shots.json (`pick`: its name; `x`, `y`: the middle of the square and
-// `size`: its side, as fractions of the frame's width, height and height; a country's `<place>/map` is a 3:2 card), then `crop`. A picture: one clear thing
+// `size`: its side, as fractions of the frame's width, height and height; a country's `<place>/map` is a 3:2 card; `wide`: its own `x`, `y` or `size` for the wide picture,
+// when something at the side spoils it), then `crop`. A picture: one clear thing
 // happening, faces in view, nothing important in the bottom fifth (the name sits there).
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
@@ -26,6 +27,8 @@ const folder = (key) => path.join(work, key.replace('/', '_'))
  *  only. Instruction pills stay (each toy draws its own): crop below them. */
 const BARE = `.hud-btn, .hud-end, [style*="--z-bar"], [data-testid="tester-badge"], div[style*="100% - 120px"], div[style*="100% - 120px"] *, button[aria-label="Sparkle"], button[aria-label="Sparkle"] * { visibility: hidden !important }`
 const EVERY = 500
+/** A wide picture's shape (width over height): --wide in world.css. */
+const WIDE = 1.4
 
 /** Waits until the scene is on screen: a loading screen is nearly one flat color. Then a moment for it to settle. */
 async function drawn(page) {
@@ -123,7 +126,7 @@ async function sheet(files, to) {
 }
 
 async function crop() {
-  for (const [key, { pick, x = 0.5, y = 0.5, size = 1 }] of cards) {
+  for (const [key, { pick, x = 0.5, y = 0.5, size = 1, wide }] of cards) {
     const from = path.join(folder(key), `${pick}.jpg`)
     if (!pick || !existsSync(from)) {
       console.log(`${key}: ${pick ? `no ${path.relative(root, from)} (shoot it first)` : 'nothing picked yet'}`)
@@ -137,8 +140,15 @@ async function crop() {
     const keep = (middle, whole, part) => Math.round(Math.min(whole - part, Math.max(0, middle * whole - part / 2)))
     const cut = await sharp(from).extract({ left: keep(x, width, wide), top: keep(y, height, tall), width: wide, height: tall }).toBuffer()
     mkdirSync(path.join(into, path.dirname(key)), { recursive: true })
-    // Two sizes: a card in a row, and a big cover.
+    // Two sizes of the square: a card in a row, and a cover.
     for (const [px, name] of [[400, `${key}.small.webp`], [960, `${key}.webp`]]) await sharp(cut).resize(Math.round(px * shape), px).webp({ quality: 80 }).toFile(path.join(into, name))
+    // And a wide one for the first cover: the same moment with more of the scene on both sides.
+    if (shape !== 1) continue
+    const w = { x, y, size, ...wide }
+    const across = Math.min(width, Math.round(w.size * height * WIDE))
+    const high = Math.round(across / WIDE)
+    const area = { left: keep(w.x, width, across), top: keep(w.y, height, high), width: across, height: high }
+    await sharp(from).extract(area).resize(1280, Math.round(1280 / WIDE)).webp({ quality: 78 }).toFile(path.join(into, `${key}.wide.webp`))
   }
 }
 

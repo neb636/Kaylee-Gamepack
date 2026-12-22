@@ -49,7 +49,7 @@ export const motion = [
     setup: home,
     act: async (page) => {
       await page.waitForTimeout(500)
-      await page.locator('.home-cover').nth(2).click()
+      await page.locator('.home-cover').nth(1).click()
       await page.waitForTimeout(3500)
     },
   },

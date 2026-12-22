@@ -6,12 +6,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { worldLink } from '../../router'
-import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useLandscape, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
+import { burst, pick, say, sounds, SparklePuppet, useElementSize, useLandscape, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
 import { allGames, banner, kindRows, nameLine, shot, type Game, type KindId } from '../cards'
-import { Flag } from '../kit/Flag'
+import { Flag, type FlagId } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
 import { usePassport } from '../stamps'
@@ -28,6 +28,11 @@ const PICTURE_AT_MOST = 300
 /** The card grows for at least this long, and waits for its name no longer than this (ms). */
 const GROW = 620
 const NAME_AT_MOST = 1500
+
+/** The columns beside the big cover, in order: the present over a square picture, one tall picture, or two wide ones. */
+type Stack = 'surprise' | 'poster' | 'pair'
+const STACKS: Stack[] = ['surprise', 'poster', 'pair', 'poster', 'pair', 'poster']
+const HOLDS: Record<Stack, number> = { surprise: 1, poster: 1, pair: 2 }
 
 /** A card on its way to filling the screen. */
 interface Opening {
@@ -48,11 +53,17 @@ export function Home({ halloween }: { halloween: boolean }) {
   const countries = useMemo(() => [...listed].sort((a, b) => Number(b.meta.id === 'thailand') - Number(a.meta.id === 'thailand')), [listed])
   const landscape = useLandscape()
   const scroller = useRef<HTMLDivElement>(null)
-  const { width, height } = useElementSize(scroller)
-  // One big cover (two columns, two rows) and as many columns beside it as fill the screen: one upright, two on an iPad
-  // on its side, three on a laptop, four or more on a phone on its side or a wide window.
-  const columns = !landscape || !height ? 3 : Math.min(8, Math.max(4, Math.round(width / height / 0.36)))
-  const count = 1 + 2 * (columns - 2)
+  const size = useElementSize(scroller)
+  // Before it's measured, the window's size is the answer: a guess would pick other covers for a frame, and the rows would
+  // start scrolled along.
+  const width = size.width || innerWidth
+  const height = size.height || innerHeight
+  // One wide cover, and beside it (upright: under it) as many columns of covers as fill the screen, each cut its own way.
+  // The cover is two columns wide and about half the screen high, so the first row of games always shows below it.
+  const tall = height * (height < 560 ? 0.58 : 0.48)
+  const columns = landscape ? Math.min(8, Math.max(4, Math.round(width / (tall * 0.7)))) : width < 600 ? 2 : 3
+  const stacks = STACKS.slice(0, landscape ? columns - 2 : columns)
+  const count = 1 + stacks.reduce((n, s) => n + HOLDS[s], 0)
 
   const stamped = (g: Game) => !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
@@ -87,28 +98,36 @@ export function Home({ halloween }: { halloween: boolean }) {
     void Promise.all([grown, named]).then(() => leave(next))
   }
 
-  const play = (game: Game, from: string, el: Element) => {
+  const play = (game: Game, from: string, el: Element, cut?: Cut) => {
     if (opening) return
     cameFrom(from)
     if (isPostHogEnabled) posthog.capture('world_shelf_play', { game: game.key, from })
-    open({ hash: worldLink(game.place, game.activity, game.section), place: game.place, name: game.name, art: <Art game={game} size="grow" /> }, nameLine(game.key), el)
+    open({ hash: worldLink(game.place, game.activity, game.section), place: game.place, name: game.name, art: <Art game={game} size="grow" wide={cut !== undefined && cut !== 'tall'} /> }, nameLine(game.key), el)
   }
 
   const visit = ({ meta }: PlaceEntry, el: Element) =>
     open({ hash: `#/world/${meta.id}`, place: meta.id, name: meta.name, art: <PlaceArt id={meta.id} size="grow" /> }, (L.places as Record<string, string>)[meta.id], el)
 
+  const cover = (c: Cover, cut: Cut, i: number) => <CoverCard key={c.game.key} cover={c} cut={cut} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el, cut)} />
   const tile = (from: string) => (g: Game) => <Tile key={g.key} game={g} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
 
   return (
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
       <div ref={scroller} className="home-scroll" data-testid="home">
         <div className="home-column">
-          <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
+          <Header halloween={halloween} />
 
-          <div className="home-covers" data-count={covers.length} style={{ '--columns': columns } as CSSProperties}>
-            {covers.map((c, i) => (
-              <CoverCard key={c.game.key} cover={c} big={i === 0} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
-            ))}
+          <div className={`home-covers${landscape ? '' : ' home-covers-upright'}`} data-count={covers.length} style={{ '--columns': columns } as CSSProperties}>
+            {covers[0] && cover(covers[0], 'hero', 0)}
+            {stacks.map((stack, i) => {
+              const at = 1 + stacks.slice(0, i).reduce((n, s) => n + HOLDS[s], 0)
+              return (
+                <div key={i} className="home-stack">
+                  {stack === 'surprise' && <Surprise games={games} onLand={(g, el) => play(g, 'surprise', el, 'wide')} />}
+                  {covers.slice(at, at + HOLDS[stack]).map((c, j) => cover(c, stack === 'pair' ? 'wide' : 'tall', at + j))}
+                </div>
+              )
+            })}
           </div>
 
           {again.length >= 3 && (
@@ -136,8 +155,8 @@ export function Home({ halloween }: { halloween: boolean }) {
   )
 }
 
-/** Sparkle, the hello, and the present. */
-function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNode }) {
+/** Sparkle in her round frame, and the hello. */
+function Header({ halloween }: { halloween: boolean }) {
   const sparkle = useRef<PuppetHandle>(null)
   const timers = useTimers()
   useEffect(() => {
@@ -154,7 +173,9 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
           void say(L.hello)
         }}
       >
-        <SparklePuppet ref={sparkle} height="100%" />
+        <span className="home-sparkle-face">
+          <SparklePuppet ref={sparkle} height="100%" />
+        </span>
       </button>
       <HiKaylee plain fontSize="var(--hello)" style={{ flex: 1, minWidth: 0 }} />
       {halloween && (
@@ -164,27 +185,28 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
           </span>
         </span>
       )}
-      {surprise}
     </header>
   )
 }
 
+/** How a cover is cut: the big one and the pairs lie on their side, the others stand up. */
+type Cut = 'hero' | 'wide' | 'tall'
 /** How wide each picture shows, so the browser takes the small or the big file. */
-const SIZES = { big: 'min(66vw, 80vh)', cover: 'min(33vw, 40vh)', tile: '180px', grow: '960px' }
+const SIZES = { hero: '66vw', wide: '40vw', tall: 'min(60vw, 50vh)', tile: '220px', grow: '960px' }
 
 /** A game's picture: a photo of it being played, or its emoji on a pastel tile until it has one. The covers load first,
  *  the rows as she gets to them. */
-function Art({ game: { shot, emoji }, size }: { game: Pick<Game, 'shot' | 'emoji'>; size: keyof typeof SIZES }) {
+function Art({ game: { shot, emoji }, size, wide = size === 'hero' || size === 'wide' }: { game: Pick<Game, 'shot' | 'emoji'>; size: keyof typeof SIZES; wide?: boolean }) {
+  const across = wide ? shot?.wide : undefined
   return (
     <span className="home-art">
       {shot ? (
         <img
-          key={shot.large}
+          key={across ?? shot.large}
           // Before src: Safari starts loading as soon as it has one.
           loading={size === 'tile' ? 'lazy' : 'eager'}
-          sizes={SIZES[size]}
-          srcSet={`${shot.small} 400w, ${shot.large} 960w`}
-          src={shot.large}
+          {...(across ? {} : { sizes: SIZES[size], srcSet: `${shot.small} 400w, ${shot.large} 960w` })}
+          src={across ?? shot.large}
           // The growing card starts from the small one, which is already here.
           style={size === 'grow' ? { background: `center / cover url("${shot.small}")` } : undefined}
           alt=""
@@ -205,59 +227,63 @@ function PlaceArt({ id, size }: { id: string; size: 'tile' | 'grow' }) {
   return photo || !drawn ? <Art game={{ shot: photo, emoji: '🌍' }} size={size} /> : <Art game={{ shot: { small: drawn, large: drawn }, emoji: '🌍' }} size={size} />
 }
 
-/** A country: its photo, its flag and name, and a line that fills with gold, a piece for each stamp. */
+/** A flag cut to a small circle. */
+const RoundFlag = ({ id }: { id: FlagId }) => (
+  <span className="home-flag" aria-hidden>
+    <Flag id={id} width="100%" style={{ height: '100%', width: '200%', border: 0, borderRadius: 0, boxShadow: 'none', flexShrink: 0 }} />
+  </span>
+)
+
+/** A country: its photo with its flag and name on it, and a line that fills with gold, a piece for each stamp. */
 function PlaceTile({ entry: { meta }, stamps, onTap }: { entry: PlaceEntry; stamps: number; onTap: (el: Element) => void }) {
   const total = meta.activities.length
   return (
-    <motion.button className="home-tile home-place" aria-label={meta.name} whileTap={{ scale: 0.95 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile home-place" aria-label={meta.name} whileTap={{ scale: 0.96 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <span className="home-frame">
         <PlaceArt id={meta.id} size="tile" />
-        {stamps > 0 && (
-          <span className="home-stamps" aria-hidden>
-            {Array.from({ length: total }, (_, i) => (
-              <span key={i} data-on={i < stamps || undefined} />
-            ))}
+        <span className="home-foot">
+          <span className="home-place-name">
+            <RoundFlag id={meta.flag} />
+            {meta.name}
           </span>
-        )}
-      </span>
-      <span className="home-name">
-        <Flag id={meta.flag} width="1.5em" style={{ borderWidth: 1, flexShrink: 0 }} />
-        {meta.name}
+          {stamps > 0 && (
+            <span className="home-stamps" aria-hidden>
+              {Array.from({ length: total }, (_, i) => (
+                <span key={i} data-on={i < stamps || undefined} />
+              ))}
+            </span>
+          )}
+        </span>
       </span>
     </motion.button>
   )
 }
 
-/** One of the big pictures at the top. The first one wears the play button; something new wears a little sparkle (a gold star
+/** One of the pictures at the top, over a soft glow of its own colors. Something new wears a little sparkle (a gold star
  *  is a stamp she has earned). */
-function CoverCard({ cover: { game, why }, big, index, onTap }: { cover: Cover; big: boolean; index: number; onTap: (el: Element) => void }) {
-  const flag = findPlace(game.place)?.meta.flag
+function CoverCard({ cover: { game, why }, cut, index, onTap }: { cover: Cover; cut: Cut; index: number; onTap: (el: Element) => void }) {
   return (
     <motion.button
-      className={`home-cover${big ? ' home-cover-big' : ''}`}
+      className={`home-cover home-cover-${cut}`}
       data-why={why}
       aria-label={game.name}
-      initial={{ opacity: 0, scale: 0.86 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 24, delay: index * 0.05 }}
-      whileTap={{ scale: 0.95 }}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 28, delay: index * 0.05 }}
+      whileTap={{ scale: 0.97 }}
       onClick={(e) => onTap(e.currentTarget)}
     >
-      <Art game={game} size={big ? 'big' : 'cover'} />
-      <span className="home-cover-foot">
-        {flag && <Flag id={flag} width="1.4em" style={{ borderWidth: 1, flexShrink: 0 }} />}
+      {game.shot && <img className="home-glow" src={game.shot.small} alt="" aria-hidden draggable={false} />}
+      <Art game={game} size={cut} />
+      <span className="home-foot">
         <span className="home-cover-name">{game.name}</span>
+        <span className="home-cover-place">{findPlace(game.place)?.meta.name}</span>
       </span>
       {why === 'new' && (
-        <span className="home-new" aria-hidden>
+        <span className="home-badge" aria-hidden>
           <svg viewBox="0 0 24 24" width="100%" height="100%" style={{ display: 'block' }}>
             <path d="M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="currentColor" />
           </svg>
-        </span>
-      )}
-      {big && (
-        <span className="home-play" aria-hidden>
-          {HUD_ICONS.play}
         </span>
       )}
     </motion.button>
@@ -288,43 +314,49 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
   }
   return (
     <section className="home-row" data-row={kind}>
-      <motion.button
-        className="home-title"
-        whileTap={{ scale: 0.95 }}
-        onClick={() => {
-          sounds.pop()
-          void say(L.kinds[kind])
-        }}
-      >
-        <KindIcon kind={kind} />
-        <span>{title}</span>
-      </motion.button>
-      <div className="home-strip-box">
-        <div ref={strip} className="home-strip" onScroll={look}>
-          {children}
-        </div>
-        {more.left && (
-          <button className="home-arrow home-arrow-left hud-flip" aria-label={`${title}: back`} onClick={() => slide(-1)}>
-            {HUD_ICONS.play}
-          </button>
+      <div className="home-row-head">
+        <motion.button
+          className="home-title"
+          whileTap={{ scale: 0.97 }}
+          onClick={() => {
+            sounds.pop()
+            void say(L.kinds[kind])
+          }}
+        >
+          <KindIcon kind={kind} />
+          <span>{title}</span>
+        </motion.button>
+        {(more.left || more.right) && (
+          <span className="home-arrows">
+            <button className="home-arrow" aria-label={`${title}: back`} disabled={!more.left} onClick={() => slide(-1)}>
+              <Chevron way={-1} />
+            </button>
+            <button className="home-arrow" aria-label={`${title}: more`} disabled={!more.right} onClick={() => slide(1)}>
+              <Chevron way={1} />
+            </button>
+          </span>
         )}
-        {more.right && (
-          <button className="home-arrow home-arrow-right" aria-label={`${title}: more`} onClick={() => slide(1)}>
-            {HUD_ICONS.play}
-          </button>
-        )}
+      </div>
+      <div ref={strip} className="home-strip" onScroll={look}>
+        {children}
       </div>
     </section>
   )
 }
 
+const Chevron = ({ way }: { way: 1 | -1 }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={way > 0 ? 'm9.5 5.5 6.5 6.5-6.5 6.5' : 'M14.5 5.5 8 12l6.5 6.5'} />
+  </svg>
+)
+
 function Tile({ game, stamp, onTap }: { game: Game; stamp: boolean; onTap: (el: Element) => void }) {
   return (
-    <motion.button className="home-tile" aria-label={game.name} whileTap={{ scale: 0.92 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile" aria-label={game.name} whileTap={{ scale: 0.96 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <span className="home-frame">
         <Art game={game} size="tile" />
         {stamp && (
-          <span aria-hidden className="home-stamp">
+          <span aria-hidden className="home-badge home-stamp">
             <StarShape />
           </span>
         )}
@@ -335,7 +367,7 @@ function Tile({ game, stamp, onTap }: { game: Game; stamp: boolean; onTap: (el: 
 }
 
 const Gift = () => (
-  <svg viewBox="0 0 24 24" width="52%" height="52%" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 24 24" className="home-gift" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M4.5 12v7a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-7M3 8h18v4H3zM12 8v12.5M12 8c-1-3-2.5-4.5-4.300-4.5a2.200 2.200 0 0 0 0 4.5zM12 8c1-3 2.5-4.5 4.300-4.5a2.200 2.200 0 0 1 0 4.5z" />
   </svg>
 )
@@ -385,7 +417,14 @@ function Surprise({ games, onLand }: { games: Game[]; onLand: (g: Game, el: Elem
         tick()
       }}
     >
-      {shown ? <Art game={shown} size="tile" /> : <Gift />}
+      {shown ? (
+        <Art game={shown} size="wide" />
+      ) : (
+        <>
+          <Gift />
+          <span className="home-surprise-word">Surprise</span>
+        </>
+      )}
     </motion.button>
   )
 }
@@ -393,7 +432,10 @@ function Surprise({ games, onLand }: { games: Game[]; onLand: (g: Game, el: Elem
 /** The picked card growing from where it was to the middle of the screen, on the lavender every country loads behind.
  *  A tap goes straight in. */
 function Grow({ from, name, art, onSkip }: Opening & { onSkip: () => void }) {
-  const size = Math.min(innerWidth * 0.78, innerHeight * 0.68, 620)
+  // The shape of the card she tapped (the present's is too flat for a picture).
+  const shape = Math.min(1.5, Math.max(0.66, from.width / from.height))
+  const wide = Math.min(innerWidth * 0.84, innerHeight * 0.68 * shape, 620 * Math.max(1, shape))
+  const high = wide / shape
   const x = from.left + from.width / 2 - innerWidth / 2
   const y = from.top + from.height / 2 - innerHeight * 0.46
   // A new picture element is blank for a few frames, even with its file in the cache: the card she tapped stays in view
@@ -411,8 +453,8 @@ function Grow({ from, name, art, onSkip }: Opening & { onSkip: () => void }) {
       <motion.span className="home-grow-sky" initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.4 }} />
       <motion.span
         className="home-grow-card"
-        style={{ width: size, height: size, left: (innerWidth - size) / 2, top: innerHeight * 0.46 - size / 2, '--grow': `${size}px` } as CSSProperties}
-        initial={{ x, y, scale: from.width / size }}
+        style={{ width: wide, height: high, left: (innerWidth - wide) / 2, top: innerHeight * 0.46 - high / 2 }}
+        initial={{ x, y, scale: from.width / wide }}
         animate={ready ? { x: 0, y: 0, scale: 1 } : undefined}
         transition={{ type: 'spring', stiffness: 210, damping: 22 }}
       >
