@@ -25,9 +25,6 @@ import type { Road } from './road'
 
 const { P, merge, solid } = K
 
-/** Where the concrete lane gives way to the asphalt road up the hill (the drive's s). */
-export const ASPHALT_FROM = 182
-
 /** Where concrete runs right up to the road on its left, from and to (s): the shops' apron and the school's. */
 export const APRONS: [number, number][] = [[-22, 58], [117, 180]]
 

@@ -68,7 +68,6 @@ function city(): NanRoad {
       trees: 120,
       seed: 11,
       jungle: true,
-      middle: 'dashed',
       lane: true,
     },
     // (Grey and green: Nan in the rainy season. A link can still ask for sun.)
