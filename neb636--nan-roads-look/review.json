@@ -1,0 +1,33 @@
+{
+ "title": "Nan: prettier drives",
+ "checkIn": "fix",
+ "kaylee": "The four Nan drives look like Nan now: leafy forest and bamboo, rows of rice, misty mountains, and a town with real shops. The big white shape that swallowed the van in the cloud is gone. Same roads, same steering.",
+ "questions": [
+  "Is the green right, or still too bright?",
+  "Should the Cup races get this look next?"
+ ],
+ "links": [
+  {
+   "label": "Drive through town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup&weather=sun&packed=teddy,raincoat,boots,umbrella"
+  },
+  {
+   "label": "Drive the rice valley",
+   "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&weather=sun&packed=teddy,raincoat,boots,umbrella"
+  }
+ ],
+ "scenes": [
+  {
+   "label": "The town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup&weather=sun&packed=teddy,raincoat,boots,umbrella"
+  },
+  {
+   "label": "The rice valley",
+   "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&weather=sun&packed=teddy,raincoat,boots,umbrella"
+  },
+  {
+   "label": "The sky road",
+   "hash": "#/world/thailand/nan-trip/drive?road=sky&to=salt&weather=cloud&packed=teddy,raincoat,boots,umbrella"
+  }
+ ]
+}
