@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "hill",
+  "title": "Hill",
+  "video": "hill.mp4",
+  "gif": "hill.gif",
+  "seconds": 60,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "hill-pui",
+      "where": "hill-pui",
+      "seconds": 14,
+      "fps": 55.6,
+      "status": "ok"
+    },
+    {
+      "name": "hill-juices",
+      "where": "hill-juices",
+      "seconds": 11,
+      "fps": 57,
+      "status": "ok"
+    },
+    {
+      "name": "hill-clouds",
+      "where": "hill-clouds",
+      "seconds": 12,
+      "fps": 54.8,
+      "status": "ok"
+    },
+    {
+      "name": "hill-stars",
+      "where": "hill-stars",
+      "seconds": 17,
+      "fps": 55.8,
+      "status": "ok"
+    }
+  ]
+}
