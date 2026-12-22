@@ -1,10 +1,14 @@
 {
-  "title": "Home screen: back to the drawn icons",
+  "title": "Home screen: a white page, and the friends burst out of their cards",
   "checkIn": "fix",
-  "kaylee": "Undoes the last home screen change: drawn icons and the brighter look come back, and the photos of the games go.",
-  "questions": [],
+  "kaylee": "Her games are bright, simple cards now, each with that game's own friend popping out of the top. One tap still plays.",
+  "questions": ["Is a white page right, or would you like a very pale pink?"],
   "scenes": false,
-  "pictures": [{ "title": "Home screen", "before": "pics/before.jpg", "after": "pics/after.jpg",
-                 "caption": "Before: photos on a pale page. After: drawn icons, and countries move back below dress up." }],
+  "reels": [{ "name": "home", "moments": ["home-rows", "home-one-tap", "home-surprise"] }],
+  "pictures": [
+    { "title": "Home screen on a phone", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Before: scenes in white frames on a lilac sky. After: one flat color and one friend per game, nothing else." },
+    { "title": "On the iPad", "after": "pics/pad.jpg", "caption": "The next banner always peeks in, so there's more to swipe to." },
+    { "title": "On the Mac", "after": "pics/mac.jpg", "caption": "The wide window is filled by the banners now." }
+  ],
   "links": [{ "label": "Open the home screen", "hash": "#/" }]
 }

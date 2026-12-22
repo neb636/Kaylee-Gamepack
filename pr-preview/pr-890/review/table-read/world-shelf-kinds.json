@@ -1,0 +1,224 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "shelf.kinds",
+  "title": "World › Shelf › Kinds",
+  "intro": "Tapping a row's title.",
+  "page": "world-shelf-kinds.html",
+  "audio": null,
+  "lines": 9,
+  "seconds": 12,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "shelf.kinds.again",
+      "text": "Play again.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.dressup",
+      "text": "Dress up.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.play",
+      "text": "Playtime.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.animals",
+      "text": "Animals.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.yummy",
+      "text": "Yummy things.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.zoom",
+      "text": "Go fast.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.make",
+      "text": "Make something.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.explore",
+      "text": "Adventures.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.places",
+      "text": "Visit a country.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "again"
+      ],
+      "text": "Play again.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.again",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1704,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "dressup"
+      ],
+      "text": "Dress up.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.dressup",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1152,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "play"
+      ],
+      "text": "Playtime.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.play",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 960,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "animals"
+      ],
+      "text": "Animals.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.animals",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 912,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "yummy"
+      ],
+      "text": "Yummy things.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.yummy",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1560,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "zoom"
+      ],
+      "text": "Go fast.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.zoom",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1392,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "make"
+      ],
+      "text": "Make something.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.make",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1392,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "explore"
+      ],
+      "text": "Adventures.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.explore",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1128,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "places"
+      ],
+      "text": "Visit a country.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.places",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1536,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
