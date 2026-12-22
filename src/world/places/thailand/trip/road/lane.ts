@@ -31,7 +31,7 @@ const CONCRETE = '#B3ADA3'
 const SIGN_FONT = 'Thonburi, "Sukhumvit Set", "Noto Sans Thai", Tahoma, sans-serif'
 
 /** A painted board: `text` in Thai over a two-color ground (none where there's no canvas: the collision checks). */
-function board(text: string, w: number, h: number, from: string, to: string, bag: Bag) {
+export function board(text: string, w: number, h: number, from: string, to: string, bag: Bag) {
   if (typeof document === 'undefined') return null
   const c = document.createElement('canvas')
   c.width = 512
@@ -237,6 +237,19 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   garden.palm(228, -(half + 9), 1.05, '#4F8644')
   garden.hedgeRow(240, 252, -(half + 5.2), 1, 0.3)
 
+  // ---------------------------------------------------------------- The end of the road: the race ground's yard (what stands
+  // in it: activities/nan-trip/drive/raceground.ts), a house either side of it, green behind
+  patch(225, 288, half + 1.4, half + 21, LAND.dirt)
+  stand(plankHouse('#8A6248', '#5F8FB8', 1.6), 234, half + 15, 0.12)
+  garden.hedgeRow(228, 238, half + 5.2, 1, 0.5)
+  garden.bananaClump(242.5, half + 14)
+  garden.hedgeRow(248, 265, half + 19, 1.2, 0.45)
+  garden.palm(246, half + 17.5, 1.15, '#4F8644')
+  garden.palm(268.5, half + 16, 1.05, '#5C9248')
+  garden.spiky(269, half + 7, 1.1, '#5F8E4C')
+  garden.shrub(270.5, half + 5.6, 1.1, 1)
+  stand(twoTone('#D8C9A0', '#7A3A30', '#94463C'), 280, half + 14, -0.1)
+
   /** Three meters of wall along the road at (s, lat): the school's grey one (a pillar, a low wall, concrete slats),
    *  a white balustrade, or the fence of colored pencils. */
   function fence(s: number, lat: number, kind: 'grey' | 'white' | 'pencils') {
@@ -278,7 +291,8 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
 }
 
 /** The power line down the right of the road: square dark concrete poles, a crossarm with its insulators, three wires on
- *  top and a sagging black bundle below; some with a transformer, and here and there a wire down to a house. */
+ *  top and a sagging black bundle below; some with a transformer, and here and there a wire down to a house. It ends at the
+ *  last house before the race ground: past there the wires would hang across the camera's look round at the stop. */
 function wires(road: Road, field: HeightField, s0: number, bag: Bag, clears: Clear[]) {
   const g = new Group()
   const poles: BufferGeometry[] = []
@@ -298,7 +312,7 @@ function wires(road: Road, field: HeightField, s0: number, bag: Bag, clears: Cle
   }
   let last: Vector3[] | null = null
   let n = 0
-  for (const s of [-24, -1, 21, 44, 66, 88, 118, 140, 162, 184, 206, 228, 250, 274]) {
+  for (const s of [-24, -1, 21, 44, 66, 88, 118, 140, 162, 184, 206, 228]) {
     const p = road.spotAt(s + s0, LAT)
     const y = Math.max(field.at(p.x, p.z), p.y - 0.3)
     const pole = disc('power pole', p.x, p.z, 0.2, y - 0.5, y + H)

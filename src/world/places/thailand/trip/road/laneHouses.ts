@@ -8,11 +8,11 @@ import { fbm, hash } from '../../../../engine3d/noise'
 import type { PartOpts } from '../../../../engine3d/geo'
 import { scooterParts, wheelParts, SCOOTER_WHEELS } from '../vehicles/locals'
 
-const RAW = '#8C6B50'
-const FRAME = '#4E382D'
+export const RAW = '#8C6B50'
+export const FRAME = '#4E382D'
 const INSIDE = '#2F2725'
-const THATCH = '#A58D5E'
-const WALL = '#A7A39B'
+export const THATCH = '#A58D5E'
+export const WALL = '#A7A39B'
 
 /** The lane's kit: its woods show their grain, its plaster and concrete their stains. */
 export const K = surfaces({
@@ -27,11 +27,11 @@ export interface Built {
   /** The box it fills: across, deep, tall, and where its middle is. */
   solid: { w: number; d: number; h: number; x: number; z: number }
 }
-const fills = (w: number, d: number, h: number, x = 0, z = 0) => ({ w, d, h, x, z })
+export const fills = (w: number, d: number, h: number, x = 0, z = 0) => ({ w, d, h, x, z })
 
 /** A sheet of corrugated tin (or wavy tile) `w` across and `len` down its slope (+z), weathered: every strip its own
  *  tone, dirt washed down to its lower edge, rust in blots. `colors`: one, or several in turn across it (an awning). */
-function tin(w: number, len: number, colors: string[], o: PartOpts & { rust?: number } = {}) {
+export function tin(w: number, len: number, colors: string[], o: PartOpts & { rust?: number } = {}) {
   const C = Math.max(4, Math.round(w / 0.13))
   const R = 5
   const pos = new Float32Array((C + 1) * (R + 1) * 3)
@@ -65,7 +65,7 @@ function tin(w: number, len: number, colors: string[], o: PartOpts & { rust?: nu
 
 /** A gable roof, its ridge along x: two corrugated slopes over a w x d house whose walls end at `y`, deep eaves, the
  *  barge boards at its ends, and the gable's own triangles in `wall`. */
-function roof(w: number, d: number, y: number, pitch: number, color: string, wall: string, o: { over?: number; rust?: number; z?: number } = {}) {
+export function roof(w: number, d: number, y: number, pitch: number, color: string, wall: string, o: { over?: number; rust?: number; z?: number } = {}) {
   const over = o.over ?? 0.85
   const z0 = o.z ?? 0
   const run = d / 2 + over

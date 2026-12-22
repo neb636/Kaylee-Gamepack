@@ -54,6 +54,7 @@ import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../.
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
 import { buildLandmark } from './landmarks'
+import { buildRaceground } from './raceground'
 import { driveClearings, LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
 import { roadBed, roadSfx as sfx } from './sounds'
 import { smoothstep, wrapAngle } from '../../../../../../sdk/math'
@@ -336,11 +337,14 @@ export class NanDrive implements World3D {
     this.traffic = new Traffic(r.road, field, traffic, bag)
     scene.add(this.traffic.root)
     // The stop at the end, on the left, facing the road.
-    const end = r.road.spotAt(r.road.length - 16, half + 9)
-    const et = r.road.sampleAt(r.road.length - 16)
-    this.landmark = buildLandmark(r.id === 'sky' && to === 'salt' ? 'salt' : r.id === 'city' ? 'raceground' : r.landmark, bag)
-    this.landmark.position.set(end.x, field.at(end.x, end.z), end.z)
-    this.landmark.rotation.y = Math.atan2(-et.lx, -et.lz)
+    if (r.id === 'city') this.landmark = buildRaceground(r.road, field, bag)
+    else {
+      const end = r.road.spotAt(r.road.length - 16, half + 9)
+      const et = r.road.sampleAt(r.road.length - 16)
+      this.landmark = buildLandmark(r.id === 'sky' && to === 'salt' ? 'salt' : r.landmark, bag)
+      this.landmark.position.set(end.x, field.at(end.x, end.z), end.z)
+      this.landmark.rotation.y = Math.atan2(-et.lx, -et.lz)
+    }
     scene.add(this.landmark)
     // The cloud the sky road drives into: banks of it among the trees either side.
     // (None over the road itself: the ground would cut a flat bank off in a line. The haze does that part.)

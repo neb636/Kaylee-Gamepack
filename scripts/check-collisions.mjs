@@ -162,10 +162,12 @@ try {
   const { buildRoadScene } = await load(thai + 'trip/road/build')
   const nan = thai + 'activities/nan-trip/'
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
+  const { buildRaceground } = await load(nan + 'drive/raceground')
   const { TRACK_IDS, Track } = await load(nan + 'cup/track')
   for (const id of ROAD_IDS) audit('Nan ' + id, bag => {
     const r = nanRoad(id)
-    buildRoadScene(r.road, r.look, bag, driveClearings(r))
+    const { field } = buildRoadScene(r.road, r.look, bag, driveClearings(r))
+    if (id === 'city') buildRaceground(r.road, field, bag)
     // A banana's or bamboo's leaves arch over the car: at its height only the stems are solid, never an invisible wall.
     // And no plant is solid where the Pajero can't get to it.
     for (const q of bag.collisions.solids) {
