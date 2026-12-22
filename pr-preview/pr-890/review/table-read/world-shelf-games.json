@@ -6,8 +6,8 @@
   "intro": "",
   "page": "world-shelf-games.html",
   "audio": null,
-  "lines": 70,
-  "seconds": 106,
+  "lines": 65,
+  "seconds": 99,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -419,76 +419,6 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1352,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/jetski"
-      ],
-      "text": "The jet ski.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/jetski",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1519,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/sandcastle"
-      ],
-      "text": "The sandcastle.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/sandcastle",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1386,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/snorkel"
-      ],
-      "text": "Snorkeling.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/snorkel",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 954,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/hideseek"
-      ],
-      "text": "Hide and seek.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/hideseek",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1619,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/fireshow"
-      ],
-      "text": "The fire show.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/fireshow",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1499,
       "flags": []
     },
     {
