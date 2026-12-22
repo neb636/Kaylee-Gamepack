@@ -1,7 +1,8 @@
-# The game shelf's pictures
+# The games' pictures
 
-The world map's list view (`src/world/Shelf.tsx`, cards in `src/world/cards.ts`) shows every place as a **banner**
-and every game as an **icon**. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) shows every game as an **icon**: a tile in
+its row, and up to 500 px wide when it's on a cover. A place's **banner** is what its pin on the globe can show a
+circle of (`src/world/globe/Medallion.tsx`); the Thailand trips' banners are from the old list view. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
 generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
 
 ```
@@ -12,7 +13,7 @@ src/world/shelf/icons/surprise.svg
 
 A game without an icon still shows (its activity emoji on a pastel tile), but every new game and place gets its
 picture in the same PR. Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in
-`qa-output/shelf/`), then on the real shelf (`#/world?view=list`).
+`qa-output/shelf/`), then on the home screen (`#/world`).
 
 ## The look
 
@@ -66,7 +67,7 @@ tones when a subject needs them (a sunset, a mossy rock), keeping them soft and 
 
 ## Icons (one per game)
 
-`viewBox="0 0 120 120"`, square, full bleed. The shelf rounds the corners (about 26%) and adds a white rim, so keep the
+`viewBox="0 0 120 120"`, square, full bleed. The home screen rounds the corners (about 22%) and adds a white rim, so keep the
 subject inside a circle of radius 50 around the centre and nothing important near the corners.
 
 - **One hero subject** a five-year-old who can't read knows at 90 px: big (about 70% of the tile), centred a little
@@ -85,6 +86,9 @@ subject inside a circle of radius 50 around the centre and nothing important nea
   | peach | `#ffe9de` | `#ffc3a8` |
 
 - **Detail**: readable at 90 px, lovely at 400 px. About 15-60 shapes; nothing thinner than 2 units.
+- **A face sells it.** She picks by picture, like in Roblox: an animal or a friend looking at her, one action, big. A
+  tool or a building only when the game has no face to show (issue #858).
+- On a cover the bottom fifth sits under the name: nothing that matters down there.
 - Two games must not look alike (the Italian pizzeria and the Thai pizza; the two penguin games; the two races).
 
 Start from this template:

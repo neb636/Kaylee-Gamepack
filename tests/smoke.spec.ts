@@ -13,14 +13,49 @@ function trackErrors(page: Page) {
   return errors
 }
 
-async function start(page: Page, hash = '') {
+/** Opens a link into a country, a game or a book: those start at the splash. */
+async function start(page: Page, hash: string) {
   await page.goto(`./${hash}`)
   await page.getByRole('button', { name: /let's play/i }).click()
 }
 
-test("Let's play lands on the world map, with the dock and country pins", async ({ page }) => {
+test('the app opens on the games, one tap plays, and back comes home to it', async ({ page }) => {
   const errors = trackErrors(page)
-  await start(page)
+  await page.goto('./')
+  // No splash in the way: the first tap is already a game.
+  await expect(page.getByRole('button', { name: /let's play/i })).toHaveCount(0)
+  const cover = page.locator('.home-cover').first()
+  await expect(cover).toBeVisible()
+  const name = await cover.getAttribute('aria-label')
+  await cover.click()
+  await expect(page).toHaveURL(/#\/world\/[^/]+\/[^/]+/)
+  // Every game has a picture, so no tile falls back to an emoji.
+  await page.evaluate(() => (location.hash = '#/world'))
+  await expect(page.getByRole('button', { name: name! }).first()).toBeVisible()
+  await expect(page.locator('.home-emoji')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('a game opened from the home screen goes back to it, and she finds it there again', async ({ page }) => {
+  // One she played a while ago, so a cover offers it.
+  await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'italy/pizzeria': { score: 300, last: Date.now() - 1000 } })))
+  await page.goto('./')
+  await expect(page.locator('.home-cover').first()).toHaveAttribute('aria-label', 'Pizzeria in Naples')
+  await page.locator('.home-cover').first().click()
+  await expect(page).toHaveURL(/#\/world\/italy\/pizzeria/)
+  await page.getByRole('button', { name: 'Back to the games' }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
+  // From the globe the same country keeps its own map.
+  await page.getByRole('button', { name: 'Map', exact: true }).click()
+  await page.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
+  await expect(page.getByRole('button', { name: 'World map' })).toBeVisible()
+})
+
+test('the globe is one tap from home, with the dock and country pins', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Map', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'All the games' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Coloring book' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Australia', exact: true })).toBeVisible()
@@ -40,7 +75,8 @@ test('first tap plays a generated Sparkle voice clip', async ({ page }) => {
       return original.apply(this, args)
     }
   })
-  await start(page)
+  await page.goto('./')
+  await page.locator('.home-cover').first().click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { __voiceStarts: number }).__voiceStarts)).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
@@ -52,7 +88,7 @@ const placeIds = readdirSync('src/world/places', { withFileTypes: true })
 
 test('Around the World: map, passport and coloring book open', async ({ page }) => {
   const errors = trackErrors(page)
-  await start(page)
+  await page.goto('./#/world?view=map')
   await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
   await page.getByRole('button', { name: 'africa' }).click({ force: true })
   await page.getByRole('button', { name: 'My passport' }).click({ force: true })
@@ -140,7 +176,7 @@ const saved = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.get
 test('a broken link opens the home screen instead of stopping the app', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('./#/world/%')
-  await expect(page.getByRole('button', { name: /let's play/i })).toBeVisible()
+  await expect(page.getByTestId('home')).toBeVisible()
   expect(errors).toEqual([])
 })
 

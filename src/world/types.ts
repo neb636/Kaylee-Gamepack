@@ -79,10 +79,10 @@ export interface PlaceMeta {
   /** Spoken on the passport page: "This is Australia!" */
   passportLine: Line
   createdAt: string
-  /** Not ready to play: off the world map and the game shelf (`listed` in registry.ts). Its links still work, and
-   *  `?all=1` puts it back on the map and shelf to try. Remove the line (or set false) to show it again. */
+  /** Not ready to play: off the globe and the home screen (`listed` in registry.ts). Its links still work, and
+   *  `?all=1` puts it back on both to try. Remove the line (or set false) to show it again. */
   hidden?: boolean
-  /** Off the world map and the game shelf unless this feature flag is on (`src/flags.ts`): testers only, off by
+  /** Off the globe and the home screen unless this feature flag is on (`src/flags.ts`): testers only, off by
    *  default and offline. Like `hidden`, its links still work and `?all=1` shows it. Remove it when it ships. */
   featureFlag?: FeatureFlag
 }
@@ -94,8 +94,10 @@ export interface PlaceProps {
   /** Stamps she already has here (activity ids). */
   stamps: string[]
   openActivity: (id: string) => void
-  /** Back to the country map. */
+  /** Back to the country map, or to the home screen when she came from a card there (`home`). */
   backToMap: () => void
+  /** `backToMap` goes to the home screen: a button that shows where it goes shows the house. */
+  home?: boolean
   /** Call when an activity is finished: saves the stamp. */
   earnStamp: (activityId: string) => void
   /** Call from the finale once every stamp is collected. Shows the trophy ceremony. */

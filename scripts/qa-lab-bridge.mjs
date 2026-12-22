@@ -725,9 +725,9 @@ async function runPlain(browser, name) {
   check(name, 'plain: the camera lab keeps Copy for agent and the download, no Ask, Save or Attach', (await cam.locator('.cm-actions').getByRole('button', { name: 'Copy for agent' }).count()) === 1 && (await cam.getByRole('button', { name: 'Save a PNG' }).count()) === 1 && (await cam.locator('.cm-actions').getByRole('button', { name: /^(Ask agent|Save|Attach)$/ }).count()) === 0)
 
   const kid = await context.newPage()
-  await kid.goto(`${game}/#/world`)
+  await kid.goto(`${game}/#/world/thailand`)
   const splash = await kid.getByRole('button', { name: /let's play/i }).waitFor({ timeout: 15000 }).then(() => true, () => false)
-  check(name, 'plain: kid route still starts at the Splash', splash)
+  check(name, 'plain: a link into a country still starts at the Splash', splash)
   await context.close()
 }
 
@@ -865,7 +865,7 @@ async function runIpad(browser, name, orientation) {
   check(name, `${tag}: the labs made no page errors`, errors.length === 0, errors.join(' | '))
   await context.close()
 
-  // Kid routes, in a fresh tab: the Splash, and the bridge's chunk never loads (not even after she taps Let's play).
+  // Kid routes, in a fresh tab: the Splash, and the bridge's chunk never loads (not even after she opens a game).
   const kidContext = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true })
   const bridgeLoads = []
   let scripts = 0
@@ -874,13 +874,14 @@ async function runIpad(browser, name, orientation) {
     if (hits.some((h) => r.url().endsWith(`/assets/${h}`))) bridgeLoads.push(r.url())
   })
   const kid = await kidContext.newPage()
-  for (const route of ['/#/world', '/#/world/peru/river', '/#/world/thailand']) {
+  for (const route of ['/#/world/peru/river', '/#/world/thailand']) {
     await kid.goto(`${game}${route}`)
     const splash = await kid.getByRole('button', { name: /let's play/i }).waitFor({ timeout: 15000 }).then(() => true, () => false)
     check(name, `${tag}: kid route ${route} starts at the Splash`, splash)
   }
+  // The home screen has no Splash: its first cover is the first tap.
   await kid.goto(`${game}/#/world`)
-  await kid.getByRole('button', { name: /let's play/i }).tap({ timeout: 15000 }).catch(() => {})
+  await kid.locator('.home-cover').first().tap({ timeout: 15000 }).catch(() => {})
   await kid.waitForTimeout(3000)
   check(name, `${tag}: a kid route never loads the bridge chunk`, scripts > 0 && bridgeLoads.length === 0, bridgeLoads.length ? bridgeLoads.join(', ') : `${scripts} scripts loaded, none of them it`)
   await kid.screenshot({ path: path.join(out, `ipad-${orientation}-kid.png`) })
