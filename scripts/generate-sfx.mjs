@@ -16,12 +16,12 @@
 //   node scripts/generate-sfx.mjs <folder> --reprocess                              (redo the trim and levels from the
 //                                                                                    raw takes, no new credits)
 //
-// Needs ELEVENLABS_API_KEY (the shell, this checkout's .env, or ~/repos/Kaylee-Gamepack/.env) and ffmpeg. Every clip
+// Needs ELEVENLABS_API_KEY and ffmpeg. Every clip
 // spends ElevenLabs credits: about 20-40 per second of sound. Run as a DimSum task (`sfx.make`), it shows its progress in
 // the task's drawer (task-progress.mjs).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { getKey, withoutKeys } from './keys/credentials.mjs'
 import { basename, join, relative, resolve } from 'node:path'
 import { progress } from './task-progress.mjs'
 
@@ -36,16 +36,6 @@ const flag = (name) => args.includes(`--${name}`)
 // `--only a,b` or `--only=a,b` (the DimSum task's form: an optional argument drops out as one token).
 const onlyArg = args.find((a) => a.startsWith('--only='))?.slice('--only='.length) ?? (args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined)
 const only = onlyArg ? new Set(onlyArg.split(',').filter(Boolean)) : undefined
-
-function key() {
-  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
-  for (const f of [join(ROOT, '.env'), join(homedir(), 'repos/Kaylee-Gamepack/.env')]) {
-    if (!existsSync(f)) continue
-    const line = readFileSync(f, 'utf8').split('\n').reverse().find((l) => l.startsWith('ELEVENLABS_API_KEY='))
-    if (line) return line.slice('ELEVENLABS_API_KEY='.length).trim().replace(/^"|"$/g, '')
-  }
-  return ''
-}
 
 const dir = resolve(folder)
 const list = JSON.parse(readFileSync(join(dir, 'sfx.json'), 'utf8'))
@@ -62,16 +52,12 @@ if (flag('dry')) {
   for (const s of todo) console.log(`  ${s.id} (${s.seconds}s${s.loop ? ', loop' : ''}): ${s.prompt}`)
   process.exit(0)
 }
-const apiKey = reprocess ? '' : key()
-if (!apiKey && !reprocess) {
-  console.error('No ELEVENLABS_API_KEY (add it to ~/repos/Kaylee-Gamepack/.env)')
-  process.exit(1)
-}
+const apiKey = !reprocess && todo.length ? getKey('ELEVENLABS_API_KEY') : undefined
 
-const ffmpeg = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: ['ignore', 'pipe', 'pipe'] })
+const ffmpeg = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { env: withoutKeys(), stdio: ['ignore', 'pipe', 'pipe'] })
 /** ffmpeg's analysis lines (they go to stderr). */
-const analyse = (file, filter) => spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', filter, '-f', 'null', '-'], { encoding: 'utf8' }).stderr
-const duration = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString()) || 0
+const analyse = (file, filter) => spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', filter, '-f', 'null', '-'], { env: withoutKeys(), encoding: 'utf8' }).stderr
+const duration = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { env: withoutKeys() }).toString()) || 0
 
 async function fetchTake(s) {
   if (s.music) {
@@ -80,7 +66,7 @@ async function fetchTake(s) {
       headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: s.prompt, music_length_ms: Math.round(s.seconds * 1000), model_id: 'music_v1', force_instrumental: true }),
     })
-    if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+    if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`)
     writeFileSync(join(raw, `${s.id}.mp3`), Buffer.from(await res.arrayBuffer()))
     return
   }
@@ -95,7 +81,7 @@ async function fetchTake(s) {
       model_id: 'eleven_text_to_sound_v2',
     }),
   })
-  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+  if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`)
   writeFileSync(join(raw, `${s.id}.mp3`), Buffer.from(await res.arrayBuffer()))
 }
 

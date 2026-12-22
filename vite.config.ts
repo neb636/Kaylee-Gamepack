@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -14,7 +15,17 @@ import { docs } from './scripts/vite-docs'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const { POSTHOG_API_KEY, POSTHOG_PROJECT_ID, VITE_POSTHOG_HOST, GITHUB_SHA } = process.env
 
+// Load the Node-only helper relative to this config, outside Vite's config bundle.
+// Even an inherited VITE_ value can reach client code, so validate it on every build.
+const analytics = ['true', 'perf'].includes(process.env.VITE_POSTHOG_ENABLED ?? '')
+if (analytics || process.env.VITE_POSTHOG_KEY) {
+  const { getKey } = createRequire(import.meta.url)('./scripts/keys/credentials.mjs')
+  process.env.VITE_POSTHOG_KEY = getKey('VITE_POSTHOG_KEY')
+  if (analytics && !process.env.CI) process.env.VITE_POSTHOG_HOST ||= 'https://us.i.posthog.com'
+}
+
 export default defineConfig({
+  envDir: false,
   base: process.env.BASE_PATH ?? '/',
   plugins: [
     react(),

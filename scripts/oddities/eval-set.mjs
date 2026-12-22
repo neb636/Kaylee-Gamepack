@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { withoutKeys } from '../keys/credentials.mjs'
 
 export const evalSrc = (root) => path.join(root, 'qa-output', 'oddities', 'eval', 'src')
 /** The local file name for a review-pages path: `neb636--canoe-look/pics/glide-before.jpg` -> `canoe-look__glide-before.jpg`. */
@@ -18,7 +19,7 @@ export function fetchEvalSet(root) {
   mkdirSync(dir, { recursive: true })
   const missing = Object.values(labels(root)).filter((v) => !existsSync(path.join(dir, localName(v.source))))
   if (!missing.length) return
-  execFileSync('git', ['fetch', '-q', 'origin', 'review-pages:refs/remotes/origin/review-pages'], { cwd: root })
-  for (const v of missing) writeFileSync(path.join(dir, localName(v.source)), execFileSync('git', ['show', `origin/review-pages:${v.source}`], { cwd: root, maxBuffer: 64e6 }))
+  execFileSync('git', ['fetch', '-q', 'origin', 'review-pages:refs/remotes/origin/review-pages'], { env: withoutKeys(), cwd: root })
+  for (const v of missing) writeFileSync(path.join(dir, localName(v.source)), execFileSync('git', ['show', `origin/review-pages:${v.source}`], { env: withoutKeys(), cwd: root, maxBuffer: 64e6 }))
   console.log(`Fetched ${missing.length} eval pictures from the review-pages branch.`)
 }

@@ -2,13 +2,14 @@
 // ElevenLabs collection, each saying the same baseline sentence with no acting direction (OpenAI: no instructions;
 // ElevenLabs: eleven_v3 with the voice's saved settings), so they compare fairly before one goes in a cast.json.
 //
-//   node scripts/voice-catalog.mjs            fetch the collection, record any voice without a clip (both keys; .env)
+//   node scripts/voice-catalog.mjs            fetch the collection, record any voice without a clip (both providers)
 //   node scripts/voice-catalog.mjs --redo     record every clip again (after changing SAMPLE)
 //
 // Writes src/world/labs/dialogue/voice-catalog.json and public/voice-catalog/<provider>-<voice>.mp3. The clips are for
 // the lab only: the offline worker leaves voice-catalog/ out, so her iPad never downloads them.
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { getKey, withoutKeys } from './keys/credentials.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -26,21 +27,11 @@ const out = path.join(root, 'src/world/labs/dialogue/voice-catalog.json')
 const clips = path.join(root, 'public/voice-catalog')
 await mkdir(clips, { recursive: true })
 
-const envKey = (name) => {
-  if (process.env[name]) return process.env[name]
-  // Worktrees have no .env of their own: the main checkout's.
-  for (const f of [path.join(root, '.env'), path.join(os.homedir(), 'repos/Kaylee-Gamepack/.env')]) {
-    const line = existsSync(f) && readFileSync(f, 'utf8').split('\n').reverse().find((l) => l.startsWith(`${name}=`))
-    if (line) return line.slice(name.length + 1).trim().replace(/^"|"$/g, '')
-  }
-  throw new Error(`${name} is not set (put it in .env or the environment).`)
-}
-const openaiKey = envKey('OPENAI_API_KEY')
-const xiKey = envKey('ELEVENLABS_API_KEY')
+const xiKey = getKey('ELEVENLABS_API_KEY')
 
 const run = (cmd, args) =>
   new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(cmd, args, { env: withoutKeys(), stdio: ['ignore', 'pipe', 'pipe'] })
     let o = ''
     let e = ''
     child.stdout.on('data', (c) => (o += c))
@@ -50,7 +41,7 @@ const run = (cmd, args) =>
 
 // The collection, as ElevenLabs has it now.
 const res = await fetch(`https://api.elevenlabs.io/v2/voices?collection_id=${COLLECTION}&page_size=100`, { headers: { 'xi-api-key': xiKey } })
-if (!res.ok) throw new Error(`ElevenLabs voices ${res.status}: ${(await res.text()).slice(0, 300)}`)
+if (!res.ok) throw new Error(`ElevenLabs voices ${res.status}`)
 const collection = (await res.json()).voices
 
 const old = existsSync(out) ? JSON.parse(await readFile(out, 'utf8')) : { voices: [] }
@@ -77,7 +68,7 @@ for (const v of voices) {
     Object.assign(v, { file, ms: had.ms, sample: SAMPLE, ...(had.model ? { model: had.model } : {}) })
     continue
   }
-  const auth = v.provider === 'elevenlabs' ? { 'xi-api-key': xiKey } : { Authorization: `Bearer ${openaiKey}` }
+  const auth = v.provider === 'elevenlabs' ? { 'xi-api-key': xiKey } : { Authorization: `Bearer ${getKey('OPENAI_API_KEY')}` }
   const post = (model) => {
     const request = voiceRequest({ provider: v.provider, voice: v.voice, ...(model ? { model } : {}) }, SAMPLE)
     return fetch(request.url, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(request.body) }).then((r) => ({ r, request }))
@@ -92,7 +83,7 @@ for (const v of voices) {
     const why = await r.text()
     delete v.model
     // Listed anyway, with ElevenLabs' own sample: the lab says why it can't be cast.
-    v.error = why.includes('voice_not_fine_tuned') ? "ElevenLabs can't speak with it through the API yet (not fine-tuned)." : `${r.status}: ${why.slice(0, 120)}`
+    v.error = why.includes('voice_not_fine_tuned') ? "ElevenLabs can't speak with it through the API yet (not fine-tuned)." : `HTTP ${r.status}`
     console.warn(`⚠️  ${v.name}: ${v.error}`)
     continue
   }

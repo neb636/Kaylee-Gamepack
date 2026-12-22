@@ -38,7 +38,7 @@ After `npm run build`; WebKit, because the iPad runs Safari (`npx playwright ins
   Instructions menu, or the user says so): TypeSafe's Jev looks at each screenshot for 3D oddities (things sunk into
   the ground, a pale band at the water's edge, detached or broken props, ghost rings, dither, the camera inside
   scenery, floating things) and draws red boxes (`qa-output/oddities/summary.md` and `sheet-*.png`). It's a paid API
-  (cents a run, key in the main checkout's `.env`), so it isn't part of verify or CI. A run stops at $0.75; past that,
+  (cents a run, set with `npm run keys -- set TYPESAFE_API_KEY`), so it isn't part of verify or CI. A run stops at $0.75; past that,
   ask the user before going on. A box is a lead, not a verdict: look at it. A screen can tell it who holds what
   (`oddities: { held: [{ holder: 'the beaver', prop: 'hockey stick' }] }` on the screen in its qa.mjs). Changed a
   question in `scripts/oddities/questions.mjs`? Run `--eval` before and after and keep the better.
