@@ -1,9 +1,9 @@
 {
  "title": "Nan drives: lighter plants, no popping",
  "checkIn": "fix",
- "kaylee": "The leaves no longer change as you drive up to them. Every plant now has fewer, bigger leaves all the time, so the ones right beside the road look chunkier than before.",
+ "kaylee": "The leaves never change as you drive up to them, and they are now a third of the way back to the old size and number: finer than the last version, a little chunkier than the live game.",
  "questions": [
-  "Are the big leaves right beside the road OK, or too chunky?"
+  "Are the leaves right beside the road good now, or still too chunky?"
  ],
  "reels": [],
  "scenes": [
@@ -38,12 +38,6 @@
    "before": "pics/sky-live.jpg",
    "after": "pics/sky-new.jpg",
    "caption": "Trees and ferns"
-  },
-  {
-   "title": "Nan town",
-   "before": "pics/city-live.jpg",
-   "after": "pics/city-new.jpg",
-   "caption": "Trees and hedges"
   }
  ]
 }
