@@ -1,0 +1,16 @@
+{
+  "title": "The sky road: no houses, no flowers",
+  "checkIn": "fix",
+  "kaylee": "The drive up Doi Phu Kha starts in green forest: the houses at the foot are gone, and there are no flowers anywhere on the road.",
+  "questions": [],
+  "reels": [
+    { "name": "sky-road-before", "moments": ["#/world/thailand/nan-trip/drive?road=sky&to=rice&weather=sun~12"] },
+    { "name": "sky-road-after", "moments": ["#/world/thailand/nan-trip/drive?road=sky&to=rice&weather=sun~12"] }
+  ],
+  "pictures": [
+    { "title": "The start", "before": "pics/start-before.jpg", "after": "pics/start-after.jpg", "caption": "The bushes stay, without their flowers" },
+    { "title": "Further up", "before": "pics/up-before.jpg", "after": "pics/up-after.jpg", "caption": "The bushes at the bend, now plain green" }
+  ],
+  "links": [{ "label": "Drive the sky road", "hash": "#/world/thailand/nan-trip/drive?road=sky&to=rice" }],
+  "scenes": [{ "label": "The sky road", "hash": "#/world/thailand/nan-trip/drive?road=sky&to=rice&weather=sun" }]
+}
