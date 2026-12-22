@@ -1,5 +1,5 @@
 // The end of the road into Nan town: the Nan Mountain Cup's race ground as the village would build it, out of what the
-// lane is built of (trip/road/laneHouses.ts), in a dirt yard (lane.ts lays the yard, its plants and the houses beside it).
+// lane is built of (trip/road/laneHouses.ts), in a dirt yard (lane.ts lays the yard, its plants and the house before it).
 // A timber gate under a strip of tin with a checkered board across it, the notice board with the three tracks' pictures,
 // the three rivals' own karts parked under it, the gold Cup on a crate with a pink cloth, a plank grandstand under a
 // rusty roof with paper lanterns, strings of cloth flags on bamboo poles, painted tyres and straw bales.
