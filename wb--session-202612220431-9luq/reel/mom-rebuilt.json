@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "mom-rebuilt",
+  "title": "Mom rebuilt",
+  "video": "mom-rebuilt.mp4",
+  "gif": "mom-rebuilt.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters mom rebuilt",
+      "where": "#/world/characters/mom-rebuilt?lineup=ji,mom-rebuilt&spin=1&secs=9",
+      "seconds": 11,
+      "fps": 15.5,
+      "status": "ok"
+    }
+  ]
+}
