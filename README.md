@@ -133,9 +133,4 @@ npm run keys -- remove TYPESAFE_API_KEY  # prompts before removal
 - Explicit environment variables take precedence. GitHub Actions and DimSum tasks use their own injected
   values exclusively. Update voice and sound keys separately in **DimSum → Settings → Secrets** and GitHub.
   Other operating systems can inject keys into individual tools.
-
-**Moving off .env** — Run `npm run keys -- import` to add missing keys from the main checkout without overwriting
-existing entries. Check `npm run keys -- status`, then `npm run keys -- cleanup` to preview matching files across
-registered worktrees. Use `npm run keys -- cleanup --apply` and type `DELETE` to remove those files, including the
-main copy if listed. Review skipped files separately. Older branches may still expect the files. Rotate the three
-private keys afterward and revoke the old ones at each provider. Removing a local entry cannot revoke it.
+- Removing a local key leaves it active at the provider. Revoke old keys there when you rotate them.
