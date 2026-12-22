@@ -163,7 +163,7 @@ let renderer: WebGLRenderer | null = null
 let shade: DataTexture | null = null
 
 /** Everyone modelled, loaded once. */
-export const ready = () => Promise.all(Object.values(MODELS).map((m) => m.glb.ready()))
+export const ready = () => Promise.all(Object.values(MODELS).flat().map((m) => m.glb.ready()))
 
 /** The picture: a PNG with a clear background, everything in the frame. */
 export function shoot(make: (s: Stage) => void): string {
