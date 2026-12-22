@@ -1,0 +1,17 @@
+{
+  "title": "Khaothong Hill: paint the sunset",
+  "checkIn": "Hear",
+  "kaylee": "Pizza and fries on the hill, but the rain washed the sky grey. She dips a french fry in juice and paints it back: first Pui, a little cloud, then the whole sky.",
+  "questions": [
+    "Pui's voice: keep it, or try another?",
+    "Dad keeps eating her french fry brush: funny, or too much?",
+    "Should anyone else be up on the hill with you three?"
+  ],
+  "tableReads": [["thailand", "hill"]],
+  "reels": [{ "name": "hill", "moments": ["hill-pui", "hill-juices", "hill-clouds", "hill-stars"] }],
+  "links": [
+    { "label": "Paint the sunset", "hash": "#/world/thailand/boat-trip/hill" },
+    { "label": "The Krabi map", "hash": "#/world/thailand/boat-trip/map" }
+  ],
+  "scenes": false
+}
