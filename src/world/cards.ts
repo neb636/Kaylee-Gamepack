@@ -29,9 +29,12 @@ export const nameLine = (key: string): string | undefined => (WORLD_LINES.shelf.
 // The pictures, found by name. Their URLs, never inlined: inlined they would all ride in the startup bundle; as files
 // they load when the home screen shows them and the offline cache keeps them.
 const covers = import.meta.glob<string>('./shelf/covers/**/*.webp', { eager: true, import: 'default', query: '?no-inline' })
+const maps = import.meta.glob<string>('./shelf/maps/*.webp', { eager: true, import: 'default', query: '?no-inline' })
 const banners = import.meta.glob<string>('./shelf/banners/*.svg', { eager: true, import: 'default', query: '?no-inline' })
-/** A card's picture: `cover('thailand/vet')` is shelf/covers/thailand/vet.webp, `cover('places/peru')` a whole country's. */
+/** A card's picture: `cover('thailand/vet')` is shelf/covers/thailand/vet.webp. */
 export const cover = (path: string): string | undefined => covers[`./shelf/covers/${path}.webp`]
+/** A country's own map, shot from the game (scripts/map-shots.mjs): `mapShot('peru')` is shelf/maps/peru.webp. */
+export const mapShot = (place: string): string | undefined => maps[`./shelf/maps/${place}.webp`]
 export const banner = (place: string): string | undefined => banners[`./shelf/banners/${place}.svg`]
 
 export const SURPRISE_ART = cover('surprise')

@@ -842,6 +842,52 @@
   height: 1.25em;
   color: var(--gold);
 }
+/* The countries: wide tiles, each filled by its own map, with its flag and name on it. */
+.world .home-map {
+  --round: clamp(20px, 3.4vmin, 30px);
+  aspect-ratio: 3 / 2;
+}
+.world .home-map .home-pop {
+  height: 100%;
+  border-radius: var(--round);
+}
+.world .home-map .home-emoji {
+  inset: 0;
+}
+.world .home-row[data-row='places'] {
+  --map: clamp(216px, 37vmin, 320px);
+}
+.world .home-row[data-row='places'] .home-strip {
+  /* Nobody breaks out of the top here. */
+  padding-top: 26px;
+}
+.world .home-row[data-row='places'] .home-tile {
+  flex-basis: var(--map);
+  width: var(--map);
+}
+.world .home-map-name {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 2.4em 0.8em 0.7em;
+  border-radius: 0 0 var(--round) var(--round);
+  background: linear-gradient(0deg, rgba(38, 30, 84, 0.72), rgba(38, 30, 84, 0.42) 45%, rgba(38, 30, 84, 0));
+  font-size: clamp(17px, 2.6vmin, 23px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+.world .home-map-flag {
+  flex: 0 0 auto;
+  display: flex;
+  width: 1.5em;
+  height: 1.5em;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
 /* An iPad's touch targets are 88 px or more. (A title's extra height goes under its neighbors' empty edges.) */
 @media (min-width: 700px) and (min-height: 700px) {
   .world .world-home {
@@ -881,6 +927,9 @@
 }
 .world .home-covers .home-arrow {
   --middle: calc(var(--banner) * 0.69);
+}
+.world .home-row[data-row='places'] .home-arrow {
+  --middle: calc(var(--map) / 3 + 26px);
 }
 .world .home-arrow > svg {
   width: 46%;
@@ -926,6 +975,9 @@
 }
 .world .home-grow-card .home-pop {
   border-radius: 0 0 min(16.3vw, 14.2vh, 130px) min(16.3vw, 14.2vh, 130px);
+}
+.world .home-grow-card .home-map .home-pop {
+  border-radius: var(--round);
 }
 .world .home-grow-name {
   position: absolute;

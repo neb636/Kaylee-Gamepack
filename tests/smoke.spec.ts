@@ -33,6 +33,8 @@ test('the app opens on the games, one tap plays, and back comes home to it', asy
   await page.evaluate(() => (location.hash = '#/world'))
   await expect(page.getByRole('button', { name: name! }).first()).toBeVisible()
   await expect(page.locator('.home-emoji')).toHaveCount(0)
+  // The countries are right above the kinds of play.
+  await expect(page.locator('[data-row="places"] + [data-row="dressup"]')).toHaveCount(1)
   expect(errors).toEqual([])
 })
 

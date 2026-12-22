@@ -1,6 +1,6 @@
 // The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
-// Wide banners first (where she left off, what she plays most, something new: picks.ts), then a row of games per kind of
-// play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
+// Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
+// wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
 // opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
@@ -11,7 +11,7 @@ import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, use
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
-import { allGames, cover, kindRows, nameLine, SURPRISE_ART, type Game, type KindId } from '../cards'
+import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game, type KindId } from '../cards'
 import { Flag, type FlagId } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
@@ -113,17 +113,17 @@ export function Home({ halloween }: { halloween: boolean }) {
               {again.map(tile('again'))}
             </Row>
           )}
+          <Row kind="places" title="Visit a country">
+            {countries.map((entry) => {
+              const { meta } = entry
+              return <MapTile key={meta.id} meta={meta} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
+            })}
+          </Row>
           {rows.map((r) => (
             <Row key={r.id} kind={r.id} title={r.title}>
               {freshFirst(r.games).map(tile(r.id))}
             </Row>
           ))}
-          <Row kind="places" title="Visit a country">
-            {countries.map((entry) => {
-              const { meta } = entry
-              return <Tile key={meta.id} card={placeCard(meta)} name={meta.name} flag={meta.flag} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
-            })}
-          </Row>
         </div>
       </div>
 
@@ -167,15 +167,16 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
   )
 }
 
-type CardArt = Pick<Game, 'key' | 'art' | 'emoji'>
+/** `map`: a wide card filled by its picture (a country's map), not a friend standing on a color. */
+type CardArt = Pick<Game, 'key' | 'art' | 'emoji'> & { map?: boolean }
 
-/** A whole country's card. */
-const placeCard = (meta: PlaceEntry['meta']): CardArt => ({ key: `places/${meta.id}`, art: cover(`places/${meta.id}`), emoji: '🌍' })
+/** A whole country's card: its own map. */
+const placeCard = (meta: PlaceEntry['meta']): CardArt => ({ key: `places/${meta.id}`, art: mapShot(meta.id), emoji: '🌍', map: true })
 
 /** A card's color with the friend standing on it, taller than the card. `now`: the banners load before the rows. */
-function Card({ card: { key, art, emoji }, now, children }: { card: CardArt; now?: boolean; children?: ReactNode }) {
+function Card({ card: { key, art, emoji, map }, now, children }: { card: CardArt; now?: boolean; children?: ReactNode }) {
   return (
-    <span className="home-card" style={toneOf(key)}>
+    <span className={`home-card${map ? ' home-map' : ''}`} style={toneOf(key)}>
       <span className="home-pop">
         {art ? <img src={art} alt="" draggable={false} decoding="async" {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /> : <span className="home-emoji">{emoji}</span>}
       </span>
@@ -325,13 +326,12 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
 }
 
 /** A card in a row, its name under it, and a gold star once its stamp is hers. */
-function Tile({ card, name, flag, stamp, onTap }: { card: CardArt; name: string; flag?: FlagId; stamp: boolean; onTap: (el: Element) => void }) {
+function Tile({ card, name, stamp, onTap }: { card: CardArt; name: string; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
     <motion.button className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <Card card={card} />
       <span className="home-name">
-        {flag && <Flag id={flag} width="1.5em" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none', flexShrink: 0 }} />}
         <span className="home-name-word">{name}</span>
         {stamp && (
           <span aria-hidden className="home-stamp">
@@ -339,6 +339,33 @@ function Tile({ card, name, flag, stamp, onTap }: { card: CardArt; name: string;
           </span>
         )}
       </span>
+    </motion.button>
+  )
+}
+
+/** Flags whose stars are on the left: their round badge shows that half, the others' the middle. */
+const STARS_LEFT: FlagId[] = ['china', 'australia']
+
+/** A country: a wide tile of its map, with its flag and name on it. */
+function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: boolean; onTap: (el: Element) => void }) {
+  const { pressed, press } = usePressed()
+  return (
+    <motion.button className="home-tile" aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+      <Card card={placeCard(meta)}>
+        <span className="home-map-name">
+          {meta.flag && (
+            <span className="home-map-flag" style={{ justifyContent: STARS_LEFT.includes(meta.flag) ? 'flex-start' : 'center' }}>
+              <Flag id={meta.flag} width="200%" style={{ borderWidth: 0, borderRadius: 0, boxShadow: 'none', flexShrink: 0 }} />
+            </span>
+          )}
+          <span className="home-name-word">{meta.name}</span>
+          {stamp && (
+            <span aria-hidden className="home-stamp">
+              <StarShape />
+            </span>
+          )}
+        </span>
+      </Card>
     </motion.button>
   )
 }
@@ -398,7 +425,9 @@ function Surprise({ games, onLand }: { games: Game[]; onLand: (g: Game, el: Elem
 /** The picked card growing from where it was to the middle of the screen, on the lavender every country loads behind.
  *  A tap goes straight in. */
 function Grow({ from, name, card, onSkip }: Opening & { onSkip: () => void }) {
-  const size = Math.min(innerWidth * 0.78, innerHeight * 0.68, 620)
+  // As tall as `size`; a country's map is half as wide again (3:2).
+  const wide = card.map ? 1.5 : 1
+  const size = Math.min((innerWidth * (card.map ? 0.88 : 0.78)) / wide, innerHeight * 0.68, card.map ? 560 : 620)
   const x = from.left + from.width / 2 - innerWidth / 2
   const y = from.top + from.height / 2 - innerHeight * 0.46
   // A new picture element is blank for a few frames, even with its file in the cache: the card she tapped stays in view
@@ -416,7 +445,7 @@ function Grow({ from, name, card, onSkip }: Opening & { onSkip: () => void }) {
       <motion.span className="home-grow-sky" initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.4 }} />
       <motion.span
         className="home-grow-card"
-        style={{ width: size, height: size, left: (innerWidth - size) / 2, top: innerHeight * 0.46 - size / 2 }}
+        style={{ width: size * wide, height: size, left: (innerWidth - size * wide) / 2, top: innerHeight * 0.46 - size / 2 }}
         initial={{ x, y, scale: Math.min(from.width, from.height) / size }}
         animate={ready ? { x: 0, y: 0, scale: 1 } : undefined}
         transition={{ type: 'spring', stiffness: 210, damping: 22 }}

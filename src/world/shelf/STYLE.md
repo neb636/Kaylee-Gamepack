@@ -7,7 +7,8 @@ breaks out of the top. The cards are the only color on the page: no borders, no 
 and an app-store page of characters bursting out of flat cards was the reference.)
 
 ```
-src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key; places/<id> is a whole country
+src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
+src/world/shelf/maps/<place>.webp            # a country's own map, for its wide tile in "Visit a country"
 src/world/shelf/tones.ts                     # each card's color
 src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall, the globe's pins, and the
                                              # landmarks behind the 2D games' friends
@@ -21,6 +22,9 @@ src/world/shelf/banners/<row>.svg            # what a globe pin can show a circl
 2. `npm run dev -- --port 5199`, then `node scripts/shelf-art.mjs <place>/<card>`; look at `qa-output/shelf/covers.jpg`,
    then at the home screen on a phone and an iPad.
 3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
+
+A **country** is a wide 3:2 tile of its own map (user's pick, 2026-12-22), shot from the game: `node scripts/map-shots.mjs
+[place]`, again whenever its map changes. A new country gets a line in `MAPS` there and a color in `tones.ts`.
 
 What makes a good one: **one or two characters and the one thing the game is about** (she can't read, so the picture has
 to say which game it is), big faces with open eyes, nothing that looks like another game's card. Kaylee isn't on every

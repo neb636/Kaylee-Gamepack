@@ -39,11 +39,6 @@ export const DRAWN = {
   'peru/machu-picchu': [[icon('peru/machu-picchu', 6, 26), 400, 860, 760], [icon('peru/machu-picchu', 30, 57), 680, 980, 700]],
   'peru/penguins': [[icon('peru/penguins', 13, 13), 480, 980, 380], [still('pepa'), 500, 800, 740]],
   'peru/river': [[icon('peru/river', 13, 14), 330, 960, 260], [still('rosa'), 500, 880, 700]],
-  'places/australia': [[place('australia', 'sticker-kangaroo.svg'), 500, 960, 920]],
-  'places/china': [[place('china', 'baobao.webp'), 500, 960, 900]],
-  'places/egypt': [[icon('egypt/pyramid', 11, 16), 500, 880, 820], [place('egypt', 'miu.svg'), 500, 980, 620]],
-  'places/italy': [[icon('italy/colosseum', 9, 10), 500, 860, 620], [place('italy', 'sticker-lupa.svg'), 500, 980, 700]],
-  'places/peru': [[icon('peru/machu-picchu', 6, 6), 500, 900, 780], [icon('peru/alpaca', 5, 32), 500, 980, 660]],
 }
 
 /** An icon without its background: its <defs> and the pieces asked for. */

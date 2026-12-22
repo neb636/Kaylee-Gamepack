@@ -316,13 +316,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
   },
   // ---- China's 3D friends
   'china/wall': (s) => void s.toy('houhou', { yaw: 32, act: 'wiggle', secs: 0.62 }),
-  // ---- Whole countries, for the last row (the others are drawn: drawn.mjs)
-  'places/thailand': (s) => void s.toy('khanom', { act: 'hop', secs: 0.9, yaw: 20 }),
-  'places/canada': (s) => void s.who('moose', { yaw: -10, gesture: 'wave', mouth: 0.5 }),
-  'places/poles': (s) => {
-    s.who('pola', { at: [-0.3, 0, -0.1], yaw: 10 })
-    s.who('pebble', { at: [0.3, 0, 0.3], yaw: -12, gesture: 'cheer' })
-  },
   // ---- The present
   surprise: (s) => {
     s.add(solid(merge([P.rbox(1, 0.78, 1, 0.09, '#FF5FA2', { at: [0, 0.39, 0] }), P.rbox(1.02, 0.79, 0.2, 0.05, '#FFD24D', { at: [0, 0.39, 0] }), P.rbox(0.2, 0.79, 1.02, 0.05, '#FFD24D', { at: [0, 0.39, 0] })]), s.bag))
