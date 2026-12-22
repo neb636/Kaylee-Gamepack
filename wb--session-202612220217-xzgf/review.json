@@ -1,18 +1,55 @@
 {
   "title": "Dad's new head, a trial",
   "checkIn": "fix",
-  "kaylee": "Nothing changes for her yet: this is only in the character lab. Dad's head is rebuilt in smooth, one-color pieces, so it stays clean when you zoom in. His body is still the old one.",
-  "questions": ["Does he still feel like Dad?", "Are the eyes right, or should they glance inward more, like the old ones?", "Should the body be next, built the same way?"],
-  "reels": [{ "name": "dad-head", "moments": ["#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9~10"] }],
+  "kaylee": "Second pass: the ears and horn are now traced from the old Dad. The ears are soft leaf shapes that flow into his head, and the horn is puffy tiers that shrink to a small round tip. Still only in the character lab; nothing changes for her yet.",
+  "questions": [
+    "Are the ears and horn right now?",
+    "Are the eyes right, or should they glance inward more, like the old ones?",
+    "Should the body be next, built the same way?"
+  ],
+  "reels": [
+    {
+      "name": "dad-head",
+      "moments": [
+        "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9~10"
+      ]
+    }
+  ],
   "links": [
-    { "label": "Turn and zoom the new Dad", "hash": "#/world/characters/dad-head?shot=face&zoom=1.6&yaw=30" },
-    { "label": "Old and new side by side", "hash": "#/world/characters/dad-head?lineup=nick,dad-head" }
+    {
+      "label": "Turn and zoom the new Dad",
+      "hash": "#/world/characters/dad-head?shot=face&zoom=1.6&yaw=30"
+    },
+    {
+      "label": "Old and new side by side",
+      "hash": "#/world/characters/dad-head?lineup=nick,dad-head"
+    }
   ],
   "scenes": false,
   "pictures": [
-    { "title": "The whole face", "before": "pics/front-old.jpg", "after": "pics/front-new.jpg", "caption": "Crisp cheeks, same shapes" },
-    { "title": "Eye and cheek, close", "before": "pics/eye-old.jpg", "after": "pics/eye-new.jpg", "caption": "No jagged pupil or ragged hairline" },
-    { "title": "Fringe, close", "before": "pics/hair-old.jpg", "after": "pics/hair-new.jpg", "caption": "The hair is its own rounded piece" },
-    { "title": "Ear and side", "before": "pics/ear-old.jpg", "after": "pics/ear-new.jpg", "caption": "The ear sits cleanly in the hair" }
+    {
+      "title": "Horn and ears, first pass and now",
+      "before": "pics/horn-first.jpg",
+      "after": "pics/horn-new.jpg",
+      "caption": "Your note, fixed"
+    },
+    {
+      "title": "From the side, first pass and now",
+      "before": "pics/side-first.jpg",
+      "after": "pics/side-new.jpg",
+      "caption": "No more cut-off hooks on the ears"
+    },
+    {
+      "title": "The game's Dad and the new head",
+      "before": "pics/horn-old.jpg",
+      "after": "pics/horn-new.jpg",
+      "caption": "Same shapes, clean edges"
+    },
+    {
+      "title": "The game's Dad and the new head, close",
+      "before": "pics/eye-old.jpg",
+      "after": "pics/eye-new.jpg",
+      "caption": "No jagged pupil or ragged hairline"
+    }
   ]
 }
