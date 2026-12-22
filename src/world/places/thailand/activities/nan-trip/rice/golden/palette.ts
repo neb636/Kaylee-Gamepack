@@ -50,9 +50,6 @@ const MADE_OF: SurfaceTable = {
   '#EBCB72': ['straw', '#F2CC6C'],
   '#C9A04C': ['straw', '#CB9A42'],
   '#7A5A3A': ['straw', '#7C5634'],
-  // The buffalo, a warmer grey
-  '#6F6884': ['soft', '#7E7285'],
-  '#9C93AE': ['soft', '#B0A0AE'],
 }
 
 /** The farm's modelling kit: geo.ts's, with those surfaces. */

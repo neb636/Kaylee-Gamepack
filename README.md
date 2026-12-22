@@ -70,7 +70,7 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 - Spoken lines are pre-recorded with OpenAI text-to-speech, one voice per character (`src/sdk/cast.json` plus a
   `cast.json` per country). `node scripts/generate-voice.mjs` records the clips from each folder's `voice-lines.json`
   and they're committed; the iPad plays bundled audio files. On a PR the preview workflow records new lines by itself
-  (the `OPENAI_API_KEY` repository secret); locally, put the key in `.env`.
+  (the `OPENAI_API_KEY` repository secret); locally, use [Keychain](#local-keys).
 - Characters are live: SVG puppets in the 2D countries (`src/sdk/puppet/`, try them at `#/world/puppets`), and a toon
   3D family in Thailand (`src/world/places/thailand/characters/`, inspect them all at `#/world/characters`). They blink, watch her finger, talk with moving
   mouths, and act things out.
@@ -101,10 +101,36 @@ npm run dev                  # http://localhost:5173 (#/world, #/world/sections,
 npm run verify               # every check before a PR (the list is in AGENTS.md), typecheck, build
                              # (npm run check = verify + the Playwright specs; CI runs it, agents don't locally)
 node scripts/generate-voice.mjs --check  # verify that every listed line has audio
-node scripts/generate-voice.mjs          # record missing/changed lines (OPENAI_API_KEY in .env, needs ffmpeg)
+node scripts/generate-voice.mjs          # record missing/changed lines (needs local keys and ffmpeg)
 node scripts/voice-audition.mjs pip nova coral  # hear a character in a few voices
 npm run art -- world         # generated PNGs -> cut-out webp
 npm run icons                # rebuild app icons from art/source/icon-1024.png
 node scripts/world-voice-lines.mjs       # Around the World: lines.ts -> voice-lines.json
 node scripts/qa-screens.mjs              # screenshots at 4 iPad + 3 iPhone sizes -> qa-output/ (build first)
 ```
+
+## Local keys
+
+Development, verification and free plans work without keys. On macOS with the Xcode Command Line Tools,
+run these from a trusted checkout. All Gamepack worktrees share the same entries in your default Keychain.
+
+```bash
+npm run keys -- status
+npm run keys -- set OPENAI_API_KEY       # hidden prompt, repeat to update
+npm run keys -- set ELEVENLABS_API_KEY
+npm run keys -- set TYPESAFE_API_KEY
+npm run keys -- set VITE_POSTHOG_KEY     # optional public phc_ project token
+npm run keys -- remove TYPESAFE_API_KEY  # prompts before removal
+```
+
+- Voice recording, auditions and the catalog use the selected providers. OpenAI also checks speech.
+  Sound effects and their MCP use ElevenLabs. Jev screenshot checks use TypeSafe.
+- Choose **Allow Once** when macOS asks for a private key you expect. A tool can use the value once approved.
+  **Always Allow** trusts future requests from the same helper across worktrees. Restart running tools after rotation.
+- Analytics stays off locally unless you set `VITE_POSTHOG_ENABLED=true` or `perf`. The project token is
+  visible to browsers. Override the US ingestion URL with `VITE_POSTHOG_HOST` if needed. Keep the personal
+  source-map key in GitHub Secrets.
+- Explicit environment variables take precedence. GitHub Actions and DimSum tasks use their own injected
+  values exclusively. Update voice and sound keys separately in **DimSum → Settings → Secrets** and GitHub.
+  Other operating systems can inject keys into individual tools.
+- Removing a local key leaves it active at the provider. Revoke old keys there when you rotate them.

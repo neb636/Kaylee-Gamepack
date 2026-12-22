@@ -25,7 +25,7 @@ try {
   // different Bag passed into a builder, which a test of the builder alone cannot see.
   await page.evaluate(async () => {
     const dir = '/src/world/places/thailand/characters/'
-    await Promise.all(['model', 'mom-model', 'dad-model'].map(async (file, i) => {
+    await Promise.all(['kaylee-glb', 'mom-glb', 'dad-glb'].map(async (file, i) => {
       const module = await import(dir + file + '.ts')
       await module[['kayleeReady', 'momReady', 'dadReady'][i]]()
     }))

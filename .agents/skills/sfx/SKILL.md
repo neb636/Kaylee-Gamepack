@@ -9,7 +9,7 @@ description: Make recorded sound effects with ElevenLabs for a place or toy (eng
 to a tap, gets its sound effects from ElevenLabs as part of the work (the user approved the credits, 2026-11-15).
 Character voices are not sound effects: they are recorded from `cast.json` (`docs/voices.md`).
 
-Two ways in, same key (`ELEVENLABS_API_KEY` from the shell, this checkout's `.env` or `~/repos/Kaylee-Gamepack/.env`):
+Two ways in, same key (`ELEVENLABS_API_KEY` from macOS Keychain or the task environment):
 
 - **The script (the normal way):** a folder's `sfx.json` lists every sound (`id`, `prompt`, `seconds`, `loop`), and
   `node scripts/generate-sfx.mjs <folder>` makes the missing ones as `<folder>/<id>.mp3` (mono, 64 kbps, levelled; raw

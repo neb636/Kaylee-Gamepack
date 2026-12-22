@@ -39,7 +39,7 @@ import {
   type Paddy,
   type V3,
 } from './layout'
-import { buffaloHorns } from '../../../trip/road/traffic'
+import { buildWaterBuffalo, type WaterBuffalo } from '../../../characters/waterBuffalo'
 import { FARM_KIT } from './golden/palette'
 import { bambooLeaves, bananaPlant, farmPlants, seedlings as nurserySeedlings } from './golden/plants'
 import { lane, roundSlab, thatchRoof } from './golden/props'
@@ -106,7 +106,7 @@ export interface Farm {
   rack: { root: Group; bundles: Group[]; perch: V3 }
   basket: { root: Group; heap: Mesh; board: Group }
   straw: Group
-  buffalo: { root: Group; head: Group; tail: Group }
+  buffalo: WaterBuffalo
   ducks: Group[]
   frog: { root: Group; throat: Mesh }
   bamboo: Group
@@ -464,7 +464,8 @@ export function buildFarm(bag: Bag): Farm {
 
   // ---- The buffalo's mud wallow and the buffalo in it ----
   root.add(solid(merge([P.cyl(WALLOW.r + 0.12, WALLOW.r + 0.16, 0.03, '#A8876A', { at: [WALLOW.x, RISE + 0.005, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), P.cyl(WALLOW.r, WALLOW.r, 0.03, '#8A6A4F', { at: [WALLOW.x, RISE + 0.012, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), ...[0, 1, 2].map((k) => P.sphere(0.07, '#9C7A5C', { at: [WALLOW.x - 0.5 + k * 0.45, RISE + 0.03, WALLOW.z + 0.35 - k * 0.2], scale: [1.4, 0.3, 1] }, 8))]), bag))
-  const buffalo = buildBuffalo(bag)
+  const buffalo = buildWaterBuffalo(bag, { size: 0.72 })
+  buffalo.root.userData.pick = 'buffalo'
   buffalo.root.position.set(WALLOW.x + 0.1, RISE, WALLOW.z)
   buffalo.root.rotation.y = -0.9
   root.add(buffalo.root)
@@ -602,38 +603,6 @@ function stripesTexture(bag: Bag) {
 }
 
 // ---------------------------------------------------------------- critters
-
-function buildBuffalo(bag: Bag) {
-  const root = new Group()
-  root.userData.pick = 'buffalo'
-  const C = '#6F6884'
-  const body = new Group()
-  body.add(solid(merge([P.rbox(0.8, 0.7, 1.45, 0.28, C, { at: [0, 0.8, 0] }), ...[[-0.26, 0.5], [0.26, -0.5], [0.26, 0.5], [-0.26, -0.5]].map(([x, z]) => P.rbox(0.17, 0.55, 0.18, 0.06, C, { at: [x, 0.27, z] }))]), bag))
-  root.add(body)
-  const head = new Group()
-  head.position.set(0, 1.0, 0.72)
-  head.add(
-    solid(
-      merge([
-        P.rbox(0.44, 0.42, 0.56, 0.18, C, { at: [0, -0.07, 0.24] }),
-        P.rbox(0.36, 0.22, 0.2, 0.08, '#9C93AE', { at: [0, -0.18, 0.52] }),
-        ...buffaloHorns([0.17, 0.09, 0.14], 0.25, 0.05),
-        ...[-1, 1].map((k) => P.sphere(0.04, PAL.ink, { at: [k * 0.17, 0.04, 0.44] }, 8)),
-        ...[-1, 1].map((k) => P.sphere(0.055, '#FF9DB8', { at: [k * 0.19, -0.1, 0.42], scale: [1, 0.6, 0.4] }, 8)),
-      ]),
-      bag,
-    ),
-  )
-  body.add(head)
-  const tail = new Group()
-  tail.position.set(0, 0.95, -0.72)
-  tail.add(solid(P.cyl(0.03, 0.02, 0.45, C, { at: [0, -0.2, -0.04], rot: [0.25, 0, 0] }, 6), bag))
-  body.add(tail)
-  root.add(blobShadow(0.95, bag))
-  // (The body group rolls in the mud; head and tail ride on it.)
-  root.userData.body = body
-  return { root, head, tail }
-}
 
 function buildFrog(bag: Bag) {
   const root = new Group()

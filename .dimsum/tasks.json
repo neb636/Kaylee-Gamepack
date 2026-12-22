@@ -46,7 +46,7 @@
         "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
       },
       "secrets": ["OPENAI_API_KEY", "ELEVENLABS_API_KEY"],
-      "inputs": ["src/sdk/voice-request.ts", "scripts/task-progress.mjs"],
+      "inputs": ["src/sdk/voice-request.ts", "scripts/task-progress.mjs", "scripts/keys/credentials.mjs"],
       "confirm": { "reason": "Spends money: OpenAI speech and transcription, and ElevenLabs credits for its speakers. The lab's Plan shows how many lines first." },
       "outputs": ["src/{shell,world}/voice/*.mp3", "src/world/places/*/voice/*.mp3", "src/{shell,world}/voice-map.json", "src/world/places/*/voice-map.json"],
       "concurrency": "queue",
@@ -73,18 +73,10 @@
         "ids": { "type": "string", "pattern": "[a-z0-9_-]+(,[a-z0-9_-]+)*", "optional": true }
       },
       "secrets": ["ELEVENLABS_API_KEY"],
-      "inputs": ["scripts/task-progress.mjs"],
+      "inputs": ["scripts/task-progress.mjs", "scripts/keys/credentials.mjs"],
       "confirm": { "reason": "Spends ElevenLabs credits (about 20-40 per second of sound). sfx.plan lists what it would make first." },
       "outputs": ["src/world/places/**/*.mp3", "art/source/sfx/**/*.mp3"],
       "concurrency": "queue",
-      "agents": true
-    },
-    "dad.texture": {
-      "label": "Recolor Dad's texture",
-      "description": "Shifts Dad's texture colors to dad-colors.json (scripts/dad-texture.mjs on the Blender export in art/source/models/dad/) and rewrites dad.glb, with a before/now sheet in qa-output/lab/dad-colors.png. Free.",
-      "command": ["node", "scripts/dad-texture.mjs", "art/source/models/dad/dad-rig.glb", "src/world/places/thailand/characters/models/dad.glb",
-                  "--colors=src/world/places/thailand/characters/models/dad-colors.json", "--sheet", "qa-output/lab/dad-colors.png"],
-      "outputs": ["src/world/places/thailand/characters/models/dad.glb", "qa-output/lab/dad-colors.png"],
       "agents": true
     },
 

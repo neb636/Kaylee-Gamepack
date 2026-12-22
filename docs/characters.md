@@ -93,6 +93,10 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **A buffalo on all fours** (Nan's farm, road, cup and map) is `buildWaterBuffalo` in
+  `thailand/characters/waterBuffalo.ts`: an animal's head on
+  purpose. **Only characters who stand on two legs get a person's face** (whites, brows, blush, a smile; the user,
+  2026-12-21). Pass a lower `detail` when it stands far off.
 - **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
   a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
@@ -192,7 +196,8 @@ pose (lean, settle); never jump between poses in one frame.
   surface in `lids.ts`. Tiny ink eyes use `InkLids` to close on a curve.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
-  `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
+  `look.ts`, `eye: {}` inherits the species default). The styles are `vinyl` (only Mom's: traced off the eyes baked on her first model; soft brown
+  pupil, one shine toward the nose, thin brown lid and lashes), `doll` (only Kaylee's: a tall dark iris under a heavy lid, three short lashes), `painted` (the standard, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big

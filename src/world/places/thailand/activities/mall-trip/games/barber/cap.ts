@@ -1,4 +1,4 @@
-// Dad's own hair under the barber's strands (the vinyl toy, dad-model.ts: `Rig.barber`). His hair is a sculpted cap,
+// Dad's own hair under the barber's strands (the vinyl toy, dad-head.ts: `Rig.barber`). His hair is a sculpted cap,
 // not strands, so on him the toy works in two layers: the cap is his hair at its own length, and mane.ts's strands are
 // what grows out past it. Every point of the cap moves between its own shape and the model's `down` shape (just under
 // his scalp), takes a color and can puff out, each following the strands rooted nearest it: a snipped patch sinks out
@@ -6,12 +6,16 @@
 // tonic brings a shaved patch back before anything grows long.
 import { BufferAttribute, Matrix4, Mesh, Vector3, type BufferGeometry, type Color } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
-import { toon } from '../../../../../../engine3d/toon'
 
 /** How many strands each point of the cap follows, and how far their pull reaches (model meters: the strands' roots
  *  are about 4 cm apart on the 1 m model). */
 const FOLLOW = 4
 const REACH = 0.034
+/** A patch is all gone when the strands it follows are up by no more than SUNK, all there from SUNK + EDGE. */
+const SUNK = 0.3
+const EDGE = 0.4
+/** Puffed this far out, hair no longer has the model's shading (model meters). */
+const OWN = 0.004
 
 const a = new Vector3()
 const b = new Vector3()
@@ -28,13 +32,16 @@ export class Cap {
   private down: Float32Array
   private out: Float32Array
   private geo: BufferGeometry
+  /** How much each point is where the model has it (1: his own hair, 0: sunk or puffed out). */
+  private own: Float32Array
   private toMesh = new Matrix4()
   private toHead = new Matrix4()
   /** For every point, the strands it follows and how much (FOLLOW of each). */
   private who = new Uint16Array(0)
   private pull = new Float32Array(0)
 
-  /** `mesh`: this rig's own `hair_cap` (a child of the head; its geometry is shared by every Dad, so it gets a copy). */
+  /** `mesh`: this rig's own `hair_cap` (a child of the head; its geometry is shared by every Dad, so it gets a copy).
+   *  Its material takes its color from the vertices. */
   constructor(readonly mesh: Mesh, bag: Bag) {
     const src = mesh.geometry
     const morph = src.morphAttributes.position?.[0]
@@ -47,14 +54,19 @@ export class Cap {
     this.out = (geo.attributes.normal.array as Float32Array).slice()
     this.down = new Float32Array(this.up.length)
     for (let i = 0; i < this.up.length; i++) this.down[i] = (src.morphTargetsRelative ? this.up[i] : 0) + morph.array[i]
+    this.own = new Float32Array(this.up.length / 3)
     geo.setAttribute('color', new BufferAttribute(new Float32Array(this.up.length).fill(1), 3))
     mesh.geometry = geo
     mesh.updateMorphTargets()
-    mesh.material = toon('#ffffff', true)
     mesh.frustumCulled = false
     mesh.updateMatrix()
     this.toHead.copy(mesh.matrix)
     this.toMesh.copy(mesh.matrix).invert()
+  }
+
+  /** Into `to`: the cap's own points to clip space, from `clip` (head-local to clip space). */
+  toScreen(to: Matrix4, clip: Matrix4) {
+    return to.multiplyMatrices(clip, this.toHead)
   }
 
   /** Where a ray from `from` along `dir` (head-local) leaves the hair as the model has it: the outermost point, or
@@ -118,6 +130,37 @@ export class Cap {
     }
   }
 
+  /** The strands to snip so that all the hair under the scissors goes. `rise` as in `shape` (it is worked down here as
+   *  strands are picked); `under`: is this point (mesh-local) under the blades; `can`: may this strand be snipped. */
+  under(rise: Float32Array, under: (x: number, y: number, z: number) => boolean, can: (i: number) => boolean): number[] {
+    const p = this.geo.attributes.position.array as Float32Array
+    const { who, pull } = this
+    const picked: number[] = []
+    for (let v = 0, n = p.length / 3; v < n; v++) {
+      const f = v * FOLLOW
+      let h = 0
+      for (let k = 0; k < FOLLOW; k++) h += pull[f + k] * rise[who[f + k]]
+      if (h <= SUNK || !under(p[v * 3], p[v * 3 + 1], p[v * 3 + 2])) continue
+      // The strands that hold this point up the most go first, until it sinks.
+      while (h > SUNK) {
+        let best = -1
+        let most = 1e-3
+        for (let k = 0; k < FOLLOW; k++) {
+          const w = pull[f + k] * rise[who[f + k]]
+          if (w > most && can(who[f + k])) {
+            most = w
+            best = who[f + k]
+          }
+        }
+        if (best < 0) break
+        rise[best] = 0
+        picked.push(best)
+        h -= most
+      }
+    }
+    return picked
+  }
+
   /** The cap as its strands are now. For each root: `rise` (0 shaved .. 1 his own length), `puff` (how far the hair
    *  stands out past its own shape, head-local meters) and its color. */
   shape(rise: ArrayLike<number>, puff: ArrayLike<number>, colors: Color[]) {
@@ -143,9 +186,10 @@ export class Cap {
         bl += w * colors[i].b
       }
       // A crisp edge to a shaved patch: most of the way between two roots the hair is either up or gone.
-      const t = Math.max(0, Math.min(1, (h - 0.3) / 0.4))
+      const t = Math.max(0, Math.min(1, (h - SUNK) / EDGE))
       const k = t * t * (3 - 2 * t)
       f *= k * scale
+      this.own[v] = k * Math.max(0, 1 - f / OWN)
       for (let j = 0; j < 3; j++) {
         const x = v * 3 + j
         p[x] = down[x] + (up[x] - down[x]) * k + out[x] * f
@@ -156,6 +200,15 @@ export class Cap {
     }
     pos.needsUpdate = true
     col.needsUpdate = true
+    // Hair in its own shape keeps the model's exact shading; only what moved is shaded from its triangles.
     this.geo.computeVertexNormals()
+    const nor = this.geo.attributes.normal as BufferAttribute
+    const nl = nor.array as Float32Array
+    for (let v = 0; v < this.own.length; v++) {
+      const w = this.own[v]
+      if (!w) continue
+      a.fromArray(nl, v * 3).lerp(b.fromArray(out, v * 3), w).normalize().toArray(nl, v * 3)
+    }
+    nor.needsUpdate = true
   }
 }

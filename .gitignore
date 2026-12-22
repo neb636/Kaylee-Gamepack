@@ -5,6 +5,8 @@ test-results
 playwright-report
 *.log
 .env
+.env.*
+!.env.example
 # Full-size generated world art is scratch space too
 art/source/world/
 # Blender's own backups (art/source/models/ itself is in the repo)

@@ -10,7 +10,7 @@
 //   over a stream (it bounces under the karts); scarecrows in the paddies in farmer's hats that wave when she goes by;
 //   and water buffalo grazing in the next fields, who look up and moo.
 // - ☁️ The Cloud Top Climb: a ring of pennant flags on tall poles round the summit, just past the finish, flying in
-//   the wind (the cloud, the lanterns, the blossom trees and the mirrors are the race's own, race.ts).
+//   the wind (the cloud, the lanterns, the blossom trees are the race's own, race.ts).
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
@@ -20,7 +20,7 @@ import { PAL } from '../../../../../engine3d/toon'
 import { PUPPIES, type Look } from '../../../characters/looks'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { rng, type HeightField } from '../../../trip/road/build'
-import { buildBuffaloToy } from '../../../trip/road/traffic'
+import { buildWaterBuffalo, type WaterBuffalo } from '../../../characters/waterBuffalo'
 import { BRIDGE_LEN, LOG_LEN, LOG_R, type Track } from './track'
 
 /** Where a kart is (meters along the road and across it). */
@@ -83,7 +83,7 @@ interface Scarecrow {
 }
 
 interface Grazer {
-  head: Group
+  toy: WaterBuffalo
   s: number
   look: number
   mooed: boolean
@@ -523,12 +523,11 @@ export class Scenery {
   private grazer(s: number, side: number) {
     const lat = side * (this.track.edge + 5.5)
     const c = this.groundAt(s, lat)
-    const b = buildBuffaloToy(this.bag)
+    const b = buildWaterBuffalo(this.bag, { size: 1.3, detail: 0.6 })
     b.root.position.set(c.x, c.y, c.z)
-    b.root.scale.setScalar(1.3)
     const t = this.road.sampleAt(s)
     b.root.rotation.y = Math.atan2(t.tx, t.tz) + side * 0.9
-    this.grazers.push({ head: b.head, s, look: 0, mooed: false })
+    this.grazers.push({ toy: b, s, look: 0, mooed: false })
     return b.root
   }
 
@@ -648,7 +647,8 @@ export class Scenery {
         ev.moo()
       }
       g.look += ((near ? 1 : 0) - g.look) * Math.min(1, dt * 3)
-      g.head.rotation.x = (1 - g.look) * (0.7 + Math.sin(t * 2.2 + g.s) * 0.08) - g.look * 0.15
+      g.toy.update(dt, t)
+      g.toy.head.rotation.x = (1 - g.look) * (0.7 + Math.sin(t * 2.2 + g.s) * 0.08) - g.look * 0.15
     }
   }
 

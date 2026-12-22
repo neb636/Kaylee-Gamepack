@@ -10,7 +10,7 @@ import { familyRig } from '../../../../characters/member'
 import { Dress } from '../../../../characters/avatar'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
 import { PUPPIES, TIGER, type Look } from '../../../../characters/looks'
-import { buildModelRig, kayleeModel } from '../../../../characters/model'
+import { buildKayleeRig } from '../../../../characters/kaylee-model'
 import { currentLook } from '../../../../characters/style'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
@@ -79,7 +79,7 @@ export class Racer {
   constructor(readonly id: RacerId, private bag: Bag, look?: Look) {
     // Kaylee herself is the modelled vinyl toy (loaded before the mall builds), and so is Mom (familyRig).
     const own = id === 'kaylee' && !look
-    this.rig = own ? buildModelRig(kayleeModel(), bag) : look || id === 'kidA' || id === 'kidB' ? buildAnimal(look ?? KID_LOOKS[id as 'kidA' | 'kidB'], bag) : familyRig(id, bag)
+    this.rig = own ? buildKayleeRig(bag) : look || id === 'kidA' || id === 'kidB' ? buildAnimal(look ?? KID_LOOKS[id as 'kidA' | 'kidB'], bag) : familyRig(id, bag)
     this.height = this.rig.height
     this.life = new FaceLife(this.rig)
     this.flipper.position.y = 0.45 * this.height

@@ -109,10 +109,9 @@ export interface Rig {
   spots?: { crown: V3; hat: number; nose: V3; eyes: V3 }
   /** A modelled toy's own ears (the modelled Mom's stick out at her temples): a hat tucks them under it. */
   ears?: Object3D[]
-  /** A modelled head the barber can work on (the modelled Dad's, dad-model.ts; games/barber/mane.ts wears it). His own
-   *  hair is the outside of his head painted brown, so the barber swaps `own` (his face and hair as they come) for
-   *  `bald` (the same face with a scalp) and `cap` (his hair as a surface whose points move between its own shape and
-   *  the `down` morph target, sunk under the scalp: games/barber/cap.ts). `colors`: his hair's browns (the strands and
+  /** A modelled head the barber can work on (the modelled Dad's, dad-head.ts; games/barber/mane.ts wears it). The barber
+   *  swaps `own` (his hair as it comes) for `bald` (the scalp under it) and `cap` (his hair as a surface whose points
+   *  move between its own shape and the `down` morph target, sunk under the scalp: games/barber/cap.ts). `colors`: his hair's browns (the strands and
    *  the cap start out in them). `dome`: the hair's middle and half-sizes (head-local meters). `brows`: the middle of
    *  each eyebrow on his face (left, right). `horn`: his horn on a pivot at its root, +y along it, `tip` meters long
    *  (a snip makes it boing). */

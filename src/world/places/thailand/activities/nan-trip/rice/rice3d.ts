@@ -1744,11 +1744,12 @@ export class RiceFarm extends Stage {
     this.placeCritters(t)
     // ---- The buffalo: chewing, head up when poked, rolling happily in the mud ----
     const bf = f.buffalo
-    const body = bf.root.userData.body as Group
+    const body = bf.body
+    bf.update(dt, t)
     this.buffaloLook = Math.min(1, this.buffaloLook + dt / 1.4)
     this.buffaloRoll = Math.min(1, this.buffaloRoll + dt / 1.6)
     bf.head.rotation.x = 0.35 + Math.sin(t * 1.1) * 0.1 - bell(this.buffaloLook) * 0.6
-    bf.tail.rotation.z = Math.sin(t * (this.buffaloRoll < 1 ? 14 : 2.2)) * (this.buffaloRoll < 1 ? 0.7 : 0.3)
+    if (this.buffaloRoll < 1) bf.tail.rotation.z = Math.sin(t * 14) * 0.7
     body.rotation.z = Math.sin(this.buffaloRoll * Math.PI * 2) * 0.35 * bell(this.buffaloRoll)
     body.position.y = -bell(this.buffaloRoll) * 0.12
     // ---- The scarecrow spins, its hat flies up and lands back; the hut's chime; banana, bamboo, nursery wobble ----

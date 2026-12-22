@@ -74,9 +74,11 @@ export class FrameToys {
     this.daddy.add(nick.root)
     scene.add(this.daddy)
     this.hornBall = solid(merge([P.sphere(0.13, PAL.hotpink)]), bag)
-    this.hornBall.position.set(0, 0.98, 0.08)
     this.hornBall.visible = false
-    nick.rig.head.add(this.hornBall)
+    // On the tip of his horn.
+    const { horn, tip } = nick.rig.barber!
+    this.hornBall.position.y = tip
+    horn.add(this.hornBall)
     for (let i = 0; i < 4; i++) {
       const b = solid(merge([P.sphere(0.13, [PAL.hotpink, PAL.sky, PAL.butter, PAL.mint][i])]), bag)
       b.visible = false
