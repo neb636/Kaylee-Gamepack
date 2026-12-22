@@ -16,7 +16,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, normal_at, nose, on_surface, piece, save, smooth, solid, surface, unit, volume
+from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, horn, ico, normal_at, nose, on_surface, piece, save, smooth, solid, surface, unit, volume
 
 CREAM, BROWN, PEACH, GOLD, BROW, ROSE = '#F9CCA3', '#6B3516', '#F4A876', '#F2AC09', '#6B3412', '#E8788C'
 
@@ -197,41 +197,8 @@ rows, hollow = ear([(at(k, r), back, front, (*at(k, r - EAR_RIM), dish)) for k, 
 both('ears', *grid(rows, True), CREAM)
 both('ears_in', *grid(hollow, True), PEACH, forward=True)
 
-# The horn: every row of points climbs with the twist, so the groove runs along them and stays sharp.
-root, tip = np.array(HORN['root']), np.array(HORN['tip'])
-tall = np.linalg.norm(tip - root)
-up = (tip - root) / tall
-side_x = np.array([1.0, 0, 0])
-back = np.cross(up, side_x)
-turn, M, cols = HORN['turn'], 14, 48
-wide = np.array(HORN_WIDE)
-rows = []
-for i in range(-2 * M, int(tall / turn * M) + 2 * M):
-    row = []
-    for j in range(cols):
-        a = 2 * math.pi * j / cols
-        u = i / M + j / cols
-        k = min(max(HORN['start'] + turn * (u - 1), 0.0035), tall)
-        dip = (1 - math.sqrt(max(0, math.sin(math.pi * (i % M) / M))) ) * HORN['groove']
-        r = np.interp(k, wide[:, 0], wide[:, 1])
-        # (A round end, where the groove runs out.)
-        end = min(1, (tall - k) / 0.011)
-        r = r * (1 - dip * min(1, max(0, tall - k - 0.012) / 0.05)) * math.sqrt(1 - (1 - end) ** 2)
-        row.append(root + up * k - back * HORN['bow'] * (max(0, k) / tall) ** 2 + r * (math.cos(a) * side_x + math.sin(a) * back))
-    rows.append(row)
-rows = np.array(rows)
-n = len(rows)
-v = rows.reshape(-1, 3)
-f = []
-for i in range(n - M - 1):
-    for j in range(cols):
-        # (Once round, a row has climbed to where the one a full turn above starts.)
-        q = [i * cols + j, i * cols + j + 1, (i + 1) * cols + j + 1, (i + 1) * cols + j] if j < cols - 1 else [i * cols + j, (i + M) * cols, (i + 1 + M) * cols, (i + 1) * cols + j]
-        f += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
-f = np.array(f)
-top = np.linalg.norm(v - v[-1], axis=1) < 1e-6
-f = np.where(top[f], len(v) - 1, f)
-piece('horn', v, f, GOLD, HEAD)
+# The horn.
+piece('horn', *horn(HORN, HORN_WIDE), GOLD, HEAD)
 
 for s, name in ((-1, 'brow_L'), (1, 'brow_R')):
     piece(name, *brow(C, skull, BROWS, s), BROW, HEAD)

@@ -137,8 +137,8 @@ smooth pieces of one plain color each (`characters/dad-model.ts` is his rig), ab
   the barber (`hair` param).
 - **After a change to his shape**, copy what `dad-head.py` prints about his hair and head into `DOME` and `HAT`
   (`dad-head.ts`).
-- **Shared with Mom:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows; `light=True` draws them in his
-  fewer triangles. After changing it, run his scripts too: his GLBs should come out byte for byte the same.
+- **Shared with Mom and Kaylee:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows; `light=True` draws them in his
+  fewer triangles. After changing it, run his and Mom's scripts too: their GLBs should come out byte for byte the same.
 
 ## Mom, rebuilt (on trial)
 
@@ -162,6 +162,26 @@ numbers at a script's top, not the `.blend`:
   narrow lets a knee through.
 - **Color, eyes and smile:** `characters/mom-rebuilt.ts`, on `rebuilt.ts`. Her blush (`BLUSH`) is worked out like Dad's.
   Her glasses are the game's, traced on the new face.
+
+## Kaylee, rebuilt (on trial)
+
+`#/world/characters/kaylee-rebuilt` is Kaylee made the same way. Only the lab builds her. The game still uses the Tripo one.
+
+`scripts/kaylee-head.py` and `scripts/kaylee-body.py` each write a `.blend` beside the old source and the lab's GLB:
+
+`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/kaylee-<head|body>.py`
+
+- **Face:** fitted like Mom's, then cut along the outline of her cream mask (`MASK`, seen from the front).
+- **Hair:** traced as a solid. `FINE` softens the bangs and curls more along the strands than across them, so the creases
+  run clean. `SHARE` is how many triangles are kept: fewer, or a coarser `NET`, puts dents in the shine on her bangs. The
+  pink and mint locks are cut out of it (`PINK_LOCK`, `MINT_LOCK`: a middle line and half a width). The plait is three
+  real strands.
+- **Dress:** one surface from the hem to the sleeves, cut into its stripes at `STRIPES`. Her sleeves bend with her arms:
+  `bendSleeves` (`characters/kaylee-rebuilt.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
+  put is left empty when she reaches forward.
+- **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her paint pots work: `painter` moves each point's color the
+  way the texture's recolor does. The pieces keep the old names' beginnings (`hair`, `body`, `arm`...), because the pots
+  and the wardrobe go by them.
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

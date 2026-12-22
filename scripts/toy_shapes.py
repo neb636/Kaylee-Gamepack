@@ -1,5 +1,5 @@
-# What the rebuilt toys' scripts share (dad-head.py, dad-body.py, mom-head.py, mom-body.py): curves, smooth surfaces and
-# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad" and "Mom, rebuilt").
+# What the rebuilt toys' scripts share (dad-*.py, mom-*.py, kaylee-*.py): curves, smooth surfaces and
+# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad", "Mom, rebuilt" and "Kaylee, rebuilt").
 # `light`: the same shape in fewer triangles (Dad's, who is in every scene).
 import math, os
 import bpy
@@ -167,6 +167,44 @@ def nose(q, at, wide, tall, deep):
     share = 0.6 + 0.4 * smooth(lift * 1.35)
     sq = lambda a, k: np.sign(a) * np.abs(a) ** k
     return at + np.stack([wide * share * sq(x, 0.9), deep * y * (0.92 + 0.12 * z), tall * sq(z, 0.92) - 0.0015 * (1 - np.abs(x)) * (z > 0) * z], 1)
+
+
+def horn(spec, table, rows=14, cols=48):
+    """A twisted horn. `spec`: its root and tip, how far its middle bows forward by the tip, how high one turn climbs, how
+    deep its groove is and where the groove starts. `table`: how wide it is so far up. Every row of points climbs with the
+    twist (`rows` of them a turn), so the groove runs along them and stays sharp."""
+    root, tip = np.array(spec['root']), np.array(spec['tip'])
+    tall = np.linalg.norm(tip - root)
+    up = (tip - root) / tall
+    side_x = np.array([1.0, 0, 0])
+    back = np.cross(up, side_x)
+    turn, M = spec['turn'], rows
+    wide = np.array(table)
+    rows = []
+    for i in range(-2 * M, int(tall / turn * M) + 2 * M):
+        row = []
+        for j in range(cols):
+            a = 2 * math.pi * j / cols
+            u = i / M + j / cols
+            k = min(max(spec['start'] + turn * (u - 1), 0.0035), tall)
+            dip = (1 - math.sqrt(max(0, math.sin(math.pi * (i % M) / M)))) * spec['groove']
+            r = np.interp(k, wide[:, 0], wide[:, 1])
+            # (A round end, where the groove runs out.)
+            end = min(1, (tall - k) / 0.011)
+            r = r * (1 - dip * min(1, max(0, tall - k - 0.012) / 0.05)) * math.sqrt(1 - (1 - end) ** 2)
+            row.append(root + up * k - back * spec['bow'] * (max(0, k) / tall) ** 2 + r * (math.cos(a) * side_x + math.sin(a) * back))
+        rows.append(row)
+    rows = np.array(rows)
+    v = rows.reshape(-1, 3)
+    f = []
+    for i in range(len(rows) - M - 1):
+        for j in range(cols):
+            # (Once round, a row has climbed to where the one a full turn above starts.)
+            q = [i * cols + j, i * cols + j + 1, (i + 1) * cols + j + 1, (i + 1) * cols + j] if j < cols - 1 else [i * cols + j, (i + M) * cols, (i + 1 + M) * cols, (i + 1) * cols + j]
+            f += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    f = np.array(f)
+    top = np.linalg.norm(v - v[-1], axis=1) < 1e-6
+    return v, np.where(top[f], len(v) - 1, f)
 
 
 def cut(v, f, level, tag=None):
@@ -368,6 +406,25 @@ def surface(field, low, high, step):
     return p, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), unit(slope(field, p))
 
 
+def fewer(v, f, field, share):
+    """A `surface` in fewer triangles (`share` of them): big ones where it is even, small ones left along its creases. Every
+    point goes back on the field exactly, with its normal, so the light on it stays as smooth."""
+    m = bpy.data.meshes.new('fewer')
+    m.from_pydata(v.tolist(), [], f.tolist())
+    o = bpy.data.objects.new('fewer', m)
+    bpy.context.scene.collection.objects.link(o)
+    o.modifiers.new('fewer', 'DECIMATE').ratio = share
+    got = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    p = np.array([q.co for q in got.vertices])
+    f = np.array([tuple(t.vertices) for t in got.polygons])
+    bpy.data.objects.remove(o)
+    bpy.data.meshes.remove(m)
+    for _ in range(4):
+        d = slope(field, p)
+        p = p - np.clip(field(p)[:, None] * d / np.maximum(1e-3, (d * d).sum(1, keepdims=True)), -0.001, 0.001)
+    return p, f, unit(slope(field, p))
+
+
 class Arm:
     """An arm turned round its own line from the shoulder. `rest`: how far it hangs out from straight down. `rows`: how far
     along, its radius, and how far its middle sits toward the front (-) or back; then a round hoof `end` long that stands
@@ -504,10 +561,9 @@ def solid(*names):
     return tree
 
 
-def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
-    """A closed shape (a BVH tree) as a field: how far points are from it, below 0 inside, softened by `soft` meters.
-    Measured on a grid of `size` points from the corner `low`; `mirror`: both sides made the same (-1: both like
-    the -x side, 1: like the +x side)."""
+def distances(tree, low, size, step=0.005, far=0.03):
+    """How far each point of a grid (`size` points from the corner `low`) is from a closed shape (a BVH tree), below 0
+    inside. The slow part of `volume`: measure once to soften the same shape in more than one way."""
     from mathutils import Vector
     axes = [low[i] + step * np.arange(size[i]) for i in range(3)]
     # Which points are inside, going by the walls a ray crosses on its way there (the best of three ways).
@@ -531,10 +587,18 @@ def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
         h = tree.find_nearest(Vector([axes[k][i[k]] for k in range(3)]), far)
         if h[0] is not None:
             g[i] = h[3]
-    g = np.where(votes >= 2, -g, g)
-    k = int(3 * soft / step + 1)
-    blur = np.exp(-((np.arange(-k, k + 1) * step / soft) ** 2) / 2)
-    for ax in range(3):
+    return np.where(votes >= 2, -g, g)
+
+
+def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
+    """A closed shape (a BVH tree, or its `distances`) as a field: how far points are from it, below 0 inside, softened by
+    `soft` meters (one number, or one each for x, y and z). Measured on a grid of `size` points from the corner `low`; `mirror`: both sides made the same (-1: both
+    like the -x side, 1: like the +x side)."""
+    axes = [low[i] + step * np.arange(size[i]) for i in range(3)]
+    g = tree if isinstance(tree, np.ndarray) else distances(tree, low, size, step, far)
+    for ax, soft in enumerate(soft if isinstance(soft, tuple) else (soft,) * 3):
+        k = int(3 * soft / step + 1)
+        blur = np.exp(-((np.arange(-k, k + 1) * step / soft) ** 2) / 2)
         padded = np.pad(g, [(k, k) if i == ax else (0, 0) for i in range(3)], mode='edge')
         g = np.apply_along_axis(lambda x: np.convolve(x, blur / blur.sum(), 'valid'), ax, padded)
     if mirror is True:

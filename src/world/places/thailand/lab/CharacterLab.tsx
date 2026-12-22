@@ -25,6 +25,7 @@ import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
 import { dadReady } from '../characters/dad-glb'
 import { momReady } from '../characters/mom-model'
+import { kayleeRebuiltReady } from '../characters/kaylee-rebuilt'
 import { momRebuiltReady } from '../characters/mom-rebuilt'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
@@ -167,6 +168,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   use(kayleeReady())
   use(momReady())
   use(dadReady())
+  use(kayleeRebuiltReady())
   use(momRebuiltReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [filter, setFilterState] = useState(() => filterFromLink(params))

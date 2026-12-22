@@ -31,6 +31,8 @@ import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
 import { beforeMark, withBefore, type Befores } from './models'
 import { buildDadRig } from '../characters/dad-model'
+import { buildKayleeRebuiltRig } from '../characters/kaylee-rebuilt'
+import { kayleeModel } from '../characters/model'
 import { momModel } from '../characters/mom-model'
 import { buildMomRebuiltRig } from '../characters/mom-rebuilt'
 import { sfx } from '../sfx'
@@ -270,7 +272,7 @@ export class Studio implements World3D {
       critter = { root: wrap, wavers: [] }
     } else if (entry.kind === 'kaylee') {
       // The vinyl toy (CharacterLab waits for her GLB before the studio builds).
-      const k = new Avatar(bag)
+      const k = entry.id === 'kaylee-rebuilt' ? new Avatar(bag, buildKayleeRebuiltRig(kayleeModel(), bag, tried)) : new Avatar(bag)
       k.place(0, 0, 0, 0)
       char = k
     } else if (entry.kind === 'member') {
