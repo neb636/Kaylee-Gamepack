@@ -1,7 +1,6 @@
 // Clouds that sit on mountains (first made for the Nan roads; any country can use them): a layer of fat soft blobs lying across the hills at one height (the sky road drives up
-// into it and pops out on top), the sea of clouds she sees from above it (a white floor out to the horizon with lumps
-// rolling on it), and puffs resting on peaks or hanging low on the hills. Toon white with lavender shade bands; one or
-// two meshes each.
+// into it and pops out on top), and the sea of clouds she sees from above it (a white floor out to the horizon with lumps
+// rolling on it). Toon white with lavender shade bands; one or two meshes each.
 import { CircleGeometry, Group, Mesh, type BufferGeometry, type Material } from 'three'
 import type { Bag } from './dispose'
 import { merge, P, solid } from './geo'
