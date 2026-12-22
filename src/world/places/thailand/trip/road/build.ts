@@ -8,15 +8,18 @@ import { disc } from '../../../../engine3d/collisions'
 // The Nan look (`look.jungle`, the mountain roads; the photos Dad sent of Route 1081 and 1256): the road runs on past
 // both ends into the hills (it never just stops), dark asphalt with a solid yellow middle and a grass shoulder, steel
 // W-beam rails, power poles with sagging wires and white kilometer stones, hillsides deep in a lumpy forest canopy
-// (forest.ts), cleared fields on the far slopes, paddies cut into fields with green bunds, villages with tin roofs in
-// pink and blue (village.ts), and layer after layer of blue ridges going pale into the haze (far.ts).
+// (forest.ts, its plants in greens.ts), cleared fields on the far slopes, rice in every stage between green bunds
+// (paddies.ts), villages with tin roofs in pink and blue (village.ts), and layer after layer of blue ridges going pale
+// into the haze (far.ts). The ground, the road and the rice further off are one material (land.ts).
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, type V3 } from '../../../../engine3d/geo'
-import { fbm, hash, rng } from '../../../../engine3d/noise'
+import { fbm, rng } from '../../../../engine3d/noise'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { buildRidges } from './far'
 import { buildForest, type Clear } from './forest'
+import { LAND, landed, LandSheet, landToon } from './land'
+import { buildPaddies } from './paddies'
 import { Road, type RoadPoint } from './road'
 import { buildVillages, type Village } from './village'
 
@@ -55,11 +58,8 @@ const MIDDLE = '#FFD45C'
 const VERGE = '#D9BC9C'
 const RAIL = '#E9ECF4'
 const POST = '#B9BCCB'
-// The Nan look's road: dark asphalt, a solid yellow middle, a concrete edge and a grass shoulder.
-const J_ASPHALT = '#7A7686'
-const J_MIDDLE = '#FFC93C'
-const J_KERB = '#C9C5CF'
-const J_VERGE = '#86C468'
+// The Nan look's road: dark asphalt.
+const J_ASPHALT = '#74727E'
 
 export { fbm, rng }
 
@@ -207,8 +207,9 @@ export class HeightField {
         const k = j * nx + i
         const x = this.x0 + i * cell
         const z = this.z0 + j * cell
-        pos.set([x, this.h[k], z], k * 3)
         const d = this.d[k]
+        // (The Nan look: held down under the road, so a slope's straight triangles never poke up through a bend.)
+        pos.set([x, this.h[k] - (look.jungle ? sunk(d - road.half) : 0), z], k * 3)
         const n = fbm(x / 22, z / 22, look.seed + 3)
         if (look.jungle) this.jungleColor(c, x, z, d, n)
         else if (d < road.half + 1.2) c.copy(verge)
@@ -233,7 +234,13 @@ export class HeightField {
     g.setAttribute('color', new BufferAttribute(col, 3))
     g.setIndex(idx)
     g.computeVertexNormals()
-    return new Mesh(bag.add(g), toon('#ffffff', true))
+    return new Mesh(bag.add(look.jungle ? landed(g, LAND.ground) : g), look.jungle ? landToon() : toon('#ffffff', true))
+  }
+
+  /** The Nan look's ground color at (x, z), for what lies or grows on it. */
+  colorAt(x: number, z: number, out = new Color()) {
+    this.jungleColor(out, x, z, this.dist(x, z), fbm(x / 22, z / 22, this.look.seed + 3))
+    return out
   }
 
   /** The Nan look's ground: a grass shoulder along the road, the dark floor under the forest (its gaps read as shade
@@ -246,7 +253,8 @@ export class HeightField {
     const forest = smooth(half + 3.5, half + 8, d)
     if (forest <= 0) return
     const f = tmpC.copy(J.floor[0]).lerp(J.floor[1], k)
-    if (fbm(x / 9, z / 9, this.look.seed + 5) > 0.35) f.lerp(J.floor[2], 0.6)
+    // (Fallen leaves in patches; deeper shade back among the trunks.)
+    f.lerp(J.floor[2], 0.75 * smooth(0, 0.4, fbm(x / 9, z / 9, this.look.seed + 5))).multiplyScalar(1 - 0.28 * smooth(half + 10, half + 24, d))
     // (Each cleared field its own crop: dry corn, young corn, fresh grass, bare earth.)
     if (this.open(x, z) && d > 60) f.copy(J.field[Math.floor(((fbm(x / 40, z / 40, this.look.seed + 23) + 1) / 2) * 4) % 4])
     c.lerp(f, forest)
@@ -255,12 +263,14 @@ export class HeightField {
 
 /** The Nan look's ground colors. */
 const J = {
-  grass: [new Color('#8CC86C'), new Color('#76B860')],
-  floor: [new Color('#4C8F55'), new Color('#5D9E57'), new Color('#3F7F4E')],
-  field: [new Color('#D9C78E'), new Color('#BFCB7C'), new Color('#A9D37A'), new Color('#C9A27E')],
-  bund: new Color('#7FBF68'),
+  grass: [new Color('#7DA65A'), new Color('#658F4F')],
+  floor: [new Color('#41663F'), new Color('#4E7342'), new Color('#5C5A3C')],
+  field: [new Color('#C9B77C'), new Color('#A9B867'), new Color('#8FB860'), new Color('#B08B66')],
+  bund: new Color('#77A056'),
 }
 const tmpC = new Color()
+/** How far the drawn ground is held down, by how far outside the road's edge it is (meters). */
+const sunk = (out: number) => 0.55 * (1 - smooth(1.5, 4.5, out))
 
 /** A box from `a` to `b` (its length along the line between them), `w` wide and `h` tall. */
 function beam(a: Vector3, b: Vector3, w: number, h: number, color: string) {
@@ -344,7 +354,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
   for (let i = 1; i < road.samples.length; i++)
     bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half, 3.1)
   root.add(field.mesh(bag))
-  root.add(ribbon(drawn, look, bag))
+  root.add(look.jungle ? jungleRoad(drawn, field, look, s0, bag) : ribbon(drawn, bag))
 
   // ---- Guard rails where the ground drops away beside the road ----
   const half = drawn.half
@@ -424,9 +434,14 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       root.add(v.root)
       clears.push(...v.clears)
     }
-    if (look.paddies && !look.terraces) root.add(paddyFields(field, look, clears, bag))
+    let bunds: [number, number][] = []
+    if (look.paddies && !look.terraces) {
+      const paddies = buildPaddies(field, look, clears, bag)
+      root.add(paddies.root)
+      bunds = paddies.bunds
+    }
     root.add(roadside(drawn, field, railed, s0, clears, bag))
-    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bag))
+    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag))
     root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----
@@ -544,47 +559,6 @@ function runOn(road: Road, bend: number): { drawn: Road; s0: number } {
   return { drawn, s0: drawn.locate(pts[0][0], pts[0][1]).s }
 }
 
-/** The Nan look's paddies: the flat land beside the valley road cut into fields of every shape (a grid pulled about),
- *  each its own green (bright young rice, deeper older rice, one still flooded and shining like the sky), with a strip of
- *  grass bund between them (the ground showing through). One mesh. */
-function paddyFields(field: HeightField, look: RoadLook, clears: Clear[], bag: Bag) {
-  const C = 13
-  const half = field.road.half
-  const greens = ['#B4E66A', '#9BDB5C', '#86CF55', '#C5EC72', '#A4DD62', '#9ED4C4', '#78C452'].map((c) => new Color(c))
-  const corner = (i: number, j: number): [number, number] => [field.x0 + i * C + (hash(i, j, look.seed) - 0.5) * C * 0.5, field.z0 + j * C + (hash(i, j, look.seed + 1) - 0.5) * C * 0.5]
-  const pos: number[] = []
-  const col: number[] = []
-  const nx = Math.ceil(((field.nx - 1) * field.cell) / C)
-  const nz = Math.ceil(((field.nz - 1) * field.cell) / C)
-  for (let j = 0; j < nz; j++)
-    for (let i = 0; i < nx; i++) {
-      const q = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)]
-      const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4
-      const cz = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4
-      if (q.some(([x, z]) => field.dist(x, z) < half + 3 || !field.paddyAt(field.dist(x, z) + 2))) continue
-      if (clears.some((c) => (c.across ? Math.abs((cx - c.x) * c.across.tx + (cz - c.z) * c.across.tz) < c.across.w + 4 : Math.hypot(cx - c.x, cz - c.z) < c.r + 6))) continue
-      // (Pulled in from the bunds.)
-      const v = q.map(([x, z]): V3 => {
-        const dx = cx - x
-        const dz = cz - z
-        const l = Math.hypot(dx, dz) || 1
-        const px = x + (dx / l) * 0.7
-        const pz = z + (dz / l) * 0.7
-        return [px, field.at(px, pz) + 0.07, pz]
-      })
-      const c = greens[Math.floor(hash(i, j, look.seed + 2) * greens.length)]
-      for (const k of [0, 2, 1, 0, 3, 2]) {
-        pos.push(...v[k])
-        col.push(c.r, c.g, c.b)
-      }
-    }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
-  g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
-  g.computeVertexNormals()
-  return new Mesh(bag.add(g), toon('#ffffff', true))
-}
-
 /** Along the road (the Nan look): concrete power poles on one side with three sagging wires, and a white kilometer stone
  *  with a red cap every so often on her side. Kept clear of the rails, the bridge and the clear spots. */
 function roadside(road: Road, field: HeightField, railed: (s: number, side: number) => boolean, s0: number, clears: Clear[], bag: Bag) {
@@ -637,18 +611,55 @@ function roadside(road: Road, field: HeightField, railed: (s: number, side: numb
   return g
 }
 
+/** The Nan look's road: one strip of worn asphalt (its lines are painted in land.ts) and a shoulder either side that
+ *  dips from its edge into the grass. */
+function jungleRoad(road: Road, field: HeightField, look: RoadLook, s0: number, bag: Bag) {
+  const h = road.half
+  const sheet = new LandSheet()
+  const kind = look.middle === 'dashed' ? LAND.dashed : LAND.solid
+  const asphalt = new Color(J_ASPHALT)
+  const grass = new Color()
+  // Out from the asphalt's edge (m), and how far below the road each step of the shoulder lies.
+  const OUT: [number, number][] = [[0, -0.02], [0.7, 0.1], [2.2, 0.3], [4.4, 0]]
+  let last: number[] = []
+  let was: number[][] = []
+  for (const p of road.samples) {
+    // (No shoulder on a bridge, only the deck's edge.)
+    const bridge = !!look.river && Math.abs(p.s - s0 - look.river.s) < look.river.width / 2 + 4
+    const row = [-h, 0, h].map((l) => sheet.corner(p.x + p.lx * l, p.y + 0.03, p.z + p.lz * l, asphalt, kind, (l * 4) / h, p.s))
+    const sides = [-1, 1].map((sd) =>
+      OUT.map(([wide, dip], i) => {
+        const o = bridge ? Math.min(wide, 0.6) : wide
+        const x = p.x + p.lx * sd * (h + o)
+        const z = p.z + p.lz * sd * (h + o)
+        field.colorAt(x, z, grass)
+        // (Its last edge goes into the ground; the step before it rests on it.)
+        const g = field.at(x, z)
+        const y = bridge ? p.y - 0.02 * i : i === 3 ? g - 0.12 : i === 2 ? g + 0.03 : p.y - dip
+        return sheet.corner(x, y, z, grass, LAND.verge, o, p.s)
+      }),
+    )
+    if (last.length) {
+      for (let j = 0; j < 2; j++) sheet.quad(last[j], row[j], last[j + 1], row[j + 1])
+      for (let i = 0; i < OUT.length - 1; i++) {
+        sheet.quad(was[0][i + 1], sides[0][i + 1], was[0][i], sides[0][i])
+        sheet.quad(was[1][i], sides[1][i], was[1][i + 1], sides[1][i + 1])
+      }
+    }
+    last = row
+    was = sides
+  }
+  const m = new Mesh(bag.add(sheet.into(new BufferGeometry())), landToon())
+  m.renderOrder = 1
+  return m
+}
+
 /** The road itself: strips across it (verge, edge line, lane, the dashed middle, lane, edge line, verge), one mesh. */
-function ribbon(road: Road, look: RoadLook, bag: Bag) {
+function ribbon(road: Road, bag: Bag) {
   const h = road.half
   // Across the road from right to left, with each strip's color (a function of `s` for the dashes).
-  let cuts = [-(h + 1.5), -h, -h + 0.2, -0.09, 0.09, h - 0.2, h, h + 1.5]
-  let color = (j: number, s: number) => [VERGE, LINE, ASPHALT, Math.floor(s / 3) % 2 ? ASPHALT : MIDDLE, ASPHALT, LINE, VERGE][j]
-  if (look.jungle) {
-    // The Nan look: grass, a strip of concrete, a white edge line inset from it, dark asphalt, the yellow middle.
-    cuts = [-(h + 1.5), -(h + 0.25), -h, -h + 0.35, -h + 0.55, -0.1, 0.1, h - 0.55, h - 0.35, h, h + 0.25, h + 1.5]
-    const mid = (s: number) => (look.middle === 'dashed' && Math.floor(s / 3) % 2 ? J_ASPHALT : J_MIDDLE)
-    color = (j: number, s: number) => [J_VERGE, J_KERB, J_ASPHALT, LINE, J_ASPHALT, mid(s), J_ASPHALT, LINE, J_ASPHALT, J_KERB, J_VERGE][j]
-  }
+  const cuts = [-(h + 1.5), -h, -h + 0.2, -0.09, 0.09, h - 0.2, h, h + 1.5]
+  const color = (j: number, s: number) => [VERGE, LINE, ASPHALT, Math.floor(s / 3) % 2 ? ASPHALT : MIDDLE, ASPHALT, LINE, VERGE][j]
   const last = cuts.length - 2
   const lift = (j: number) => (j === 0 || j === last ? -0.03 : 0.03)
   const pos: number[] = []

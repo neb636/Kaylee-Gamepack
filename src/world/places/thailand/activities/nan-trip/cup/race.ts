@@ -943,7 +943,7 @@ export class KartRace implements World3D {
       sfx.cloudIn()
       if (this.phase === 'race' && firstTime('nan-cup-cloud')) this.say(C.cloud)
     }
-    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY)
+    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY, y)
     if (above && !this.wasAbove && this.phase === 'race') {
       sfx.cloudOut()
       this.sparkle.burst(this.k.d.x, y + 3, this.k.d.z, 40, 5, 6, 0.26)

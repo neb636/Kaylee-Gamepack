@@ -12,15 +12,24 @@
 // on its stand, bunting). Each faces +z (the road).
 import { CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, TorusGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
+import { planted, type Spot } from '../../../../../engine3d/foliage'
+import { surfaces } from '../../../../../engine3d/surface'
 import { PAL } from '../../../../../engine3d/toon'
 import { rng, type HeightField } from '../../../trip/road/build'
 import type { Road } from '../../../trip/road/road'
+import { bush, shadeTree } from '../../../trip/road/greens'
+import { box } from '../../../../../engine3d/collisions'
 import type { LandmarkKind } from './roads'
 
 const WOOD = '#A07A63'
 const DARK = '#6E5649'
 const GOLD = PAL.gold
+const { P, merge, solid } = surfaces({
+  [WOOD]: ['wood'], [DARK]: ['wood'], '#5A463C': ['wood'], '#8E6C58': ['wood'], '#7E5E4C': ['wood'], '#86624F': ['wood'], '#9C7864': ['wood'], '#B68E74': ['wood'],
+  '#C9A27E': ['straw'], '#B9A48E': ['earth'], '#C9B9A8': ['earth'],
+  '#9C93AE': ['earth', '#8C8894'], '#8F86A3': ['earth', '#807D8A'], '#A99FBC': ['earth', '#9C97A3'],
+  '#7CC47A': ['grass', '#6F9F55'], '#5FAE6E': ['grass', '#5B8F4E'], '#93D483': ['grass', '#84AE5E'],
+})
 
 export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
   const g = new Group()
@@ -100,8 +109,8 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       ...[0.7, 1.4, 2.1, 2.8].map((y) => P.box(8.04, 0.05, 5.54, '#5A463C', { at: [0, y, -0.4] })),
       ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => P.box(0.24, 3.3, 0.24, '#5A463C', { at: [sx * 4, 1.7, -0.4 + sz * 2.75] }))),
       // The tin roof: two slopes of ridged sheets, the ridge, the overhang over the door.
-      ...[-1, 1].map((side) => P.box(9.2, 0.08, 3.6, '#B8BFD0', { at: [0, 4.0, -0.4 + side * 1.55], rot: [side * -0.55, 0, 0] })),
-      ...[-1, 1].flatMap((side) => [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((x) => P.box(0.06, 0.06, 3.6, '#9EA6BA', { at: [x, 4.05, -0.4 + side * 1.55], rot: [side * -0.55, 0, 0] }))),
+      ...[-1, 1].map((side) => P.box(9.2, 0.08, 3.6, '#B8BFD0', { at: [0, 4.0, -0.4 + side * 1.55], rot: [side * 0.55, 0, 0] })),
+      ...[-1, 1].flatMap((side) => [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((x) => P.box(0.06, 0.06, 3.6, '#9EA6BA', { at: [x, 4.05, -0.4 + side * 1.55], rot: [side * 0.55, 0, 0] }))),
       P.box(9.3, 0.14, 0.24, '#8E96AA', { at: [0, 4.95, -0.4] }),
       P.prism([[-4, 0], [4, 0], [0, 1.6]], 0.1, WOOD, { at: [0, 3.2, 2.36] }),
       // The open door, dark inside, with sawdust bags (cream, mushrooms at their mouths) on racks.
@@ -121,9 +130,8 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       P.cyl(0.05, 0.05, 2.6, DARK, { at: [3.6, 1.5, 4.6] }),
       P.cone(1.8, 0.7, PAL.mint, { at: [3.6, 2.9, 4.6] }, 10),
       ...[[2.3, 4.0], [4.9, 4.0], [2.3, 5.2], [4.9, 5.2]].flatMap(([x, z]) => [P.cyl(0.12, 0.14, 0.5, PAL.cream, { at: [x, 0.45, z] }, 8), P.sphere(0.32, PAL.pink, { at: [x, 0.72, z], scale: [1, 0.45, 1] }, 10)]),
-      // Pots of plants and a few trees round the house.
-      ...[[-4.6, 2.6], [4.6, 2.6]].flatMap(([x, z]) => [P.cyl(0.3, 0.24, 0.5, '#E3906F', { at: [x, 0.45, z] }, 10), P.sphere(0.45, '#6FBF86', { at: [x, 1.0, z] }, 10)]),
-      ...[[-6, -2.5, 1.2], [6, -1.5, 1], [-5.5, 2.5, 0.8], [7, 3.5, 0.9]].flatMap(([x, z, k]) => [P.cyl(0.25 * k, 0.32 * k, 2.6 * k, '#A07A63', { at: [x, 1.3 * k, z] }, 8), P.sphere(2.2 * k, ['#5FAE7E', '#4F9D78'][Math.round(x) & 1], { at: [x, 3.6 * k, z], scale: [1, 0.9, 1] }, 10)]),
+      // Pots by the door (their bushes, and the trees round the house, are real leaves: `garden`).
+      ...[[-4.6, 2.6], [4.6, 2.6]].map(([x, z]) => P.cyl(0.36, 0.28, 0.55, '#C2714E', { at: [x, 0.45, z] }, 12)),
     )
   } else if (kind === 'cafe') {
     // Stop Time Cafe: a wooden deck on stilts over the valley, a peaked roof with string lights, a railing of crossed
@@ -135,7 +143,7 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       ...[-4, 0, 4].map((x) => P.box(0.1, 0.1, 5.6, DARK, { at: [x, 1.2, 0], rot: [0.75, 0, 0] })),
       ...[-4.2, 4.2].flatMap((x) => [-2.7, 2.7].map((z) => P.cyl(0.12, 0.12, 2.6, DARK, { at: [x, 3.6, z] }))),
       // The peaked roof: two dark-wood slopes, the gable ends, the ridge.
-      ...[-1, 1].map((side) => P.box(10.4, 0.14, 4.3, '#7E5E4C', { at: [0, 5.85, side * 1.85], rot: [side * -0.55, 0, 0] })),
+      ...[-1, 1].map((side) => P.box(10.4, 0.14, 4.3, '#7E5E4C', { at: [0, 5.85, side * 1.85], rot: [side * 0.55, 0, 0] })),
       ...[-1, 1].map((sx) => P.prism([[-3.5, 0], [3.5, 0], [0, 2.1]], 0.1, '#8E6C58', { at: [sx * 4.6, 4.8, 0], rot: [0, Math.PI / 2, 0] })),
       P.box(10.6, 0.16, 0.2, DARK, { at: [0, 6.95, 0] }),
       // The railing of crossed branches on three sides.
@@ -161,7 +169,7 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       const x = -4.2 + (8.4 * i) / 12
       beads.push(P.sphere(0.09, i % 3 ? '#FFE9A8' : '#FFC2D9', { at: [x, 4.75 - Math.sin((i / 12) * Math.PI) * 0.35, z] }, 6))
     }
-    g.add(solidMix(parts.splice(0), beads, bag))
+    g.add(solid(merge(parts.splice(0)), bag), solid(merge(beads), bag, false))
   } else if (kind === 'salt') {
     // Bo Kluea at the turn-off: a wet street running down off the road into the village, a sign with a heap of salt on it.
     const TIN = '#B8BFD0'
@@ -174,8 +182,9 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       // The salt hut: open sides on wooden posts, a tin roof, the big square pan on its mud-brick fire box.
       P.box(6.4, 0.2, 4.6, '#C9B9A8', { at: [1.6, 0.1, -0.6] }),
       ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => P.cyl(0.13, 0.15, 3, WOOD, { at: [1.6 + sx * 3, 1.5, -0.6 + sz * 2.1] }))),
-      ...[-1, 1].map((side) => P.box(7.2, 0.08, 2.9, TIN, { at: [1.6, 3.5, -0.6 + side * 1.25], rot: [side * -0.45, 0, 0] })),
-      ...[-1, 1].flatMap((side) => [-2, -1, 0, 1, 2, 3, 4, 5].map((x) => P.box(0.05, 0.05, 2.9, '#9EA6BA', { at: [x, 3.55, -0.6 + side * 1.25], rot: [side * -0.45, 0, 0] }))),
+      ...[-1, 1].map((side) => P.box(7.2, 0.08, 2.9, TIN, { at: [1.6, 3.5, -0.6 + side * 1.25], rot: [side * 0.45, 0, 0] })),
+      P.box(7.3, 0.12, 0.26, '#8E96AA', { at: [1.6, 4.16, -0.6] }),
+      ...[-1, 1].flatMap((side) => [-2, -1, 0, 1, 2, 3, 4, 5].map((x) => P.box(0.05, 0.05, 2.9, '#9EA6BA', { at: [x, 3.55, -0.6 + side * 1.25], rot: [side * 0.45, 0, 0] }))),
       P.rbox(3.2, 0.9, 2.2, 0.15, '#B07A5E', { at: [0.8, 0.55, -0.8] }),
       P.box(3.0, 0.2, 2.0, '#4A4458', { at: [0.8, 1.05, -0.8] }),
       P.box(2.8, 0.06, 1.8, '#F4F1FF', { at: [0.8, 1.14, -0.8] }),
@@ -209,6 +218,8 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
     // of pink bougainvillea.
     parts.push(
       P.box(9, 0.25, 5.4, '#E5DDE8', { at: [0, 0.12, 0] }),
+      // (Posts down to the hill: the ground falls away under the deck.)
+      ...[-4, 0, 4].flatMap((x) => [-2.3, 2.3].map((z) => P.cyl(0.16, 0.18, 9, DARK, { at: [x, -4.45, z] }, 7))),
       P.box(4.4, 0.3, 4.4, PAL.cream, { at: [0, 0.4, 0] }),
       ...[-1, 1].flatMap((x) => [-1, 1].map((z) => P.cyl(0.14, 0.14, 2.6, WOOD, { at: [x * 1.9, 1.85, z * 1.9] }))),
       P.box(4.2, 0.18, 4.2, WOOD, { at: [0, 3.2, 0] }),
@@ -227,29 +238,62 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
     )
   }
   if (parts.length) g.add(solid(merge(parts), bag))
+  if (kind === 'mushrooms') {
+    const trees: Spot[] = [[-7, -3.6, 0.8], [6.8, -4, 0.75], [-1.5, -7, 0.9]].map(([x, z, k], i) => ({ at: [x, 0, z], s: k, turn: i * 2, c: ['#528B48', '#5F954B', '#437B46'][i] }))
+    const pots: Spot[] = [[-4.6, 0.66, 2.6, 0.5], [4.6, 0.66, 2.6, 0.5], [-5.6, -0.1, 0.6, 1], [5.8, -0.1, -0.8, 1.1]].map(([x, y, z, k], i) => ({ at: [x, y, z], s: k, turn: i, c: i < 2 ? '#F07FB4' : '#5F9A4E' }))
+    g.add(planted(shadeTree(), trees, bag), planted(bush(34), pots, bag))
+  }
   return g
 }
 
-/** Market stalls along both sides of the road between `from` and `to`: striped awnings over tables of fruit. */
+/** Market stalls along both sides of the road between `from` and `to`: a wooden counter of crates heaped with fruit and
+ *  greens under a pitched, striped cloth roof, baskets on the ground beside it. */
 export function buildMarket(road: Road, field: HeightField, from: number, to: number, bag: Bag) {
-  const parts: BufferGeometry[] = []
-  const stripes = [PAL.hotpink, PAL.sky, PAL.mint, PAL.butter, PAL.lavenderDark]
+  const root = new Group()
+  const cloths = ['#E0568E', '#6FA8D0', '#5FB09C', '#E5B24A', '#9A86CC']
+  const heaps = ['#EFA63C', '#E0634A', '#86B45A', '#B07CC4', '#F2D05A', '#D9486A', '#5F9A4E']
   let n = 0
   for (const side of [1, -1])
     for (let s = from; s < to; s += 9, n++) {
-      const p = road.spotAt(s, side * (road.half + 4))
+      const p = road.spotAt(s, side * (road.half + 4.4))
       const y = field.at(p.x, p.z)
-      const c = stripes[n % stripes.length]
       const yaw = p.heading + (side > 0 ? -Math.PI / 2 : Math.PI / 2)
-      const at = (lx: number, ly: number, lz: number): [number, number, number] => [p.x + Math.cos(yaw) * lx + Math.sin(yaw) * lz, y + ly, p.z - Math.sin(yaw) * lx + Math.cos(yaw) * lz]
-      parts.push(
-        P.box(3, 0.9, 1.4, WOOD, { at: at(0, 0.45, 0), rot: [0, yaw, 0] }),
-        ...[-1, 1].flatMap((x) => [-1, 1].map((z) => P.cyl(0.06, 0.06, 2.4, '#F4EFF8', { at: at(x * 1.5, 1.2, z * 0.8) }))),
-        P.box(3.4, 0.12, 2, c, { at: at(0, 2.45, 0), rot: [0, yaw, 0] }),
-        ...[-1, 0, 1].map((k) => P.sphere(0.24, [PAL.gold, '#FF7A5C', '#9FE07A'][(k + n + 3) % 3], { at: at(k * 0.8, 1.05, 0.2) })),
-      )
+      const cloth = cloths[n % cloths.length]
+      const one: BufferGeometry[] = [
+        // The counter, its cloth skirt, the shelf stepping up behind it.
+        P.box(3.3, 0.1, 1.5, WOOD, { at: [0, 0.86, 0] }),
+        P.box(3.2, 0.8, 1.35, cloth, { at: [0, 0.4, 0] }),
+        ...[-1.2, -0.4, 0.4, 1.2].map((x) => P.box(0.06, 0.82, 1.4, '#FBF3E6', { at: [x, 0.4, 0] })),
+        P.box(3.2, 0.35, 0.6, DARK, { at: [0, 1.05, -0.42] }),
+        ...[-1, 1].flatMap((x) => [-1, 1].map((z) => P.cyl(0.05, 0.06, 2.5, DARK, { at: [x * 1.72, 1.25, z * 0.95] }, 7))),
+        P.cyl(0.05, 0.05, 3.9, DARK, { at: [0, 3.02, 0], rot: [0, 0, Math.PI / 2] }, 7),
+      ]
+      // The roof: two slopes of striped cloth and a scalloped edge.
+      for (let k = 0; k < 8; k++) {
+        const x = -1.72 + k * 0.49
+        const c = k % 2 ? '#FBF3E6' : cloth
+        for (const z of [-1, 1]) one.push(P.box(0.49, 0.05, 1.35, c, { at: [x, 2.72, z * 0.62], rot: [z * 0.45, 0, 0] }), P.cyl(0.245, 0.245, 0.04, c, { at: [x, 2.42, z * 1.22], rot: [Math.PI / 2, 0, 0] }, 10))
+      }
+      // Crates of fruit, two rows.
+      for (let k = 0; k < 8; k++) {
+        const x = -1.2 + (k % 4) * 0.8
+        const back = k > 3
+        const cy = back ? 1.3 : 0.98
+        const cz = back ? -0.42 : 0.3
+        const c = heaps[(k * 3 + n * 2) % heaps.length]
+        one.push(P.box(0.7, 0.18, 0.6, '#C9A27E', { at: [x, cy, cz], rot: [0.12, 0, 0] }))
+        for (const [a, b, e] of [[-0.18, 0.1, -0.14], [0.18, 0.1, -0.14], [-0.18, 0.08, 0.14], [0.18, 0.08, 0.14], [0, 0.1, 0], [0, 0.24, -0.02]]) one.push(P.sphere(0.155, c, { at: [x + a, cy + b, cz + e] }, 5))
+      }
+      // Baskets on the ground, and a paper lantern under the ridge.
+      for (const [x, c] of [[-2.3, heaps[(n + 1) % 7]], [2.35, heaps[(n + 4) % 7]]] as const) one.push(P.cyl(0.4, 0.3, 0.42, '#C9A27E', { at: [x, 0.21, 0.5] }, 12), P.sphere(0.36, c, { at: [x, 0.42, 0.5], scale: [1, 0.6, 1] }, 10))
+      one.push(P.sphere(0.2, '#F6C84A', { at: [0, 2.6, 0.2], scale: [1, 1.15, 1] }, 10))
+      const g = merge(one)
+      g.rotateY(yaw).translate(p.x, y, p.z)
+      root.add(solid(g, bag))
+      const shape = box('market stall', p.x, p.z, 1.85, 1.2, y, y + 3.1, yaw)
+      if (bag.collisions.fits(shape)) bag.collisions.add(shape)
     }
-  return solid(merge(parts), bag)
+  return root
 }
 
 /** The falling water's texture: soft white streaks running down a pale blue sheet (it scrolls down: `update`). */

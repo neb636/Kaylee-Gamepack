@@ -72,5 +72,6 @@ export function buildCloudSea(box: { x0: number; x1: number; z0: number; z1: num
   return g
 }
 
-/** The sea of clouds at `seaY` shows once the camera is clear above its lumps. */
-export const seaShows = (cameraY: number, seaY: number) => cameraY > seaY + SEA_LUMPS + 1
+/** The sea of clouds at `seaY` shows once the camera and what it follows (`herY`) are both clear above its lumps: the
+ *  camera rides high, and with only itself clear the lumps would lie over the car. */
+export const seaShows = (cameraY: number, seaY: number, herY = cameraY) => Math.min(cameraY - 1, herY) > seaY + SEA_LUMPS

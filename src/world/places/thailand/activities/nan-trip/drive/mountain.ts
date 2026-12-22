@@ -46,8 +46,9 @@ import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
 import { buildMirror, buildRoadScene, buildWet, rng, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
-import { buildCloudLayer, buildCloudSea, buildPuffs, seaShows } from '../../../trip/road/clouds'
-import { buildMist, buildSky } from '../../../trip/road/far'
+import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
+import { buildSky, buildWisps, MIST_ON_RANGES } from '../../../trip/road/far'
+import { WIND } from '../../../../../engine3d/foliage'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
@@ -162,6 +163,8 @@ const AIR = {
 }
 /** How much mist lies in the valleys and on the hills (the Nan look). */
 const MIST: Record<Weather, number> = { sun: 0.15, cloud: 0.7, rain: 1 }
+/** How much cloud there is in the sky. */
+const CLOUDY: Record<Weather, number> = { sun: 0.45, cloud: 0.8, rain: 1 }
 /** How bright the sun is in each weather (the toon bands stay; the light just softens). */
 const SUNNY: Record<Weather, number> = { sun: 1, cloud: 0.86, rain: 0.74 }
 
@@ -309,6 +312,7 @@ export class NanDrive implements World3D {
     const air = AIR[this.weather]
     scene.background = this.air.set(air.bg)
     this.fog = scene.fog = new Fog(air.fog, air.near, air.far)
+    scene.userData.fogHidesShade = true
 
     // ---- The road and everything along it (kept clear of trees round the stop, the waterfall and the market) ----
     const half = r.road.half
@@ -316,10 +320,10 @@ export class NanDrive implements World3D {
     this.world = buildRoadScene(r.road, r.look, bag, clear)
     scene.add(this.world.root)
     const field = this.world.field
-    // The sky (deep overhead, the haze at the horizon) and the mist in the valleys.
+    // The sky (deep overhead, the haze at the horizon) and the mist on the far ranges.
     this.sky = buildSky(bag)
     scene.add(this.sky.mesh)
-    scene.add(buildMist(this.world.drawn, field, this.world.drawn.bounds(150), MIST[this.weather], r.look.seed, bag))
+    MIST_ON_RANGES.value = MIST[this.weather]
     // A monkey with side 0 sits on whichever side has the rail.
     const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
     this.traffic = new Traffic(r.road, field, traffic, bag)
@@ -353,29 +357,30 @@ export class NanDrive implements World3D {
     this.landmark.position.set(end.x, field.at(end.x, end.z), end.z)
     this.landmark.rotation.y = Math.atan2(-et.lx, -et.lz)
     scene.add(this.landmark)
-    // Clouds: the layer the sky road drives into, or puffs resting on the far hills.
+    // The cloud the sky road drives into: banks of it among the trees either side.
+    // (None over the road itself: the ground would cut a flat bank off in a line. The haze does that part.)
     const b = r.road.bounds(220)
+    const rand = rng(r.look.seed * 5 + 11 + (this.weather === 'rain' ? 1 : 0))
     if (r.cloud) {
-      scene.add(buildCloudLayer(b, r.cloud.y0, r.cloud.y1, 300, r.look.seed, bag, 0.45))
+      const banks: [number, number, number, number][] = []
+      for (let s = 0; s < r.road.length; s += 4) {
+        const y = r.road.sampleAt(s).y
+        if (y < r.cloud.y0 - 5 || y > r.cloud.y1 - 1) continue
+        const p = r.road.spotAt(s, (rand() < 0.5 ? -1 : 1) * (13 + rand() * rand() * 40))
+        const w = 26 + rand() * 30
+        banks.push([p.x, Math.max(y, field.at(p.x, p.z)) + w * 0.17 + rand() * 4, p.z, w])
+      }
+      scene.add(buildWisps(banks, 0.75, bag))
       // From above it: a sea of clouds out to the horizon (only once she's up there).
-      // (Low in the layer, so its lumps are below the road by the time the camera is up where the sea shows.)
       this.seaY = r.cloud.y0 + (r.cloud.y1 - r.cloud.y0) * 0.3
       this.sea = buildCloudSea(b, this.seaY, r.look.seed, bag)
       this.sea.visible = false
       scene.add(this.sea)
-    } else {
-      const top = r.road.bounds().y1
-      const puffs: [number, number, number][] = [0, 1, 2, 3, 4, 5].map((i) => {
-        const a = i * 1.1 + r.look.seed
-        return [(b.x0 + b.x1) / 2 + Math.cos(a) * 240, top + 55 + (i % 3) * 12, (b.z0 + b.z1) / 2 + Math.sin(a) * 260]
-      })
-      scene.add(buildPuffs(puffs, 14, r.look.seed, bag))
     }
-    // Grey or rainy: low cloud hanging on the hills either side of the road (drifting slowly).
+    // Grey or rainy: wisps of cloud hanging on the hills either side of the road (drifting slowly).
     if (this.weather !== 'sun') {
-      const rand = rng(r.look.seed * 5 + 11 + (this.weather === 'rain' ? 1 : 0))
-      const low: [number, number, number][] = []
-      for (let i = 0; i < 40 && low.length < 9; i++) {
+      const low: [number, number, number, number][] = []
+      for (let i = 0; i < 80 && low.length < (this.weather === 'rain' ? 22 : 15); i++) {
         const s = rand() * r.road.length
         const side = rand() < 0.5 ? -1 : 1
         const p = r.road.spotAt(s, side * (45 + rand() * 90))
@@ -383,9 +388,9 @@ export class NanDrive implements World3D {
         // (Not in the 3's view from above, nor inside the sky road's own cloud.)
         if (r.cloud && y + 10 > r.cloud.y0 - 8) continue
         if (r.road.locate(p.x, p.z).d < 42) continue
-        low.push([p.x, y + 7 + rand() * 8, p.z])
+        low.push([p.x, y + 9 + rand() * 7, p.z, 38 + rand() * 40])
       }
-      if (low.length) scene.add((this.lowCloud = buildPuffs(low, 8, r.look.seed + 2, bag)))
+      if (low.length) scene.add((this.lowCloud = buildWisps(low, 0.8, bag)))
     }
     // Rain: the road goes darker, with puddles.
     if (this.weather === 'rain') {
@@ -590,6 +595,7 @@ export class NanDrive implements World3D {
     }
     if (this.fall) this.tumble(dt)
     else this.poseCar(dt)
+    WIND.value = t
     this.traffic.update(dt, t, this.her(), this.ev)
     this.updateAir(dt)
     this.mirrorsFlash(t)
@@ -1019,7 +1025,7 @@ export class NanDrive implements World3D {
     this.air.set(base.bg).lerp(tmpColor.set(AIR.inside.bg), c)
     this.top.set(base.top).lerp(tmpColor.set(AIR.inside.top), c)
     this.fogColor.set(base.fog).lerp(tmpColor.set(AIR.inside.fog), c)
-    this.sky.set(this.top, this.fogColor)
+    this.sky.set(this.top, this.fogColor, this.wasAbove ? 0.3 : CLOUDY[this.weather])
     this.fog.color.copy(this.fogColor)
     this.fog.near = base.near + (AIR.inside.near - base.near) * c
     this.fog.far = base.far + (AIR.inside.far - base.far) * c
@@ -1036,7 +1042,7 @@ export class NanDrive implements World3D {
     this.inCloudT = inside ? this.inCloudT + dt : 0
     // (Dad only after Sparkle has said they're driving into a cloud.)
     if (this.inCloudT > 3.5 && heard.has('cloud')) this.once('foggy', L.nan.drive.foggy, true)
-    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY)
+    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY, this.carY())
     if (above && !this.wasAbove) {
       sfx.cloudOut()
       const p = this.car.root.position
