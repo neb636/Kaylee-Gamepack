@@ -1,10 +1,10 @@
-# Mom's body rebuilt by hand (docs/3d-models.md, "Mom, rebuilt"): smooth pieces in the old body's measurements,
+# Mom's body rebuilt by hand (docs/3d-models.md, "Mom"): smooth pieces in the old body's measurements,
 # one piece per color and no texture. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-body.py
 #
-# Writes art/source/models/mom/mom-body.blend and the lab's characters/models/mom-body.glb. The colors are in
-# characters/mom-rebuilt.ts. Every pivot is where the old model has it, so she walks, sits and waves as before. Model
+# Writes art/source/models/mom/mom-body.blend and characters/models/mom-body.glb. The colors are in
+# characters/mom-model.ts. Every pivot is where the old model has it, so she walks, sits and waves as before. Model
 # meters, Blender axes: z up, the face toward -y. Her +x pieces are drawn, the others mirrored.
 import math, os, sys
 import bpy
@@ -134,7 +134,7 @@ caps = [(n, (i + 1) % k, i) for i in range(k)] + [(n + 1, n - k + i, n - k + (i 
 low, size = np.array([-0.2600, -0.2300, 0.1900]), np.array([105, 86, 86])
 body = volume(BVHTree.FromPolygons(np.concatenate([v, ends]).tolist(), np.concatenate([f, caps]).tolist()), low, size, SOFT, mirror=True)
 old = volume(OLD, low, size, SOFT, mirror=SIDE)
-arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1230 + 0.0050 * np.cos(a) - 0.0030 * np.sin(a), LIP, True)
+arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1230 + 0.0050 * np.cos(a) - 0.0030 * np.sin(a), LIP, True, light=True)
 
 
 def bodice(p):
@@ -149,7 +149,7 @@ def neck_at(p):
     return tilted(-y / np.hypot(x, y).clip(1e-6), zf, zs, zb) - p[:, 2] + 0.05 * (np.hypot(x, y) > 1.35)
 
 
-v, f, n = surface(bodice, low + 0.0151, low + 0.005 * (size - 1) - 0.0151, 0.0058)
+v, f, n = surface(bodice, low + 0.0151, low + 0.005 * (size - 1) - 0.0151, 0.0068)
 v, f, n = clip(v, f, n, lambda p: p[:, 2] - BODICE)
 neck = clip(v, f, n, lambda p: -neck_at(p))
 neck = clip(*neck, lambda p: NECK_TOP - p[:, 2])
@@ -159,6 +159,7 @@ piece('bodice', v, f, PINK, BODY, n)
 EASE = lambda z: smooth((z - 0.235) / 0.100)
 heights = [z for z in rows[1:, 4] if z < 0.310] + list(np.arange(0.312, BODICE + 0.013, 0.006))
 sheet = []
+a = around(72)
 for z in heights:
     row = np.array(level(z)) if z >= 0.310 else rows[np.argmin(np.abs(rows[:, 4] - z))]
     pts = ring(row, a, folded(row))
@@ -186,14 +187,14 @@ for _ in range(30):
     inside = bodice(middle + (line - middle) * t[:, None]) < 0
     near, far = np.where(inside, t, near), np.where(inside, far, t)
 line = middle + (line - middle) * near[:, None]
-piece('collar', *tube(line, COLLAR, 10), PINK, BODY)
+piece('collar', *tube(line, COLLAR, 6), PINK, BODY)
 piece('neck', neck[0], neck[1], CREAM, BODY, neck[2])
 
 both('arm_skin', ARMS, *arm.skin(), CREAM)
 both('arm_hoof', ARMS, *arm.hoof(), PURPLE)
-skin, foot = leg(LEG, HOOF, LIP)
+skin, foot = leg(LEG, HOOF, LIP, light=True)
 both('leg_skin', LEGS, *skin, CREAM)
 both('leg_hoof', LEGS, *foot, PURPLE)
-piece('tail_swish', *rope(SWISH, n=6), BROWN, TAILS)
+piece('tail_swish', *rope(SWISH, n=4, sides=16), BROWN, TAILS)
 
 save('mom', 'mom-body')

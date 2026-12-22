@@ -196,7 +196,8 @@ pose (lean, settle); never jump between poses in one frame.
   surface in `lids.ts`. Tiny ink eyes use `InkLids` to close on a curve.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
-  `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
+  `look.ts`, `eye: {}` inherits the species default). The styles are `vinyl` (only Mom's: traced off the eyes baked on her first model; soft brown
+  pupil, one shine toward the nose, thin brown lid and lashes), `painted` (the modelled Kaylee's, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big

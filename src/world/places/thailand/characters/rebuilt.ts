@@ -1,72 +1,68 @@
-// Dresses a Tripo toy's rig in rebuilt pieces (Mom: mom-rebuilt.ts; docs/3d-models.md, "Mom, rebuilt"): smooth one-color pieces from Blender, colored here and hung on the old model's pivots, and a smile drawn on
-// the new face.
-import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+// What a rebuilt toy's rig is put together from (Mom: mom-model.ts; docs/3d-models.md, "Mom"): the pivots in its GLBs, the
+// smooth one-color pieces that hang on them, colored here, and a smile drawn on the face.
+import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, P, solidMix } from '../../../engine3d/geo'
 import { canGlow } from '../../../engine3d/glow'
-import { finished, type Blush, type Finish } from './finish'
+import { finished, TOY_GLOW_BIAS, type Blush, type Finish } from './finish'
 import type { GlbModel } from './glb'
+
+/** The shape of one piece of a GLB, in model meters from its pivot (shared: clone it to change it). */
+export function pieceOf(glb: GlbModel, name: string): BufferGeometry {
+  const piece = glb.get().scene.getObjectByName(name)
+  if (!(piece instanceof Mesh)) throw new Error(`${glb.url} has no ${name}`)
+  return piece.geometry
+}
+
+/** The pivots a toy moves by, where the GLB has them at the size it's worn. */
+export function pivotsOf<K extends string>(glb: GlbModel, names: K[], size: number) {
+  return Object.fromEntries(names.map((name) => {
+    const at = glb.get().scene.getObjectByName(name)
+    if (!at) throw new Error(`${glb.url} has no ${name}`)
+    const pivot = new Group()
+    pivot.name = name
+    pivot.position.copy(at.position).multiplyScalar(size)
+    return [name, pivot]
+  })) as Record<K, Group>
+}
 
 /** One mesh: what it's made of, and its pieces with their colors. */
 export type Row = [made: Finish, pieces: Record<string, string>]
 /** What hangs on each pivot. (A leg is one mesh: the walk bends its points, engine3d/characters/legs.ts.) */
-export type Worn = Partial<Record<'body' | 'armL' | 'armR' | 'legL' | 'legR' | 'tail', Row[]>>
+export type Worn = Record<'body' | 'armL' | 'armR' | 'legL' | 'legR' | 'tail', Row[]>
 
-/** Takes the old body off the rig's pivots and puts the new one on. */
-export function wearBody(rig: Rig, glb: GlbModel, worn: Worn, size: number, bag: Bag) {
-  const parts = new Map<string, BufferGeometry>()
-  glb.get().scene.traverse((o) => {
-    if (o instanceof Mesh) parts.set(o.name, o.geometry)
-  })
+/** Hangs a body on its pivots. */
+export function wearBody(pivots: Record<keyof Worn, Group>, glb: GlbModel, worn: Worn, size: number, bag: Bag) {
   for (const [name, rows] of Object.entries(worn) as [keyof Worn, Row[]][]) {
-    const pivot = rig[name] as Object3D
-    // (Only the meshes: the head, the arms and the hands hang here too.)
-    pivot.remove(...pivot.children.filter((o) => o instanceof Mesh))
-    const meshes = rows.map(([made, pieces]) => {
-      const geometry = bag.add(mergeGeometries(Object.entries(pieces).map(([piece, color]) => {
-        const g = parts.get(piece)
-        if (!g) throw new Error(`${glb.url} has no ${piece}`)
-        return bake(g.clone(), color, {}, true)
-      })))
-      canGlow(geometry)
+    for (const [made, pieces] of rows) {
+      const geometry = bag.add(mergeGeometries(Object.entries(pieces).map(([piece, color]) => bake(pieceOf(glb, piece).clone(), color, {}, true))))
+      canGlow(geometry, { bias: TOY_GLOW_BIAS })
       const mesh = new Mesh(geometry, finished(made))
       // (Scaled here, not in its points: the weave of the cloth counts its threads in model meters, finish.ts.)
       mesh.scale.setScalar(size)
       mesh.name = Object.keys(pieces)[0]
-      return mesh
-    })
-    // First, where the walk looks for the leg it bends.
-    const rest = [...pivot.children]
-    pivot.remove(...rest)
-    pivot.add(...meshes, ...rest)
+      pivots[name].add(mesh)
+    }
   }
 }
 
-/** Every piece of a head: its color, and what it's made of. */
-export type HeadPieces = Record<string, [color: string, made: Finish]>
+/** The meshes of a head by name: what each is made of, its pieces with their colors, and what the highlight goes round
+ *  (all of it, only its first piece `glow`, or null for a feature inside the face). */
+export type HeadPieces = Record<string, [made: Finish, pieces: Record<string, string>, glow?: string | null]>
 
-/** Puts the new head's pieces on the (emptied) head pivot. Returns the shape of the face, `skin`'s pieces, to draw on. */
-export function wearHead(head: Group, glb: GlbModel, pieces: HeadPieces, skin: string[], size: number, bag: Bag): BufferGeometry[] {
-  const parts = new Map<string, BufferGeometry>()
-  glb.get().scene.traverse((o) => {
-    if (!(o instanceof Mesh)) return
-    const piece = pieces[o.name]
-    if (!piece) throw new Error(`${glb.url} has a piece with no color: ${o.name}`)
-    const geometry = bag.add(bake(o.geometry.clone(), piece[0], { scale: [size, size, size] }, true))
-    canGlow(geometry)
-    const mesh = new Mesh(geometry, finished(piece[1]))
-    mesh.name = o.name
-    parts.set(o.name, geometry)
+/** Puts a head's meshes on its pivot, and returns them by name. */
+export function wearHead(head: Group, glb: GlbModel, meshes: HeadPieces, size: number, bag: Bag): Record<string, Mesh<BufferGeometry>> {
+  return Object.fromEntries(Object.entries(meshes).map(([name, [made, pieces, glow]]) => {
+    const geometry = bag.add(mergeGeometries(Object.entries(pieces).map(([piece, color]) => bake(pieceOf(glb, piece).clone(), color, { scale: [size, size, size] }, true))))
+    if (glow !== null) canGlow(geometry, { bias: TOY_GLOW_BIAS, ...(glow && { count: pieceOf(glb, glow).index!.count }) })
+    const mesh = new Mesh(geometry, finished(made))
+    mesh.name = name
     head.add(mesh)
-  })
-  return skin.map((n) => {
-    const g = parts.get(n)
-    if (!g) throw new Error(`${glb.url} has no ${n}`)
-    return g
-  })
+    return [name, mesh]
+  }))
 }
 
 /** A blush measured in model meters, at the size the head is worn. */
@@ -86,8 +82,8 @@ const MOUTH = '#7A2745'
 const TONGUE = '#FF8FA8'
 
 /** Draws the smile on the face, one line with round ends, and the mouth that opens to talk. */
-export function wearSmile(head: Group, skin: BufferGeometry[], smile: Smile, S: number, bag: Bag): Pick<Rig, 'mouth' | 'talk' | 'muzzle'> {
-  const surface = new Mesh(bag.add(mergeGeometries(skin)))
+export function wearSmile(head: Group, face: BufferGeometry, smile: Smile, S: number, bag: Bag): Pick<Rig, 'mouth' | 'talk' | 'muzzle'> {
+  const surface = new Mesh(face)
   const line = traceSmile(surface, smile, S)
   const at = line[line.length >> 1].clone()
   for (const p of line) p.sub(at)

@@ -6,7 +6,7 @@ import type { Bag } from '../../../engine3d/dispose'
 import { bake } from '../../../engine3d/geo'
 import { canGlow } from '../../../engine3d/glow'
 import { dadBodyGlb } from './dad-glb'
-import { FINISHES, finished, type Finish } from './finish'
+import { FINISHES, finished, TOY_GLOW_BIAS, type Finish } from './finish'
 import colors from './models/dad-colors.json'
 
 /** How tall he stands (meters; the 1 m model's top is his horn tip): a touch over Mom's 1.85. */
@@ -37,9 +37,6 @@ const WORN = {
   tail: [[FINISHES.skin, { tail_swirl: LILAC }]],
 } satisfies Record<string, Row[]>
 
-/** His line of light is drawn this far behind him (meters), so it goes round his outline and not along his creases. */
-export const DAD_GLOW_BIAS = -0.012
-
 /** Hangs his body on his pivots. */
 export function wearDadBody(pivots: Record<keyof typeof WORN, Group>, bag: Bag) {
   const parts = new Map<string, BufferGeometry>()
@@ -55,7 +52,7 @@ export function wearDadBody(pivots: Record<keyof typeof WORN, Group>, bag: Bag) 
       })))
       // (The light goes round the cloth, not round each stitch on it.)
       const cloth = Object.entries(pieces).filter(([, color]) => color !== THREAD).reduce((n, [piece]) => n + parts.get(piece)!.index!.count, 0)
-      canGlow(geometry, { count: cloth, bias: DAD_GLOW_BIAS })
+      canGlow(geometry, { count: cloth, bias: TOY_GLOW_BIAS })
       const mesh = new Mesh(geometry, finished(made))
       // (Scaled here, not in its points: the weave of the cloth counts its threads in model meters, finish.ts.)
       mesh.scale.setScalar(DAD_SIZE)
