@@ -184,6 +184,10 @@ and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
 - **Dress:** one surface from the hem to the sleeves, cut into its stripes at `STRIPES`. Her sleeves bend with her arms:
   `bendSleeves` (`characters/kaylee-rebuilt.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
   put is left empty when she reaches forward.
+- **Matte:** her finishes have no shine of their own (`SKIN`, `STRANDS`, `HORN`, `CLOTH`): with Dad's and Mom's satin she
+  looked like plastic beside the old one.
+- **Linings:** a hem or cuff is an open ring, so tell `piece` which way it faces (`forward=(0, 0, -1)`). Guessed, it came out
+  inside out, and from a low camera you could see through it.
 - **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her eyes are the `doll` style in `eyes.ts` (`TOY_EYES`), measured
   off the old ones like Mom's `vinyl`. Her paint pots work: `painter` moves each point's color the
   way the texture's recolor does. The pieces keep the old names' beginnings (`hair`, `body`, `arm`...), because the pots

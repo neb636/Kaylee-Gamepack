@@ -654,7 +654,7 @@ def empty(name, at, parent=None):
 def piece(name, v, f, color, pivot, n=None, forward=False, down=None):
     """A piece under `pivot`, in one color. `n`: its normals, or None to work them out from its faces. Every triangle
     faces out (the game doesn't draw a back): the way its normals point, or away from its inside, or (`forward`: an open
-    bowl) toward the front. `down`: where each point goes in the piece's `down` shape (a morph target)."""
+    bowl) toward the front, or the way `forward` points (a lining, which would otherwise count as facing in). `down`: where each point goes in the piece's `down` shape (a morph target)."""
     used, f = np.unique(f, return_inverse=True)
     f = f.reshape(-1, 3)
     v = v[used]
@@ -664,7 +664,7 @@ def piece(name, v, f, color, pivot, n=None, forward=False, down=None):
     f = f[ok]
     ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
     way = np.cross(ab, ac)
-    facing = (way * n[used][f].mean(1)).sum() if n is not None else -way[:, 1].sum() if forward else (way * (v[f[:, 0]] - v.mean(0))).sum()
+    facing = (way * n[used][f].mean(1)).sum() if n is not None else (way @ (np.array([0, -1.0, 0]) if forward is True else np.array(forward))).sum() if forward is not False else (way * (v[f[:, 0]] - v.mean(0))).sum()
     if facing < 0:
         f = f[:, ::-1]
     m = bpy.data.meshes.new(name)

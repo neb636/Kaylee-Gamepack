@@ -175,7 +175,7 @@ half = CLOTH / 2
 rows = [hem - way * half + way * half * math.cos(b) + [0, 0, -half * math.sin(b)] for b in np.linspace(0, math.pi, 7)]
 rows += [hem * (1, 1, 1) - way * (CLOTH + k) + [0, 0, z] for k, z in ((0.010, 0.02), (0.030, 0.05))]
 rows += [np.stack([0.001 * np.sin(a), -0.045 - 0.001 * np.cos(a), 0 * a + 0.260], 1)]
-piece('body_hem', *grid(np.array(rows), True), LIGHT, BODY)
+piece('body_hem', *grid(np.array(rows), True), LIGHT, BODY, forward=(0, 0, -1))
 w, yf, yb, zf, zs, zb = NECKLINE
 high_at = tilted(np.cos(a), zf, zs, zb)
 line = edge_line(dress, np.stack([0 * a, 0 * a + (yf + yb) / 2, high_at], 1), way)
@@ -190,7 +190,7 @@ rows = [out + ring * CUFF * (math.cos(k) - 0.35) + down * CUFF * 1.5 * math.sin(
 rows += [out - ring * CUFF * 1.35 - down * 0.022, out - ring * 0.008 - down * 0.03, middle - down * 0.03 + ring * 0.004]
 vv, ff = grid(np.array(rows), True)
 for s, m in (('L', MIRROR), ('R', 1)):
-    piece(f'arm_cuff{s}', vv * m, ff, DEEP, ARMS[s])
+    piece(f'arm_cuff{s}', vv * m, ff, DEEP, ARMS[s], forward=down * m)
 wide, at, deep = NECK
 piece('body_neck', *grid(np.array([np.stack([wide * k * np.sin(a), at - deep * k * np.cos(a), 0 * a + z], 1) for z, k in ((0.415, 1.25), (0.440, 1.08), (0.455, 1.0), (0.475, 0.98), (0.500, 1.0))]), True), CREAM, BODY)
 
