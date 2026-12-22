@@ -1326,7 +1326,7 @@ motion.push(
     await hillTap(page, 'truck')
     await page.waitForFunction(() => window.__thaiBoatQA().pui, null, { timeout: 90000 })
   }),
-  changMoment('hill-truck-skip', 14, 'truck', async (page) => {
+  changMoment('hill-skip-truck', 14, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
     await page.waitForFunction(() => window.__thaiBoatQA().film?.beat === 'inside', null, { timeout: 60000 })
