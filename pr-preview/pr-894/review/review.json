@@ -1,13 +1,12 @@
 {
-  "title": "The flight attendant, closer to your penguin picture",
+  "title": "The flight attendant: a new look",
   "checkIn": "fix",
-  "kaylee": "The penguin on the plane now has midnight feathers, a white face over big round eyes, a head tuft and a green knitted scarf with a fringe.",
-  "questions": ["Scarf: green like your picture, or back to pink?"],
-  "links": [{ "label": "See the attendant", "hash": "#/world/characters/attendant" }],
-  "scenes": [{ "label": "The flight", "hash": "#/world/thailand/boat-trip/fly" }],
+  "kaylee": "The penguin who brings snacks on the plane is now fluffy black and white, with a sky-blue knitted scarf, bright blue eyes, rosy cheeks and a beak that opens when she talks.",
+  "questions": ["Blue scarf like your picture, or keep it pink?"],
+  "links": [{ "label": "Turn her around", "hash": "#/world/characters/attendant" }],
+  "scenes": [{ "label": "On the plane (press the call button)", "hash": "#/world/thailand/boat-trip/fly" }],
   "pictures": [
-    { "title": "From the front", "before": "pics/front-before.png", "after": "pics/front-after.png" },
-    { "title": "From the side a little", "before": "pics/q-before.png", "after": "pics/q-after.png" },
-    { "title": "On the plane", "after": "pics/plane.png", "caption": "Behind the trolley, next to Dad" }
+    { "title": "The flight attendant", "before": "pics/lab-old.jpg", "after": "pics/lab-new.jpg", "caption": "Matched to your picture, in the game's toy style" },
+    { "title": "On the plane", "after": "pics/cabin-new.jpg", "caption": "She faces away while she serves, the same as before" }
   ]
 }
