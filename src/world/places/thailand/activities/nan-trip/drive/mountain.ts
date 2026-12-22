@@ -400,6 +400,8 @@ export class NanDrive implements World3D {
     ji.drive()
     // Dad's arms reach forward the same way: hanging wide, a hoof poked out through his door.
     this.nick.drive()
+    // (She eases into sitting as she updates: one long step sits her all the way down, wings folded.)
+    kaylee.update(1, 0)
     this.dust = new Particles({ kind: 'spray', count: 260, colors: ['#FFFFFF', '#F1E4D6', '#EDE7F7'], gravity: 3 }, bag)
     this.grass = new Particles({ kind: 'spray', count: 160, colors: ['#9BD37E', '#7CC46A', '#C9A77C', '#B8E39A'], gravity: 9 }, bag)
     this.rain = new Particles({ kind: 'spray', count: 700, color: '#E7EEFF', gravity: 0 }, bag)
