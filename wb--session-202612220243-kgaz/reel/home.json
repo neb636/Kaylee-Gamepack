@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "home",
+  "title": "Home",
+  "video": "home.mp4",
+  "gif": "home.gif",
+  "seconds": 20,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-rows",
+      "where": "home-rows",
+      "seconds": 6,
+      "fps": 23.7,
+      "status": "ok"
+    },
+    {
+      "name": "home-one-tap",
+      "where": "home-one-tap",
+      "seconds": 5,
+      "fps": 63.8,
+      "status": "ok"
+    },
+    {
+      "name": "home-surprise",
+      "where": "home-surprise",
+      "seconds": 5,
+      "fps": 24.2,
+      "status": "ok"
+    }
+  ]
+}
