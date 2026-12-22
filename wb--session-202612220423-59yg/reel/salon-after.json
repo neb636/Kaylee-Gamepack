@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "salon-after",
+  "title": "Salon after",
+  "video": "salon-after.mp4",
+  "gif": "salon-after.gif",
+  "seconds": 29,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-shave",
+      "where": "barber-shave",
+      "seconds": 8,
+      "fps": 25.1,
+      "status": "ok"
+    },
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 31.5,
+      "status": "ok"
+    },
+    {
+      "name": "barber-mirror",
+      "where": "barber-mirror",
+      "seconds": 10,
+      "fps": 23.8,
+      "status": "ok"
+    }
+  ]
+}

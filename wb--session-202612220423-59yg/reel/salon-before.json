@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "salon-before",
+  "title": "Salon before",
+  "video": "salon-before.mp4",
+  "gif": "salon-before.gif",
+  "seconds": 10,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-shave",
+      "where": "barber-shave",
+      "seconds": 8,
+      "fps": 26.7,
+      "status": "ok"
+    }
+  ]
+}
