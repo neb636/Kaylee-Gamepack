@@ -18,8 +18,8 @@
 // until `lab.saved` comes; Ask goes through `lab.ask` (with where the lab is); `lab.navigate` moves the lab in place and
 // refuses another origin; and a faked `agent.turn.finished` naming a lines.ts makes the dialogue lab load it again.
 // Characters and camera (M5): the character lab's Save (`lab.savePng`, a real PNG), Attach and Ask agent (`lab.ask` with
-// the studio's PNG, the source file in `lab.here`), Contact sheet (`lab.run` qa.art-pass), Dad's Colors (`lab.saveColors`
-// then `lab.run` dad.texture), Ask agent to save the light; a dad.glb rewritten on disk (a recolored copy) reloads him
+// the studio's PNG, the source file in `lab.here`), Contact sheet (`lab.run` qa.art-pass), Dad's Colors (`lab.saveColors`),
+// Ask agent to save the light; his head's GLB rewritten on disk (the same shape) reloads him
 // in the same pose and camera with the old Dad beside the new one, and the same bytes again reload nothing; the camera
 // lab's Ask agent (with a capture of the frame), Save and Attach.
 // Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
@@ -37,7 +37,7 @@ import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { assertCanLaunchBrowser, root } from './qa-lib.mjs'
@@ -50,8 +50,18 @@ const LAB = '/#/world/dialogue/thailand'
 const FEEL = '/#/world/peru/river?feel=1'
 const CHARACTER = '/#/world/characters/nick?pose=wave&yaw=35'
 const CAMERA = '/#/world/poles/slide/top?cam=1'
-const DAD_GLB = path.join(root, 'src/world/places/thailand/characters/models/dad.glb')
-const DAD_SOURCE = path.join(root, 'art/source/models/dad/dad-rig.glb')
+const DAD_FILES = ['head', 'body'].map((n) => `src/world/places/thailand/characters/models/dad-${n}.glb`)
+const DAD_GLBS = DAD_FILES.map((f) => path.join(root, f))
+/** A GLB as it is but for one byte of its name for itself (a new file with the same shape). */
+const retouched = (glb, mark) => {
+  const at = glb.indexOf('Khronos glTF')
+  if (at < 0) throw new Error('no generator name in the GLB')
+  const b = Buffer.from(glb)
+  b.write(mark, at)
+  return b
+}
+/** How long Dad's colors and models may take: Chromium draws in software here, and the lab hides while a GLB loads. */
+const SLOW = 20000
 const WORKSPACE = { name: 'wb-lab-test', branch: 'lab/bridge-check', worktree: true }
 // The dialogue lab's loose Peru lines: `soon` is a plain Sparkle line, `hub` an onDevice one.
 const DIALOGUE = '/#/world/dialogue/peru/_other'
@@ -575,85 +585,81 @@ async function runCharactersFramed(browser, name) {
   check(name, 'characters framed: Attach puts the PNG on the agent\'s prompt (lab.ask, no words)', attached?.attach?.name === 'nick-wave' && attached.attach.png && !attached.capture, JSON.stringify(attached))
   await frame.getByRole('button', { name: 'Ask agent' }).click()
   const asked = await ready('lab.ask (Ask)', () => page.evaluate(() => window.asks.find((a) => a.text)), 5000)
-  check(name, 'characters framed: Ask agent sends who\'s on stage, his files and the studio\'s picture', /^Character lab: Dad \(nick\), wave, turned 35°\./.test(asked?.text ?? '') && asked.text.includes('Source: src/world/places/thailand/characters/dad-model.ts · model src/world/places/thailand/characters/models/dad.glb') && asked.attach?.png && asked.here?.file?.endsWith('dad-model.ts'), JSON.stringify(asked)?.slice(0, 260))
+  check(name, 'characters framed: Ask agent sends who\'s on stage, his files and the studio\'s picture', /^Character lab: Dad \(nick\), wave, turned 35°\./.test(asked?.text ?? '') && asked.text.includes(`Source: src/world/places/thailand/characters/dad-model.ts · model ${DAD_FILES.join(', ')}`) && asked.attach?.png && asked.here?.file?.endsWith('dad-model.ts'), JSON.stringify(asked)?.slice(0, 260))
   await toolbar.getByRole('button', { name: 'Contact sheet' }).click()
   const sheet = await ready('lab.run (qa.art-pass)', () => page.evaluate(() => window.runs.find((r) => r.taskId === 'qa.art-pass')), 5000)
   check(name, 'characters framed: Contact sheet runs qa.art-pass for him (lab.run)', JSON.stringify(sheet) === JSON.stringify({ taskId: 'qa.art-pass', args: { id: 'nick' } }), JSON.stringify(sheet))
 
-  // Dad's colors: a new shirt, Save and recolor → lab.saveColors, then lab.run dad.texture.
+  // Dad's colors: a new shirt, Save → lab.saveColors.
   // The panel's tabs (Move, Face, Look, Voice, Studio): Dad's colors are on Look, the light on Studio.
-  const tab = (t) => frame.getByRole('tab', { name: t, exact: true }).first().click({ timeout: 5000 }).catch(() => {})
+  const tab = (t) => frame.getByRole('tab', { name: t, exact: true }).first().click({ timeout: SLOW }).catch(() => {})
   await tab('Look')
   const shirt = frame.getByLabel("Dad's shirt color")
   const panel = await shirt.waitFor({ timeout: 10000 }).then(() => true, () => false)
   await shirt.fill('#ff9ec8').catch(() => {})
-  await frame.getByRole('button', { name: 'Save and recolor' }).click({ timeout: 5000 }).catch(() => {})
-  const colors = await ready('lab.saveColors', () => page.evaluate(() => window.colors[0]), 5000)
-  const recolor = await ready('lab.run (dad.texture)', () => page.evaluate(() => window.runs.find((r) => r.taskId === 'dad.texture')), 5000)
-  check(name, 'characters framed: Colors saves the new shirt (from what the file had), then runs dad.texture', panel && JSON.stringify(colors) === JSON.stringify({ to: { shirt: '#FF9EC8' }, from: { shirt: '#FDD558' } }) && JSON.stringify(recolor) === JSON.stringify({ taskId: 'dad.texture', args: {} }), `${JSON.stringify(colors)} ${JSON.stringify(recolor)}`)
-  await page.screenshot({ path: path.join(out, `${name}-characters-colors.png`) })
-  // The agent changes the fur while your shirt is unsaved: the fur follows the file, and Save sends only the shirt.
   const COLORS = path.join(root, 'src/world/places/thailand/characters/models/dad-colors.json')
   const colorsWas = readFileSync(COLORS, 'utf8')
+  const { shirt: SHIRT, mint: MINT } = JSON.parse(colorsWas)
+  await frame.getByRole('button', { name: 'Save', exact: true }).click({ timeout: SLOW }).catch(() => {})
+  const colors = await ready('lab.saveColors', () => page.evaluate(() => window.colors[0]), SLOW)
+  check(name, 'characters framed: Colors saves the new shirt (from what the file had)', panel && JSON.stringify(colors) === JSON.stringify({ to: { shirt: '#FF9EC8' }, from: { shirt: SHIRT } }), JSON.stringify(colors))
+  await page.screenshot({ path: path.join(out, `${name}-characters-colors.png`) })
+  // The agent changes the fur while your shirt is unsaved: the fur follows the file, and Save sends only the shirt.
   try {
-    await page.evaluate(() => window.emit('task.finished', { id: 'run-dad-0', taskId: 'dad.texture', state: 'succeeded', args: {}, changedFiles: [] }))
     await shirt.fill('#a0c4ff').catch(() => {})
-    writeFileSync(COLORS, colorsWas.replace('"mint": "#D5E6D1"', '"mint": "#C8E0F0"'))
+    writeFileSync(COLORS, colorsWas.replace(`"mint": "${MINT}"`, '"mint": "#C8E0F0"'))
     await page.evaluate(() => window.emit('files.changed', { changed: ['src/world/places/thailand/characters/models/dad-colors.json'], deleted: [] }))
-    const fur = await ready('the fur to follow the file', async () => (await frame.getByLabel("Dad's mint color").inputValue()) === '#c8e0f0' && 'followed', 5000)
-    await frame.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 5000 }).catch(() => {})
-    const second = await ready('the second lab.saveColors', () => page.evaluate(() => window.colors[1]), 5000)
-    check(name, 'characters framed: the agent\'s new fur follows the file while your shirt waits, and Save sends only the shirt', Boolean(fur) && JSON.stringify(second) === JSON.stringify({ to: { shirt: '#A0C4FF' }, from: { shirt: '#FDD558' } }), JSON.stringify(second))
+    const fur = await ready('the fur to follow the file', async () => (await frame.getByLabel("Dad's mint color").inputValue()) === '#c8e0f0' && 'followed', SLOW)
+    await frame.getByRole('button', { name: 'Save', exact: true }).click({ timeout: SLOW }).catch(() => {})
+    const second = await ready('the second lab.saveColors', () => page.evaluate(() => window.colors[1]), SLOW)
+    check(name, 'characters framed: the agent\'s new fur follows the file while your shirt waits, and Save sends only the shirt', Boolean(fur) && JSON.stringify(second) === JSON.stringify({ to: { shirt: '#A0C4FF' }, from: { shirt: SHIRT } }), JSON.stringify(second))
   } finally {
     writeFileSync(COLORS, colorsWas)
   }
-  // The recolor ends while the Colors panel is closed (the Move tab): it's heard anyway, and the panel shows it.
-  await tab('Move')
-  await page.evaluate(() => window.emit('task.finished', { id: 'run-dad', taskId: 'dad.texture', state: 'succeeded', args: {}, changedFiles: [] }))
-  await page.waitForTimeout(300)
-  await tab('Look')
-  const after = await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).waitFor({ timeout: 5000 }).then(async () => ({ enabled: await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).isEnabled(), note: await frame.locator('.cl-panel [role="status"]').last().textContent() }), () => undefined)
-  check(name, 'characters framed: a recolor that ends while the Colors panel is closed still lands (buttons back, it says so)', after?.enabled === true && /^Recolored/.test(after.note ?? ''), JSON.stringify(after))
   await tab('Studio')
   const light = frame.locator('.cl-panel').getByRole('button', { name: 'Ask agent to save' }).last()
-  await light.click({ timeout: 5000 }).catch(() => {})
-  const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), 5000)
+  await light.click({ timeout: SLOW }).catch(() => {})
+  const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), SLOW)
   check(name, 'characters framed: the light\'s Ask agent to save names tune.ts and its numbers', /set TUNE \{ambient: [\d.]+, sun: [\d.]+\}/.test(lit?.text ?? ''), JSON.stringify(lit?.text))
 
-  // His GLB rewritten on disk (a recolored copy): he loads again in the same pose and camera, the old Dad beside him.
-  const original = readFileSync(DAD_GLB)
-  const pink = path.join(out, 'dad-pink.glb')
+  // His head's GLB rewritten on disk: he loads again in the same pose and camera, the old Dad beside him.
+  const originals = DAD_GLBS.map((f) => readFileSync(f))
   try {
-    if (!existsSync(pink)) {
-      const json = path.join(out, 'dad-pink.json')
-      writeFileSync(json, JSON.stringify({ shirt: '#FF9EC8' }))
-      execFileSync('node', ['scripts/dad-texture.mjs', DAD_SOURCE, pink, `--colors=${json}`], { cwd: root, stdio: 'ignore' })
-    }
     // Wave on a loop, so the rebuilt studio has to carry Repeat and the last action on.
     await tab('Move')
-    await frame.locator('[data-action="wave"]').click({ timeout: 5000 }).catch(() => {})
-    await frame.getByRole('switch', { name: 'Repeat the last action' }).click({ timeout: 5000 }).catch(() => {})
+    await frame.locator('[data-action="wave"]').click({ timeout: SLOW }).catch(() => {})
+    await frame.getByRole('switch', { name: 'Repeat the last action' }).click({ timeout: SLOW }).catch(() => {})
     const before = await qa()
-    copyFileSync(pink, DAD_GLB)
-    await page.evaluate(() => window.emit('files.changed', { changed: ['src/world/places/thailand/characters/models/dad.glb'], deleted: [] }))
+    writeFileSync(DAD_GLBS[0], retouched(originals[0], 'A'))
+    await page.evaluate((f) => window.emit('files.changed', { changed: [f], deleted: [] }), DAD_FILES[0])
     const both = await ready('the old Dad beside the new one', async () => {
       const q = await qa()
       return q?.before?.includes('nick') && q
     }, 60000)
-    check(name, 'characters framed: a rewritten dad.glb loads again, the old Dad beside the new one, same pose and camera, still waving on a loop', before?.loop === true && both?.loop === true && both.last === 'wave' && both?.selected === 'nick' && both.pose === 'wave' && both.yaw === 35 && JSON.stringify(both.lineup) === '["nick"]' && (await frame.locator('.cl-before').count()) === 1, `${JSON.stringify(before)} → ${JSON.stringify(both)}`)
+    check(name, 'characters framed: a rewritten dad-head.glb loads again, the old Dad beside the new one, same pose and camera, still waving on a loop', before?.loop === true && both?.loop === true && both.last === 'wave' && both?.selected === 'nick' && both.pose === 'wave' && both.yaw === 35 && JSON.stringify(both.lineup) === '["nick"]' && (await frame.locator('.cl-before').count()) === 1, `${JSON.stringify(before)} → ${JSON.stringify(both)}`)
     await page.waitForTimeout(2500)
     await page.screenshot({ path: path.join(out, `${name}-characters-before-now.png`) })
+    // His body next, in a save of its own: the before is him with the new head and the old body, who was really shown.
+    const firstMark = both?.marks?.nick
+    writeFileSync(DAD_GLBS[1], retouched(originals[1], 'B'))
+    await page.evaluate((f) => window.emit('files.changed', { changed: [f], deleted: [] }), DAD_FILES[1])
+    const next = await ready('the before to move on', async () => {
+      const m = (await qa())?.marks?.nick
+      return m && m !== firstMark && m
+    }, 60000)
+    const [[h0, b0], [h1, b1]] = [firstMark ?? '+', next ?? '+'].map((m) => m.split('+'))
+    check(name, 'characters framed: head and body changed in separate saves, the before is the Dad just replaced (new head, old body)', Boolean(next) && h1 !== h0 && b1 === b0, `${firstMark} → ${next}`)
     // A second report of the same bytes (the turn's end after the file watcher) loads nothing.
-    await frame.getByRole('button', { name: 'Hide before' }).click({ timeout: 5000 }).catch(() => {})
-    await ready('before hidden', async () => (await qa())?.before?.length === 0, 5000)
-    await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-9', index: 9, outcome: 'completed', changedFiles: [{ path: 'src/world/places/thailand/characters/models/dad.glb', kind: 'modified' }] }))
+    await frame.getByRole('button', { name: 'Hide before' }).click({ timeout: SLOW }).catch(() => {})
+    await ready('before hidden', async () => (await qa())?.before?.length === 0, SLOW)
+    await page.evaluate((files) => window.emit('agent.turn.finished', { id: 'turn-9', index: 9, outcome: 'completed', changedFiles: files.map((path) => ({ path, kind: 'modified' })) }), DAD_FILES)
     await page.waitForTimeout(3000)
     const again = await qa()
     check(name, 'characters framed: the same bytes reported again reload nothing', again?.before?.length === 0 && again.pose === 'wave', JSON.stringify(again))
   } finally {
-    writeFileSync(DAD_GLB, original)
+    DAD_GLBS.forEach((f, i) => writeFileSync(f, originals[i]))
   }
-  check(name, 'characters framed: dad.glb put back', readFileSync(DAD_GLB).equals(original))
+  check(name, 'characters framed: his GLBs put back', DAD_GLBS.every((f, i) => readFileSync(f).equals(originals[i])))
   check(name, 'characters framed: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }

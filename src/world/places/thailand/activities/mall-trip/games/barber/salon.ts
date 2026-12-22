@@ -16,11 +16,11 @@
 // curly): whatever she makes, "close enough!". After a dozen or so touches of hair work the mirror glows: a tap and
 // the chair spins round to it, Dad poses and Mom takes a photo. Dad keeps the hairdo (the `hair` param).
 // A tap on a tool does a short go with it, so dragging is never a must. Nothing fails.
-import { CapsuleGeometry, Color, IcosahedronGeometry, OctahedronGeometry, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { CapsuleGeometry, Color, IcosahedronGeometry, Matrix4, OctahedronGeometry, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
 import { L } from '../../../../lines'
-import { DAD_HAIR } from '../../../../characters/dad-model'
+import { DAD_HAIR } from '../../../../characters/dad-head'
 import type { Member } from '../../../../characters/member'
 import type { AnchorInfo } from '../../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../../engine3d/camera'
@@ -365,6 +365,8 @@ export class Salon extends Stage {
   private letGo(t: Tool) {
     const it = t.item
     if ((it.tool === 'bow' || it.tool === 'clip') && this.onHair) this.putBow(it.tool === 'clip' ? ((it.color ?? 'y').toUpperCase() as BowId) : (it.color ?? 'p'))
+    // Snipping tickles, but he holds still till the scissors are away.
+    if (it.tool === 'scissors' && this.onHair && this.round < 3) this.after(0.2, () => this.nick.react('wiggle'))
     this.leave()
     this.sendHome(t)
     this.saveHair()
@@ -520,6 +522,13 @@ export class Salon extends Stage {
     return s ? new Vector2(s.x, s.y) : null
   }
 
+  /** The same, as one matrix (for the thousands of points of his hair cap). */
+  private maneScreen(m: Mane) {
+    const cam = this.rig.camera
+    m.root.updateWorldMatrix(true, false)
+    return { clip: new Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(m.root.matrixWorld), w: this.w, h: this.h }
+  }
+
   private onPlane(x: number, y: number, z: number) {
     const cam = this.rig.camera
     const n = this.ndc(x, y)
@@ -546,8 +555,7 @@ export class Salon extends Stage {
     this.stroke = { hit: false, t: 0 }
     this.tip.set(NaN, NaN)
     this.prevTip.set(NaN, NaN)
-    // (The next stroke may shave what this one trimmed back to his own length.)
-    this.mane.stroke++
+    this.mane.strokeDone()
     this.onHair = false
     this.dryT = 0
   }
@@ -592,7 +600,7 @@ export class Salon extends Stage {
         break
       }
       case 'scissors': {
-        const fell = mane.cut(this.prevTip, this.tip, Math.max(18, rPx * 0.6), this.manePx)
+        const fell = mane.cut(this.prevTip, this.tip, Math.max(18, rPx * 0.6), this.manePx, this.maneScreen(mane))
         if (fell.length) {
           this.snipK = 0
           this.onHair = true
@@ -602,7 +610,6 @@ export class Salon extends Stage {
             const w = mane.root.localToWorld(f.at.clone())
             this.falls.emit(w, new Vector3((Math.random() - 0.5) * 0.8, 0.4 + Math.random() * 0.5, 0.3 + Math.random() * 0.4), 1.4, Math.min(0.16, f.size * 1.6), Math.max(0, FALL_COLORS.indexOf(f.color)))
           }
-          if (daddy && this.ready('dad-snip', 2.4)) this.after(0.2, () => this.nick.react('wiggle'))
         } else if (moved > 6 && this.ready('clack', 0.35)) {
           this.snipK = 0
           this.play(sfx.clack)
@@ -888,8 +895,10 @@ export class Salon extends Stage {
     const look = tool ? this.tipWorld : this.mirrorLook()
     this.kaylee.lookAt(look.x, look.y, look.z)
     this.ji.lookAt(look.x, look.y, look.z)
-    if (!this.dadOnBench) this.nick.lookAt(look.x, look.y, look.z)
-    else this.nick.lookAt(0, 1.6, 0)
+    const peek = tool && this.phase === 'play' ? this.peek() : null
+    if (this.dadOnBench) this.nick.lookAt(0, 1.6, 0)
+    else if (peek) this.nick.lookAt(peek.x, peek.y, peek.z)
+    else this.nick.lookAway()
     this.kaylee.update(dt, t)
     this.ji.update(dt, t)
     this.nick.update(dt, t)
@@ -907,7 +916,7 @@ export class Salon extends Stage {
         k.r.place(CHAIR.x, CHAIR.seat + CHAIR.booster + this.lift.y, CHAIR.z, 0)
         k.r.spin = ch.spin.rotation.y
       }
-      k.r.lookAt(k.r.sitting ? look : null)
+      k.r.lookAt(k.r.sitting ? peek : null)
       k.r.update(dt, t)
       // The racer leans back in the seat. Keep Curly's broad chin in front
       // of the tee and the crown in reach of the tools.
@@ -940,6 +949,19 @@ export class Salon extends Stage {
     for (const f of [this.falls, this.sparkles, this.mist]) f.update(dt)
   }
 
+  /** Where whoever's in the chair looks while a tool is at work: only a little toward it, so the hair she's working on
+   *  stays under it. (With no tool they look straight ahead: never at mirrorLook's point, which is on their own head, so
+   *  they'd shake it forever trying to face it.) */
+  private peek() {
+    const r = this.clientRig
+    if (!r) return null
+    const from = r.head.getWorldPosition(new Vector3())
+    from.y += r.face.headY
+    const to = this.tipWorld.clone().sub(from)
+    return from.add(to.multiply(tmp.set(0.25, 0.25, 1)))
+  }
+
+  /** Where Kaylee and Mom look with no tool out: at the hair of whoever's in the chair. */
   private mirrorLook() {
     const r = this.clientRig
     return r && !this.dadOnBench ? r.head.localToWorld(new Vector3(0, r.face.headY + 0.6 * r.face.R, 0)) : new Vector3(0, 1.5, 0.5)

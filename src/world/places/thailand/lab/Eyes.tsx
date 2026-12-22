@@ -120,20 +120,21 @@ export function EyesPanel({ lab, start, ask }: { lab: LabApi; start: Partial<Eye
         ))}
         <input type="color" value={p.color} onChange={(e) => eyeColor(e.target.value.toUpperCase())} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
       </div>
-      <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: id === 'painted' ? 'Painted (Kaylee’s)' : 'Round' }))} />
+      <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: { painted: 'Painted (Kaylee’s)', round: 'Round', vinyl: 'Vinyl (Mom’s)', doll: 'Doll (Kaylee’s, rebuilt)' }[id] }))} />
       <div style={{ height: 10 }} />
       {slider('width', 'Width', 0.05)}
       {slider('height', 'Height', 0.05)}
       {slider('iris', 'Iris', 0.03)}
       {slider('irisX', 'Iris to middle', 0.05)}
       {slider('irisY', 'Iris up / down', 0.02)}
-      {p.style === 'round' && slider('pupil', 'Pupil', 0.03)}
+      {slider('pupil', 'Pupil', 0.03)}
       {p.style === 'round' && slider('hood', 'Lid down', 0.02)}
       {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {p.style === 'round' && slider('lidLine', 'Lid line', 0.05)}
       {p.style === 'round' && slider('rim', 'Line all round', 0.05)}
-      {p.style === 'round' && slider('shine', 'Shine', 0.05)}
+      {p.style !== 'painted' && slider('shine', 'Shine', 0.05)}
       {p.style === 'round' && slider('lidShow', 'Lid shows', 0.05)}
+      {p.style === 'round' && slider('plain', 'Plain iris', 0.05)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       {slider('y', 'Up / down', 0.01)}

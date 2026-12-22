@@ -7,6 +7,9 @@
 // CharacterLab.tsx owns the state; these only draw it and call back.
 import { useEffect, useMemo, useState } from 'react'
 import { lineText, stopSpeaking, useTimers } from '../../../../sdk'
+import { DAD_EYE } from '../characters/dad-head'
+import { KAYLEE_EYE } from '../characters/kaylee-rebuilt'
+import { MOM_EYE } from '../characters/mom-model'
 import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
@@ -184,13 +187,20 @@ function FaceTab({ lab }: { lab: LabApi }) {
 
 // ---------------------------------------------------------------- Look
 
+/** Dad's, Mom's and the rebuilt Kaylee's own eyes, and the name and file to save them under. */
+const MODEL_EYES: Record<string, { eye: typeof DAD_EYE; name: string; file: string }> = {
+  nick: { eye: DAD_EYE, name: 'DAD_EYE', file: 'src/world/places/thailand/characters/dad-head.ts' },
+  ji: { eye: MOM_EYE, name: 'MOM_EYE', file: 'src/world/places/thailand/characters/mom-model.ts' },
+  'kaylee-rebuilt': { eye: KAYLEE_EYE, name: 'KAYLEE_EYE', file: 'src/world/places/thailand/characters/kaylee-rebuilt.ts' },
+}
+
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 function LookTab({ lab }: { lab: LabApi }) {
   const { view, set, entry } = lab
   const look = entry.look
-  const start = look ? lookEye(look) : entry.toyFace && toyEye(entry.toyFace)
-  const eyeSource = entry.toyFace ? 'src/world/engine3d/characters/toyEyes.ts' : entry.toy ? 'src/world/places/china/characters/looks.ts' : sourceOf(entry)
+  const start = look ? lookEye(look) : entry.toyFace ? toyEye(entry.toyFace) : MODEL_EYES[entry.id]?.eye
+  const eyeSource = entry.toyFace ? 'src/world/engine3d/characters/toyEyes.ts' : entry.toy ? 'src/world/places/china/characters/looks.ts' : MODEL_EYES[entry.id]?.file ?? sourceOf(entry)
   const framed = useLabHost().status === 'framed'
   const source = sourceOf(entry)
   const scene = GROUPS.find((g) => g.id === entry.group)!.name
@@ -257,7 +267,7 @@ function LookTab({ lab }: { lab: LabApi }) {
       <Variations lab={lab} />
       {entry.id === 'nick' && framed && offers(LAB_METHODS.saveColors) && <DadColorsPanel lab={lab} />}
       {/* (Keyed: a change still held back when another character is picked is dropped, not given to them.) */}
-      {start && <EyesPanel key={entry.id} lab={lab} start={start} ask={lab.ask && ((code) => lab.ask!(`Save these eye props for ${entry.name} (${entry.id}) in ${eyeSource}. ${entry.toyFace ? 'Update its entry in pairs.' : 'Replace its Look.eye overrides.'}\n${code}`))} />}
+      {start && <EyesPanel key={entry.id} lab={lab} start={start} ask={lab.ask && ((code) => lab.ask!(`Save these eye props for ${entry.name} (${entry.id}) in ${eyeSource}. ${entry.toyFace ? 'Update its entry in pairs.' : MODEL_EYES[entry.id] ? `Replace ${MODEL_EYES[entry.id].name}, keeping its style.` : 'Replace its Look.eye overrides.'}\n${code}`))} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
@@ -350,14 +360,11 @@ function Colors({ look, copy }: { look: Look; copy: (text: string, what: string)
 
 // ---------------------------------------------------------------- Dad's colors (inside DimSum)
 
-/** The mint his eyelids (dad-model.ts LID) were matched to. */
-const PICTURE_MINT = '#D5E6D1'
-const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Fur', shirt: 'Shirt', lilac: 'Hooves', khaki: 'Shorts', hair: 'Hair', pink: 'Blush', cream: 'Muzzle', horn: 'Horn' }
+const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Fur', shirt: 'Shirt', lilac: 'Hooves', khaki: 'Shorts', hair: 'Hair', pink: 'Ear pink', cream: 'Muzzle', horn: 'Horn' }
 
 /**
- * Dad's texture colors (dad-colors.json): pick a family's color, Save writes the file (straight in, or once the agent's
- * turn ends), and Recolor runs `dad.texture` (scripts/dad-texture.mjs): his GLB is rewritten, the studio shows the new
- * Dad beside the old one, and DimSum's drawer shows the texture before and now. The state lives in the lab's store.
+ * Dad's main colors (dad-colors.json, which his code reads): pick one and Save writes the file (straight in, or once the
+ * agent's turn ends); the studio then builds him again in it. The state lives in the lab's store.
  */
 function DadColorsPanel({ lab }: { lab: LabApi }) {
   const store = lab.dadColors
@@ -380,7 +387,7 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
       }
     >
       <div className="cl-sub" style={{ marginBottom: 8 }}>
-        His texture’s colors (dad-colors.json). Recolor rewrites dad.glb.
+        His main colors (dad-colors.json).
       </div>
       <div className="cl-kv" style={{ alignItems: 'center' }}>
         {DAD_FAMILIES.map((k) => (
@@ -400,17 +407,9 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
           </label>
         ))}
       </div>
-      {draft.mint !== PICTURE_MINT && (
-        <div className="cl-sub" style={{ marginTop: 8 }}>
-          His eyelids are a color in code (dad-model.ts LID), matched by eye to the mint {PICTURE_MINT}: ask the agent to match them to the new one.
-        </div>
-      )}
       <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-        <Button onClick={() => store.save(false)} disabled={!!busy || !edited.length}>
+        <Button primary onClick={() => store.save()} disabled={!!busy || !edited.length}>
           {busy === 'saving' ? 'Saving…' : busy === 'waiting' ? 'Waiting…' : 'Save'}
-        </Button>
-        <Button primary onClick={() => store.save(true)} disabled={!!busy}>
-          {busy === 'running' ? 'Recoloring…' : edited.length ? 'Save and recolor' : 'Recolor'}
         </Button>
       </div>
       {note && (

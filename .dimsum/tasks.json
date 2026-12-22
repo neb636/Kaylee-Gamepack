@@ -79,14 +79,6 @@
       "concurrency": "queue",
       "agents": true
     },
-    "dad.texture": {
-      "label": "Recolor Dad's texture",
-      "description": "Shifts Dad's texture colors to dad-colors.json (scripts/dad-texture.mjs on the Blender export in art/source/models/dad/) and rewrites dad.glb, with a before/now sheet in qa-output/lab/dad-colors.png. Free.",
-      "command": ["node", "scripts/dad-texture.mjs", "art/source/models/dad/dad-rig.glb", "src/world/places/thailand/characters/models/dad.glb",
-                  "--colors=src/world/places/thailand/characters/models/dad-colors.json", "--sheet", "qa-output/lab/dad-colors.png"],
-      "outputs": ["src/world/places/thailand/characters/models/dad.glb", "qa-output/lab/dad-colors.png"],
-      "agents": true
-    },
 
     "build": {
       "label": "Build",

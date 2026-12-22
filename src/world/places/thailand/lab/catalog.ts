@@ -99,21 +99,23 @@ export interface CastEntry {
 }
 
 const family: CastEntry[] = [
-  // Kaylee, Mom and Dad are modelled vinyl toys from Tripo3D (characters/model.ts, mom-model.ts, dad-model.ts), so they
+  // Kaylee, Mom and Dad are modelled vinyl toys (characters/model.ts, mom-model.ts, dad-model.ts), so they
   // have no look of their own here.
   { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/model.ts', color: '#C9B6F0' },
   ...FAMILY.map((m): CastEntry =>
     m.id === 'ji'
-      ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', species: 'unicorn', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
+      ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
       : m.id === 'nick'
-      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
+      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', species: LOOKS[m.id].species, look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
+  // On trial: only the lab builds her (characters/kaylee-rebuilt.ts).
+  { id: 'kaylee-rebuilt', name: 'Your unicorn, rebuilt', who: 'Her, rebuilt in smooth pieces, on trial', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/kaylee-rebuilt.ts', color: '#C9B6F0' },
 ]
 
 /** What animal each hand-built toy is (a toy has no Look to say). */
 const TOY_SPECIES: Record<ToyId, string> = {
-  mali: 'elephant', khanom: 'elephant', lamyai: 'elephant', jip: 'sparrow',
+  mali: 'elephant', khanom: 'elephant', lamyai: 'elephant', jip: 'sparrow', buffalo: 'buffalo',
   nari: 'narwhal', 'leopard-seal': 'seal', 'weddell-seal': 'seal', 'elephant-seal': 'seal', skua: 'skua', 'skua-chick': 'skua', humpback: 'whale',
   gus: 'goose', goose: 'goose', lulu: 'loon', 'loon-chick': 'loon', tuque: 'snowman', porcupine: 'porcupine', peeper: 'frog', deer: 'deer', 'barred-owl': 'owl', bat: 'bat',
   'snowy-owl': 'owl', bison: 'bison', beluga: 'whale', orca: 'whale',
@@ -154,6 +156,7 @@ const nan: CastEntry[] = [
   person('pao', 'Pao', 'Nan Mountain Cup: the hornbill postman', 'nan', RIVAL_LOOKS.pao, 'activities/nan-trip/cup/rivals.ts', 'pao', 'cup-rivals'),
   person('moon', 'Moon', 'Nan Mountain Cup: the tiger honey seller', 'nan', RIVAL_LOOKS.moon, 'activities/nan-trip/cup/rivals.ts', 'moon', 'cup-rivals'),
   toy('jip', 'Jip', 'Rice farm: the sparrow who lost the hat (the story film)', 'nan', 'activities/nan-trip/rice/jip.ts', '#B98A5E'),
+  toy('buffalo', 'Water buffalo', 'Nan: in the rice farm\'s wallow, on the valley road, by the cup\'s rice steps and on the map', 'nan', 'characters/waterBuffalo.ts', '#6B677F'),
   person('mushroom-farmer', 'The mushroom farmer', 'Mushroom farm: a buffalo aunty in a sun hat', 'nan', FARMER, 'activities/nan-trip/mushrooms/farm.ts', 'farmer'),
   person('pa-kluea', 'Pa Kluea', 'Bo Kluea: the salt aunty, a pony', 'nan', SALT_AUNTY, 'activities/nan-trip/salt/hut.ts', 'saltaunty', 'salt'),
   person('little-pa-kluea', 'Little Pa Kluea', 'Bo Kluea: Pa Kluea as a filly, in the memory', 'nan', FILLY, 'activities/nan-trip/salt/story.ts', undefined, 'salt'),

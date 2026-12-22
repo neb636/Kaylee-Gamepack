@@ -12,8 +12,8 @@
 // - `lab.ask`: "Ask agent" (M4): the extension fills the lab agent's prompt, puts the `lab` chip on it and shows the
 //   agent pane (unfolding it if it was folded away). Never sent: the person presses Send. Without it (an older
 //   extension) the page calls DimSum's own `composer.setDraft` and `composer.focus`.
-// - `lab.saveColors` (M5): Dad's texture colors into dad-colors.json (the character lab's Colors), queued like the
-//   other saves. `lab.run` then takes `dad.texture` to recolor his GLB, and `qa.art-pass` for a contact sheet.
+// - `lab.saveColors` (M5): Dad's main colors into dad-colors.json (the character lab's Colors), queued like the
+//   other saves. `lab.run` takes `qa.art-pass` for a contact sheet.
 // - `lab.savePng` (M5): a PNG from the page (the character lab's Export, the camera lab's picture) into qa-output/lab/.
 // - `lab.ask` (M5) also attaches a picture: the page's own (`attach`) or the frame as shown (`capture`).
 // The page hears `task.*`, `files.changed` for lines, casts, clips and models, and its agent's `agent.turn.finished`
@@ -259,14 +259,13 @@ export interface VoicePlan {
 }
 export type PlanResult = { plan: VoicePlan; runId: string } | { error: string; runId?: string }
 
-/** The tasks the page may ask for, through `lab.run` only: the paid ones (DimSum confirms each), Dad's recolor and a
+/** The tasks the page may ask for, through `lab.run` only: the paid ones (DimSum confirms each) and a
  *  character's contact sheet (M5). */
-export const RUN_TASKS = ['voice.record', 'sfx.make', 'dad.texture', 'qa.art-pass'] as const
+export const RUN_TASKS = ['voice.record', 'sfx.make', 'qa.art-pass'] as const
 export type RunTaskId = (typeof RUN_TASKS)[number]
 export type RunParams =
   | { taskId: 'voice.record'; args: { place: VoicePlace } }
   | { taskId: 'sfx.make'; args: { folder: string; ids?: string } }
-  | { taskId: 'dad.texture'; args: Record<string, never> }
   | { taskId: 'qa.art-pass'; args: { id: string; lineup?: string; actions?: string } }
 export type RunResult = { runId: string; state: string } | { refused: 'secrets'; missing: string[] } | { error: string }
 
@@ -279,7 +278,7 @@ export const isCastIds = (ids: unknown): ids is string => typeof ids === 'string
 
 // ---------------------------------------------------------------- characters: Dad's colors (M5)
 
-/** dad-colors.json: the color each of Dad's texture families goes to (scripts/dad-texture.mjs --colors). */
+/** dad-colors.json: Dad's main colors, which his code reads (characters/dad-head.ts, dad-body.ts). */
 export const DAD_COLORS_FILE = 'src/world/places/thailand/characters/models/dad-colors.json'
 export const DAD_FAMILIES = ['mint', 'shirt', 'lilac', 'khaki', 'hair', 'pink', 'cream', 'horn'] as const
 export type DadFamily = (typeof DAD_FAMILIES)[number]

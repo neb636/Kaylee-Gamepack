@@ -362,14 +362,12 @@ test("colors: dad-colors.json takes the families changed, refuses one changed si
   assert.ok(!patchDadColors('{ not json', { to: { mint: '#FFFFFF' }, from: {} }).ok)
 })
 
-test("tasks: what the lab runs is declared, verify and the build-backed tasks are the ones it keeps apart, dad.texture reads dad-colors.json", async () => {
-  const { RUN_TASKS, BUILDS, VERIFY, DAD_COLORS_FILE } = await import('../src/world/labs/bridge/protocol.ts')
+test("tasks: what the lab runs is declared, verify and the build-backed tasks are the ones it keeps apart", async () => {
+  const { RUN_TASKS, BUILDS, VERIFY } = await import('../src/world/labs/bridge/protocol.ts')
   const tasks = JSON.parse(readFileSync('.dimsum/tasks.json', 'utf8')).tasks
   for (const id of [...RUN_TASKS, ...BUILDS, VERIFY]) assert.ok(tasks[id], `${id} in .dimsum/tasks.json`)
   for (const id of BUILDS) if (id !== 'build') assert.deepEqual(tasks[id].before, ['build'], `${id} builds first`)
   assert.deepEqual(tasks[VERIFY].command, ['npm', 'run', 'verify'])
-  assert.ok(tasks['dad.texture'].command.includes(`--colors=${DAD_COLORS_FILE}`))
-  assert.ok(!tasks['dad.texture'].secrets && !tasks['dad.texture'].confirm, 'recoloring is free: no secrets, no confirm')
   for (const id of BUILDS) assert.ok(!tasks[id].secrets, `${id} gets no secrets`)
   // DimSum's schema is strict: one unknown key (an array item's maxLength) and no task loads, the dev server included.
   for (const [id, t] of Object.entries(tasks))

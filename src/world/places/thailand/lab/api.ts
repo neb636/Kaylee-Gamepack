@@ -28,7 +28,7 @@ export interface LabApi {
   copy: (text: string, what: string) => void
   /** Inside DimSum: puts a note in the lab agent's prompt (you press Send). Elsewhere there is none. */
   ask?: (text: string) => void
-  /** Dad's colors inside DimSum (dadColors.ts): the lab owns the store, so a save or a recolor outlives the panel. */
+  /** Dad's colors inside DimSum (dadColors.ts): the lab owns the store, so a save outlives the panel. */
   dadColors: DadColorsStore
 }
 

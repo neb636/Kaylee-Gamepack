@@ -1,9 +1,9 @@
 // Lids, gaze and light on the eye's own curved skin. The iris stays round
 // behind the opening. Each eye has its own uniforms, including through a wink.
-import { Color, Vector4, type MeshToonMaterial } from 'three'
+import { Color, Vector2, Vector4, type MeshToonMaterial } from 'three'
 import { clamp, DEG } from '../../../sdk/math'
 import type { ExpressionPose } from './expressions'
-import type { EyeLook } from './eyes'
+import type { EyeLook, ToyEye } from './eyes'
 
 const lids = /* glsl */ `
   vec2 q = (vMapUv - 0.5) * uSocket.x;
@@ -18,6 +18,7 @@ const lids = /* glsl */ `
   float y = localEye.y;
   float aa = clamp(fwidth(y) * 0.63, 0.012, 0.2);
   vec2 p = (turn * (q - uLook.xy) - uIris.xy) / uIris.z;
+  p.x /= uToy.y;
   float r = length(p);
   float edge = aa / uIris.z;
   float pupil = uIris.w * (1. + uLife.y);
@@ -26,14 +27,23 @@ const lids = /* glsl */ `
   if (uRim.x < 0.25) openEye *= 1. - smoothstep(0.15, 0.21, y + 0.08*x*x);
   float gleam = smoothstep(0.04, 0.82, -p.y) * smoothstep(0.53, 0.92, r);
   // A dark limbal ring and a soft, jewel-coloured lower crescent.
-  vec3 colour = mix(uPigment, uPigment * 0.23, smoothstep(-0.27, 0.73, p.y));
-  colour = mix(colour, uPigment * 2.42 + vec3(0.13, 0.067, 0.05), gleam);
-  colour = mix(colour, vec3(0.024, 0.007, 0.014), smoothstep(0.81, 1., r));
-  colour = mix(colour, vec3(0.01, 0.005, 0.009), 1. - smoothstep(pupil - 0.045 - edge, pupil + 0.045 + edge, r));
-  // The light comes from the same side in both eyes. A small parallax
+  // (uRim.w: a plain toy's iris, flat with a thin edge and a crisp pupil.)
+  float glossy = 1. - uRim.w;
+  vec3 colour = mix(uPigment, uPigment * 0.23, smoothstep(-0.27, 0.73, p.y) * mix(0.22, 1., glossy));
+  colour = mix(colour, uPigment * 2.42 + vec3(0.13, 0.067, 0.05), gleam * glossy);
+  colour = mix(colour, vec3(0.024, 0.007, 0.014), smoothstep(mix(0.88, 0.81, glossy), 1., r) * mix(0.6, 1., glossy));
+  float blur = 0.045 * mix(0.35, 1., glossy);
+  colour = mix(colour, vec3(0.01, 0.005, 0.009), 1. - smoothstep(pupil - blur - edge, pupil + blur + edge, r));
+  // A modelled toy's iris (uToy.x; eyes.ts TOY_EYES): plain brown paint, darker under the lid and warmer below, with a soft brown pupil.
+  if (uToy.x > 0.5) {
+    colour = uPigment * mix(uToyShade.x, uToyShade.y, smoothstep(uToyShade.z, uToyShade.w, p.y));
+    colour *= 1. - 0.4 * smoothstep(0.88, 1., r);
+    colour = mix(colour, uPigment * vec3(0.3, 0.32, 0.4), 1. - smoothstep(pupil - 0.05 - edge, pupil + 0.05 + edge, r));
+  }
+  // The light comes from the same side in both eyes (a plain toy's or vinyl toy's from the nose's side of each). A small parallax
   // shift leaves the glints on the cornea when the gaze changes.
   vec2 spec = p + turn * uLook.xy * 0.42;
-  float spot = length((spec - uSpark.xy) * vec2(1., 1.12));
+  float spot = length((spec - uSpark.xy) * mix(vec2(1., 1.12), vec2(uToy.y, 1.), uToy.x));
   float gloss = 1. - smoothstep(uSpark.z - edge, uSpark.z + edge, spot);
   float pin = 1. - smoothstep(0.087 - edge, 0.087 + edge, length(spec + 1.31 * uSpark.xy));
   gloss = max(gloss, 0.84 * pin * uSpark.w);
@@ -83,7 +93,7 @@ const lids = /* glsl */ `
   float flick = abs(y - (uLids.w - 0.34 * blink) * (0.61 - 0.52) + 0.07 * blink + 0.72 * uLook.z - 0.18 * wing*wing);
   ink = max(ink, uRim.z * smoothstep(0.5, 0.98, shut) * smoothstep(0., 0.28, wing) *
      (1. - smoothstep(0.65, 1., wing)) * (1. - smoothstep(0.06 - aa, 0.065 + aa, flick)));
-  eye.rgb = mix(eye.rgb, vec3(0.024, 0.01, 0.023), ink / max(0.001, ink + eye.a * (1. - ink)));
+  eye.rgb = mix(eye.rgb, mix(vec3(0.024, 0.01, 0.023), vec3(0.075, 0.02, 0.006), uToy.x), ink / max(0.001, ink + eye.a * (1. - ink)));
   eye.a += ink * (1. - eye.a);
   float glint = shut * endK * (1. - smoothstep(0.012, 0.086 + aa, abs(fold + width + 0.026)));
   glint *= 0.27 * (1. - eye.a);
@@ -93,20 +103,26 @@ const lids = /* glsl */ `
   diffuseColor *= eye;
 `
 
-export function movingLids(material: MeshToonMaterial, reach: number, width: number, right: boolean, props: EyeLook, iris: { cx: number; cy: number; r: number }) {
+export function movingLids(material: MeshToonMaterial, reach: number, width: number, right: boolean, props: EyeLook, iris: { cx: number; cy: number; r: number; squash?: number; toy?: Pick<ToyEye, 'shine' | 'shade'> }) {
   const tilt = props.tilt * DEG
   const shine = props.shine ?? 1
   const round = props.style === 'round'
+  const plain = round ? (props.plain ?? 0) : 0
+  const made = iris.toy
   const pigment = new Color(props.color)
   const disc = new Vector4(iris.cx, iris.cy, iris.r, props.pupil)
-  const spark = new Vector4((right ? -1 : 1) * 0.31, 0.39, (round ? 0.29 : 0.243) * shine, clamp((shine - 0.46) * 2.7))
+  const toy = new Vector2(made ? 1 : 0, iris.squash ?? 1)
+  const shade = new Vector4(...(made?.shade ?? [1, 1, 0, 1]))
+  const spark = made ? new Vector4(made.shine[0], made.shine[1], made.shine[2] * shine, 0) : new Vector4((right && plain < 0.5 ? -1 : 1) * 0.31, 0.39, (round ? 0.29 : 0.243) * shine, clamp((shine - 0.46) * 2.7) * (1 - plain))
   const socket = new Vector4(2 * reach, width, Math.cos(tilt), Math.sin(tilt))
-  const rim = new Vector4(props.lid ? 0.21 : 1 - 0.5 * props.hood, 0.62 * props.cheek, props.lashes ? 1 : 0, 0)
+  const rim = new Vector4(props.lid ? 0.21 : 1 - 0.5 * props.hood, 0.62 * props.cheek, props.lashes ? 1 : 0, plain)
   const look = new Vector4(0, 0, 0, 0)
   const shape = new Vector4(0, 0, 0, 0)
   const life = new Vector4()
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uIris = { value: disc }
+    shader.uniforms.uToy = { value: toy }
+    shader.uniforms.uToyShade = { value: shade }
     shader.uniforms.uSpark = { value: spark }
     shader.uniforms.uPigment = { value: pigment }
     shader.uniforms.uSocket = { value: socket }
@@ -114,7 +130,7 @@ export function movingLids(material: MeshToonMaterial, reach: number, width: num
     shader.uniforms.uLook = { value: look }
     shader.uniforms.uLids = { value: shape }
     shader.uniforms.uLife = { value: life }
-    shader.fragmentShader = 'uniform vec4 uSocket, uLook, uLids, uRim, uLife, uIris, uSpark; uniform vec3 uPigment;\n' +
+    shader.fragmentShader = 'uniform vec2 uToy; uniform vec4 uSocket, uLook, uLids, uRim, uLife, uIris, uSpark, uToyShade; uniform vec3 uPigment;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', lids)
   }
   return {

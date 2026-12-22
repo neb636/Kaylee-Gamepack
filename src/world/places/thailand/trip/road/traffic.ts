@@ -3,12 +3,13 @@
 // chickens that flap off it, a monkey on the guard rail). They keep to THEIR left (her right, lat < 0), and they never
 // crash into her: if she drifts onto their side, they pull onto the verge, stop and toot a tune until she's past.
 // Every one of them reacts to a tap. Pure behavior plus toy models; the drive (activities/nan-trip/drive/) says when.
-import { Euler, Group, MeshBasicMaterial, Quaternion, Vector3, type BufferGeometry, type ColorRepresentation } from 'three'
+import { Group, MeshBasicMaterial, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { blobShadow, merge, P, solid, type V3 } from '../../../../engine3d/geo'
+import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 import { buildMiniCar, buildScooter, buildTuktuk, type Local } from '../vehicles/locals'
 import type { FaceLife } from '../../../../engine3d/characters/face'
+import { buildWaterBuffalo, type WaterBuffalo } from '../../characters/waterBuffalo'
 import { seatedMacaque } from '../../characters/macaque'
 import { buildSongthaew } from '../vehicles/songthaew'
 import type { HeightField } from './build'
@@ -25,7 +26,7 @@ export interface MoverPlan {
   /** Where it sets off from (s), coming toward her. */
   from: number
   speed: number
-  /** The car behind a blind bend (its round mirror shows it coming): it beeps back if she beeps first. */
+  /** The car behind a blind bend (hidden round the bend): it beeps back if she beeps first. */
   blind?: number
 }
 
@@ -81,10 +82,7 @@ interface Mover {
   i: number
 }
 
-interface Buffalo {
-  root: Group
-  head: Group
-  legs: Group[]
+interface Buffalo extends WaterBuffalo {
   s: number
   side: number
   lat: number
@@ -136,59 +134,6 @@ const LANE = 0.5
 const MONKEY_SIDE = 4.2
 const MONKEY_CLEAR = 2.8
 
-/** A water buffalo's big horns (the road's and the rice farm's): each a crescent out from the top of the head, down a
- *  little, then curling up, swept back, with a pointed tip; the left one is the right one mirrored. `root` is where the
- *  right horn leaves the head (head space, facing +z), `r` the curl's radius, `tube` the horn's thickness. */
-export function buffaloHorns(root: V3, r: number, tube: number, color: ColorRepresentation = '#EDE3D2', back = 0.45): BufferGeometry[] {
-  const ARC = 2.0
-  const parts: BufferGeometry[] = []
-  for (const s of [-1, 1]) {
-    // The right horn's arc runs from just inside the bottom of its circle round to just past the outside; the left
-    // one is the same arc mirrored, so it starts at its tip and ends at the head.
-    const a0 = s > 0 ? -Math.PI / 2 - 0.2 : Math.PI / 2 + 0.2 - ARC + Math.PI
-    const rot: V3 = [-back, 0, a0]
-    const q = new Quaternion().setFromEuler(new Euler(...rot))
-    const on = (a: number) => new Vector3(Math.cos(a) * r, Math.sin(a) * r, 0).applyQuaternion(q)
-    const [base, end] = s > 0 ? [0, ARC] : [ARC, 0]
-    const centre = new Vector3(s * root[0], root[1], root[2]).sub(on(base))
-    parts.push(P.torus(r, tube, color, { at: centre.toArray(), rot }, ARC))
-    // The tip carries on along the curl.
-    const along = new Vector3(-Math.sin(end), Math.cos(end), 0).multiplyScalar(s).applyQuaternion(q)
-    const len = tube * 3
-    const tip = on(end).add(centre).addScaledVector(along, len / 2)
-    const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), along))
-    parts.push(P.cone(tube, len, color, { at: tip.toArray(), rot: [e.x, e.y, e.z] }, 10))
-  }
-  return parts
-}
-/** A water buffalo toy (the road's, and the rice steps' in the Nan Mountain Cup): a big rounded lavender-grey body,
- *  its head on its own pivot (grazing, looking up), the big horns, and a leg pivot at each corner. Faces +z, feet on
- *  the ground at the origin. */
-export function buildBuffaloToy(bag: Bag) {
-  const root = new Group()
-  const C = '#6F6884'
-  const body = solid(merge([P.rbox(1.15, 1.0, 2.1, 0.4, C, { at: [0, 1.15, 0] }), P.cyl(0.05, 0.03, 0.6, C, { at: [0, 1.1, -1.15], rot: [0.4, 0, 0] })]), bag)
-  root.add(body)
-  const head = new Group()
-  head.position.set(0, 1.45, 1.05)
-  head.add(solid(merge([
-    P.rbox(0.62, 0.6, 0.8, 0.25, C, { at: [0, -0.1, 0.35] }),
-    P.rbox(0.5, 0.32, 0.3, 0.12, '#9C93AE', { at: [0, -0.26, 0.74] }),
-    ...buffaloHorns([0.24, 0.14, 0.18], 0.34, 0.07),
-    ...[-1, 1].map((k) => P.sphere(0.06, PAL.ink, { at: [k * 0.24, 0.05, 0.62] })),
-  ]), bag))
-  root.add(head)
-  const legs = [[-0.38, 0.7], [0.38, -0.7], [0.38, 0.7], [-0.38, -0.7]].map(([x, z]) => {
-    const l = new Group()
-    l.position.set(x, 0.75, z)
-    l.add(solid(P.rbox(0.24, 0.8, 0.26, 0.08, C, { at: [0, -0.38, 0] }), bag))
-    root.add(l)
-    return l
-  })
-  root.add(blobShadow(1.4, bag))
-  return { root, head, legs }
-}
-
 export class Traffic {
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
@@ -237,7 +182,7 @@ export class Traffic {
     return best
   }
 
-  /** Is the blind bend's car hidden behind its bend right now (the mirror shows it, and a beep gets one back)? */
+  /** Is the blind bend's car hidden behind its bend right now (a beep gets one back)? */
   blindWarning(her: Her) {
     for (const m of this.movers)
       if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s > her.s + 6) return m.plan.blind
@@ -451,15 +396,16 @@ export class Traffic {
     const across = p.heading + (b.side > 0 ? -Math.PI / 2 : Math.PI / 2)
     const want = b.state === 'cross' ? across : b.state === 'graze' ? p.heading + b.side * 0.5 : across + Math.PI * 0.4
     b.root.rotation.y += wrapAngle(want - b.root.rotation.y) * (1 - Math.exp(-dt * 3))
+    b.update(dt, t)
     // Head down grazing, up walking; the legs swing.
     b.head.rotation.x = walking ? Math.sin(t * 5) * 0.08 : 0.5 + Math.sin(t * 1.3 + b.i) * 0.15
     b.legs.forEach((l, k) => (l.rotation.x = walking ? Math.sin(t * 6 * (1 + b.hurry * 0.5) + (k % 2) * Math.PI + (k > 1 ? Math.PI / 2 : 0)) * 0.4 : 0))
   }
 
   private buildBuffalo(s: number, side: number, i: number, bag: Bag): Buffalo {
-    const { root, head, legs } = buildBuffaloToy(bag)
-    this.root.add(root)
-    return { root, head, legs, s, side, lat: side * (this.road.half + 3.6), state: 'graze', hurry: 0, hop: 0, i }
+    const toy = buildWaterBuffalo(bag, { detail: 0.75 })
+    this.root.add(toy.root)
+    return { ...toy, s, side, lat: side * (this.road.half + 3.6), state: 'graze', hurry: 0, hop: 0, i }
   }
 
   private scatter(f: Flock, ev: TrafficEvents) {

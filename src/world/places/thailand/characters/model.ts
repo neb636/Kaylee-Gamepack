@@ -248,7 +248,7 @@ export function toonPieces(meshes: Mesh[]) {
   for (const m of meshes) toonPiece(m)
 }
 
-/** Lets a modelled toy's pieces light up (Mom's and Dad's, when the mouse is over them in the house), except the glossy
+/** Lets a modelled toy's pieces light up (Mom's, when the mouse is over them in the house), except the glossy
  *  eye domes (names starting with "eye"). `onCut` as in smoothHull; `faceLift` is how far the face's hull stands off it
  *  (model meters). The smoothing is slow (a neighbour set per vertex, then 12 to 36 passes), so it waits for the first
  *  glow; clones of the model share its geometries, so it happens once. */
