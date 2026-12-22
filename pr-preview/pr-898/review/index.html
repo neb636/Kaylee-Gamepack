@@ -38,22 +38,21 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Kaylee's unicorn, rebuilt</h1>
-<p class="kaylee">Her rebuilt unicorn is matte now, like the old one, and the white gap under her dress is closed. Her face and hair match the old one too. She is still only in the character lab, so the game hasn't changed.</p>
+<p class="kaylee">Her shoulder no longer pokes through her dress when she does the wai. She is still only in the character lab, so the game hasn't changed.</p>
 
 <h2>Watch</h2><figure><video src="reel/kaylee-rebuilt.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Kaylee rebuilt · 15 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/old.jpg" alt="Before: From below" loading="lazy"><span>Before</span></div><div><img src="pics/new.jpg" alt="After: From below" loading="lazy"><span>After</span></div>
-<figcaption><b>From below</b>: Old on the left, rebuilt on the right</figcaption></figure></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/old.jpg" alt="Before: The wai, from behind" loading="lazy"><span>Before</span></div><div><img src="pics/new.jpg" alt="After: The wai, from behind" loading="lazy"><span>After</span></div>
+<figcaption><b>The wai, from behind</b>: Before on the left, fixed on the right</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Is she matte enough?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Are the eyes and hair right now?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should she replace the unicorn in the game?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/898">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Do you want Mom and Dad matte too?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Should she replace the unicorn in the game?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/898">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt">Turn them side by side</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt">Just the new one</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy">Dressed up</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/kaylee-rebuilt?pose=wai&amp;yaw=105">The wai</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt">Turn them side by side</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt">Just the new one</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy">Dressed up</a></p>
 </main>
 <script>
-const qs=["Is she matte enough?","Are the eyes and hair right now?","Should she replace the unicorn in the game?"],titles=[]
+const qs=["Do you want Mom and Dad matte too?","Should she replace the unicorn in the game?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
