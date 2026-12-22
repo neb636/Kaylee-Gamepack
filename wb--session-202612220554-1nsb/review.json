@@ -1,10 +1,9 @@
 {
   "title": "Kaylee's unicorn, rebuilt",
   "checkIn": "fix",
-  "kaylee": "Her rebuilt unicorn is matte now, like the old one, and the white gap under her dress is closed. Her face and hair match the old one too. She is still only in the character lab, so the game hasn't changed.",
+  "kaylee": "Her shoulder no longer pokes through her dress when she does the wai. She is still only in the character lab, so the game hasn't changed.",
   "questions": [
-    "Is she matte enough?",
-    "Are the eyes and hair right now?",
+    "Do you want Mom and Dad matte too?",
     "Should she replace the unicorn in the game?"
   ],
   "reels": [
@@ -18,13 +17,17 @@
   ],
   "pictures": [
     {
-      "title": "From below",
+      "title": "The wai, from behind",
       "before": "pics/old.jpg",
       "after": "pics/new.jpg",
-      "caption": "Old on the left, rebuilt on the right"
+      "caption": "Before on the left, fixed on the right"
     }
   ],
   "links": [
+    {
+      "label": "The wai",
+      "hash": "#/world/characters/kaylee-rebuilt?pose=wai&yaw=105"
+    },
     {
       "label": "Turn them side by side",
       "hash": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt"
