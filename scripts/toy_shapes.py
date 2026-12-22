@@ -366,29 +366,35 @@ def surface(field, low, high, step):
 class Arm:
     """An arm turned round its own line from the shoulder. `rest`: how far it hangs out from straight down. `rows`: how far
     along, its radius, and how far its middle sits toward the front (-) or back; then a round hoof `end` long that stands
-    `lip` off the skin, from `hoof(a)` along (a little on the slant). `flat`: how thick it is seen from the front, as a
-    share of its thickness from the side. `domed`: its top is closed with a dome (an arm with no sleeve of its own)."""
+    `lip` off the skin, from `hoof(a)` along (a little on the slant). A row can also say how thick the arm is
+    from the front (half) and how far its middle sits up there, for an arm that isn't round. `domed`: its top is closed with a dome (an arm with no sleeve of its own)."""
 
-    def __init__(self, shoulder, rest, rows, end, hoof, lip, flat=1.0, domed=False):
+    def __init__(self, shoulder, rest, rows, end, hoof, lip, domed=False):
         self.at = np.array(shoulder)
         self.down = np.array([math.sin(rest), 0, -math.cos(rest)])
         self.back = np.array([0, 1.0, 0])
         self.across = np.cross(self.down, self.back)
-        self.rows, self.end, self.hoof_line, self.lip, self.flat, self.domed = rows, end, hoof, lip, flat, domed
+        self.rows, self.end, self.hoof_line, self.lip, self.domed = rows, end, hoof, lip, domed
         self.line = np.concatenate([spline(rows, n=8), [rows[-1]]])
         self.a = around(40)
 
     def turned(self, profile, middle=lambda t: 0):
         """Rings round the arm: (along, radius) pairs, either of them a number or one per angle."""
         a = self.a
-        return np.array([self.at + np.outer(t * np.ones(len(a)), self.down) + np.outer(r * np.cos(a) + middle(t), self.back) + np.outer(r * np.sin(a) * self.flat, self.across)
+        return np.array([self.at + np.outer(t * np.ones(len(a)), self.down) + np.outer(r * np.cos(a) + middle(t), self.back) + np.outer(r * np.sin(a) * self.oval(t) + self.up(t), self.across)
                          for t, r in profile])
+
+    def oval(self, t):
+        return np.interp(t, self.line[:, 0], self.line[:, 3] / self.line[:, 1]) if self.line.shape[1] > 3 else 1.0
+
+    def up(self, t):
+        return np.interp(t, self.line[:, 0], self.line[:, 4]) if self.line.shape[1] > 3 else 0.0
 
     def off(self, t):
         return np.interp(t, self.line[:, 0], self.line[:, 2])
 
     def radius(self, t):
-        last, wide_end, _ = self.rows[-1]
+        last, wide_end = self.rows[-1][:2]
         t = np.asarray(t, float)
         return np.where(t < last, np.interp(t, self.line[:, 0], self.line[:, 1]), wide_end * np.sqrt(np.maximum(0, 1 - ((t - last) / self.end) ** 2)))
 
@@ -477,9 +483,25 @@ def rope(table, n=5, sides=20, stretch=None):
     return grid(np.array(rows), True)
 
 
+def solid(*names):
+    """Old pieces, their open edges closed, to measure from."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    for name in names:
+        bm.from_mesh(bpy.data.objects[name].data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree
+
+
 def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
     """A closed shape (a BVH tree) as a field: how far points are from it, below 0 inside, softened by `soft` meters.
-    Measured on a grid of `size` points from the corner `low`; `mirror`: both sides made the same."""
+    Measured on a grid of `size` points from the corner `low`; `mirror`: both sides made the same (-1: both like
+    the -x side, 1: like the +x side)."""
     from mathutils import Vector
     axes = [low[i] + step * np.arange(size[i]) for i in range(3)]
     # Which points are inside, going by the walls a ray crosses on its way there (the best of three ways).
@@ -509,8 +531,11 @@ def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
     for ax in range(3):
         padded = np.pad(g, [(k, k) if i == ax else (0, 0) for i in range(3)], mode='edge')
         g = np.apply_along_axis(lambda x: np.convolve(x, blur / blur.sum(), 'valid'), ax, padded)
-    if mirror:
+    if mirror is True:
         g = (g + g[::-1]) / 2
+    elif mirror:
+        w = smooth(axes[0] * mirror / 0.05 + 0.5)[:, None, None]
+        g = g * w + g[::-1] * (1 - w)
 
     def field(p):
         """Its value at points, smooth all the way to its curvature (cubic B-splines), so its light is smooth too."""

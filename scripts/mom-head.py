@@ -11,13 +11,12 @@
 # softened, and drawn again where that is 0. The bun, curls, horn, ears, brows and nose are drawn as shapes of their
 # own from the old ones' measurements. Model meters, Blender axes: z up, the face toward -y.
 import math, os, sys
-import bpy, bmesh, mathutils
+import bpy, mathutils
 import numpy as np
-from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, join, normal_at, nose, on_surface, piece, rope, save, spline, surface, unit, volume
+from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, normal_at, nose, on_surface, piece, save, smooth, solid, surface, unit, volume
 
 CREAM, BROWN, PEACH, GOLD, BROW, ROSE = '#F9CCA3', '#6B3516', '#F4A876', '#F2AC09', '#6B3412', '#E8788C'
 
@@ -30,21 +29,14 @@ NAPE = -0.052      # behind this (y), under her hair, her head is brown
 # The hair: how far it is softened (meters), and the line along the bottom of its brim at the sides (y, z).
 SOFT = 0.0095
 BRIM = ((-0.121, 0.6800), (0.056, 0.5860))
-PART = (0.8200, 0.50)   # the point her hair parts at under the horn (z), and how steeply it falls away from it
-# The curl beside each cheek and the one at her nape, on the +x side: a wide ribbon that comes down (x, y, z, radius) and
-# rolls up round a soft middle. `roll`: the middle (x, y, z), how far round it starts and ends (degrees, 0 is outward,
-# 90 is up), how far from the middle it is at both, and the ribbon's radius at both. `wide`: how much wider it is from front to back.
-CHEEK_CURL = {
-    'down': [(0.146, -0.066, 0.742, 0.0130), (0.169, -0.079, 0.700, 0.0170), (0.1765, -0.082, 0.665, 0.0175), (0.1850, -0.084, 0.630, 0.0185)],
-    'roll': ((0.1695, -0.086, 0.5830), (12, -330), (0.0232, 0.0098), (0.0208, 0.0112)), 'wide': 1.75,
-}
-NAPE_CURL = {
-    'down': [(0.012, 0.036, 0.622, 0.0170), (0.042, 0.066, 0.5870, 0.0205)],
-    'roll': ((0.0590, 0.080, 0.5340), (58, -270), (0.0268, 0.0115), (0.0245, 0.0130)), 'wide': 1.7,
-}
+PART = (0.8290, 0.20, 3.6)   # her hairline: the point it parts at (z), and how it falls away from it (slope, curve)
+# The curl beside each cheek and the pair at her nape: the old ones, softened this much, both sides like the one on this
+# side (-1 is -x).
+CURL_SOFT = 0.0048
+CURL_SIDE = 1
 # The bun, turned round a line that leans back: the middle of its puff, its radius and half its height, its pleats (how many and how deep) and
 # the roll of hair it sits on (how far below, its radius, and how thick it is).
-BUN = {'at': (0, 0.0890, 0.8880), 'lean': 0.607, 'wide': 0.1235, 'tall': 0.0700, 'pleats': 14, 'deep': 0.0085}
+BUN = {'at': (0, 0.0890, 0.8880), 'lean': 0.607, 'wide': 0.1235, 'tall': 0.0700, 'pleats': 14, 'deep': 0.0062}
 BAND = {'below': 0.0720, 'wide': 0.0780, 'thick': 0.0320}
 
 # Her left ear (on the right from the front), all the way round its rim from the top, clockwise: the angle, how far out
@@ -64,32 +56,20 @@ EAR_DIP = 0.009
 HORN = {'root': (0, -0.1255, 0.8413), 'tip': (0, -0.1890, 1.0005), 'bow': 0.0050, 'turn': 0.0450, 'groove': 0.17, 'start': 0.0230}
 HORN_WIDE = [(-0.03, 0.0392), (0, 0.0385), (0.03, 0.0368), (0.06, 0.0325), (0.09, 0.0277), (0.12, 0.0215), (0.15, 0.0145), (0.172, 0.0085)]
 BROWS = [((0.0670, 0.7460), 0.0058), ((0.0780, 0.7505), 0.0072), ((0.0900, 0.7515), 0.0072), ((0.1020, 0.7480), 0.0062), ((0.1125, 0.7415), 0.0038)]
-NOSE = {'z': 0.6310, 'wide': 0.0170, 'tall': 0.0115, 'deep': 0.0100}
+NOSE = {'z': 0.6310, 'wide': 0.0170, 'tall': 0.0115, 'deep': 0.0135}
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCES, 'mom', 'mom-rig.blend'), load_ui=False)
 mx = np.array([-1, 1, 1])
 
-
-def solid(name, keep=lambda v: True):
-    """An old piece, its open edges closed, to measure from."""
-    bm = bmesh.new()
-    bm.from_mesh(bpy.data.objects[name].data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.co)], context='VERTS')
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    tree = BVHTree.FromBMesh(bm)
-    bm.free()
-    return tree
-
-
 old_face = solid('face_mesh')
 old_hair = solid('hair_mesh')
+old_knobs = solid('hair_knob_L', 'hair_knob_R')
 
 # ---------------------------------------------------------------- the hair as a solid
 LOW = np.array([-0.265, -0.250, 0.525])
 SIZE = np.array([107, 91, 76])
 solid_hair = volume(old_hair, LOW, SIZE, SOFT, mirror=True)
+old_curls = volume(old_hair, LOW, SIZE, CURL_SOFT, mirror=CURL_SIDE)
 
 
 (y0, z0), (y1, z1) = BRIM
@@ -97,18 +77,36 @@ tilt = (z1 - z0) / (y1 - y0)
 
 
 def hair(p):
-    """Below 0 inside her hair, without the old curls that hang under its brim."""
-    d = solid_hair(p)
+    """Below 0 inside her hair, without the old knobs that hang under its brim at the back."""
     under = (z0 + tilt * (p[:, 1] - y0) - p[:, 2]) / math.hypot(1, tilt)
-    k = 0.014
-    h = np.maximum(k - np.abs(d - under), 0) / k
-    d = np.maximum(d, under) + h * h * k / 4
-    # (Softening rounds off the point of her parting: cut it back in.)
-    x = np.sqrt(p[:, 0] ** 2 + 1e-6)
-    part = (PART[0] - PART[1] * x - p[:, 2]) / math.hypot(1, PART[1]) - 2 * np.maximum(0, x - 0.040) - 2 * np.maximum(0, p[:, 1] + 0.12)
-    k = 0.010
-    h = np.maximum(k - np.abs(d - part), 0) / k
-    return np.maximum(d, part) + h * h * k / 4
+    x = np.abs(p[:, 0])
+    # (Her cheek curls and the point of her parting are softened less, and the curls run down past the brim.)
+    cheek = smooth((x - 0.106) / 0.020) * smooth((-0.012 - p[:, 1]) / 0.020)
+    fine = np.maximum(1 - smooth((np.linalg.norm(p - [0, -0.145, PART[0]], axis=1) - 0.030) / 0.040), cheek * smooth((under + 0.030) / 0.040))
+    d = solid_hair(p) * (1 - fine) + old_curls(p) * fine
+    # (Closing the old hair's open underside filled her forehead a little: cut it back to her hairline.)
+    line = (PART[0] - PART[1] * np.sqrt(x ** 2 + 1e-6) - PART[2] * x ** 2 - p[:, 2]) * 0.9 - 2 * np.maximum(0, p[:, 1] + 0.095) - 2 * np.maximum(0, x - 0.100)
+    for edge, k in ((under - 0.15 * cheek, 0.014), (line, 0.005)):
+        h = np.maximum(k - np.abs(d - edge), 0) / k
+        d = np.maximum(d, edge) + h * h * k / 4
+    return d
+
+
+# (The knobs hang lower than the hair's grid.)
+KNOBS = np.array([-0.150, -0.010, 0.460]), np.array([61, 35, 41])
+old_pair = volume(old_knobs, *KNOBS, CURL_SOFT, mirror=CURL_SIDE)
+
+
+def hanging(p):
+    """What hangs under her brim. (Its top tucks away inside the brim.)"""
+    over = (p[:, 2] - z0 - tilt * (p[:, 1] - y0)) / math.hypot(1, tilt)
+    return np.maximum(old_curls(p) + 0.014 * smooth((over + 0.002) / 0.012), over - 0.020)
+
+
+def nape_curls(p):
+    """The two knobs, and the tuft they are tied to."""
+    tuft = np.maximum(hanging(p), np.maximum(np.hypot(p[:, 0], 1e-3) - 0.050, 0.045 - p[:, 1]))
+    return np.minimum(old_pair(p), tuft)
 
 
 # ---------------------------------------------------------------- her face
@@ -123,7 +121,9 @@ for d in dirs:
     r, over = hit(old_face, d), hit(old_hair, d)
     if over and (not r or over > r + 0.004):
         # Under her hair nothing shows: well inside it.
-        r = over - 0.034 if d[2] > -0.35 else None
+        # (Not so deep at her parting, or her forehead falls away before it gets there.)
+        q = C + d * over
+        r = over - (0.012 if abs(q[0]) < 0.055 and q[1] < -0.1 and q[2] < 0.855 else 0.034) if d[2] > -0.35 else None
     elif r:
         q = C + d * r
         eye = math.hypot(abs(q[0]) - 0.082, q[2] - 0.672) < 0.062 and q[1] < -0.09
@@ -164,24 +164,12 @@ piece('nape', P, f[shown & side], BROWN, HEAD, N)
 print('@@ cheek, from the head pivot:', (C + (d := on_skull(0.121, 0.613))[0] * skull(d)[0] - NECK).round(4))
 
 # Her hair, without the inside that lies in her head.
-v, f, n = surface(hair, LOW + 0.0101, LOW + 0.005 * (SIZE - 1) - 0.0101, 0.0085)
+v, f, n = surface(hair, LOW + 0.0101, LOW + 0.005 * (SIZE - 1) - 0.0101, 0.0072)
 r = np.linalg.norm(v - C, axis=1)
 piece('hair', v, f[(r - skull(unit(v - C)))[f].max(1) > -0.006], BROWN, HEAD, n)
 
-for name, curl in (('cheek_curls', CHEEK_CURL), ('nape_curls', NAPE_CURL)):
-    middle, turn, far, thick = curl['roll']
-    path = list(curl['down'])
-    for k in np.linspace(0, 1, 14):
-        b = math.radians(turn[0] + (turn[1] - turn[0]) * k)
-        out = far[0] + (far[1] - far[0]) * k
-        path.append((middle[0] + out * math.cos(b), middle[1], middle[2] + out * math.sin(b), thick[0] + (thick[1] - thick[0]) * k))
-    # (Evened out along the curl, so it doesn't kink where the roll starts.)
-    path = np.concatenate([spline(path, n=8), [path[-1]]])
-    far_along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path[:, :3], axis=0), axis=1))])
-    path = np.stack([np.interp(np.linspace(0, far_along[-1], 34), far_along, c) for c in path.T], 1)
-    v, f = ico(3)
-    core = (v * [far[1], thick[0] * curl['wide'] * 0.40, far[1]] + middle, f)
-    both(name, *join(rope(path, n=2, sides=24, stretch=((0, 1, 0), curl['wide'])), core), BROWN)
+v, f, n = surface(nape_curls, KNOBS[0] + 0.0101, KNOBS[0] + 0.005 * (KNOBS[1] - 1) - 0.0101, 0.0062)
+piece('nape_curls', v, f, BROWN, HEAD, n)
 
 # The bun: a pleated puff on a roll.
 lean = np.array([[1, 0, 0], [0, math.cos(BUN['lean']), -math.sin(BUN['lean'])], [0, math.sin(BUN['lean']), math.cos(BUN['lean'])]])

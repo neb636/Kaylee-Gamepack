@@ -170,10 +170,14 @@ not the `.blend` (a run takes seconds; Dad's head about a minute):
 - **Faces:** the script measures the old face, fits one smooth surface to it (leaving out the eyes, nose and brows) and
   cuts the pieces along exact outlines.
 - **Hair:** Dad's is a shell on that surface. Mom's stands well off her head, so it is traced as a solid, softened (`SOFT`)
-  and drawn again; her parting (`PART`), curls, bun and twisted horn are drawn on their own.
-- **Bodies:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Dad's fly and
-  pocket lines (`FLY`, `POCKET`) are thin threads laid on the cloth. Dad's sleeves turn with his arms; Mom's cap sleeves
-  (`SLEEVE`) are melted into her dress and stay put, so her shoulders flow. `FOLDS` are her skirt's.
+  and drawn again; her curls and the point of her parting are softened less (`CURL_SOFT`). `PART` is her hairline. The bun
+  and the twisted horn are drawn on their own.
+- **Bodies:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Dad's sleeves turn
+  with his arms. Mom's chest, shoulders and cap sleeves are traced like her hair and stay put, so they flow like the old
+  ones; the skirt eases onto that surface.
+- **Compare by outline:** draw the old and new models from the same side and lay one outline over the other. It shows
+  what the eye misses (a straight arm where the old one bows). Then look at her running: a skirt a few millimeters too
+  narrow lets a knee through.
 - **Shared:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows. After changing it, run Dad's scripts
   too: his GLBs should come out byte for byte the same.
 - **Color, eyes and smile:** `characters/dad-head.ts`, `dad-body.ts` and `mom-rebuilt.ts`, on `rebuilt.ts`. A blush fades

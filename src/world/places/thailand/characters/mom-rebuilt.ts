@@ -34,7 +34,6 @@ const HEAD: HeadPieces = {
   ears_in: ['#F5AC80', FINISHES.skin],
   hair: [HAIR, FINISHES.hair],
   nape: [HAIR, FINISHES.hair],
-  cheek_curls: [HAIR, FINISHES.hair],
   nape_curls: [HAIR, FINISHES.hair],
   bun: [HAIR, FINISHES.hair],
   bun_band: [HAIR, FINISHES.hair],
@@ -63,7 +62,7 @@ const WORN = {
 } satisfies Worn
 
 /** Her eyes: the shared painted ones in her dark brown, with lashes. */
-export const MOM_EYE: Partial<EyeProps> = { style: 'painted', color: '#6E3414', lashes: true, brow: null }
+export const MOM_EYE: Partial<EyeProps> = { style: 'painted', color: '#6A2F12', iris: 0.94, irisX: 0.85, irisY: -0.12, pupil: 0.5, lashes: true, brow: null }
 
 // Model meters, from the head pivot (three.js axes): the middle of each eye, the eyes' half-height and her head's radius;
 // then her smile.
