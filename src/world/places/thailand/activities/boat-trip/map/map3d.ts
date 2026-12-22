@@ -6,9 +6,8 @@
 //
 // The toy: pins. Over each place she can go to floats a pink pin with a toy of the place on its head: a baby elephant
 // over Baan Chang, a longtail under a rock tower over the pier. Tap one (or the place under it): the pin hops and
-// spins in a burst of sparkles, the camera dives in and that part of the trip opens (the pier: the family's longtail
-// revs off into the bay; Baan Chang: the elephants trumpet and spray). The places she's done wear a pink stamp instead;
-// the newest one lands with a ka-chunk when she comes back. After one place the way home opens: the plane's pin pops
+// spins in a burst of sparkles, the camera dives in and that part of the trip opens (at Baan Chang the
+// elephants trumpet and spray). The places she's done wear a pink stamp instead; the newest one lands with a ka-chunk when she comes back. After one place the way home opens: the plane's pin pops
 // up over the airport, and a tap sends the tiny plane down the runway and away.
 //
 // Things to poke, a few and calm (2026-11-14: the first board was too busy): Ao Nang's beach (the sailfish leaps),
@@ -86,7 +85,6 @@ export const MAP_ANCHORS: AnchorInfo[] = [
   ...SPOT_IDS.map((id): AnchorInfo => ({ id: `spot:${id}`, label: SPOT_LABELS[id], kind: 'thing' })),
   ...PIN_IDS.map((id): AnchorInfo => ({ id: `pin:${id}`, label: PINS[id].label, kind: 'thing' })),
   { id: 'plane', label: 'Tiny plane', kind: 'thing' },
-  { id: 'pierboat', label: 'Our longtail boat', kind: 'thing' },
   ...BOAT_LOOPS.map((_, i): AnchorInfo => ({ id: `boat:${i}`, label: 'Longtail boat', kind: 'thing' })),
   { id: 'elephants', label: 'Elephants', kind: 'thing' },
   { id: 'dolphins', label: 'Dolphins', kind: 'thing' },
@@ -238,8 +236,8 @@ export class KrabiMap extends Stage {
     return Math.max(0, this.f.height(x, z))
   }
 
-  /** She picked a place: its pin hops and spins in sparkles, then the camera dives in (the pier: the longtail revs off
-   *  into the bay; Baan Chang: the elephants trumpet; the airport: the plane takes off for home). */
+  /** She picked a place: its pin hops and spins in sparkles, then the camera dives in (Baan Chang: the elephants
+   *  trumpet; the airport: the plane takes off for home). */
   private choose(id: PlaceId) {
     if (this.arrived || id === 'town') return
     this.arrived = { id, t: this.time }
@@ -263,7 +261,7 @@ export class KrabiMap extends Stage {
       return
     }
     this.after(HOP_S, () => sfx.dive())
-    this.after(HOP_S - 0.1, () => (id === 'pier' ? sfx.rev() : sfx.trumpet()))
+    if (id === 'chang') this.after(HOP_S - 0.1, () => sfx.trumpet())
     this.after(HOP_S + DIVE_S, () => this.ev.go(id))
   }
 
@@ -469,16 +467,6 @@ export class KrabiMap extends Stage {
       b.rotation.set(-0.06 * fast, Math.atan2(-Math.sin(a) * rx * s, Math.cos(a) * rz * s), 0)
       if (Math.random() < dt * 7 * fast) this.foam.emit(tmp.set(b.position.x - Math.sin(b.rotation.y) * 0.1, 0.012, b.position.z - Math.cos(b.rotation.y) * 0.1), new Vector3(0, 0.05, 0), 0.8, 0.012)
     }
-    // ---- The family's longtail at the pier rocks; at the dive (the pier picked) it roars off into the bay ----
-    {
-      const b = d.pierBoat
-      const [mx, mz] = PLACES.pier.at
-      const off = this.arrived?.id === 'pier' ? Math.max(0, this.time - this.arrived.t - HOP_S) : 0
-      const k = this.poked('pierboat', 0.6)
-      b.position.set(mx - 0.56 - off * off * 0.5, 0.004 + (k >= 0 ? bell(k / 0.6) * 0.04 : 0), mz + 0.1)
-      b.rotation.set(Math.sin(t * 1.7) * 0.04 - (off > 0 ? 0.08 : 0), -Math.PI / 2, Math.sin(t * 1.3) * 0.05)
-      if (off > 0 && Math.random() < dt * 30) this.foam.emit(tmp.set(b.position.x + 0.1, 0.012, b.position.z), new Vector3(0.1, 0.1, 0), 0.8, 0.014)
-    }
     // ---- Dolphins: they bob and hop now and then; poked, both leap high with a splash ----
     {
       const k = this.poked('dolphins', 1.5)
@@ -608,11 +596,6 @@ export class KrabiMap extends Stage {
     switch (id) {
       case 'plane':
         return this.fly()
-      case 'pierboat':
-        // The boat still to go on: off to the pier. (Done: it just revs.)
-        if (this.open('pier')) return this.choose('pier')
-        this.poke('pierboat')
-        return sfx.rev()
       case 'elephants':
         if (this.open('chang')) return this.choose('chang')
         this.poke('elephants')
@@ -636,8 +619,8 @@ export class KrabiMap extends Stage {
         const p = this.d.plane.position
         return { center: p.clone(), half: new Vector3(0.5, 0.3, 0.5), yaw: KRABI_CAM.yaw, pitch: 40, minDist: 1.6 }
       }
-      // Diving in: the pier's longtail, or Baan Chang's yard.
-      const p = id === 'pier' ? this.d.pierBoat.position : this.d.places.chang.position
+      // Diving in: the pier, or Baan Chang's yard.
+      const p = this.d.places[id].position
       return { center: p.clone().setY(p.y + 0.05), half: new Vector3(0.24, 0.1, 0.24), yaw: id === 'pier' ? -30 : 0, pitch: 30, minDist: 0.7 }
     }
     // The entrance (as on the Thailand map): from the plain view, turned by KRABI_CAM.yaw, down and in to where it
@@ -743,8 +726,6 @@ export class KrabiMap extends Stage {
     switch (id) {
       case 'plane':
         return { at: d.plane.position.clone(), r: 0.1, prio: 5, max: 100 }
-      case 'pierboat':
-        return { at: d.pierBoat.position.clone().setY(0.05), r: 0.11, prio: 4, max: 110 }
       case 'elephants':
         return { at: d.places.chang.position.clone().add(tmp.set(0.24, 0.12, 0.06)), r: 0.12, prio: 4, max: 110 }
       case 'dolphins':

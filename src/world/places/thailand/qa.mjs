@@ -2343,7 +2343,7 @@ motion.push(
 
 // The Krabi map (the boat trip's hub, boat-trip/map/): the board alive (things poked: Chicken Island, the yacht,
 // Ao Nang's sailfish, the lighthouse, the dolphins, Railay's monkey, Krabi Town, a cloud), the boat's pin
-// tapped (it hops and spins, the longtail revs off and the camera dives in), and with both places done, the plane's
+// tapped (it hops and spins and the camera dives in), and with both places done, the plane's
 // pin tapped (the plane takes off for home).
 const krabiReady = async (page, base, hash) => {
   await page.goto(`${base}#/world/thailand/boat-trip/${hash}`)
