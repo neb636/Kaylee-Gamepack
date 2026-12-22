@@ -8,6 +8,7 @@ import { dadGlb } from '../characters/dad-model'
 import { dadBodyGlb } from '../characters/dad-body'
 import { dadHeadGlb } from '../characters/dad-head'
 import { momGlb } from '../characters/mom-model'
+import { momBodyGlb, momHeadGlb } from '../characters/mom-rebuilt'
 import { forgetTexture, kayleeGlb } from '../characters/model'
 
 const DIR = 'src/world/places/thailand/characters/models'
@@ -18,6 +19,8 @@ export const MODELS: Record<string, { glb: GlbModel; file: string; body?: string
   nick: { glb: dadGlb, file: `${DIR}/dad.glb` },
   'dad-head': { glb: dadHeadGlb, file: `${DIR}/dad-head.glb`, body: 'dad-body' },
   'dad-body': { glb: dadBodyGlb, file: `${DIR}/dad-body.glb` },
+  'mom-rebuilt': { glb: momHeadGlb, file: `${DIR}/mom-head.glb`, body: 'mom-body' },
+  'mom-body': { glb: momBodyGlb, file: `${DIR}/mom-body.glb` },
 }
 
 /** The cast id whose GLB is `file` (a path from the repo's root), if any. */

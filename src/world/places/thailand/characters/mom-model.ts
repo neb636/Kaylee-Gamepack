@@ -34,8 +34,8 @@ const FRAME = '#8B3A2A'
 
 // Measured on the model in Blender (model meters, Blender axes: z up, the face toward -y).
 /** The head pivot: at the neck (z 0.54), this deep. */
-const NECK_Z = 0.54
-const NECK_Y = -0.0416
+export const NECK_Z = 0.54
+export const NECK_Y = -0.0416
 /** The front of her muzzle at the mouth (Blender -y at x 0), and how fast it curves back across (per x²). */
 const MUZZLE = 0.2267
 const CURVE = 2.5
@@ -152,6 +152,17 @@ function traceGlasses(face: BufferGeometry): V3[][] {
   return lines
 }
 
+/** Her glasses, the traced rims and bridge as one thin wire, in model meters from the head pivot. `face`: the face to
+ *  trace them on, in model meters from her feet. `sides`: how round the wire is. */
+export function momGlasses(face: BufferGeometry, bag: Bag, sides = 6): Group {
+  const wires = traceGlasses(face).map((pts, i) => {
+    const closed = i < 2
+    const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)), closed)
+    return bake(new TubeGeometry(curve, closed ? 72 : 16, RIM.wire, sides, closed), FRAME)
+  })
+  return solid(merge(wires), bag)
+}
+
 /** A rig like buildAnimal's, from her model.
  *
  *  Like the code-built rig, every pivot sits where it is at full size and only the meshes are scaled up, so head-local,
@@ -248,13 +259,7 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
   const poseLids = paintedLids(eyes, lids)
   const brows = sculptedBrows(head, 0.031 * S)
 
-  // The glasses: the traced rims and bridge as one thin wire.
-  const wires = traceGlasses(surface.geometry).map((pts, i) => {
-    const closed = i < 2
-    const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)), closed)
-    return bake(new TubeGeometry(curve, closed ? 72 : 16, RIM.wire, 6, closed), FRAME)
-  })
-  face.add(solid(merge(wires), bag))
+  face.add(momGlasses(surface.geometry, bag))
 
   return {
     root,

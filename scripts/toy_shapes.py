@@ -1,0 +1,524 @@
+# What the rebuilt toys' scripts share (dad-head.py, dad-body.py, mom-head.py, mom-body.py): curves, smooth surfaces and
+# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad and Mom, rebuilt").
+import math, os
+import bpy
+import numpy as np
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SOURCES = os.path.join(REPO, 'art/source/models')
+MODELS = os.path.join(REPO, 'src/world/places/thailand/characters/models')
+
+
+def unit(v):
+    return v / np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def smooth(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def spline(points, closed=False, n=14):
+    """A Catmull-Rom curve through the points."""
+    p = np.array(points, float)
+    k = len(p)
+    at = (lambda i: p[i % k]) if closed else (lambda i: p[min(max(i, 0), k - 1)])
+    out = []
+    for i in range(k if closed else k - 1):
+        a, b, c, d = at(i - 1), at(i), at(i + 1), at(i + 2)
+        for t in np.arange(n) / n:
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(out)
+
+
+def grid(rows, wrap=False):
+    """The faces of a grid of points (rows, cols, 3)."""
+    r, c = rows.shape[:2]
+    out = []
+    for i in range(r - 1):
+        for j in range(c if wrap else c - 1):
+            a, b = i * c + j, i * c + (j + 1) % c
+            out += [(a, b, b + c), (a, b + c, a + c)]
+    return rows.reshape(-1, 3), np.array(out)
+
+
+def harmonics(d, DEGREE):
+    """Real spherical harmonics up to DEGREE at unit directions (n, 3), and each one's degree."""
+    x, y, z = d.T
+    s = np.sqrt(np.maximum(0, 1 - z * z))
+    phi = np.arctan2(y, x)
+    P = {(0, 0): np.ones_like(z)}
+    for m in range(1, DEGREE + 1):
+        P[m, m] = P[m - 1, m - 1] * s * math.sqrt((2 * m + 1) / (2 * m))
+    for m in range(DEGREE + 1):
+        for l in range(m + 1, DEGREE + 1):
+            a = math.sqrt((4 * l * l - 1) / (l * l - m * m))
+            b = math.sqrt(((l - 1) ** 2 - m * m) / (4 * (l - 1) ** 2 - 1)) if l > m + 1 else 0
+            P[l, m] = a * (z * P[l - 1, m] - b * P.get((l - 2, m), 0))
+    cols, deg = [], []
+    for l in range(DEGREE + 1):
+        for m in range(l + 1):
+            for f in ([np.cos, np.sin] if m else [np.cos]):
+                cols.append(P[l, m] * f(m * phi))
+                deg.append(l)
+    return np.stack(cols, 1), np.array(deg)
+
+
+def ico(level):
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=level, radius=1)
+    # (Turned a little, so no ring of its points lies along his middle.)
+    v = unit(np.array([v.co for v in bm.verts]))
+    f = np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    return v, f
+
+
+def fit(use, rad, degree):
+    """One smooth surface through points `rad` away from the middle in directions `use`: its distance in any direction."""
+    A, deg = harmonics(use, degree)
+    weight = 1e-4 * len(use) * (deg * (deg + 1.0)) ** 2 / (degree * (degree + 1.0)) ** 2 * 20
+    coef = np.linalg.solve(A.T @ A + np.diag(weight), A.T @ rad)
+    for _ in range(4):
+        # Again without the points that stand off it (a leftover ridge or a hole's rim).
+        off = np.abs(A @ coef - rad)
+        w = 1 / (1 + (off / 0.003) ** 2)
+        coef = np.linalg.solve(A.T @ (A * w[:, None]) + np.diag(weight), A.T @ (rad * w))
+    print(f'@@ fit: {len(use)} points, off by {np.abs(A @ coef - rad).mean() * 1000:.2f} mm on average, {np.percentile(np.abs(A @ coef - rad), 95) * 1000:.2f} mm at 95%')
+    return lambda d: harmonics(d, degree)[0] @ coef
+
+
+def signed(d, loop, inside):
+    """How far directions are from a closed loop of directions (radians), more than 0 on the side of `inside`."""
+    a, b = loop, np.roll(loop, -1, 0)
+    keep = np.linalg.norm(b - a, axis=1) > 1e-9
+    a, b = a[keep], b[keep]
+    out = np.empty(len(d))
+    # Flatten the sphere from the point opposite `inside`, where the loop is a plain outline.
+    n = unit(np.array(inside, float))
+    u = unit(np.cross(n, [0.3, 0.9, 0.2]))
+    w = np.cross(n, u)
+    flat = lambda q: np.stack([q @ u, q @ w], 1) / np.maximum(1e-6, 1 + q @ n)[:, None]
+    fa, fb = flat(a), flat(b)
+    for i in range(0, len(d), 2000):
+        q = d[i:i + 2000]
+        ab = b - a
+        t = np.clip(((q[:, None] - a) * ab).sum(-1) / (ab * ab).sum(-1), 0, 1)
+        far = np.linalg.norm(q[:, None] - a - t[..., None] * ab, axis=-1).min(1)
+        x, y = flat(q).T
+        cross = (fa[:, 1] > y[:, None]) != (fb[:, 1] > y[:, None])
+        with np.errstate(divide='ignore', invalid='ignore'):
+            at = (fb[:, 0] - fa[:, 0]) * (y[:, None] - fa[:, 1]) / (fb[:, 1] - fa[:, 1]) + fa[:, 0]
+        odd = (cross & (x[:, None] < at)).sum(1) % 2 == 1
+        out[i:i + 2000] = np.where(odd, far, -far)
+    return out
+
+
+def normal_at(d, field):
+    """The normal of a surface `field(d)` away from the middle, at each direction."""
+    e = 1e-3
+    u = unit(np.cross(d, np.where(np.abs(d[:, 2:]) < 0.9, [[0, 0, 1]], [[1, 0, 0]])))
+    w = np.cross(d, u)
+    at = lambda q: unit(q) * field(unit(q))[:, None]
+    n = np.cross(at(d + e * u) - at(d - e * u), at(d + e * w) - at(d - e * w))
+    n = unit(n)
+    return n * np.sign((n * d).sum(1))[:, None]
+
+
+def on_surface(C, skull, x, z):
+    """The direction (from the middle C) of the point of a face straight behind (x, z), seen from the front."""
+    x, z = np.atleast_1d(x).astype(float), np.atleast_1d(z).astype(float)
+    y = np.full_like(x, -0.2)
+    for _ in range(40):
+        d = unit(np.stack([x, y, z], 1) - C)
+        p = C + d * skull(d)[:, None]
+        # Move along y until the surface there has this x and z.
+        y = y + 0.5 * (p[:, 1] - y)
+    return unit(np.stack([x, y, z], 1) - C)
+
+
+def brow(C, skull, table, side):
+    """A soft tapered roll along a forehead. `table`: ((x, z), radius) from the nose out."""
+    path = spline([(x, z, r) for (x, z), r in table], n=7)
+    path = np.concatenate([path, [[*table[-1][0], table[-1][1]]]])
+    d = on_surface(C, skull, side * path[:, 0], path[:, 1])
+    mid = C + d * skull(d)[:, None]
+    n = normal_at(d, skull)
+    along = unit(np.gradient(mid, axis=0))
+    wide = unit(np.cross(n, along))
+    ring = np.linspace(0, 2 * math.pi, 24, endpoint=False)
+    rows = []
+    caps = [(0, -math.cos(t), math.sin(t)) for t in np.linspace(0, math.pi / 2, 7)[:-1]]
+    caps += [(i, 0, 1) for i in range(len(path))]
+    caps += [(len(path) - 1, math.cos(t), math.sin(t)) for t in np.linspace(math.pi / 2, 0, 7)[1:]]
+    for i, k, w in caps:
+        r = path[i, 2]
+        rows.append([mid[i] + along[i] * k * r + w * r * (wide[i] * math.cos(a) + n[i] * 0.62 * math.sin(a)) for a in ring])
+    return grid(np.array(rows), True)
+
+
+def nose(q, at, wide, tall, deep):
+    """A soft rounded triangle, wider at the top, from the directions q of a ball."""
+    x, y, z = q.T
+    lift = 0.5 + 0.5 * z
+    share = 0.6 + 0.4 * smooth(lift * 1.35)
+    sq = lambda a, k: np.sign(a) * np.abs(a) ** k
+    return at + np.stack([wide * share * sq(x, 0.9), deep * y * (0.92 + 0.12 * z), tall * sq(z, 0.92) - 0.0015 * (1 - np.abs(x)) * (z > 0) * z], 1)
+
+
+def cut(v, f, level, tag=None):
+    """Cuts a mesh of directions where `level(d)` crosses 0, on the exact line. `tag`: a number per face to carry over.
+    Returns the points, faces, tags, and which faces are on the positive side."""
+    g = level(v)
+    tag = np.zeros(len(f), int) if tag is None else tag
+    length = np.linalg.norm(v[f[0, 0]] - v[f[0, 1]])
+    pts = list(v)
+    # A point almost on the line moves onto it (no slivers).
+    grad_e = 1e-4
+    near = np.abs(g) < 0.22 * np.median(np.abs(g[f[:, 0]] - g[f[:, 1]])[np.abs(g[f[:, 0]]) < 0.02])
+    if near.any():
+        q = v[near]
+        u = unit(np.cross(q, [0.31, 0.2, 0.93]))
+        w = np.cross(q, u)
+        for _ in range(3):
+            gu = (level(unit(q + grad_e * u)) - level(unit(q - grad_e * u))) / (2 * grad_e)
+            gw = (level(unit(q + grad_e * w)) - level(unit(q - grad_e * w))) / (2 * grad_e)
+            s = level(q) / np.maximum(1e-9, gu ** 2 + gw ** 2)
+            q = unit(q - np.clip(s * gu, -length, length)[:, None] * u - np.clip(s * gw, -length, length)[:, None] * w)
+        # (Not beside a corner of the line, where it can't settle: those are cut like any other.)
+        good = np.abs(level(q)) < 0.01 * np.abs(g[near]).max() + 1e-9
+        g = g.copy()
+        for i, k in enumerate(np.flatnonzero(near)):
+            if good[i]:
+                pts[k] = q[i]
+                g[k] = 0
+    edges = {}
+    for a, b, c in f:
+        for i, j in ((a, b), (b, c), (c, a)):
+            if g[i] * g[j] < 0:
+                edges.setdefault((min(i, j), max(i, j)), None)
+    keys = list(edges)
+    if keys:
+        P = np.array(pts)
+        lo, hi = P[[k[0] for k in keys]], P[[k[1] for k in keys]]
+        gl = np.sign(g[[k[0] for k in keys]])
+        for _ in range(22):
+            mid = unit(lo + hi)
+            s = np.sign(level(mid)) == gl
+            lo, hi = np.where(s[:, None], mid, lo), np.where(s[:, None], hi, mid)
+        for k, p in zip(keys, unit(lo + hi)):
+            edges[k] = len(pts)
+            pts.append(p)
+    faces, tags, side = [], [], []
+    for (a, b, c), t in zip(f, tag):
+        ring = []
+        for i, j in ((a, b), (b, c), (c, a)):
+            ring.append((i, np.sign(g[i])))
+            if g[i] * g[j] < 0:
+                ring.append((edges[min(i, j), max(i, j)], 0))
+        for s in (1, -1):
+            part = [i for i, k in ring if k == s or k == 0]
+            if len(part) < 3 or not any(k == s for _, k in ring):
+                continue
+            for i in range(1, len(part) - 1):
+                faces.append((part[0], part[i], part[i + 1]))
+                tags.append(t)
+                side.append(s > 0)
+        if all(k == 0 for _, k in ring):
+            faces.append((a, b, c)); tags.append(t); side.append(True)
+    return np.array(pts), np.array(faces), np.array(tags), np.array(side)
+
+
+def finer(v, f, where):
+    """Splits the triangles that have a corner `where` into four, and their neighbors to match."""
+    split = where(v)[f].any(1)
+    edges, pts = {}, list(v)
+    for a, b, c in f[split]:
+        for i, j in ((a, b), (b, c), (c, a)):
+            k = (min(i, j), max(i, j))
+            if k not in edges:
+                edges[k] = len(pts)
+                pts.append(unit(v[i] + v[j]))
+    out = []
+    for tri in f:
+        mids = [edges.get((min(tri[i], tri[(i + 1) % 3]), max(tri[i], tri[(i + 1) % 3]))) for i in range(3)]
+        n = sum(m is not None for m in mids)
+        if n == 3:
+            a, b, c = tri
+            x, y, z = mids
+            out += [(a, x, z), (x, b, y), (z, y, c), (x, y, z)]
+        elif n == 0:
+            out.append(tuple(tri))
+        else:
+            ring = [q for i in range(3) for q in (tri[i], mids[i]) if q is not None]
+            # Fan from a middle point, so no triangle is flat.
+            k = next(i for i, q in enumerate(ring) if q in mids)
+            ring = ring[k:] + ring[:k]
+            out += [(ring[0], ring[i], ring[i + 1]) for i in range(1, len(ring) - 1)]
+    return np.array(pts), np.array(out)
+
+
+def ear(table, back_at, hollow_at, dip):
+    """An ear on the +x side: a full back, a soft round rim and a hollow. `table`: round its rim, the outer edge (x, z) and
+    how far back it is (y), the rim's front (y), and the edge of the hollow (x, z, y). Returns its rows and the hollow's."""
+    rim = spline([(*o, back, front, *i) for o, back, front, i in table], closed=True, n=6)
+    for _ in range(6):
+        # (Evened out a little, so its outline has no waves.)
+        rim = (np.roll(rim, 1, 0) + 2 * rim + np.roll(rim, -1, 0)) / 4
+    ox, oz, back, front, ix, iz, iy = rim.T
+    quarter = np.linspace(0, math.pi / 2, 9)
+    mid, low = np.array(back_at), np.array(hollow_at)
+    rows = []
+    for a in quarter:
+        k = math.sin(a)
+        rows.append(np.stack([mid[0] + (ox - mid[0]) * k, back + (mid[1] - back) * math.cos(a), mid[2] + (oz - mid[2]) * k], 1))
+    for b in np.linspace(0, math.pi, 15)[1:]:
+        k, y = (1 - math.cos(b)) / 2, back if b <= math.pi / 2 else iy
+        rows.append(np.stack([ox + (ix - ox) * k, y + (front - y) * math.sin(b), oz + (iz - oz) * k], 1))
+    # (The hollow is a tilted dish: a plane through its edge, dipping in the middle.)
+    flat = np.stack([ix, iz, np.ones_like(ix)], 1)
+    plane = np.linalg.lstsq(flat, iy, rcond=None)[0]
+    hollow = []
+    for a in quarter:
+        k = math.cos(a)
+        x, z = low[0] + (ix - low[0]) * k, low[1] + (iz - low[1]) * k
+        y = np.stack([x, z, np.ones_like(x)], 1) @ plane + (iy - flat @ plane) * k ** 3 + dip * (1 - k * k)
+        hollow.append(np.stack([x, y, z], 1))
+    return np.array(rows), np.array(hollow)
+
+
+def around(n):
+    """n angles round him, from the front (0) by way of his +x side."""
+    return np.linspace(0, 2 * math.pi, n, endpoint=False)
+
+
+def tilted(c, front, side, back):
+    """A height that goes smoothly from its front to its side to its back (c: 1 at the front, -1 at the back)."""
+    return side + c * (front - back) / 2 + c * c * ((front + back) / 2 - side)
+
+
+def tube(line, r, n=14):
+    """A closed roll of radius r along a closed line."""
+    t = unit(np.roll(line, -1, 0) - np.roll(line, 1, 0))
+    out = unit(np.cross(t, [0, 0, 1.0]))
+    up = np.cross(out, t)
+    rows = np.array([line + r * (math.cos(b) * out + math.sin(b) * up) for b in around(n)])
+    v, f = grid(np.concatenate([rows, rows[:1]]), True)
+    return v, f
+
+
+def join(*parts):
+    k, V, F = 0, [], []
+    for v, f in parts:
+        V.append(v); F.append(f + k); k += len(v)
+    return np.concatenate(V), np.concatenate(F)
+
+
+def oval(x, y, w, yf, yb, power=2.0):
+    d, m = (yb - yf) / 2, (yf + yb) / 2
+    q = (np.abs(x / w) ** power + np.abs((y - m) / d) ** power + 1e-12) ** (1 / power)
+    return (q - 1) * np.minimum(w, d)
+
+
+def melt(p, q, k):
+    h = np.maximum(k - np.abs(p - q), 0) / k
+    return np.minimum(p, q) - h * h * k / 4
+
+
+def slope(field, p, e=4e-4):
+    return np.stack([(field(p + e * k) - field(p - e * k)) / (2 * e) for k in np.eye(3)], 1)
+
+
+def surface(field, low, high, step):
+    """The surface where a field is 0, as even squares (surface nets), every point on it exactly, with its normals."""
+    n = [int(math.ceil((b - a) / step)) + 1 for a, b in zip(low, high)]
+    at = np.stack(np.meshgrid(*[a + step * np.arange(k) for a, k in zip(low, n)], indexing='ij'), -1)
+    g = field(at.reshape(-1, 3)).reshape(n)
+    total, count = np.zeros([k - 1 for k in n] + [3]), np.zeros([k - 1 for k in n])
+    quads = []
+    cell = np.arange(count.size).reshape(count.shape)
+    for ax in range(3):
+        u, w = (ax + 1) % 3, (ax + 2) % 3
+        lo = [slice(None)] * 3; hi = [slice(None)] * 3
+        lo[ax], hi[ax] = slice(0, -1), slice(1, None)
+        g0, g1 = g[tuple(lo)], g[tuple(hi)]
+        for i in np.argwhere((g0 < 0) != (g1 < 0)):
+            i = tuple(i)
+            p = at[i].copy()
+            p[ax] += step * g0[i] / (g0[i] - g1[i])
+            ring = []
+            for du, dw in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                j = list(i); j[u] -= du; j[w] -= dw
+                j = tuple(j)
+                total[j] += p; count[j] += 1
+                ring.append(cell[j])
+            quads.append(ring if g0[i] < 0 else ring[::-1])
+    p = total.reshape(-1, 3) / np.maximum(1, count.reshape(-1, 1))
+    used, q = np.unique(np.array(quads), return_inverse=True)
+    p, q = p[used], q.reshape(-1, 4)
+    for _ in range(6):
+        d = slope(field, p)
+        p = p - np.clip(field(p)[:, None] * d / np.maximum(1e-3, (d * d).sum(1, keepdims=True)), -step / 3, step / 3)
+    return p, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), unit(slope(field, p))
+
+
+class Arm:
+    """An arm turned round its own line from the shoulder. `rest`: how far it hangs out from straight down. `rows`: how far
+    along, its radius, and how far its middle sits toward the front (-) or back; then a round hoof `end` long that stands
+    `lip` off the skin, from `hoof(a)` along (a little on the slant)."""
+
+    def __init__(self, shoulder, rest, rows, end, hoof, lip):
+        self.at = np.array(shoulder)
+        self.down = np.array([math.sin(rest), 0, -math.cos(rest)])
+        self.back = np.array([0, 1.0, 0])
+        self.across = np.cross(self.down, self.back)
+        self.rows, self.end, self.hoof_line, self.lip = rows, end, hoof, lip
+        self.line = np.concatenate([spline(rows, n=8), [rows[-1]]])
+        self.a = around(40)
+
+    def turned(self, profile, middle=lambda t: 0):
+        """Rings round the arm: (along, radius) pairs, either of them a number or one per angle."""
+        a = self.a
+        return np.array([self.at + np.outer(t * np.ones(len(a)), self.down) + np.outer(r * np.cos(a) + middle(t), self.back) + np.outer(r * np.sin(a), self.across)
+                         for t, r in profile])
+
+    def off(self, t):
+        return np.interp(t, self.line[:, 0], self.line[:, 2])
+
+    def radius(self, t):
+        last, wide_end, _ = self.rows[-1]
+        t = np.asarray(t, float)
+        return np.where(t < last, np.interp(t, self.line[:, 0], self.line[:, 1]), wide_end * np.sqrt(np.maximum(0, 1 - ((t - last) / self.end) ** 2)))
+
+    def sleeve(self, ball, to, wide, thick):
+        """A ball on the shoulder, then a short tube with a round hem."""
+        edge = thick / 2
+        rows = [(-ball * math.cos(b), ball * math.sin(b)) for b in np.linspace(0, math.pi / 2, 9)]
+        rows += [(t, ball + (wide - ball) * smooth(t / (0.8 * to))) for t in (0.32 * to, 0.64 * to)]
+        rows += [(to - edge + edge * math.sin(b), wide - edge + edge * math.cos(b)) for b in np.linspace(0, math.pi, 7)]
+        rows += [(0.56 * to, wide - thick - 0.001)]
+        return grid(self.turned(rows), True)
+
+    def skin(self):
+        first, line = self.rows[0][0], self.hoof_line(self.a)
+        rows = [first + (line + 0.004 - first) * k for k in np.linspace(0, 1, 5)]
+        return grid(self.turned([(t, self.radius(t)) for t in rows], self.off), True)
+
+    def hoof(self):
+        lip, last, end, line = self.lip, self.rows[-1][0], self.end, self.hoof_line(self.a)
+        rows = [(line + lip * (1 - math.cos(b)), self.radius(line) + lip * math.sin(b) - 0.0004 * (b == 0)) for b in np.linspace(0, math.pi / 2, 4)]
+        start = line + lip
+        for k in np.linspace(0, 1, 13)[1:]:
+            # (By angle over the round end, so the rows stay even.)
+            b0 = np.arcsin(np.clip((start - last) / end, -1, 1))
+            b = b0 + (math.pi / 2 - b0) * k
+            t = last + end * np.sin(b)
+            rows.append((t + lip * k, self.radius(np.minimum(t, last + end)) + lip * np.cos(b * (b > 0))))
+        return grid(self.turned(rows, self.off), True)
+
+
+def leg(table, hoof, lip):
+    """A leg from the floor up, and its hoof. `table`, height by height: its middle (x), half its width, its front and its
+    back (y). `hoof`: how high the hoof comes at the back and at the toes."""
+    line_at = np.concatenate([spline(table, n=6), [table[-1]]])
+    a = around(48)
+    squarish = 2 / 2.2
+
+    def ring(z, grow=0.0, shrink=1.0):
+        """The leg's outline at a height (a number, or one per angle)."""
+        x, w, yf, yb = (np.interp(z, line_at[:, 0], line_at[:, i]) for i in (1, 2, 3, 4))
+        sx, cy = np.sin(a), -np.cos(a)
+        px, py = np.sign(sx) * np.abs(sx) ** squarish, np.sign(cy) * np.abs(cy) ** squarish
+        return np.stack([x + (w * shrink + grow) * px, (yf + yb) / 2 + ((yb - yf) / 2 * shrink + grow) * py, np.ones(len(a)) * z], 1)
+
+    k = np.maximum(0, (np.cos(a) + 0.25) / 1.25) ** 2
+    line = hoof[0] + (hoof[1] - hoof[0]) * k / (0.55 * k + 0.45)
+    top = table[-1][0]
+    skin = [ring(line - 0.004 + (top - line + 0.004) * k) for k in np.linspace(0, 1, 13)]
+    for b in np.linspace(0, math.pi / 2, 6)[1:]:
+        r = ring(top, shrink=math.cos(b))
+        r[:, 2] += 0.045 * math.sin(b)
+        skin.append(r)
+    low = table[0][0]
+    foot = [ring(low, 0.0, 0.0) * [1, 1, 0]]
+    for b in np.linspace(math.pi / 2, 0, 8):
+        r = ring(low, lip, 1 - 0.45 * (1 - math.cos(b)))
+        r[:, 2] = low * (1 - math.sin(b))
+        foot.append(r)
+    foot += [ring(low + (line - lip - low) * k, lip) for k in np.linspace(0, 1, 7)[1:]]
+    for b in np.linspace(0, math.pi / 2, 4)[1:]:
+        foot.append(ring(line - lip + lip * math.sin(b), lip * math.cos(b) - 0.0004 * (b > 1.5)))
+    return grid(np.array(skin), True), grid(np.array(foot), True)
+
+
+def rope(table, n=5, sides=20, stretch=None):
+    """A soft tube along a curve (x, y, z, radius), its far end round. `stretch`: a direction it is wider in, and how much
+    (a rolled ribbon of hair)."""
+    path = np.concatenate([spline(table, n=n), [table[-1]]])
+    mid, r = path[:, :3], path[:, 3]
+    t = unit(np.gradient(mid, axis=0))
+    u = [unit(np.cross(t[0], [1.0, 0, 0]))]
+    for k in t[1:]:  # (Carried along the curve, so it never twists.)
+        u.append(unit(u[-1] - k * (u[-1] @ k)))
+    u = np.array(u)
+    w = np.cross(t, u)
+    a = around(sides)
+    rows = [mid[i] + r[i] * (np.outer(np.cos(a), u[i]) + np.outer(np.sin(a), w[i])) for i in range(len(path))]
+    rows += [mid[-1] + r[-1] * (math.sin(b) * t[-1] + math.cos(b) * (np.outer(np.cos(a), u[-1]) + np.outer(np.sin(a), w[-1]))) for b in np.linspace(0, math.pi / 2, 6)[1:]]
+    if stretch:
+        way = unit(np.array(stretch[0], float))
+        rows = [q + np.outer((q - m) @ way, way) * (stretch[1] - 1) for q, m in zip(rows, [*mid, *[mid[-1]] * 5])]
+    return grid(np.array(rows), True)
+
+
+def empty(name, at, parent=None):
+    o = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = at if parent is None else np.array(at) - np.array(parent.location)
+    o.parent = parent
+    return o
+
+
+def piece(name, v, f, color, pivot, n=None, forward=False):
+    """A piece under `pivot`, in one color. `n`: its normals, or None to work them out from its faces. Every triangle
+    faces out (the game doesn't draw a back): the way its normals point, or away from its inside, or (`forward`: an open
+    bowl) toward the front."""
+    used, f = np.unique(f, return_inverse=True)
+    f = f.reshape(-1, 3)
+    v = v[used]
+    ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
+    ok = (np.linalg.norm(np.cross(ab, ac), axis=1) > 1e-10) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
+    f = f[ok]
+    ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
+    way = np.cross(ab, ac)
+    facing = (way * n[used][f].mean(1)).sum() if n is not None else -way[:, 1].sum() if forward else (way * (v[f[:, 0]] - v.mean(0))).sum()
+    if facing < 0:
+        f = f[:, ::-1]
+    m = bpy.data.meshes.new(name)
+    m.from_pydata((v - np.array(pivot.matrix_world.translation)).tolist(), [], f.tolist())
+    m.polygons.foreach_set('use_smooth', [True] * len(m.polygons))
+    if n is not None:
+        m.normals_split_custom_set_from_vertices(n[used].tolist())
+    mat = bpy.data.materials.new(name)
+    rgb = [((int(color[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5)]
+    mat.diffuse_color = (*rgb, 1)
+    m.materials.append(mat)
+    o = bpy.data.objects.new(name, m)
+    bpy.context.scene.collection.objects.link(o)
+    o.parent = pivot
+    print(f'@@ {name}: {len(f)} triangles')
+    return o
+
+
+def save(who, name):
+    """Writes everything in the scene to `<name>.blend` beside `who`'s sources and `<name>.glb` in the game."""
+    glb = os.path.join(MODELS, f'{name}.glb')
+    bpy.data.orphans_purge(do_recursive=True)
+    bpy.context.view_layer.update()
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCES, who, f'{name}.blend'), compress=True)
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=False,
+                              export_materials='NONE', export_texcoords=False)
+    print(f'@@ wrote {os.path.relpath(glb, REPO)}, {os.path.getsize(glb) // 1024} KB')

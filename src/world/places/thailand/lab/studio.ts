@@ -33,6 +33,8 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeMark, withBefore } from './models'
 import { buildDadHeadRig } from '../characters/dad-head'
 import { dadModel } from '../characters/dad-model'
+import { momModel } from '../characters/mom-model'
+import { buildMomRebuiltRig } from '../characters/mom-rebuilt'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
@@ -278,8 +280,14 @@ export class Studio implements World3D {
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
       const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
-      char = entry.id === 'dad-head'
-        ? new Member({ ...FAMILY.find((m) => m.id === 'nick')!, spot: null }, bag, undefined, entry.voice, buildDadHeadRig(dadModel(), bag, tried))
+      // (On trial: the rebuilt Dad and Mom, as the family members they'd replace.)
+      const trial = entry.id === 'dad-head'
+        ? { as: 'nick', rig: buildDadHeadRig(dadModel(), bag, tried) }
+        : entry.id === 'mom-rebuilt'
+        ? { as: 'ji', rig: buildMomRebuiltRig(momModel(), bag, tried) }
+        : undefined
+      char = trial
+        ? new Member({ ...FAMILY.find((m) => m.id === trial.as)!, spot: null }, bag, undefined, entry.voice, trial.rig)
         : own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)

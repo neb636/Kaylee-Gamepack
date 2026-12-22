@@ -157,20 +157,27 @@ hidden until the barber's hair is worn (`Rig.barber`, `games/barber/mane.ts`):
 `export-model.py` exports the shape key and the vertex colors. Other scenes are untouched:
 they show `face_mesh` and `hair_mesh` as before unless he wears a hairdo from the barber (`hair` param).
 
-## Dad, rebuilt (on trial)
+## Dad and Mom, rebuilt (on trial)
 
-`#/world/characters/dad-head` is Dad made of smooth one-color pieces and no texture, so nothing turns to
-pixels up close. Only the lab builds it. The game's Dad and the barber still use the Tripo head.
+`#/world/characters/dad-head` and `#/world/characters/mom-rebuilt` are Dad and Mom made of smooth one-color pieces and no
+texture, so nothing turns to pixels up close. Only the lab builds them. The game and the barber still use the Tripo ones.
 
-- **Shape:** `scripts/dad-head.py` (Blender) measures the old head, fits one smooth surface to it and cuts the pieces
-  along exact outlines. The numbers at its top move the hairline, muzzle, cheeks, ears, horn, brows and nose. It
-  rewrites `dad-head.blend` and `dad-head.glb`, so change the script, not the `.blend`:
-  `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-head.py`
-- **Body:** `scripts/dad-body.py` draws it from the old body's measurements, listed at its top (tee, arms, legs, shorts,
-  cuffs, tail), and writes `dad-body.blend` and `dad-body.glb`. The pivots are the old model's. The fly and pocket lines
-  are thin threads laid on the shorts (`FLY`, `POCKET`).
-- **Color, eyes and smile:** `characters/dad-head.ts` and `characters/dad-body.ts`. His blush fades out, so it isn't a piece: `BLUSH` in
-  `dad-head.ts` says where, and `finish.ts` works it out at every pixel.
+Each has two scripts that write a `.blend` beside the old source and the lab's GLB. Change the numbers at a script's top,
+not the `.blend` (a run takes seconds; Dad's head about a minute):
+
+`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/<dad|mom>-<head|body>.py`
+
+- **Faces:** the script measures the old face, fits one smooth surface to it (leaving out the eyes, nose and brows) and
+  cuts the pieces along exact outlines.
+- **Hair:** Dad's is a shell on that surface. Mom's stands well off her head, so it is traced as a solid, softened (`SOFT`)
+  and drawn again; her parting (`PART`), curls, bun and twisted horn are drawn on their own.
+- **Bodies:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Dad's fly and
+  pocket lines (`FLY`, `POCKET`) and Mom's waist seam are thin threads laid on the cloth; `FOLDS` are her skirt's.
+- **Shared:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows. After changing it, run Dad's scripts
+  too: his GLBs should come out byte for byte the same.
+- **Color, eyes and smile:** `characters/dad-head.ts`, `dad-body.ts` and `mom-rebuilt.ts`, on `rebuilt.ts`. A blush fades
+  out, so it isn't a piece: `BLUSH` says where, and `finish.ts` works it out at every pixel. Mom's glasses are the game's,
+  traced on the new face.
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).
