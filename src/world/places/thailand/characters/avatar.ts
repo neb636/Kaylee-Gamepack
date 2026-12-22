@@ -1,5 +1,5 @@
 // Kaylee, the one she steers: her lilac unicorn, a modelled vinyl toy with brown hair and a pink striped dress
-// (model.ts; on purpose nothing like Sparkle).
+// (kaylee-model.ts; on purpose nothing like Sparkle).
 //
 // How she moves: a walk into a run along a path (each hoof plants, pushes off and swings forward), turning with a spring so corners curve, a settle wobble when she arrives. Everything else
 // (sitting down, hopping onto the mattress, each stair) is a short tween with an arc.
@@ -13,7 +13,7 @@ import { THAI_TUNE } from '../tune'
 import { buildWorn, Wind, type Rig } from '../../../engine3d/characters/animal'
 import { FaceLife } from '../../../engine3d/characters/face'
 import { HATS, LOOKS, SPOTS_OF, type Spot, type Wearable } from './looks'
-import { buildModelRig, followThrough, kayleeModel, waiHands } from './model'
+import { buildKayleeRig, followThrough, waiHands } from './kaylee-model'
 import { BARE, currentLook, itemById, paintOf, PAINT_PARTS, SLOTS, type PaintColor, type PaintPart, type ShowPose, type Slot, type Style } from './style'
 import type { Character, Pose } from './types'
 
@@ -457,7 +457,7 @@ export class Dress {
 export class Avatar implements Character {
   readonly id = 'kaylee'
   readonly root: Group
-  /** How tall she stands (the vinyl toy is scaled up: model.ts's KAYLEE_SIZE). */
+  /** How tall she stands (the vinyl toy is scaled up: kaylee-model.ts's KAYLEE_SIZE). */
   readonly height: number
   pose: Pose = 'stand'
   /** Which floor she's on (0 = street level, 1 = upstairs). */
@@ -498,9 +498,9 @@ export class Avatar implements Character {
   /** Showing off something new she put on (showOff). */
   private showing: { kind: ShowPose; t: number } | null = null
 
-  /** The modelled vinyl-toy Kaylee (model.ts): Place.tsx and the character lab load her GLB before any scene builds.
-   *  `rig`: another body for her (the lab's rebuilt one, on trial). */
-  constructor(bag: Bag, rig = buildModelRig(kayleeModel(), bag)) {
+  /** The modelled vinyl-toy Kaylee (kaylee-model.ts): Place.tsx and the character lab load her GLBs before any scene builds.
+   *  `rig`: her with the lab's eyes on trial. */
+  constructor(bag: Bag, rig = buildKayleeRig(bag)) {
     this.chibi = rig
     this.height = this.chibi.height
     this.life = new FaceLife(this.chibi)
@@ -869,7 +869,7 @@ export class Avatar implements Character {
     const { armL, armR, head, body, legL, legR } = this.chibi
     /** Arms to these, weighted by the ease: z raises an arm up in front of her (the left's is negative), x swings it
      *  out to the side (negative for both), the way the bay's photo poses do (her arms swing in a frame turned forward,
-     *  model.ts). */
+     *  kaylee-model.ts). */
     const arms = (xL: number, zL: number, xR: number, zR: number) => {
       armL.rotation.x = xL * e
       armL.rotation.z = zL * e

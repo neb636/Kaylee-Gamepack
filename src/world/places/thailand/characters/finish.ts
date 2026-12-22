@@ -1,4 +1,4 @@
-// What a modelled toy's pieces are made of (Dad, Mom and the rebuilt Kaylee): a knitted tee, twill shorts and dresses, and
+// What a modelled toy's pieces are made of (Dad, Mom and Kaylee): a knitted tee, twill shorts and dresses, and
 // matte everywhere else. Nothing here shines: with a satin or glossy layer of their own they looked like plastic, and the
 // soft light the scene's own look (daylight or golden) gives everything is enough. Cloth adds its weave to the paint
 // before the light, and the soft light on its fibers after it.

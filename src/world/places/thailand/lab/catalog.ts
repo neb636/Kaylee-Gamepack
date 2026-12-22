@@ -99,9 +99,9 @@ export interface CastEntry {
 }
 
 const family: CastEntry[] = [
-  // Kaylee, Mom and Dad are modelled vinyl toys (characters/model.ts, mom-model.ts, dad-model.ts), so they
+  // Kaylee, Mom and Dad are modelled vinyl toys (characters/kaylee-model.ts, mom-model.ts, dad-model.ts), so they
   // have no look of their own here.
-  { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/model.ts', color: '#C9B6F0' },
+  { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/kaylee-model.ts', color: '#C9B6F0' },
   ...FAMILY.map((m): CastEntry =>
     m.id === 'ji'
       ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
@@ -109,8 +109,6 @@ const family: CastEntry[] = [
       ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', species: LOOKS[m.id].species, look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
-  // On trial: only the lab builds her (characters/kaylee-rebuilt.ts).
-  { id: 'kaylee-rebuilt', name: 'Your unicorn, rebuilt', who: 'Her, rebuilt in smooth pieces, on trial', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/kaylee-rebuilt.ts', color: '#C9B6F0' },
 ]
 
 /** What animal each hand-built toy is (a toy has no Look to say). */
