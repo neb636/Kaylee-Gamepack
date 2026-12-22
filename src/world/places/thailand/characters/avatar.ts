@@ -498,9 +498,10 @@ export class Avatar implements Character {
   /** Showing off something new she put on (showOff). */
   private showing: { kind: ShowPose; t: number } | null = null
 
-  /** The modelled vinyl-toy Kaylee (model.ts): Place.tsx and the character lab load her GLB before any scene builds. */
-  constructor(bag: Bag) {
-    this.chibi = buildModelRig(kayleeModel(), bag)
+  /** The modelled vinyl-toy Kaylee (model.ts): Place.tsx and the character lab load her GLB before any scene builds.
+   *  `rig`: another body for her (the lab's rebuilt one, on trial). */
+  constructor(bag: Bag, rig = buildModelRig(kayleeModel(), bag)) {
+    this.chibi = rig
     this.height = this.chibi.height
     this.life = new FaceLife(this.chibi)
     this.sway = followThrough(this.chibi)

@@ -11,7 +11,8 @@ export interface EyeProps {
    *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
    *  side with a big shine and a glint, sunk into a soft socket); `vinyl`, Mom's (2026-12-22, traced off the eyes baked
    *  on her first Tripo model: a tall iris right against the nose's side, a soft brown pupil, one shine toward the nose in
-   *  each eye, a thin brown lid and three brown lashes). */
+   *  each eye, a thin brown lid and three brown lashes); `doll`, the rebuilt Kaylee's (2026-12-22, traced the same way: a
+   *  taller, darker iris under a heavy lid, with three short flicks at its outer end). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
@@ -57,7 +58,7 @@ export interface EyeProps {
   /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
    *  line; 1: one outline all the way round). */
   rim?: number
-  /** How big the shine is (round and vinyl eyes; 1: the standard's big soft one with a glint; small: one crisp dot, and
+  /** How big the shine is (round, vinyl and doll eyes; 1: the standard's big soft one with a glint; small: one crisp dot, and
    *  the glint fades out). */
   shine?: number
   /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
@@ -74,8 +75,8 @@ export interface EyeProps {
 }
 
 /** The ways an eye is drawn (EyeProps.style). */
-export type EyeStyle = 'painted' | 'round' | 'vinyl'
-export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round', 'vinyl']
+export type EyeStyle = 'painted' | 'round' | 'vinyl' | 'doll'
+export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round', 'vinyl', 'doll']
 
 /** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
  *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at

@@ -31,34 +31,34 @@ const FRAME = '#8B3A2A'
 
 /** Her blush, in model meters from the head pivot. */
 const BLUSH: Blush = { color: '#F58A9B', at: [0.121, 0.073, 0.152], turn: 0.72, wide: 0.056, tall: 0.043, core: 0.15, strength: 0.8 }
-const FACE: Finish = { ...FINISHES.skin, blush: blushAt(BLUSH, MOM_SIZE) }
+const FACE: Finish = { ...FINISHES.matte, blush: blushAt(BLUSH, MOM_SIZE) }
 
 /** The meshes of her head: what each is made of, and its pieces with their colors. */
 const HEAD: HeadPieces = {
   face: [FACE, { face: CREAM }],
   // (The highlight goes round their backs, not round the peach inside.)
-  ears: [FINISHES.skin, { ears: CREAM, ears_in: '#F5AC80' }, 'ears'],
-  hair: [FINISHES.hair, { hair: HAIR, nape: HAIR, nape_curls: HAIR, bun: HAIR, bun_band: HAIR }],
-  brow_L: [FINISHES.hair, { brow_L: HAIR }, null],
-  brow_R: [FINISHES.hair, { brow_R: HAIR }, null],
-  horn: [FINISHES.horn, { horn: '#F7B51E' }],
-  nose: [FINISHES.horn, { nose: '#EC7A8C' }, null],
+  ears: [FINISHES.matte, { ears: CREAM, ears_in: '#F5AC80' }, 'ears'],
+  hair: [FINISHES.matte, { hair: HAIR, nape: HAIR, nape_curls: HAIR, bun: HAIR, bun_band: HAIR }],
+  brow_L: [FINISHES.matte, { brow_L: HAIR }, null],
+  brow_R: [FINISHES.matte, { brow_R: HAIR }, null],
+  horn: [FINISHES.matte, { horn: '#F7B51E' }],
+  nose: [FINISHES.matte, { nose: '#EC7A8C' }, null],
 }
 
 // (Her sleeves are part of the dress.)
-const arm = (s: 'L' | 'R'): Row[] => [[FINISHES.skin, { [`arm_skin${s}`]: CREAM, [`arm_hoof${s}`]: PURPLE }]]
-const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.skin, { [`leg_skin${s}`]: CREAM, [`leg_hoof${s}`]: PURPLE }]]
+const arm = (s: 'L' | 'R'): Row[] => [[FINISHES.matte, { [`arm_skin${s}`]: CREAM, [`arm_hoof${s}`]: PURPLE }]]
+const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.matte, { [`leg_skin${s}`]: CREAM, [`leg_hoof${s}`]: PURPLE }]]
 /** What hangs on each pivot of her body. */
 const WORN: Worn = {
   body: [
     [FINISHES.dress, { dress: PINK, bodice: PINK, collar: PINK }],
-    [FINISHES.skin, { neck: CREAM }],
+    [FINISHES.matte, { neck: CREAM }],
   ],
   armL: arm('L'),
   armR: arm('R'),
   legL: leg('L'),
   legR: leg('R'),
-  tail: [[FINISHES.hair, { tail_swish: HAIR }]],
+  tail: [[FINISHES.matte, { tail_swish: HAIR }]],
 }
 
 /** Her eyes: drawn like the ones baked on her first model (eyes.ts, `vinyl`), in the same brown, with lashes. */

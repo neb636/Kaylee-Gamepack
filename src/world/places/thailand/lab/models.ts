@@ -5,6 +5,7 @@ import type { Mesh, Texture } from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadBodyGlb, dadHeadGlb } from '../characters/dad-glb'
+import { kayleeBodyGlb, kayleeHeadGlb } from '../characters/kaylee-rebuilt'
 import { momBodyGlb, momHeadGlb } from '../characters/mom-glb'
 import { forgetTexture, kayleeGlb } from '../characters/model'
 
@@ -12,6 +13,7 @@ const DIR = 'src/world/places/thailand/characters/models'
 /** By cast id: the GLBs they're made of and their files in the repo. */
 export const MODELS: Record<string, { glb: GlbModel; file: string }[]> = {
   kaylee: [{ glb: kayleeGlb, file: `${DIR}/kaylee.glb` }],
+  'kaylee-rebuilt': [{ glb: kayleeHeadGlb, file: `${DIR}/kaylee-head.glb` }, { glb: kayleeBodyGlb, file: `${DIR}/kaylee-body.glb` }],
   ji: [{ glb: momHeadGlb, file: `${DIR}/mom-head.glb` }, { glb: momBodyGlb, file: `${DIR}/mom-body.glb` }],
   nick: [{ glb: dadHeadGlb, file: `${DIR}/dad-head.glb` }, { glb: dadBodyGlb, file: `${DIR}/dad-body.glb` }],
 }

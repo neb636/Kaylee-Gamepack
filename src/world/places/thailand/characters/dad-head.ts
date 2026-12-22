@@ -24,7 +24,7 @@ import colors from './models/dad-colors.json'
 /** His blush, in model meters from the head pivot: strong in the middle, gone well before his nose and ears. */
 const BLUSH: Blush = { color: '#FF97A3', at: [0.127, 0.084, 0.175], turn: 0.67, wide: 0.069, tall: 0.048, core: 0.22, strength: 0.92 }
 const FACE: Finish = {
-  ...FINISHES.skin,
+  ...FINISHES.matte,
   blush: { ...BLUSH, at: [BLUSH.at[0] * DAD_SIZE, BLUSH.at[1] * DAD_SIZE, BLUSH.at[2] * DAD_SIZE], wide: BLUSH.wide * DAD_SIZE, tall: BLUSH.tall * DAD_SIZE },
 }
 
@@ -38,13 +38,13 @@ export const DAD_HAIR = [HAIR, '#895A41']
 const PIECES = {
   face: [FACE, { face: MINT, muzzle: CREAM }],
   scalp: [FACE, { scalp: MINT }],
-  ears: [FINISHES.skin, { ears: MINT, ears_in: PINK }],
-  hair: [FINISHES.hair, { hair: HAIR }],
-  brow_L: [FINISHES.hair, { brow_L: BROWS }],
-  brow_R: [FINISHES.hair, { brow_R: BROWS }],
-  horn: [FINISHES.horn, { horn: HORN }],
-  nose: [FINISHES.horn, { nose: '#FF8792' }],
-  nostrils: [FINISHES.hair, { nostrils: '#7A3340' }],
+  ears: [FINISHES.matte, { ears: MINT, ears_in: PINK }],
+  hair: [FINISHES.matte, { hair: HAIR }],
+  brow_L: [FINISHES.matte, { brow_L: BROWS }],
+  brow_R: [FINISHES.matte, { brow_R: BROWS }],
+  horn: [FINISHES.matte, { horn: HORN }],
+  nose: [FINISHES.matte, { nose: '#FF8792' }],
+  nostrils: [FINISHES.matte, { nostrils: '#7A3340' }],
 } satisfies Record<string, [made: Finish, pieces: Record<string, string>]>
 type Piece = keyof typeof PIECES
 /** What lights up when the mouse is over him: his outline, not the lines inside his face. */
@@ -165,7 +165,7 @@ export function wearDadHead(head: Group, bag: Bag, tried: Partial<EyeProps> = {}
   head.add(horn)
 
   // For the barber, hidden until his hair is worn: the scalp under it, and a copy of it that can move.
-  const cap = new Mesh(shape('hair'), finished(FINISHES.hair))
+  const cap = new Mesh(shape('hair'), finished(FINISHES.matte))
   cap.scale.setScalar(S)
   cap.visible = parts.scalp.visible = false
   head.add(cap)

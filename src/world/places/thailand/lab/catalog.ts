@@ -109,6 +109,8 @@ const family: CastEntry[] = [
       ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', species: LOOKS[m.id].species, look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
+  // On trial: only the lab builds her (characters/kaylee-rebuilt.ts).
+  { id: 'kaylee-rebuilt', name: 'Your unicorn, rebuilt', who: 'Her, rebuilt in smooth pieces, on trial', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/kaylee-rebuilt.ts', color: '#C9B6F0' },
 ]
 
 /** What animal each hand-built toy is (a toy has no Look to say). */

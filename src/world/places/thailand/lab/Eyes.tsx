@@ -120,7 +120,7 @@ export function EyesPanel({ lab, start, ask }: { lab: LabApi; start: Partial<Eye
         ))}
         <input type="color" value={p.color} onChange={(e) => eyeColor(e.target.value.toUpperCase())} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
       </div>
-      <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: { painted: 'Painted (Kaylee’s)', round: 'Round', vinyl: 'Vinyl (Mom’s)' }[id] }))} />
+      <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: { painted: 'Painted (Kaylee’s)', round: 'Round', vinyl: 'Vinyl (Mom’s)', doll: 'Doll (Kaylee’s, rebuilt)' }[id] }))} />
       <div style={{ height: 10 }} />
       {slider('width', 'Width', 0.05)}
       {slider('height', 'Height', 0.05)}
