@@ -1,10 +1,10 @@
 {
   "title": "Dad rebuilt, a trial",
   "checkIn": "fix",
-  "kaylee": "Your two notes, fixed: his eyes are the old Dad's again, just crisp, and the shorts hang like cloth instead of leaving a neat little arch. Still only in the character lab; nothing changes for her yet.",
+  "kaylee": "Your two notes, done: his shorts have pockets and a fly, drawn in fine thread, and his pink cheeks fade out softly like the old Dad's. Still only in the character lab; nothing changes for her yet.",
   "questions": [
-    "Do the eyes feel like Dad now?",
-    "Is the shape between the legs right?",
+    "Are the cheeks soft enough?",
+    "Pocket and fly lines: right, or fainter?",
     "Should he replace the game's Dad next?"
   ],
   "reels": [
@@ -29,28 +29,22 @@
   "scenes": false,
   "pictures": [
     {
-      "title": "Eyes: the game's Dad and the new one",
-      "before": "pics/eyes-old.jpg",
-      "after": "pics/eyes-new.jpg",
-      "caption": "Same look, clean edges"
+      "title": "Cheeks: the game's Dad and the new one",
+      "before": "pics/cheeks-old.jpg",
+      "after": "pics/cheeks-new.jpg",
+      "caption": "The pink fades into both colors, with no pixels up close"
     },
     {
-      "title": "Shorts: the game's Dad and the new one",
+      "title": "Fly: the game's Dad and the new one",
       "before": "pics/shorts-old.jpg",
       "after": "pics/shorts-new.jpg",
-      "caption": "A narrow gap with soft creases"
+      "caption": "A middle seam and the curved line beside it"
     },
     {
-      "title": "All of him",
-      "before": "pics/whole-old.jpg",
-      "after": "pics/whole-new.jpg",
-      "caption": "Same shape, clean edges"
-    },
-    {
-      "title": "From behind",
-      "before": "pics/back-old.jpg",
-      "after": "pics/back-new.jpg",
-      "caption": "The tail is a swirl now"
+      "title": "Pockets: the game's Dad and the new one",
+      "before": "pics/pockets-old.jpg",
+      "after": "pics/pockets-new.jpg",
+      "caption": "One on each hip"
     }
   ]
 }
