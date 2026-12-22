@@ -140,6 +140,8 @@ export class HillTerrace extends Stage {
   private finger: Finger | null = null
   private flights: Flight[] = []
   private animals: Animal[] = []
+  /** Clouds she has painted. */
+  private cloudN = 0
   private trail: InstancedMesh
   private trailAt: { s: Spot; t: number }[] = []
   /** The coconut trail gathering into an animal: seconds in, and where. */
@@ -592,7 +594,8 @@ export class HillTerrace extends Stage {
       a.puff.pop()
       sfx.animal(c.kind)
       this.riders.kaylee.react('hop')
-      const n = this.animals.filter((x) => x.live).length
+      // (Every cloud she paints counts, also the same shape again and again.)
+      const n = ++this.cloudN
       if (n === 1) this.later(700, () => this.once('alive', L.hill.alive))
       if (n === 2) this.later(900, () => this.once('beg', L.hill.beg))
       if (n >= ANIMALS_ENOUGH) this.later(1200, () => this.at === 'clouds' && this.offer())
