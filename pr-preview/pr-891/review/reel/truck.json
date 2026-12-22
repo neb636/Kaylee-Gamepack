@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "truck",
+  "title": "Truck",
+  "video": "truck.mp4",
+  "gif": "truck.gif",
+  "seconds": 77,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "hill-truck",
+      "where": "hill-truck",
+      "seconds": 75,
+      "fps": 34.9,
+      "status": "ok"
+    }
+  ]
+}

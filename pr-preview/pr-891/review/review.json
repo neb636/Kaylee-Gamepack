@@ -1,7 +1,7 @@
 {
- "title": "Khaothong Hill: paint the sunset",
+ "title": "Khaothong Hill: the truck up, then paint the sunset",
  "checkIn": "Hear",
- "kaylee": "Pizza and fries on the hill, but the rain washed the sky grey. She dips a french fry in juice and paints it back: first Pui, a little cloud, then the whole sky.",
+ "kaylee": "She parks at the bottom, hops in the back of the hill's own truck, number 4, and steers it up the real road, splashing Dad through the puddles. At the top she paints the sunset with a french fry.",
  "questions": [
   "Pui's voice: keep it, or try another?",
   "Dad keeps eating her french fry brush: funny, or too much?",
@@ -15,6 +15,12 @@
  ],
  "reels": [
   {
+   "name": "truck",
+   "moments": [
+    "hill-truck"
+   ]
+  },
+  {
    "name": "hill",
    "moments": [
     "hill-pui",
@@ -25,6 +31,14 @@
   }
  ],
  "links": [
+  {
+   "label": "The truck up the hill",
+   "hash": "#/world/thailand/boat-trip/truck"
+  },
+  {
+   "label": "The truck's steering, with sliders",
+   "hash": "#/world/thailand/boat-trip/truck?feel=1"
+  },
   {
    "label": "Paint the sunset",
    "hash": "#/world/thailand/boat-trip/hill"
@@ -129,6 +143,42 @@
      "text": "munching a fry",
      "at": 34.02,
      "end": 34.9
+    }
+   ]
+  },
+  {
+   "title": "The truck ride",
+   "audio": "sfx/truck.mp3",
+   "items": [
+    {
+     "text": "the jungle after the rain (loop)",
+     "at": 0,
+     "end": 4
+    },
+    {
+     "text": "the truck's engine (loop)",
+     "at": 4.7,
+     "end": 8.7
+    },
+    {
+     "text": "hopping into the truck",
+     "at": 9.4,
+     "end": 10.2
+    },
+    {
+     "text": "the huge puddle",
+     "at": 10.9,
+     "end": 12.9
+    },
+    {
+     "text": "brushing the wet leaves",
+     "at": 13.6,
+     "end": 14.4
+    },
+    {
+     "text": "the truck stops",
+     "at": 15.1,
+     "end": 16.46
     }
    ]
   }
