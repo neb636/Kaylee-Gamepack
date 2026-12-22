@@ -603,7 +603,6 @@ export const L = {
       foggy: nick("I can't see a thing!"),
       sun: nick('Sunshine! Above the clouds!'),
       monkey: nick('A monkey on the rail!'),
-      waterfall: nick('Look! A waterfall!'),
       rain: nick('Swish, swish, go the wipers!'),
       // Silly driving (each list in turn): over the edge and tumbling down, dropped back on the road, bumping along the
       // grass, wiggling all over the road.

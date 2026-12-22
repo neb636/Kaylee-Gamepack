@@ -18,7 +18,7 @@
 // puddles that splash when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
 // that pull over and toot a tune if she drifts onto their side (Mom: "Keep left!"); chickens that flap off the road;
 // on the sky road, round mirrors on the blind bends (one flashes when a car is coming round, and it beeps hello), a
-// waterfall, a monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
+// monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
 // over a sea of clouds; on the 3 road, the bends she counts with Sparkle, and from the viewpoint the road below is a
 // giant 3 (section `three`): the camera lifts over the hill and the bends pop one, two, three by themselves (nothing
 // to draw: Dad took the crayon out, 2026-10-26), then the fanfare. Each road ends at its stop
@@ -53,7 +53,7 @@ import { WIND } from '../../../../../engine3d/foliage'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
-import { buildFalls, buildLandmark } from './landmarks'
+import { buildLandmark } from './landmarks'
 import { driveClearings, LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
 import { roadBed, roadSfx as sfx } from './sounds'
 import { smoothstep, wrapAngle } from '../../../../../../sdk/math'
@@ -142,7 +142,6 @@ export function driveAnchors(id: RoadId, traffic?: TrafficPlan, to = ''): Anchor
     ...t.chickens.map((_, i): AnchorInfo => ({ id: `chickens:${i}`, label: 'Chickens', kind: 'thing' })),
     ...t.monkeys.map((_, i): AnchorInfo => ({ id: `monkey:${i}`, label: 'Monkey', kind: 'thing' })),
     ...r.blind.map((_, i): AnchorInfo => ({ id: `mirror:${i}`, label: 'Round mirror', kind: 'thing' })),
-    ...(r.falls !== undefined ? [{ id: 'falls', label: 'Waterfall', kind: 'thing' } as AnchorInfo] : []),
     { id: 'landmark', label: id === 'sky' && to === 'salt' ? 'Bo Kluea salt village' : id === 'city' ? 'The race ground' : { market: 'The market', mushrooms: 'The mushroom farm', cafe: 'Stop Time Cafe', salt: 'Bo Kluea salt village', viewpoint: 'The viewpoint', raceground: 'The race ground' }[r.landmark], kind: 'thing' },
   ]
 }
@@ -201,7 +200,6 @@ export class NanDrive implements World3D {
   private d = new Driver({ ...PAJERO_FEEL }, this.collisions, { r: 1.05, at: [-1.4, 0, 1.4], height: 2.15 }, () => this.carY())
   private mirrors: Mirror[] = []
   private landmark: Group
-  private falls: Group | null = null
   private dust: Particles
   private grass: Particles
   private rain: Particles
@@ -320,7 +318,7 @@ export class NanDrive implements World3D {
     this.fog = scene.fog = new Fog(air.fog, air.near, air.far)
     scene.userData.fogHidesShade = true
 
-    // ---- The road and everything along it (kept clear of trees round the stop, the waterfall and the market) ----
+    // ---- The road and everything along it (kept clear of trees round the stop and the market) ----
     const half = r.road.half
     const clear = driveClearings(r)
     this.world = buildRoadScene(r.road, r.look, bag, clear)
@@ -339,22 +337,6 @@ export class NanDrive implements World3D {
       const m = buildMirror(r.road, field, s, -Math.sign(r.road.bendAhead(s - 10, 20)) || 1, bag)
       this.mirrors.push(m)
       scene.add(m.root)
-    }
-    if (r.falls !== undefined) {
-      // Down the hillside on the high side of the road.
-      const up = (side: number) => {
-        const p = r.road.spotAt(r.falls!, side * (half + 7))
-        return field.at(p.x, p.z)
-      }
-      const side = up(1) > up(-1) ? 1 : -1
-      const p = r.road.spotAt(r.falls, side * (half + 5.5))
-      const y = field.at(p.x, p.z)
-      const height = clamp(up(side) - y + 6, 7, 14)
-      this.falls = buildFalls(height, bag)
-      this.falls.position.set(p.x, y, p.z)
-      const t = r.road.sampleAt(r.falls)
-      this.falls.rotation.y = Math.atan2(-side * t.lx, -side * t.lz)
-      scene.add(this.falls)
     }
     // The stop at the end, on the left, facing the road.
     const end = r.road.spotAt(r.road.length - 16, half + 9)
@@ -538,12 +520,6 @@ export class NanDrive implements World3D {
       this.sparkle.burst(m.at.x, m.at.y, m.at.z, 14, 2, 3, 0.18)
       return
     }
-    if (id === 'falls' && this.falls) {
-      sfx.splash(1.2)
-      const p = this.falls.position
-      this.dust.burst(p.x, p.y + 1, p.z, 22, 3, 4, 0.24)
-      return
-    }
     if (id === 'landmark') {
       sfx.chime()
       const p = this.landmark.position
@@ -620,11 +596,6 @@ export class NanDrive implements World3D {
     if (steam && this.r.road.length - this.loc.s < 120 && Math.random() < dt * 14) {
       const p = this.landmark.localToWorld(tmp.set(...steam))
       this.dust.emit(p.x + (Math.random() - 0.5) * 2.4, p.y, p.z + (Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 0.4, 2.5 + Math.random() * 1.5, (Math.random() - 0.5) * 0.4, 1.6, 0.35)
-    }
-    if (this.falls && Math.abs(this.r.falls! - this.loc.s) < 160) this.falls.userData.update(t)
-    if (this.falls && Math.abs(this.r.falls! - this.loc.s) < 90 && Math.random() < dt * 20) {
-      const p = this.falls.position
-      this.dust.emit(p.x + (Math.random() - 0.5) * 3, p.y + 0.5, p.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 0.8, 0.3)
     }
 
     // ---- The camera: behind, looking ahead along the road (higher on hairpins) ----
@@ -1277,9 +1248,8 @@ export class NanDrive implements World3D {
       if (this.traffic.blockAhead(her) < 40) this.once('buffalo', D.buffalo, true)
       // The first sharp bend (not on the 3 road, where Sparkle counts them).
       if (r.id !== 'three' && t > 6 && Math.abs(r.road.bendAhead(her.s, 22)) > 0.8 && this.d.speed > 3) this.once('bend', D.bend, true)
-      // Things to see: the monkey on the rail, the waterfall.
+      // Things to see: the monkey on the rail.
       if (this.traffic.monkeys.some((m) => m.s - her.s < 24 && m.s - her.s > 2)) this.once('monkey', D.monkey, true)
-      if (r.falls !== undefined && r.falls - her.s < 40 && r.falls - her.s > 0) this.once('waterfall', D.waterfall, true)
       // The rain: Dad loves the wipers.
       if (this.weather === 'rain' && !this.wasAbove && t > 7) this.once('rain', D.rain, true)
     }
@@ -1479,10 +1449,6 @@ export class NanDrive implements World3D {
     if (id.startsWith('mirror:')) {
       const m = this.mirrors[Number(id.slice(7))]
       return m && m.s - her.s > -10 && m.s - her.s < 80 ? { at: m.at, r: 0.7, prio: 1 } : null
-    }
-    if (id === 'falls') {
-      if (!this.falls || Math.abs(this.r.falls! - her.s) > 80) return null
-      return { at: this.falls.position.clone().setY(this.falls.position.y + 4), r: 2, prio: 0 }
     }
     if (id === 'landmark') {
       if (this.r.road.length - her.s > 120) return null

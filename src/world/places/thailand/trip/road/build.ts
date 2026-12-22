@@ -343,7 +343,7 @@ export interface RoadScene {
   s0: number
 }
 
-/** What to keep clear of trees and houses (a stop, the waterfall, the market): `r` meters round `lat` meters left of the
+/** What to keep clear of trees and houses (a stop, the market): `r` meters round `lat` meters left of the
  *  road at `s` (the drive's own s). */
 export interface ClearSpot {
   s: number

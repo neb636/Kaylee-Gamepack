@@ -5,7 +5,7 @@
 // - valley: through the rice fields of Pua to the mushroom farm; chickens on the road, a songthaew coming the other
 //   way (keep left!), a buffalo that ambles across (Mom stops for it).
 // - sky: up Doi Phu Kha in steep S-bends, into the cloud (white all round, the headlights on) and out above it into the
-//   sunshine, with round mirrors on the blind bends (beep before the bend, and the car coming beeps back), a waterfall
+//   sunshine, with round mirrors on the blind bends (beep before the bend, and the car coming beeps back)
 //   and a monkey on the rail.
 // - three: the hairpins down to Santi Suk (count the bends: one, two, three); from the viewpoint at the end the road
 //   below is a giant 3.
@@ -41,8 +41,6 @@ export interface NanRoad {
   blind: number[]
   /** The bends she counts (the 3). */
   count: number[]
-  /** A waterfall beside the road (s). */
-  falls?: number
   /** What's at the end of the road. */
   landmark: LandmarkKind
 }
@@ -168,7 +166,6 @@ function sky(): NanRoad {
     },
     blind: [at(5), at(15)],
     count: [],
-    falls: at(7),
     landmark: 'cafe',
   }
 }
@@ -280,11 +277,10 @@ export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number
 }
 const clampS = (s: number, len: number) => Math.max(15, Math.min(len - 45, s))
 
-/** Clear space for the stop, waterfall, market and the shot around the parked Pajero. */
+/** Clear space for the stop, market and the shot around the parked Pajero. */
 export function driveClearings(r: NanRoad) {
   const half = r.road.half
   const clear: ClearSpot[] = [{ s: r.road.length - 16, lat: half + 9, r: r.id === 'city' ? 24 : 17 }]
-  if (r.falls !== undefined) clear.push({ s: r.falls, lat: half + 6, r: 10 }, { s: r.falls, lat: -(half + 6), r: 10 })
   // (And where the camera stands to look round at the stop, past the parked Pajero: see `shot`.)
   if (r.id !== 'three') {
     const car = r.road.spotAt(r.road.length - 14, half - 1.4)
