@@ -1,0 +1,1753 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "shelf",
+  "title": "World › Shelf",
+  "intro": "The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.",
+  "page": "world-shelf.html",
+  "audio": "world-shelf.mp3",
+  "lines": 91,
+  "seconds": 105,
+  "missing": 17,
+  "names": 0,
+  "flags": [
+    {
+      "key": "shelf.kinds.again",
+      "text": "Play again.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.dressup",
+      "text": "Dress up.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.play",
+      "text": "Playtime.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.animals",
+      "text": "Animals.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.yummy",
+      "text": "Yummy things.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.zoom",
+      "text": "Go fast.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.make",
+      "text": "Make something.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.explore",
+      "text": "Adventures.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.kinds.places",
+      "text": "Visit a country.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.places.thailand",
+      "text": "Thailand.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.places.poles",
+      "text": "The Poles.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.thailand/boardgames",
+      "text": "Board games.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.poles/floe",
+      "text": "The ice floes.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.poles/narwhal",
+      "text": "The narwhal ride.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.poles/coats",
+      "text": "Snow coats.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.poles/slide",
+      "text": "The penguin slide.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "shelf.games.poles/night",
+      "text": "The longest night.",
+      "flags": [
+        "not recorded"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "shelf",
+        "showMap"
+      ],
+      "text": "The world map.",
+      "voice": "sparkle",
+      "key": "shelf.showMap",
+      "part": "shelf",
+      "when": "The dock's globe and house.",
+      "ms": 1370,
+      "flags": [],
+      "span": [
+        0,
+        1.37
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "showList"
+      ],
+      "text": "All the games.",
+      "voice": "sparkle",
+      "key": "shelf.showList",
+      "part": "shelf",
+      "when": "",
+      "ms": 1423,
+      "flags": [],
+      "span": [
+        1.72,
+        3.14
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "hello"
+      ],
+      "text": "Pick any game.",
+      "voice": "sparkle",
+      "key": "shelf.hello",
+      "part": "shelf",
+      "when": "Sparkle, tapped, and once per visit when she comes back from a game.",
+      "ms": 1303,
+      "flags": [],
+      "span": [
+        3.49,
+        4.8
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "surprise"
+      ],
+      "text": "Surprise.",
+      "voice": "sparkle",
+      "key": "shelf.surprise",
+      "part": "shelf",
+      "when": "The present: it spins and opens a game.",
+      "ms": 1238,
+      "flags": [],
+      "span": [
+        5.15,
+        6.38
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "again"
+      ],
+      "text": "Play again.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.again",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "dressup"
+      ],
+      "text": "Dress up.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.dressup",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "play"
+      ],
+      "text": "Playtime.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.play",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "animals"
+      ],
+      "text": "Animals.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.animals",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "yummy"
+      ],
+      "text": "Yummy things.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.yummy",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "zoom"
+      ],
+      "text": "Go fast.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.zoom",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "make"
+      ],
+      "text": "Make something.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.make",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "explore"
+      ],
+      "text": "Adventures.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.explore",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "places"
+      ],
+      "text": "Visit a country.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.places",
+      "part": "shelf › kinds",
+      "when": "Tapping a row's title.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "thailand"
+      ],
+      "text": "Thailand.",
+      "voice": "sparkle",
+      "key": "shelf.places.thailand",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "australia"
+      ],
+      "text": "Australia.",
+      "voice": "sparkle",
+      "key": "shelf.places.australia",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 898,
+      "flags": [],
+      "span": [
+        8,
+        8.9
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "china"
+      ],
+      "text": "China.",
+      "voice": "sparkle",
+      "key": "shelf.places.china",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 689,
+      "flags": [],
+      "span": [
+        9.25,
+        9.94
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "egypt"
+      ],
+      "text": "Egypt.",
+      "voice": "sparkle",
+      "key": "shelf.places.egypt",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 658,
+      "flags": [],
+      "span": [
+        10.29,
+        10.95
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "italy"
+      ],
+      "text": "Italy.",
+      "voice": "sparkle",
+      "key": "shelf.places.italy",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 598,
+      "flags": [],
+      "span": [
+        11.3,
+        11.9
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "peru"
+      ],
+      "text": "Peru.",
+      "voice": "sparkle",
+      "key": "shelf.places.peru",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 699,
+      "flags": [],
+      "span": [
+        12.25,
+        12.95
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "canada"
+      ],
+      "text": "Canada.",
+      "voice": "sparkle",
+      "key": "shelf.places.canada",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 614,
+      "flags": [],
+      "span": [
+        13.3,
+        13.91
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "poles"
+      ],
+      "text": "The Poles.",
+      "voice": "sparkle",
+      "key": "shelf.places.poles",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/street"
+      ],
+      "text": "Agong's house.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/street",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1426,
+      "flags": [],
+      "span": [
+        15.54,
+        16.97
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/upstairs"
+      ],
+      "text": "Your room.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/upstairs",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 986,
+      "flags": [],
+      "span": [
+        17.32,
+        18.3
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/wardrobe"
+      ],
+      "text": "Your wardrobe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/wardrobe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1005,
+      "flags": [],
+      "span": [
+        18.65,
+        19.66
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/boardgames"
+      ],
+      "text": "Board games.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/boardgames",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/hall"
+      ],
+      "text": "HarborLand.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/hall",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1122,
+      "flags": [],
+      "span": [
+        20.01,
+        21.13
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/vet"
+      ],
+      "text": "The vet.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/vet",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 698,
+      "flags": [],
+      "span": [
+        21.48,
+        22.18
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/barber"
+      ],
+      "text": "The barber.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/barber",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 965,
+      "flags": [],
+      "span": [
+        22.53,
+        23.49
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/cafe"
+      ],
+      "text": "The cafe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/cafe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1257,
+      "flags": [],
+      "span": [
+        23.84,
+        25.1
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/race"
+      ],
+      "text": "The racing slide.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/race",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1687,
+      "flags": [],
+      "span": [
+        25.45,
+        27.14
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/blocks"
+      ],
+      "text": "Giant blocks.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/blocks",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1775,
+      "flags": [],
+      "span": [
+        27.49,
+        29.26
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/mountain"
+      ],
+      "text": "The climbing wall.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/mountain",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1484,
+      "flags": [],
+      "span": [
+        29.61,
+        31.09
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/boxing"
+      ],
+      "text": "Muay Thai.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/boxing",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1502,
+      "flags": [],
+      "span": [
+        31.44,
+        32.95
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/skypod"
+      ],
+      "text": "The sky pod.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/skypod",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1226,
+      "flags": [],
+      "span": [
+        33.3,
+        34.52
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/frame"
+      ],
+      "text": "The big frame.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/frame",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1892,
+      "flags": [],
+      "span": [
+        34.87,
+        36.76
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/pizza"
+      ],
+      "text": "Pizza time.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/pizza",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 866,
+      "flags": [],
+      "span": [
+        37.11,
+        37.98
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/feed"
+      ],
+      "text": "Feed the elephants.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/feed",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1327,
+      "flags": [],
+      "span": [
+        38.33,
+        39.66
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/drinks"
+      ],
+      "text": "The elephant cafe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/drinks",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1653,
+      "flags": [],
+      "span": [
+        40.01,
+        41.66
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/pier"
+      ],
+      "text": "Ribbons on the boat.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/pier",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1678,
+      "flags": [],
+      "span": [
+        42.01,
+        43.7
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/bay"
+      ],
+      "text": "The boat ride.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/bay",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1453,
+      "flags": [],
+      "span": [
+        44.05,
+        45.5
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/village"
+      ],
+      "text": "Floating football.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/village",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1575,
+      "flags": [],
+      "span": [
+        45.85,
+        47.43
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/boatrace"
+      ],
+      "text": "The boat race.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/boatrace",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1186,
+      "flags": [],
+      "span": [
+        47.78,
+        48.96
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/drive"
+      ],
+      "text": "The mountain road.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/drive",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1358,
+      "flags": [],
+      "span": [
+        49.31,
+        50.67
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/mushrooms"
+      ],
+      "text": "The mushroom farm.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/mushrooms",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1571,
+      "flags": [],
+      "span": [
+        51.02,
+        52.59
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/rice"
+      ],
+      "text": "The rice farm.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/rice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1251,
+      "flags": [],
+      "span": [
+        52.94,
+        54.19
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/salt"
+      ],
+      "text": "The salt wells.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/salt",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1682,
+      "flags": [],
+      "span": [
+        54.54,
+        56.22
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/island"
+      ],
+      "text": "The island.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/island",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1352,
+      "flags": [],
+      "span": [
+        56.57,
+        57.93
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/jetski"
+      ],
+      "text": "The jet ski.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/jetski",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1519,
+      "flags": [],
+      "span": [
+        58.28,
+        59.79
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/sandcastle"
+      ],
+      "text": "The sandcastle.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/sandcastle",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1386,
+      "flags": [],
+      "span": [
+        60.14,
+        61.53
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/snorkel"
+      ],
+      "text": "Snorkeling.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/snorkel",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 954,
+      "flags": [],
+      "span": [
+        61.88,
+        62.83
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/hideseek"
+      ],
+      "text": "Hide and seek.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/hideseek",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1619,
+      "flags": [],
+      "span": [
+        63.18,
+        64.8
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/fireshow"
+      ],
+      "text": "The fire show.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/fireshow",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1499,
+      "flags": [],
+      "span": [
+        65.15,
+        66.65
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/outback"
+      ],
+      "text": "The Red Outback.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/outback",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1754,
+      "flags": [],
+      "span": [
+        67,
+        68.76
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/forest"
+      ],
+      "text": "The gum tree forest.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/forest",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1445,
+      "flags": [],
+      "span": [
+        69.11,
+        70.55
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/reef"
+      ],
+      "text": "The Great Barrier Reef.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/reef",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2901,
+      "flags": [],
+      "span": [
+        70.9,
+        73.81
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/stars"
+      ],
+      "text": "The starry night.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/stars",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1399,
+      "flags": [],
+      "span": [
+        74.16,
+        75.56
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/croc"
+      ],
+      "text": "Crocodile River.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/croc",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1216,
+      "flags": [],
+      "span": [
+        75.91,
+        77.13
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/postcard"
+      ],
+      "text": "The beach postcard.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/postcard",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1643,
+      "flags": [],
+      "span": [
+        77.48,
+        79.12
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/bamboo"
+      ],
+      "text": "The bamboo forest.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/bamboo",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1385,
+      "flags": [],
+      "span": [
+        79.47,
+        80.85
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/wall"
+      ],
+      "text": "The Great Wall.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/wall",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1180,
+      "flags": [],
+      "span": [
+        81.2,
+        82.38
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/hotpot"
+      ],
+      "text": "Hotpot night.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/hotpot",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1333,
+      "flags": [],
+      "span": [
+        82.73,
+        84.07
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/ice"
+      ],
+      "text": "The ice castle.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/ice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1739,
+      "flags": [],
+      "span": [
+        84.42,
+        86.16
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/dumplings"
+      ],
+      "text": "The dumpling house.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/dumplings",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1926,
+      "flags": [],
+      "span": [
+        86.51,
+        88.43
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/tea"
+      ],
+      "text": "The tea hill.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/tea",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1327,
+      "flags": [],
+      "span": [
+        88.78,
+        90.11
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/pyramid"
+      ],
+      "text": "Build a pyramid.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/pyramid",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1349,
+      "flags": [],
+      "span": [
+        90.46,
+        91.81
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/passage"
+      ],
+      "text": "The secret passage.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/passage",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1841,
+      "flags": [],
+      "span": [
+        92.16,
+        94
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/sphinx"
+      ],
+      "text": "Wake the Sphinx.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/sphinx",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1686,
+      "flags": [],
+      "span": [
+        94.35,
+        96.04
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/nile"
+      ],
+      "text": "Sail the Nile.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/nile",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1605,
+      "flags": [],
+      "span": [
+        96.39,
+        97.99
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/scribe"
+      ],
+      "text": "Write like a pharaoh.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/scribe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1529,
+      "flags": [],
+      "span": [
+        98.34,
+        99.87
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/market"
+      ],
+      "text": "Miu's market.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/market",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1091,
+      "flags": [],
+      "span": [
+        100.22,
+        101.31
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/pizzeria"
+      ],
+      "text": "Make a pizza.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/pizzeria",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1566,
+      "flags": [],
+      "span": [
+        101.66,
+        103.24
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/olives"
+      ],
+      "text": "The olive grove.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/olives",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1514,
+      "flags": [],
+      "span": [
+        103.59,
+        105.1
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/colosseum"
+      ],
+      "text": "The Colosseum.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/colosseum",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1421,
+      "flags": [],
+      "span": [
+        105.45,
+        106.87
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/venice"
+      ],
+      "text": "Venice.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/venice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 776,
+      "flags": [],
+      "span": [
+        107.22,
+        108
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/etna"
+      ],
+      "text": "Snow on a volcano.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/etna",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2076,
+      "flags": [],
+      "span": [
+        108.35,
+        110.42
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/trevi"
+      ],
+      "text": "The Trevi Fountain.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/trevi",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1970,
+      "flags": [],
+      "span": [
+        110.77,
+        112.74
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/alpaca"
+      ],
+      "text": "Luna's fluffy day.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/alpaca",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1857,
+      "flags": [],
+      "span": [
+        113.09,
+        114.95
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/machu-picchu"
+      ],
+      "text": "The mountain terraces.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/machu-picchu",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2012,
+      "flags": [],
+      "span": [
+        115.3,
+        117.31
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/penguins"
+      ],
+      "text": "The penguin cliff.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/penguins",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1626,
+      "flags": [],
+      "span": [
+        117.66,
+        119.29
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/river"
+      ],
+      "text": "Swim with Rosa.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/river",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1684,
+      "flags": [],
+      "span": [
+        119.64,
+        121.32
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/snowman"
+      ],
+      "text": "The snowman parade.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/snowman",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1841,
+      "flags": [],
+      "span": [
+        121.67,
+        123.51
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/bike"
+      ],
+      "text": "The mountain bike.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/bike",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1164,
+      "flags": [],
+      "span": [
+        123.86,
+        125.03
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/campfire"
+      ],
+      "text": "The campfire night.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/campfire",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1775,
+      "flags": [],
+      "span": [
+        125.38,
+        127.15
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/canoe"
+      ],
+      "text": "The red canoe.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/canoe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1662,
+      "flags": [],
+      "span": [
+        127.5,
+        129.16
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/whales"
+      ],
+      "text": "Whale peek-a-boo.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/whales",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1586,
+      "flags": [],
+      "span": [
+        129.51,
+        131.11
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/bath"
+      ],
+      "text": "Misty's bubble bath.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/bath",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1457,
+      "flags": [],
+      "span": [
+        131.46,
+        132.92
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/floe"
+      ],
+      "text": "The ice floes.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/floe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/narwhal"
+      ],
+      "text": "The narwhal ride.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/narwhal",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/coats"
+      ],
+      "text": "Snow coats.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/coats",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/slide"
+      ],
+      "text": "The penguin slide.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/slide",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/night"
+      ],
+      "text": "The longest night.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/night",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ],
+      "span": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "A new home screen: every game is one tap away",
+  "checkIn": "Play it",
+  "kaylee": "The app opens on big pictures of her games. One tap and she's playing: the one she left off, her favorites, or something new.",
+  "questions": [
+    "Keep the drawn pictures on the covers, or show the real 3D characters?",
+    "Is it fine that the \"Let's play\" screen is gone, so the app opens straight on the games?"
+  ],
+  "tableReads": [["world", "shelf"]],
+  "reels": [{ "name": "home", "moments": ["home"] }],
+  "links": [
+    { "label": "Open the new home screen", "hash": "#/world" },
+    { "label": "The globe, now one tap away", "hash": "#/world?view=map" }
+  ],
+  "scenes": false
+}
