@@ -12,14 +12,12 @@
       "name": "Turning",
       "where": "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9",
       "seconds": 9,
-      "fps": 3.8,
       "status": "ok"
     },
     {
       "name": "Walking",
       "where": "#/world/characters/dad-head?lineup=nick,dad-head&pace=walk&yaw=35",
       "seconds": 4,
-      "fps": 8.5,
       "status": "ok"
     }
   ]
