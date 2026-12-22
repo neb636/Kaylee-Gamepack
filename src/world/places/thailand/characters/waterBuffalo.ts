@@ -1,6 +1,6 @@
 // The water buffalo on all fours, everywhere in Nan: the rice farm's wallow, the valley road, the cup's rice steps and
 // the map's paddies. It's an animal, not one of the friends: only characters who stand on two legs have a person's face
-// (eyes with whites, brows, blush, a smile). It has a long muzzle, small dark eyes on the sides of its head, a broad
+// (eyes with whites, brows, blush, a smile). It has a broad muzzle, small dark eyes on the sides of its head, a broad
 // nose, wide ridged horns, a rope collar with a wooden bell, and a jaw that chews.
 //
 // Faces +z with its feet on the ground at the origin. At size 1 its back is 1.65 m up. The scene turns `head` (x: down
@@ -18,7 +18,7 @@ const HORN = '#F3DEC1'
 const ROPE = '#E9A94F'
 const BELL = '#B9743F'
 /** The horns' size, and how wide the head is between them. */
-const R = 0.47
+const R = 0.36
 const NECK = new Vector3(0, 1.3, 0.74)
 /** The skull's middle, from the neck's pivot. */
 const SKULL = new Vector3(0, 0.27, 0.56)
@@ -26,6 +26,8 @@ const SKULL = new Vector3(0, 0.27, 0.56)
 /** Around so many points at full detail, fewer on one that stands far off. */
 const fine = (n: number, detail: number) => Math.max(8, Math.round(n * detail))
 const bell = (x: number) => Math.exp(-x * x)
+/** Everything in front of the eyes, drawn long and pulled in: the one number for how far the nose sticks out. */
+const snout = (z: number) => (z < 0.2 ? z : 0.2 + 0.72 * (z - 0.2))
 
 /** The barrel: high at the withers and the hips, a dip between them, a full belly. */
 function barrel(detail: number) {
@@ -139,7 +141,7 @@ function face(detail: number) {
     return Array.from({ length: n }, (_, j) => {
       const a = (2 * Math.PI * j) / n
       const c = Math.cos(a)
-      return new Vector3(w * Math.sign(c) * Math.abs(c) ** 0.86, y + h * Math.sin(a), BACK + LEN * t)
+      return new Vector3(w * Math.sign(c) * Math.abs(c) ** 0.86, y + h * Math.sin(a), snout(BACK + LEN * t))
     })
   }
   const rings: Vector3[][] = []
@@ -155,7 +157,7 @@ function face(detail: number) {
   band(0.86, 0.995, fine(16, detail), COAT.dark)
   const nostrils = [-1, 1].map((s) => sculpt(COAT.nostril, fine(16, detail), (p) => {
     p.y += 0.35 * p.x * p.x
-  }, { at: [s * 0.112, -0.16, 0.698], rot: [-0.35, s * 0.5, s * 0.5], scale: [0.046, 0.032, 0.022] }))
+  }, { at: [s * 0.112, -0.16, snout(0.698)], rot: [-0.35, s * 0.5, s * 0.5], scale: [0.046, 0.032, 0.022] }))
   // The tuft between the horns: three soft overlapping locks falling forward.
   const tuft = [-1, 1, 0].map((k) => sculpt(COAT.dark, fine(24, detail), (p) => {
     const t = (1 + p.z) / 2
@@ -169,7 +171,7 @@ function face(detail: number) {
 function jaw(detail: number) {
   return sculpt(COAT.fur, fine(28, detail), (p) => {
     const t = (1 + p.z) / 2
-    p.set((0.2 - 0.05 * t) * p.x, -0.2 - 0.15 * t + (0.13 - 0.045 * t) * p.y, 0.02 + 0.6 * t)
+    p.set((0.2 - 0.05 * t) * p.x, -0.2 - 0.15 * t + (0.13 - 0.045 * t) * p.y, snout(0.02 + 0.6 * t))
   })
 }
 
@@ -235,7 +237,7 @@ export function buildWaterBuffalo(bag: Bag, { size = 1, detail = 1 }: { size?: n
   skull.position.copy(SKULL)
   // (Held up a little, so its muzzle shows while it grazes.)
   skull.rotation.x = -0.1
-  skull.scale.setScalar(1.12)
+  skull.scale.setScalar(1.04)
   head.add(skull)
   body.add(head)
   skull.add(solid(merge([...face(detail), horn(-1, detail), horn(1, detail)]), bag))
