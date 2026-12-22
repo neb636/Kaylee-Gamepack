@@ -1,14 +1,43 @@
 {
   "title": "Home screen: a white page, and the friends burst out of their cards",
   "checkIn": "fix",
-  "kaylee": "Her games are bright, simple cards now, each with that game's own friend popping out of the top. One tap still plays.",
-  "questions": ["Is a white page right, or would you like a very pale pink?"],
-  "scenes": false,
-  "reels": [{ "name": "home", "moments": ["home-rows", "home-one-tap", "home-surprise"] }],
-  "pictures": [
-    { "title": "Home screen on a phone", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Before: scenes in white frames on a lilac sky. After: one flat color and one friend per game, nothing else." },
-    { "title": "On the iPad", "after": "pics/pad.jpg", "caption": "The next banner always peeks in, so there's more to swipe to." },
-    { "title": "On the Mac", "after": "pics/mac.jpg", "caption": "The wide window is filled by the banners now." }
+  "kaylee": "Visit a country now sits above Dress up: wide tiles, each with a real shot of that country's map, its flag and its name. One tap still plays.",
+  "questions": [
+    "Is a white page right, or would you like a very pale pink?"
   ],
-  "links": [{ "label": "Open the home screen", "hash": "#/" }]
+  "scenes": false,
+  "reels": [
+    {
+      "name": "home",
+      "moments": [
+        "home-rows",
+        "home-one-tap",
+        "home-surprise"
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Home screen on a phone",
+      "before": "pics/before.jpg",
+      "after": "pics/after.jpg",
+      "caption": "Before: scenes in white frames on a lilac sky. After: a white page, a row of country maps, and one bright card per game."
+    },
+    {
+      "title": "On the iPad",
+      "after": "pics/pad.jpg",
+      "caption": "The country tiles are wide, and the next one always peeks in at the edge."
+    },
+    {
+      "title": "On the Mac",
+      "after": "pics/mac.jpg",
+      "caption": "The country row on the Mac, with an arrow for the mouse."
+    }
+  ],
+  "links": [
+    {
+      "label": "Open the home screen",
+      "hash": "#/"
+    }
+  ]
 }
