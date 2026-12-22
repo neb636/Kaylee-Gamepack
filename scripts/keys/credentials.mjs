@@ -28,19 +28,18 @@ function helper() {
   return binary
 }
 
-// Node's child process debug trace can print stdin buffers and environment values.
+// Node's child process debug trace can print environment values.
 export function guardDebug() {
   if (debuglog('child_process').enabled) throw new Error('Disable NODE_DEBUG child_process before using credentials.')
 }
 
-export function keychain(action, name, input) {
+export function keychain(action, name) {
   guardDebug()
   if (!names.includes(name)) throw new Error('Unknown key name.')
   const result = spawnSync(helper(), [action, name], {
-    env: withoutKeys(), input, encoding: 'utf8', stdio: ['pipe', 'ignore', 'pipe', 'pipe'],
+    env: withoutKeys(), encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe', 'pipe'],
   })
   if (result.status === 2) return undefined // missing item
-  if (result.status === 3 && action === 'import') return false // already exists
   if (result.status !== 0) throw new Error(result.stderr?.trim() || 'Keychain operation failed.')
   return action === 'read' ? result.output[3] : true
 }
