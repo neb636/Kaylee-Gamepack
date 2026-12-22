@@ -34,18 +34,6 @@ export function buildCloudLayer(box: { x0: number; x1: number; z0: number; z1: n
   return g
 }
 
-/** Puffy clouds resting on peaks (or anywhere): each a few blobs huddled together. */
-export function buildPuffs(at: [number, number, number][], size: number, seed: number, bag: Bag) {
-  const rand = rng(seed)
-  const parts: BufferGeometry[] = []
-  for (const [x, y, z] of at)
-    for (let k = 0; k < 4; k++) {
-      const r = size * (0.5 + rand() * 0.5)
-      parts.push(P.sphere(r, '#FFFFFF', { at: [x + (k - 1.5) * size * 0.7, y + rand() * size * 0.3, z + (rand() - 0.5) * size * 0.6], scale: [1.2, 0.8, 1] }, 10))
-    }
-  return solid(merge(parts), bag)
-}
-
 /** How high the sea's lumps rise above its floor (meters): the biggest lump's top. */
 export const SEA_LUMPS = 14
 
