@@ -1,7 +1,7 @@
 import { box } from '../../../../engine3d/collisions'
 // The Nan look's villages (build.ts, `look.villages`; Dad's photo of a village in the hills): houses scattered beside the
 // road and up the slope, wooden on stilts or plastered on the ground, under tin roofs in pink, blue, red, teal and
-// silver; a water jar by the steps, a pink bougainvillea, a banana or two. A mesh per stretch of houses. (Nan town's own
+// silver; a water jar by the steps, a bush in flower, a banana or two. A mesh per stretch of houses. (Nan town's own
 // lane is built by hand: lane.ts.)
 import { BufferGeometry, Color, Group, Matrix4, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -35,7 +35,6 @@ const DARK = '#4A3A40'
 const STILT = '#7A5A48'
 const FRAME = '#5E4636'
 const GLASS = '#9CC3D6'
-const BLOOM = ['#E8589A', '#F07FB4', '#F2A3C6']
 
 /** A gable roof of ribbed tin over a w x d house whose walls end at `y`, its ridge along x. */
 function tinRoof(w: number, d: number, y: number, pitch: number, color: string, over = 0.6): BufferGeometry[] {
@@ -109,9 +108,8 @@ function house(rand: () => number): BufferGeometry[] {
   return parts
 }
 
-/** All the villages, and the spots each house keeps clear of trees. `wet`: green bushes with a few flowers by the
- *  houses, like the town's, not bougainvillea pink all over. */
-export function buildVillages(road: Road, field: HeightField, villages: Village[], seed: number, bag: Bag, wet = false) {
+/** All the villages, and the spots each house keeps clear of trees. */
+export function buildVillages(road: Road, field: HeightField, villages: Village[], seed: number, bag: Bag) {
   const rand = rng(seed * 13 + 3)
   // (A mesh per 40 m of houses, so the ones out of view aren't drawn.)
   const blocks = new Map<string, BufferGeometry[]>()
@@ -130,7 +128,7 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
     blocks.set(block, [...(blocks.get(block) ?? []), one])
     return true
   }
-  // Bushes in pots by the shops, bougainvillea by the houses: real leaves.
+  // Bushes in pots by the shops, flowering ones by the houses: real leaves.
   const green: Spot[] = []
   const flowers: Spot[] = []
   const pot = (lx: number, ly: number, lz: number, size: number, c: string, x: number, y: number, z: number, yaw: number) => {
@@ -150,8 +148,8 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
       const y = field.at(p.x, p.z)
       if (put(house(rand), p.x, y, p.z, yaw)) {
         if (rand() < 0.7) {
-          pot(-3.4, -0.1, 2.2, 0.8 + rand() * 0.4, wet ? GREENS[i % GREENS.length] : BLOOM[i % 3], p.x, y, p.z, yaw)
-          if (wet) flowers.push({ ...green[green.length - 1], c: HIBISCUS[i % 3] })
+          pot(-3.4, -0.1, 2.2, 0.8 + rand() * 0.4, GREENS[i % GREENS.length], p.x, y, p.z, yaw)
+          flowers.push({ ...green[green.length - 1], c: HIBISCUS[i % 3] })
         }
         if (rand() < 0.6) pot(3.4, -0.1, 1.2, 0.8 + rand() * 0.4, '#5F9A4E', p.x, y, p.z, yaw)
       }

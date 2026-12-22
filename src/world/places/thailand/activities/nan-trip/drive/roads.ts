@@ -69,7 +69,6 @@ function city(): NanRoad {
       seed: 11,
       jungle: true,
       lane: true,
-      wet: true,
     },
     // (Grey and green: Nan in the rainy season. A link can still ask for sun.)
     weather: ['cloud', 'rain'],
@@ -108,7 +107,6 @@ function valley(): NanRoad {
       seed: 23,
       jungle: true,
       middle: 'dashed',
-      wet: true,
       // (By the village and just before the farm; the rice keeps the rest.)
       garden: [
         { kind: 'hedge', from: 163, to: 176, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
@@ -169,7 +167,6 @@ function sky(): NanRoad {
       seed: 37,
       jungle: true,
       middle: 'solid',
-      wet: true,
       villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }],
       // (The village's, then a flowering thicket at three level spots on the way up. None at the blind bends.)
       garden: [
@@ -232,7 +229,28 @@ function three(): NanRoad {
     name: 'The "number 3" road, down the hairpins',
     road,
     // (Its ends bend away sharply, so from the viewpoint the road below is a 3 and nothing more.)
-    look: { hills: { near: 4, far: 26 }, wall: 40, trees: 340, seed: 53, jungle: true, middle: 'solid', bloom: 0.04, runOn: 0.5, villages: [{ s: 30, side: -1, n: 3, near: 18, far: 36 }] },
+    look: {
+      hills: { near: 4, far: 26 },
+      wall: 40,
+      trees: 340,
+      seed: 53,
+      jungle: true,
+      middle: 'solid',
+      runOn: 0.5,
+      villages: [{ s: 30, side: -1, n: 3, near: 18, far: 36 }],
+      // (Flowering thickets where the road runs level with the land beside it, and by the house at the hairpin.)
+      garden: [
+        { kind: 'hedge', from: 92, to: 106, lat: HALF + 5.2, size: 1.05, bloom: 0.5 },
+        { kind: 'bananas', s: 111, lat: HALF + 7 },
+        { kind: 'hedge', from: 154, to: 168, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'hedge', from: 206, to: 216, lat: -(HALF + 5.2), size: 1, bloom: 0.5 },
+        { kind: 'palm', s: 220, lat: -(HALF + 9) },
+        { kind: 'spiky', s: 203, lat: -(HALF + 7.5) },
+        { kind: 'hedge', from: 284, to: 298, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'bananas', s: 303, lat: HALF + 7 },
+        { kind: 'hedge', from: 366, to: 380, lat: HALF + 5.2, size: 1.05, bloom: 0.4 },
+      ],
+    },
     weather: ['sun', 'cloud', 'rain'],
     extras: ['scooter', 'songthaew'],
     traffic: {
