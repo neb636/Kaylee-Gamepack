@@ -24,7 +24,8 @@ const BENCH = '#B98A5E'
 /** Half its width, and how far it reaches behind and in front of its middle. */
 export const TRUCK = { half: 1.05, back: 2.75, front: 2.6, top: 3.3 }
 const FLOOR = 0.78
-const SEAT = 1.1
+/** How high the benches are. */
+export const SEAT = 1.1
 const BED = { z0: -2.4, z1: 0.42 }
 const DOOR = 0.62
 /** The open doorway at the back: half its width, its wall, and the spot in it that everyone hops through (truck space). */

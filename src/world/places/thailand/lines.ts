@@ -466,11 +466,9 @@ export const L = {
       start: ji('The rain stopped! Up we go!'),
       // Sparkle, right after (the truck glows).
       hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
-      // Out on the hill's road (and again if she isn't steering).
-      steer: onDevice('Steer the truck with your finger.', 'Click and drag to steer the truck.'),
-      // The steepest part.
+      // The film up: zooming up the steep part.
       steep: ji('Whoa, so steep!'),
-      // Into the hairpin bend.
+      // Looking out of the back, over the bumps.
       turn: nick('Hold on tight!'),
       // Down on the gravel at the top.
       top: ji('We made it to the top!'),

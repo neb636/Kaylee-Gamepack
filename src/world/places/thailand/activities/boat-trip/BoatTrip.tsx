@@ -14,7 +14,7 @@
 //   pier ... sunset         Phang Nga Bay by longtail boat (bay/bay.ts and its parts): the ribbons, open water, the
 //                           village, the cave and the hong, the Nail Island photo, the sunset ride back; at the pier her
 //                           album opens and a big 🗺️ takes her back to the Krabi map
-//   truck, hill ... stars   Khaothong Hill: the hill's truck up from the parking lot, through the puddles (ride/ride.ts),
+//   truck, hill ... stars   Khaothong Hill: the hill's truck up from the parking lot, a short film (ride/ride.ts),
 //                           then a cafe on a cliff over the bay (hill/hill.ts), where she dips a french fry in juice
 //                           and paints the sunset
 //   chang ... splash        Baan Chang Cafe in Krabi (chang/chang.ts, plan: thailand/baan-chang.md (retired; in git history)): the
@@ -59,7 +59,7 @@ import { ANCHORS as HOUSE_ANCHORS, House } from '../hub/house'
 import { AIRPORT_ANCHORS, Airport } from '../../trip/legs/airport'
 import { Ask, justSaidYes, saidYes } from '../../trip/legs/Ask'
 import { BoardingPass, type PassChoice } from '../../trip/legs/BoardingPass'
-import { TripGuide, type TripGuideHandle } from '../../trip/legs/Guide'
+import { TripGuide, WHO, type TripGuideHandle } from '../../trip/legs/Guide'
 import { TRIP_HOUSE_ANCHORS, TripHouse, type HouseLeg, type Phase } from '../../trip/legs/house-plugin'
 import { PackCard } from '../../trip/legs/PackCard'
 import { PLANE_ANCHORS, PlaneRide, type FlySection } from '../../trip/legs/plane'
@@ -79,7 +79,8 @@ import { isStraw, type StrawColor } from './chang/layout'
 import { Debug } from './Debug'
 import { HILL_ANCHORS, HillTerrace } from './hill/hill'
 import type { HillSection } from './hill/layout'
-import { SteerHint, SteerWheel } from '../../../../engine3d/SteerWheel'
+import type { FilmState } from '../../../../engine3d/film'
+import { FilmOverlay } from '../../../../engine3d/FilmOverlay'
 import { TRUCK_ANCHORS, TruckRide } from './ride/ride'
 import { KrabiMap } from './map/KrabiMap'
 import type { PlaceId as MapPlace } from './map/layout'
@@ -247,9 +248,9 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   const worldRef = useRef<World3D | null>(null)
   const tripRef = useRef<TripHouse | null>(null)
   const hintRef = useRef<HTMLDivElement>(null)
-  // The truck up Khaothong Hill: her steering circle and its 👆.
-  const steerRef = useRef<HTMLDivElement>(null)
-  const steerHintRef = useRef<HTMLDivElement>(null)
+  // The truck up Khaothong Hill is a film: what's on, and the words being said.
+  const [film, setFilm] = useState<FilmState | null>(null)
+  const [filmLine, setFilmLine] = useState<Line | null>(null)
   const state = useRef({ section, packed, mount, busy: false, saved, ribbons, stops, photos, found, fed, straw, been })
   state.current = { ...state.current, section, packed, mount, saved, ribbons, stops, photos, found, fed, straw, been }
   // Read once, when the world opens.
@@ -590,9 +591,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
     }
     else if (world === 'truck') {
       // (The hill is one leg on the boarding pass: it's punched when her sunset is done.)
-      const ride = new TruckRide(renderer, { ...leg, done: (next) => finish(next as BoatSection, null) }, items)
-      ride.setSteerElements(steerRef.current, steerHintRef.current)
-      w = ride
+      w = new TruckRide(renderer, { ...leg, done: (next) => finish(next as BoatSection, null) }, items, { state: setFilm, line: setFilmLine })
     }
     else if (world === 'hill') {
       setOnward(false)
@@ -723,12 +722,6 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
                   <div style={{ position: 'absolute', left: -34, top: -34, width: 68, height: 68, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'rgba(255,200,61,.9)', border: '4px solid #fff', boxShadow: '0 0 16px 4px rgba(255,200,61,.6)', fontSize: 30 }}>{ARROW_ICONS[g]}</div>
                 </div>
               ))}
-            {mount.world === 'truck' && (
-              <>
-                <SteerWheel ref={steerRef} />
-                <SteerHint ref={steerHintRef} />
-              </>
-            )}
             {/* After a while with nothing touched: a finger pressing where to touch. */}
             <div ref={hintRef} aria-hidden style={{ position: 'absolute', left: 0, top: 0, display: 'none', pointerEvents: 'none', zIndex: 20000 }}>
               <motion.div
@@ -859,7 +852,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
         <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as PlaneRide | null)?.skip() }} style={{ zIndex: 33 }} />
       )}
       {/* She has painted a sunset up there before: the truck ride can be skipped. */}
-      {mount.world === 'truck' && sunset && !pass && mode === 'webgl' && (
+      {mount.world === 'truck' && sunset && !film && !pass && mode === 'webgl' && (
         <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as TruckRide | null)?.leave() }} style={{ zIndex: 33 }} />
       )}
       <PhotoFan
@@ -870,7 +863,8 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
           tripRef.current?.choose(p.src)
         }}
       />
-      {mode === 'webgl' && <TripGuide ref={guideRef} hidden={!!pass || asking || !!changVideo} raised={(mount.world === 'bay' && landed) || (mount.world === 'race' && raceHud?.phase === 'podium') || (mount.world === 'chang' && section === 'sign')} idle={mount.world === 'bay' ? L.bay.hint.drive : mount.world === 'race' ? L.race.start : undefined} />}
+      {mode === 'webgl' && <TripGuide ref={guideRef} hidden={!!pass || asking || !!changVideo || !!film} raised={(mount.world === 'bay' && landed) || (mount.world === 'race' && raceHud?.phase === 'podium') || (mount.world === 'chang' && section === 'sign')} idle={mount.world === 'bay' ? L.bay.hint.drive : mount.world === 'race' ? L.race.start : undefined} />}
+      {mode === 'webgl' && <FilmOverlay state={film} line={filmLine} speaker={(v) => WHO[v]} onSkip={() => (worldRef.current as TruckRide | null)?.skipFilm()} />}
       <Ask open={asking} onYes={yes} onNotYet={onExit} />
       <PackCard open={!pass && mount.world === 'house' && (phase === 'pack' || phase === 'sitting')} packed={packed} sitting={phase === 'sitting'} onClose={() => tripRef.current?.closeTap()} />
       <AnimatePresence>

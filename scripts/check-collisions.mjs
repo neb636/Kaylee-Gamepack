@@ -186,12 +186,13 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { DECK, DOWN, exitRoad, HALF, hillLook, hillRoad, ON_DECK, PARKED, STOP_LAT, SWAY, topOf, viewOf, WAIT } = await load(hill + 'layout')
+  const { CHASE, CLIMB, DECK, DOWN, DOWN_LANE, exitRoad, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
   const { buildRideSet } = await load(hill + 'set')
   const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
   audit('Khaothong Hill truck', bag => {
     // The truck stays on the road's own corridor, and drives out of the lot along the reserved way.
-    assert.ok(SWAY + TRUCK.half <= HALF, 'the truck hangs off the road')
+    for (const lat of [LANE, DOWN_LANE, STOP_LAT]) assert.ok(Math.abs(lat) + TRUCK.half <= HALF, 'the truck hangs off the road')
+    assert.ok(LANE - DOWN_LANE > TRUCK.half * 2 + 0.5, 'the two trucks touch as they pass')
     const road = hillRoad()
     const { field } = buildRoadScene(road, hillLook(road), bag, viewOf(road))
     buildRideSet(road, field, bag)
@@ -212,7 +213,22 @@ try {
       }
     }
     run(path, 2, path.length - 1, [0])
-    run(road, joins, topOf(road).stop - 1, [-SWAY, 0, SWAY])
+    run(road, joins, topOf(road).stop - 1, [DOWN_LANE, STOP_LAT, LANE])
+    // The film's cameras: the chase, anywhere between its two ends all the way along its piece of the road, and the one
+    // waiting at the top (clear of the truck where it stops).
+    const { chase } = CLIMB
+    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
+      const [back, lat, up] = ['back', 'lat', 'up'].map(q => CHASE.from[q] + (CHASE.to[q] - CHASE.from[q]) * k)
+      for (let s = chase.from; s < chase.from + chase.speed * chase.dur; s++) {
+        const a = road.spotAt(s - back, lat), b = road.spotAt(s + 1 - back, lat)
+        const hit = c.sweep(a, b, 0.3, a.y + up - 0.3, a.y + up + 0.3)
+        assert.ok(!hit, 'the chase camera hits the ' + hit?.id + ' at ' + s + ' m')
+      }
+    }
+    const end = topOf(road), [w0, w1] = [WELCOME.from, WELCOME.to].map(p => end.at(p.x, p.z))
+    const post = c.sweep(w0, w1, 0.3, end.y + WELCOME.from.up - 0.3, end.y + WELCOME.to.up + 0.3)
+    assert.ok(!post, 'the camera at the top is in the ' + post?.id)
+    assert.ok(WELCOME.to.x > TRUCK.front + 2, 'the truck stops on the camera')
     // Everyone hops in and out through the doorway, clear of the panels beside it (truck space: +z forward, +x left).
     const { seats } = buildHillTruck(bag, '4', 2)
     for (const id of ['kaylee', 'ji', 'nick']) {

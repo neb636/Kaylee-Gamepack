@@ -194,7 +194,7 @@ export const hillSfx = {
 /** Up on the hill: a breeze, birds in the jungle, the sea far below. */
 export const terraceBed = () => bed(c('hill-air'), 0.3)
 
-/** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road and leaves. */
+/** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road, and the hard ride in the back. */
 export const rideSfx = {
   ...sfx,
   /** Called every beat: `level` is the speed, `load` how steep it is (0..1): a lower, louder growl. */
@@ -202,8 +202,16 @@ export const rideSfx = {
   hiss: held(nanClip('drive-wet-tyres'), (_k: number) => {}, (k: number) => ({ vol: 0.3 * k, rate: 0.9 + 0.2 * k }), { linger: 0.5 }),
   toot: clip(tripClip('krabi-horn'), sfx.toot, { vol: 0.6 }),
   clunk: clip(c('ride-hop'), sfx.thump, { vol: 0.6, jitter: 0.08 }),
-  leaves: clip(c('ride-leaves'), sfx.swish, { vol: 0.6, jitter: 0.1 }),
   brake: clip(c('ride-brake'), sfx.puff, { vol: 0.5 }),
+  /** Off up the hill: the old diesel revs. */
+  rev: clip(c('ride-rev'), () => sfx.engine(1), { vol: 0.6 }),
+  /** In the back on a rough road (called every beat): loose metal, creaking wood, squeaking leaf springs. */
+  rattle: held(c('ride-rattle'), () => {}, () => ({ vol: 0.75 }), { linger: 0.4 }),
+  /** A bump: the leaf springs slam (`hard` about 0.3..1.2), one of two takes. */
+  jolt: (hard: number) => {
+    const n = Math.random() < 0.5 ? 'ride-jolt' : 'ride-jolt2'
+    if (!playClip(c(n), { vol: 0.35 + 0.55 * hard, rate: 1.12 - 0.16 * hard + Math.random() * 0.08 })) sfx.thump()
+  },
   pass: () => void playClip(nanClip('drive-songthaew'), { vol: 0.55 }),
   cluck: clip(nanClip('drive-cluck'), sfx.peep, { vol: 0.6 }),
   chatter: clip(nanClip('drive-monkey'), sfx.chatter, { vol: 0.6 }),

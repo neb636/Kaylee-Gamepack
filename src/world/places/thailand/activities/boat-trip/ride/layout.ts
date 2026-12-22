@@ -15,11 +15,11 @@ import type { ClearSpot, RoadLook } from '../../../trip/road/build'
 import { HEIGHTS, HILL_ROAD, LAND } from './land'
 
 export const SCALE = 0.7
-/** Half the road's width. (The real one is about 5 m across. Hers is wider for its size: room to steer.) */
+/** Half the road's width. (The real one is about 5 m across. This one is wider for its size: two trucks pass on it.) */
 export const HALF = 3.4
-/** Her side of the road (Thailand keeps left), and how far to either side the truck may go. */
+/** The truck's side of the road (Thailand keeps left), and the side of the truck that comes down. */
 export const LANE = 1.3
-export const SWAY = HALF - 1.15
+export const DOWN_LANE = -(HALF - 1.2)
 
 /** The coast road runs north and south past the lot. */
 export const COAST_X = -11.5
@@ -79,6 +79,21 @@ export function topOf(road: Road) {
   const local = (x: number, z: number) => ({ x: (x - o.x) * o.tx + (z - o.z) * o.tz, z: -(x - o.x) * o.lx - (z - o.z) * o.lz })
   return { stop, y: o.y, face: Math.atan2(-o.lx, -o.lz), at, local }
 }
+/** The way up is a film (ride.ts) that shows three pieces of the road, not all of it: how far along the road each one
+ *  starts, and how many seconds it lasts. The chase takes the double bend and the start of the steep part; the view out
+ *  of the back is on the steepest straight, where the road drops away behind to the sea; and the last meters at the top
+ *  (`back`: how far before the stop). */
+export const CLIMB = {
+  chase: { from: 112, speed: 25, dur: 4.4 },
+  inside: { from: 228, speed: 17, dur: 4.8 },
+  arrive: { back: 40, dur: 3 },
+}
+/** The chase camera: how far behind the truck, how far left of the road's middle and how high, from its first frame to
+ *  its last. It follows the road itself, so it never cuts a corner through the trees. */
+export const CHASE = { from: { back: 10, lat: 0.2, up: 3 }, to: { back: 6.6, lat: 2.6, up: 1.7 } }
+/** The camera waiting at the top, in the top's axes (and meters above the lane): it rises a little as the truck stops. */
+export const WELCOME = { from: { x: 11, z: 1.6, up: 1.3 }, to: { x: 9.5, z: 2.4, up: 2.3 } }
+
 /** The deck beside the road, in the top's axes (x and z from, to), the pavilion over its first part, the hut past its end. */
 export const DECK = { x0: -21, x1: 18, z0: 3.75, z1: 8.9 }
 export const PAVILION = { x: -14.5, z: 6.5, w: 13, d: 5 }
