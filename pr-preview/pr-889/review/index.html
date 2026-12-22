@@ -38,28 +38,28 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Dad's new head, a trial</h1>
-<p class="kaylee">Nothing changes for her yet: this is only in the character lab. Dad's head is rebuilt in smooth, one-color pieces, so it stays clean when you zoom in. His body is still the old one.</p>
+<p class="kaylee">Second pass: the ears and horn are now traced from the old Dad. The ears are soft leaf shapes that flow into his head, and the horn is puffy tiers that shrink to a small round tip. Still only in the character lab; nothing changes for her yet.</p>
 
 <h2>Watch</h2><figure><video src="reel/dad-head.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Dad head · 12 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/front-old.jpg" alt="Before: The whole face" loading="lazy"><span>Before</span></div><div><img src="pics/front-new.jpg" alt="After: The whole face" loading="lazy"><span>After</span></div>
-<figcaption><b>The whole face</b>: Crisp cheeks, same shapes</figcaption></figure>
-<figure class="pair"><div><img src="pics/eye-old.jpg" alt="Before: Eye and cheek, close" loading="lazy"><span>Before</span></div><div><img src="pics/eye-new.jpg" alt="After: Eye and cheek, close" loading="lazy"><span>After</span></div>
-<figcaption><b>Eye and cheek, close</b>: No jagged pupil or ragged hairline</figcaption></figure>
-<figure class="pair"><div><img src="pics/hair-old.jpg" alt="Before: Fringe, close" loading="lazy"><span>Before</span></div><div><img src="pics/hair-new.jpg" alt="After: Fringe, close" loading="lazy"><span>After</span></div>
-<figcaption><b>Fringe, close</b>: The hair is its own rounded piece</figcaption></figure>
-<figure class="pair"><div><img src="pics/ear-old.jpg" alt="Before: Ear and side" loading="lazy"><span>Before</span></div><div><img src="pics/ear-new.jpg" alt="After: Ear and side" loading="lazy"><span>After</span></div>
-<figcaption><b>Ear and side</b>: The ear sits cleanly in the hair</figcaption></figure></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/horn-first.jpg" alt="Before: Horn and ears, first pass and now" loading="lazy"><span>Before</span></div><div><img src="pics/horn-new.jpg" alt="After: Horn and ears, first pass and now" loading="lazy"><span>After</span></div>
+<figcaption><b>Horn and ears, first pass and now</b>: Your note, fixed</figcaption></figure>
+<figure class="pair"><div><img src="pics/side-first.jpg" alt="Before: From the side, first pass and now" loading="lazy"><span>Before</span></div><div><img src="pics/side-new.jpg" alt="After: From the side, first pass and now" loading="lazy"><span>After</span></div>
+<figcaption><b>From the side, first pass and now</b>: No more cut-off hooks on the ears</figcaption></figure>
+<figure class="pair"><div><img src="pics/horn-old.jpg" alt="Before: The game's Dad and the new head" loading="lazy"><span>Before</span></div><div><img src="pics/horn-new.jpg" alt="After: The game's Dad and the new head" loading="lazy"><span>After</span></div>
+<figcaption><b>The game's Dad and the new head</b>: Same shapes, clean edges</figcaption></figure>
+<figure class="pair"><div><img src="pics/eye-old.jpg" alt="Before: The game's Dad and the new head, close" loading="lazy"><span>Before</span></div><div><img src="pics/eye-new.jpg" alt="After: The game's Dad and the new head, close" loading="lazy"><span>After</span></div>
+<figcaption><b>The game's Dad and the new head, close</b>: No jagged pupil or ragged hairline</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Does he still feel like Dad?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<h2>Your call</h2><ol><li><p>Are the ears and horn right now?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Are the eyes right, or should they glance inward more, like the old ones?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Should the body be next, built the same way?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/889">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/dad-head?shot=face&amp;zoom=1.6&amp;yaw=30">Turn and zoom the new Dad</a> <a class="pill" href="../#/world/characters/dad-head?lineup=nick,dad-head">Old and new side by side</a></p>
 </main>
 <script>
-const qs=["Does he still feel like Dad?","Are the eyes right, or should they glance inward more, like the old ones?","Should the body be next, built the same way?"],titles=[]
+const qs=["Are the ears and horn right now?","Are the eyes right, or should they glance inward more, like the old ones?","Should the body be next, built the same way?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

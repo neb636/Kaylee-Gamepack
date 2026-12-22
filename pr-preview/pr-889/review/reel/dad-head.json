@@ -12,7 +12,7 @@
       "name": "Characters dad head",
       "where": "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9",
       "seconds": 10,
-      "fps": 19.1,
+      "fps": 14.2,
       "status": "ok"
     }
   ]
