@@ -20,7 +20,7 @@
 //   then shows its progress on the page and in the drawer under the lab, and the drawer's Cancel stops it. Last, the
 //   real voice.record records that ONE line with OpenAI (transcription check on, about a cent) and the line plays its
 //   Before and After takes. lines.ts, voice-lines.json, the voice map and the clips are put back afterwards. Needs
-//   OPENAI_API_KEY and ELEVENLABS_API_KEY in the environment (`set -a; source .env; set +a`); typed into the throwaway
+//   OPENAI_API_KEY for the real recording. Free checks use dummy credentials in the throwaway
 //   profile's Settings field, which is deleted at the end. --only=m3 runs just this part; QA_NO_PAID=1 skips the real
 //   recording.
 // - (M4) the agent loop, on DimSum's own simulated Claude Code (its scripts/fixtures/claude-hooks-cli.mjs: no model, no
@@ -54,6 +54,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unl
 import { createRequire } from 'node:module'
 import { homedir, networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
+import { getKey, withoutKeys } from './keys/credentials.mjs'
 
 const repo = path.resolve(import.meta.dirname, '..')
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=')
@@ -98,7 +99,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? '✓' : '✗'} ${name}${detail ? `: ${detail}` : ''}`)
 }
 const env = (extra = {}) => ({
-  ...process.env, WORKBENCH_USER_DATA_DIR: profile, DIMSUM_HOME: path.join(profile, 'dimsum-home'),
+  ...withoutKeys(), WORKBENCH_USER_DATA_DIR: profile, DIMSUM_HOME: path.join(profile, 'dimsum-home'),
   DIMSUM_WORKTREES: path.join(profile, 'worktrees'), WORKBENCH_QA_HIDDEN: process.env.QA_VISIBLE === '1' ? '0' : '1', ...extra,
 })
 
@@ -152,7 +153,6 @@ async function m3({ app, page, shot, until, devUrl }) {
   const OLD = 'This place opens soon.'
   const NEW = 'This place opens very soon.'
   const KEYS = ['OPENAI_API_KEY', 'ELEVENLABS_API_KEY']
-  if (KEYS.some((k) => !process.env[k])) return check('M3: keys in the environment', false, `set ${KEYS.join(' and ')} (source .env)`)
   const clean = git('status', '--porcelain', '--', 'src').trim()
   if (clean) return check('M3: src/ is clean before the recording check', false, clean)
   const original = readFileSync(LINES, 'utf8')
@@ -212,7 +212,7 @@ async function m3({ app, page, shot, until, devUrl }) {
       check(`M3: Record asks for ${key} in DimSum's Settings field`, asked)
       if (!asked) break
       if (key === KEYS[0]) await shot('14-secret-field')
-      await dialog.getByLabel('Value').fill(process.env[key])
+      await dialog.getByLabel('Value').fill(key === 'OPENAI_API_KEY' && process.env.QA_NO_PAID !== '1' ? getKey(key) : 'qa-dummy')
       await dialog.getByRole('button', { name: 'Save' }).click()
       await dialog.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {})
     }
@@ -575,7 +575,7 @@ async function m4({ page, shot, until }) {
     const launched = readFileSync(agentLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((e) => e.type === 'launch').at(-1)
     const dim = (...a) => {
       try {
-        return { out: execFileSync('dimsum', a, { encoding: 'utf8', cwd: root, env: { ...process.env, PATH: launched.env.path, DIMSUM_AGENT_CHANNEL: launched.env.channel, DIMSUM_AGENT_TOKEN: launched.env.token } }) }
+        return { out: execFileSync('dimsum', a, { encoding: 'utf8', cwd: root, env: { ...withoutKeys(), PATH: launched.env.path, DIMSUM_AGENT_CHANNEL: launched.env.channel, DIMSUM_AGENT_TOKEN: launched.env.token } }) }
       } catch (error) {
         return { error: `${error.stderr ?? ''}${error.stdout ?? ''}`.trim() || String(error) }
       }
