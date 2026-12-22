@@ -5,19 +5,38 @@ import type { Mesh, Texture } from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadGlb } from '../characters/dad-model'
+import { dadBodyGlb } from '../characters/dad-body'
+import { dadHeadGlb } from '../characters/dad-head'
 import { momGlb } from '../characters/mom-model'
 import { forgetTexture, kayleeGlb } from '../characters/model'
 
 const DIR = 'src/world/places/thailand/characters/models'
-/** By cast id: the GLB and its file in the repo. */
-export const MODELS: Record<string, { glb: GlbModel; file: string }> = {
+/** By cast id: the GLB and its file in the repo. `body`: the entry with the rest of them, when that's a GLB of its own. */
+export const MODELS: Record<string, { glb: GlbModel; file: string; body?: string }> = {
   kaylee: { glb: kayleeGlb, file: `${DIR}/kaylee.glb` },
   ji: { glb: momGlb, file: `${DIR}/mom.glb` },
   nick: { glb: dadGlb, file: `${DIR}/dad.glb` },
+  'dad-head': { glb: dadHeadGlb, file: `${DIR}/dad-head.glb`, body: 'dad-body' },
+  'dad-body': { glb: dadBodyGlb, file: `${DIR}/dad-body.glb` },
 }
 
 /** The cast id whose GLB is `file` (a path from the repo's root), if any. */
 export const modelAt = (file: string) => Object.keys(MODELS).find((id) => MODELS[id].file === file)
+
+/** The cast id that wears this model (itself, or whoever it's the body of). */
+export const wearerOf = (id: string) => Object.keys(MODELS).find((k) => MODELS[k].body === id) ?? id
+
+/** `id`'s models (their own and their body's) that have a copy from before a change. */
+const changedOf = (id: string, olds: ReadonlyMap<string, GLTF>) =>
+  [id, MODELS[id]?.body].flatMap((k) => {
+    const gltf = k && olds.get(k)
+    return k && gltf && MODELS[k] ? [{ glb: MODELS[k].glb, gltf }] : []
+  })
+/** Names those copies ('' if there are none). */
+export const beforeMark = (id: string, olds: ReadonlyMap<string, GLTF>) => changedOf(id, olds).map((c) => c.gltf.scene.uuid).join('+')
+/** `build` sees those copies as the models for the moment it takes. */
+export const withBefore = <T>(id: string, olds: ReadonlyMap<string, GLTF>, build: () => T): T =>
+  changedOf(id, olds).reduce<() => T>((make, { glb, gltf }) => () => glb.using(gltf, make), build)()
 
 /** A model as the lab shows it: the GLTF and a hash of the bytes it came from. */
 export interface Shown {

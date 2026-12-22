@@ -134,6 +134,7 @@ export function EyesPanel({ lab, start, ask }: { lab: LabApi; start: Partial<Eye
       {p.style === 'round' && slider('rim', 'Line all round', 0.05)}
       {p.style === 'round' && slider('shine', 'Shine', 0.05)}
       {p.style === 'round' && slider('lidShow', 'Lid shows', 0.05)}
+      {p.style === 'round' && slider('plain', 'Plain iris', 0.05)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       {slider('y', 'Up / down', 0.01)}

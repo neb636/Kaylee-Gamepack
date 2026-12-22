@@ -2,7 +2,7 @@
 // hooves and horn. The engine's looks shade every toon material alike, so without this a shirt, a hoof and a horn all
 // read as the same matte putty. Here each piece answers the light in its own way, on top of whichever look the scene
 // draws it in (daylight or golden): it only adds to the paint before the light and to the light after it.
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4, type Mesh, type Texture } from 'three'
+import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4, type Mesh, type Texture } from 'three'
 import { toonGradient } from '../../../engine3d/toon'
 
 export interface Finish {
@@ -17,6 +17,22 @@ export interface Finish {
   weave?: 'knit' | 'twill'
   show?: number
   threads?: number
+  /** A blush on both cheeks that fades out all round. Worked out at every pixel, so it has no edge and no grain. */
+  blush?: Blush
+}
+
+/** One cheek's blush, mirrored to the other (in the piece's own coordinates, x across, y up, z to the front). */
+export interface Blush {
+  color: string
+  at: readonly [number, number, number]
+  /** How far round toward his ear the cheek faces, in radians. */
+  turn: number
+  /** How far it reaches along the face and up it before it's gone. */
+  wide: number
+  tall: number
+  /** How much of that is full color, 0 to 1, and how strong the color is there. */
+  core: number
+  strength: number
 }
 
 export const FINISHES = {
@@ -60,6 +76,11 @@ function weaveTexture() {
 
 const FRAGMENT = /* glsl */ `
 uniform vec4 uShine;
+#ifdef TOY_BLUSH
+uniform vec4 uBlush;
+uniform vec4 uCheek;
+uniform vec4 uCheekSize;
+#endif
 varying vec3 vToy;
 varying vec3 vToyNormal;
 #ifdef TOY_CLOTH
@@ -74,6 +95,17 @@ float toyWeave() {
   return mix( h.x, h.y, uWeave.z );
 }
 #endif
+`
+
+/** The blush, over the skin's own color (one side of his face, mirrored). */
+const BLUSH = /* glsl */ `
+{
+  vec3 q = vec3( abs( vToy.x ), vToy.yz ) - uCheek.xyz;
+  float s = sin( uCheek.w ), c = cos( uCheek.w );
+  float far = length( vec2( q.x * c - q.z * s, q.y ) / uCheekSize.xy );
+  float here = smoothstep( -uCheekSize.w, -0.5 * uCheekSize.w, q.x * s + q.z * c );
+  diffuseColor.rgb = mix( diffuseColor.rgb, uBlush.rgb, uBlush.a * here * ( 1.0 - smoothstep( uCheekSize.z, 1.0, far ) ) );
+}
 `
 
 /** The added light. `lit` is how much sun reaches here (none in a cast shadow, little at night), read back from what the
@@ -108,11 +140,19 @@ export function finished(f: Finish, map: Texture | null): MeshToonMaterial {
   m = new MeshToonMaterial({ map, vertexColors: !map, gradientMap: toonGradient() })
   const cloth = !!f.weave
   if (cloth) m.defines = { ...m.defines, TOY_CLOTH: '' }
+  const { blush } = f
+  if (blush) m.defines = { ...m.defines, TOY_BLUSH: '' }
   const shine = new Vector4(f.sheen, f.wide, f.gloss ?? 0, f.hoof ?? 0)
   const weave = new Vector3(f.fuzz ?? 0, (f.threads ?? 100) / REPEAT, f.weave === 'twill' ? 1 : 0)
   const show = (f.show ?? 0).toFixed(3)
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uShine = { value: shine }
+    if (blush) {
+      const { r, g, b } = new Color(blush.color)
+      shader.uniforms.uBlush = { value: new Vector4(r, g, b, blush.strength) }
+      shader.uniforms.uCheek = { value: new Vector4(...blush.at, blush.turn) }
+      shader.uniforms.uCheekSize = { value: new Vector4(blush.wide, blush.tall, blush.core, blush.wide * 2) }
+    }
     if (cloth) {
       shader.uniforms.uWeave = { value: weave }
       shader.uniforms.tWeave = { value: weaveTexture() }
@@ -123,6 +163,7 @@ export function finished(f: Finish, map: Texture | null): MeshToonMaterial {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT}`)
       .replace('#include <lights_fragment_end>', LIGHT)
+    if (blush) shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${BLUSH}`)
     if (cloth)
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <color_fragment>',

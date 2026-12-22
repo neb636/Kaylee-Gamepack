@@ -24,6 +24,7 @@ import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
 import { dadReady } from '../characters/dad-model'
+import { dadHeadReady } from '../characters/dad-head'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
@@ -36,7 +37,7 @@ import { CAST, castById, sourceOf } from './catalog'
 import { DadColorsStore } from './dadColors'
 import { castFor, filterFromLink, filterToLink, type CastFilter } from './facets'
 import { Inspector, INSPECTOR_TABS, type InspectorTab } from './Inspector'
-import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Shown } from './models'
+import { MODELS, modelAt, releaseModel, reloadModel, shownNow, wearerOf, type Shown } from './models'
 import { Portraits } from './portraits'
 import { LineupStrip, NamePlate, StageTools } from './Stage'
 import { Studio, type Action, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
@@ -166,6 +167,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   use(kayleeReady())
   use(momReady())
   use(dadReady())
+  use(dadHeadReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [filter, setFilterState] = useState(() => filterFromLink(params))
   const [mode, setMode] = useState<RenderMode>('webgl')
@@ -282,10 +284,11 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
         changed.push(id)
       }
       if (!changed.length) return
-      pictures.forget(changed)
+      const who = [...new Set(changed.map(wearerOf))]
+      pictures.forget(who)
       setBefores(next)
       rebuild()
-      showToast(`${changed.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${changed.length > 1 ? 's' : ''}, beside the one before`)
+      showToast(`${who.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${who.length > 1 ? 's' : ''}, beside the one before`)
     })
   }
   const modelsIn = (files: string[]) => [...new Set(files.map(modelAt).filter((id): id is string => !!id))]

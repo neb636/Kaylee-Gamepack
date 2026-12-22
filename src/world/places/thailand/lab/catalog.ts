@@ -109,6 +109,8 @@ const family: CastEntry[] = [
       ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', species: LOOKS[m.id].species, look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
+  // On trial: only the lab builds him (characters/dad-head.ts).
+  { id: 'dad-head', name: 'Dad, rebuilt', who: 'Your dad rebuilt in smooth pieces, on trial', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-head.ts', color: '#CDDEC8' },
 ]
 
 /** What animal each hand-built toy is (a toy has no Look to say). */

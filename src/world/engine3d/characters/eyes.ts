@@ -44,7 +44,7 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1, lidLine: 0, rim: 0, shine: 1, lidShow: 0 }
+export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1, lidLine: 0, rim: 0, shine: 1, lidShow: 0, plain: 0 }
 
 /** The round eye's proportions (EyeProps.style 'round'), in eye half-heights like EYE: measured off the user's
  *  reference pictures (2026-12-10: a polar bear cub and a monkey, Pixar-like: the lid always over the top of the
@@ -327,6 +327,7 @@ export const EYE_RANGE = {
   rim: [0, 1],
   shine: [0.3, 1.3],
   lidShow: [0, 1],
+  plain: [0, 1],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE
@@ -609,7 +610,8 @@ function roundShapes(look: EyeLook) {
   const r = Math.min(ROUND.iris * look.iris * Math.sqrt(A / EYE.width), A - 0.06)
   // Across: `irisX` 0 has it as near the nose as the white allows, 1 in the middle. Up: a touch above the middle, so
   // the lid hides its top (`irisY` moves it).
-  const cx = (A - r - 0.06) * (1 - look.irisX)
+  // (A plain one goes all the way to the nose's side, tucked a hair under the edge.)
+  const cx = (A - r - 0.06 + 0.09 * (look.plain ?? 0)) * (1 - look.irisX)
   const cy = ROUND.irisAt + look.irisY
   // The upper lid's edge: the eye's own curve, lower and flatter with `hood` (an ellipse as wide as the eye, less
   // tall). The lower one's: the top of the cheek, a wide ellipse under the eye, pushed up into it with `cheek` (a
