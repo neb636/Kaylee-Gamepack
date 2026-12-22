@@ -2511,3 +2511,43 @@ motion.push({
     await page.mouse.up()
   },
 })
+
+// The boat trip's bay: ribbons and the garland tied on the longtail at the pier, everyone aboard; and a drive between
+// the limestone islands with a finger held on the water.
+motion.push({
+  name: 'boat-pier',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/boat-trip/pier`)
+    await page.waitForFunction(() => window.__thaiBoatQA?.().section === 'pier', null, { timeout: 20000 })
+    await page.waitForTimeout(1500)
+  },
+  act: async (page) => {
+    for (const c of ['ribbon:pink', 'ribbon:sky', 'ribbon:butter', 'garland']) {
+      await tapAnchor(page, c)
+      await page.waitForTimeout(1100)
+    }
+    await page.waitForTimeout(5000)
+  },
+})
+motion.push({
+  name: 'boat-islands',
+  seconds: 16,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/boat-trip/bay`)
+    await page.waitForFunction(() => window.__thaiBoatQA?.().section === 'bay', null, { timeout: 20000 })
+    await page.waitForTimeout(1500)
+  },
+  act: async (page) => {
+    await page.waitForTimeout(2500)
+    const { width, height } = page.viewportSize()
+    await page.mouse.move(width * 0.5, height * 0.4)
+    await page.mouse.down()
+    for (const x of [0.5, 0.42, 0.36, 0.44, 0.56, 0.62, 0.55, 0.5]) {
+      await page.mouse.move(width * x, height * 0.36, { steps: 8 })
+      await page.waitForTimeout(1200)
+    }
+    await page.mouse.up()
+    await page.waitForTimeout(800)
+  },
+})

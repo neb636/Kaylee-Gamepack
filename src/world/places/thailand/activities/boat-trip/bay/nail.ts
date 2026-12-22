@@ -21,7 +21,8 @@ import type { BoatSection } from '../sections'
 import type { Bay } from './bay'
 import { BEACH, BEACH_GLOW, BEACH_OUT, CLIFFS, NAIL, NAIL_LEAVE, NAIL_NEAR, NAIL_START } from './layout'
 import type { BayPart, Box, Circle, PhotoKind, PoseKind, Ride, RiderId, Spot } from './part'
-import { NOTCH, ROCK, ROCK_DARK, SAND, JUNGLE, JUNGLE_DARK, tower } from './scenery'
+import { karst } from './karst'
+import { NOTCH, ROCK_DARK, SAND } from './scenery'
 
 export const NAIL_ANCHORS: AnchorInfo[] = [
   { id: 'kotapu', label: 'Ko Tapu, the Nail Island', kind: 'thing' },
@@ -54,19 +55,7 @@ export class NailStop implements BayPart {
     const n = NAIL
     // ---- Ko Tapu: thin at the waterline (the sea nibbled it), wider at the top, a tuft of green ----
     scene.add(
-      solid(
-        merge([
-          P.cyl(n.r * 0.85, n.r * 0.8, 1.4, NOTCH, { at: [n.x, 0.5, n.z] }, 12),
-          P.cyl(n.r * 1.25, n.r, n.h * 0.45, ROCK, { at: [n.x, 1.2 + n.h * 0.225, n.z] }, 12),
-          P.cyl(n.top, n.r * 1.25, n.h * 0.45, ROCK, { at: [n.x + 0.6, 1.2 + n.h * 0.675, n.z] }, 12),
-          P.cyl(n.top * 0.5, n.top * 0.6, n.h * 0.4, ROCK_DARK, { at: [n.x - 1.6, 1.2 + n.h * 0.7, n.z + 1] }, 8),
-          ...[0, 1, 2].map((i) => P.box(0.3, n.h * 0.4, 0.3, '#AFA3C2', { at: [n.x + Math.cos(i * 2.2) * n.top * 0.9, n.h * 0.7, n.z + Math.sin(i * 2.2) * n.top * 0.9] })),
-          P.sphere(n.top * 0.95, JUNGLE, { at: [n.x + 0.6, n.h + 1.4, n.z], scale: [1, 0.4, 1] }, 10),
-          P.sphere(n.top * 0.5, JUNGLE_DARK, { at: [n.x - 0.8, n.h + 2.4, n.z + 0.6], scale: [1, 0.8, 1] }, 8),
-          P.sphere(n.top * 0.35, JUNGLE_DARK, { at: [n.x + 2.4, n.h * 0.8, n.z - 1.5], scale: [1, 0.7, 1] }, 8),
-        ]),
-        bag,
-      ),
+      solid(merge(karst({ x: n.x, z: n.z, r: n.top, h: n.h + 2 }, { nail: true, seed: 0.42, seg: 14 })), bag),
     )
     // ---- The red and white buoys that keep boats back ----
     this.buoyRing = new Group()
@@ -83,7 +72,7 @@ export class NailStop implements BayPart {
     // ---- Khao Phing Kan: two cliffs leaning against each other, the dark split between them ----
     const out = new Vector3(BEACH_OUT[0], 0, BEACH_OUT[1])
     CLIFFS.forEach((c, i) => {
-      const g = solid(merge(tower({ ...c, x: 0, z: 0 })), bag)
+      const g = solid(merge(karst({ ...c, x: 0, z: 0 }, { seed: 0.31 + i * 0.27, face: Math.atan2(BEACH_OUT[0], BEACH_OUT[1]) })), bag)
       g.position.set(c.x, 0, c.z)
       // Turning about the beach's outward axis tips the tops sideways: each top toward the other.
       g.setRotationFromAxisAngle(out, (i === 0 ? -1 : 1) * 0.13)

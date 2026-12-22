@@ -22,7 +22,7 @@ import { buildItem } from '../../../trip/props'
 import { CARGO } from '../../../trip/vehicles/longtail'
 import type { Bay } from './bay'
 import { buildBird, buildCrab, buildMacaque, buildNeedlefish, type Bird, type Crab, type Fish, type Monkey } from './critters'
-import { CLIFFS, COCONUT, FIELD, FISHING, HOUSES, MACAQUE_ROCK, NAIL, RING, ROCKS, VILLAGE } from './layout'
+import { CLIFFS, COCONUT, FIELD, FISH_FARMS, FISHING, HOUSES, MACAQUE_ROCK, NAIL, RING, ROCKS, VILLAGE } from './layout'
 import type { BayPart, Box, Circle, Spot } from './part'
 
 export const OPEN_ANCHORS: AnchorInfo[] = [
@@ -131,7 +131,7 @@ export class OpenWater implements BayPart {
     this.coconut.add(solid(merge([P.sphere(0.32, '#8C5E3C', { scale: [1, 0.9, 1.05] }, 14), ...[0, 1, 2].map((i) => P.sphere(0.05, '#5A3A26', { at: [Math.sin(i * 2.1) * 0.12, 0.27, Math.cos(i * 2.1) * 0.12] }, 6))]), bag))
     scene.add(this.coconut)
     // ---- The macaques on their ledge ----
-    const ledge = solid(P.cyl(1.9, 1.5, 0.5, '#B3A8C6', { at: [LEDGE.x, LEDGE.y - 0.25, LEDGE.z], scale: [1, 1, 0.75] }, 12), bag)
+    const ledge = solid(P.cyl(1.9, 0.9, 1.1, '#B5AFA3', { at: [LEDGE.x, LEDGE.y - 0.55, LEDGE.z], scale: [1, 1, 0.75] }, 12), bag)
     scene.add(ledge)
     this.monkeys = [0, 1, 2].map((i) => {
       const m = buildMacaque(bag)
@@ -354,7 +354,7 @@ export class OpenWater implements BayPart {
       [...ROCKS, ...RING, ...CLIFFS, VILLAGE.rock].some((r) => Math.hypot(p.x - r.x, p.z - r.z) < r.r + 2) ||
       HOUSES.some((h) => Math.abs(p.x - h.x) < h.hx + 1.5 && Math.abs(p.z - h.z) < h.hz + 1.5) ||
       Math.hypot(p.x - NAIL.x, p.z - NAIL.z) < NAIL.buoys + 2 ||
-      (Math.abs(p.x - FIELD.x) < FIELD.hx + 1.5 && Math.abs(p.z - FIELD.z) < FIELD.hz + 1.5)
+      [FIELD, ...FISH_FARMS].some((f) => Math.abs(p.x - f.x) < f.hx + 1.5 && Math.abs(p.z - f.z) < f.hz + 1.5)
     let to = at(side)
     if (inRock(to)) to = at(-side)
     if (inRock(to)) to = at(0).setX(d.x - Math.sin(d.heading) * 5).setZ(d.z - Math.cos(d.heading) * 5)

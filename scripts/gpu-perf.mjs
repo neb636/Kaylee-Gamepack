@@ -27,6 +27,7 @@ const SCENES = [
   ['house', '#/world/thailand/hub/downstairs'],
   ['street', '#/world/thailand/hub/street'],
   ['barber', '#/world/thailand/mall-trip/barber'],
+  ['boat-bay', '#/world/thailand/boat-trip/bay'],
   ['samet', '#/world/thailand/samet-trip/island?at=nadan&flags=all'],
   ['rice', '#/world/thailand/nan-trip/rice?round=plant'],
   ['nan-city', '#/world/thailand/nan-trip/drive?road=city&to=cup&weather=sun&packed=teddy,raincoat,boots,umbrella'],

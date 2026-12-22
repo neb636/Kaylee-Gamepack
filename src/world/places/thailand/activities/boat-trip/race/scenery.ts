@@ -18,7 +18,8 @@ import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import type { Rock } from '../bay/layout'
-import { foamRing, JUNGLE, JUNGLE_DARK, ROCK, ROCK_DARK, SAND, tower } from '../bay/scenery'
+import { karst } from '../bay/karst'
+import { JUNGLE, JUNGLE_DARK, ROCK, ROCK_DARK, rockFoam, SAND } from '../bay/scenery'
 import { DOLPHIN_RUN, ELEPHANTS, FALLS, FORK, GROTTO, halfAt, HALF, HEART_S, locate, PODIUM, SAMPLES, spotAt, STAND } from './track'
 
 /** The rainbow's bands, outside in. */
@@ -186,11 +187,11 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   })
   towers.push(...ring, ...back, ...near, falls, ...twins)
   // (Each tower's parts are kept together, so a tower is in one sector.)
-  const towerGeo = (t: Rock, seg: number) => merge(tower(t, { seg }))
+  const towerGeo = (t: Rock, seg: number) => merge(karst(t, { seg }))
   sectored(root, [...ring.map((t) => towerGeo(t, 8)), ...near.map((t) => towerGeo(t, 10)), towerGeo(falls, 12), ...twins.map((t) => towerGeo(t, 12))], bag)
   // The row behind is mostly hidden, far into the haze: fewer sides.
   sectored(root, back.map((t) => towerGeo(t, 7)), bag)
-  root.add(new Mesh(bag.add(merge([...near, falls, ...twins].map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))))
+  root.add(rockFoam([...near, falls, ...twins], bag))
 
   // ---- The island in the middle: sand, jungle, palms (blobs on a grid, wherever the course is far enough away) ----
   const island: BufferGeometry[] = []

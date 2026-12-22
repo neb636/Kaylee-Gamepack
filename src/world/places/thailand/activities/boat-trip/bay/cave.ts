@@ -21,9 +21,10 @@ import { caveInside, caveSfx as sfx } from '../sounds'
 import type { BoatSection } from '../sections'
 import type { Bay } from './bay'
 import { buildBird, buildCrab, buildLizard, buildMudskipper, type Bird, type Crab, type Fish, type Lizard } from './critters'
-import { CANOE_START, CAVE_GLOW, EXIT_GLOW, HONG, LONGTAIL_PARK, RING, TUNNEL, tunnelRoof } from './layout'
+import { GREENS, karst, tree } from './karst'
+import { CANOE_START, CAVE_GLOW, EXIT_GLOW, HONG, LONGTAIL_PARK, RING, TUNNEL, tunnelRoof, type Rock } from './layout'
 import type { BayPart, Box, Circle, PhotoKind, Rider, Spot } from './part'
-import { JUNGLE, JUNGLE_DARK, NOTCH, ROCK, tower } from './scenery'
+import { NOTCH, ROCK } from './scenery'
 import { wrapAngle } from '../../../../../../sdk/math'
 
 export const CAVE_ANCHORS: AnchorInfo[] = [
@@ -111,6 +112,12 @@ function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: numb
   return out
 }
 
+/** One column of the hong's ring. The inner ones, seen close from the lagoon, turn their bare cliff to it. */
+function ringKarst(r: Rock) {
+  const inner = Math.hypot(r.x - HONG.x, r.z - HONG.z) < 24
+  return karst(r, { seg: inner ? 10 : 8, among: RING, ...(inner && { face: Math.atan2(HONG.x - r.x, HONG.z - r.z) }) })
+}
+
 export class CaveStop implements BayPart {
   /** The cave's glow only takes her once she has driven away from it again. */
   armed = true
@@ -136,7 +143,7 @@ export class CaveStop implements BayPart {
   constructor(private bay: Bay) {
     const { bag, scene } = bay
     // ---- The hong's ring of cliffs ----
-    scene.add(solid(merge(RING.flatMap((r) => tower(r))), bag))
+    scene.add(solid(merge(RING.flatMap(ringKarst)), bag))
     // ---- The tunnel: a ceiling that comes down low (drips hang from it), dark walls, dark water ----
     const ceiling: BufferGeometry[] = []
     // The rock block is wider than the walls under it (0.2 past their outer faces) and the walls stop short of its top
@@ -156,8 +163,12 @@ export class CaveStop implements BayPart {
     }
     // The rock over all of it in one block.
     ceiling.push(P.box(w, top - ROOF_MAX, TUNNEL.z0 - TUNNEL.z1 + 0.42, ROCK, { at: [TUNNEL.x, (top + ROOF_MAX) / 2, (TUNNEL.z0 + 0.42 + TUNNEL.z1) / 2] }))
-    // Jungle on top: round bushes, like the towers' caps (a flat green slab showed from the hong's camera).
-    for (let z = TUNNEL.z1 + 1.5; z < TUNNEL.z0; z += 3) ceiling.push(P.sphere(2.6, Math.round(z) % 2 ? JUNGLE : JUNGLE_DARK, { at: [TUNNEL.x + Math.sin(z) * 0.8, top + 0.4, z], scale: [1.3, 0.55, 1] }, 10))
+    // Trees on top and hanging down its front, like the columns beside it (a flat grey slab showed from the bay).
+    for (let z = TUNNEL.z1 + 1.5; z < TUNNEL.z0; z += 2.2) for (const k of [-1, 1]) ceiling.push(tree(TUNNEL.x + k * 1.3 + Math.sin(z), top + 0.3, z, 1.9, GREENS[Math.abs(Math.round(z)) % GREENS.length], z))
+    for (let i = 0; i < 16; i++) {
+      const own = Math.abs(Math.sin(i * 5.3))
+      ceiling.push(tree(TUNNEL.x + ((i % 3) - 1) * 1.6, 7.5 + ((i + own) / 17) * (top - 7), TUNNEL.z0 + 0.1, 1.1 + own * 0.7, GREENS[i % GREENS.length], i, 7, [0, 1]))
+    }
     // Smooth dark walls (the columns behind them are lumpy).
     const wallH = top - 0.5
     for (const s of [-1, 1]) ceiling.push(P.box(0.4, wallH, TUNNEL.z0 - TUNNEL.z1 - 0.2, CAVE, { at: [TUNNEL.x + s * (TUNNEL.half + 0.2), wallH / 2, (TUNNEL.z0 + TUNNEL.z1) / 2] }))

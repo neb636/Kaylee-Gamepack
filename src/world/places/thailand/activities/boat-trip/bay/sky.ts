@@ -1,9 +1,8 @@
-// The bay's sky: a pastel gradient dome, fat toon clouds drifting round the horizon, and the colors of the whole bay
+// The bay's sky: a gradient dome, toon clouds heaped along the horizon, and the colors of the whole bay
 // (the haze, the water, the sunlight) with one dial for the sunset: 0 = a sunny day, 1 = the pink-gold ride home.
-import { BackSide, Color, Group, Mesh, MeshToonMaterial, ShaderMaterial, SphereGeometry, type Fog } from 'three'
+import { BackSide, Color, Group, Mesh, MeshBasicMaterial, ShaderMaterial, SphereGeometry, type BufferGeometry, type Fog } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P } from '../../../../../engine3d/geo'
-import { toonGradient } from '../../../../../engine3d/toon'
+import { merge, P, tint } from '../../../../../engine3d/geo'
 import type { Water } from '../../../../../engine3d/water'
 
 const vertexShader = /* glsl */ `
@@ -37,7 +36,7 @@ export class Sky {
   readonly root = new Group()
   private mat: ShaderMaterial
   private clouds: Group
-  private cloudMat: MeshToonMaterial
+  private cloudMat: MeshBasicMaterial
   private k = -1
   private c = new Color()
 
@@ -61,18 +60,26 @@ export class Sky {
     dome.renderOrder = -1
     dome.frustumCulled = false
     this.root.add(dome)
-    // Fat clouds round the horizon: lumps of spheres, toon-lit, no fog (they'd vanish in the haze).
-    this.cloudMat = bag.add(new MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: toonGradient(), fog: false }))
-    const puffs = []
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.2
-      const d = 330 + (i % 4) * 40
-      const x = Math.sin(a) * d
-      const z = Math.cos(a) * d - 40
-      const y = 70 + (i % 5) * 14
-      const s = 9 + (i % 3) * 4
-      for (let k = 0; k < 4; k++) puffs.push(P.sphere(s * (1 - Math.abs(k - 1.5) * 0.18), '#FFFFFF', { at: [x + (k - 1.5) * s * 1.1 * Math.cos(a), y + (k % 2) * s * 0.35, z - (k - 1.5) * s * 1.1 * Math.sin(a)], scale: [1, 0.75, 1] }, 10))
-      puffs.push(P.sphere(s * 0.9, '#EEE8FF', { at: [x, y - s * 0.35, z], scale: [2.6, 0.35, 2.6] }, 10))
+    // Cumulus heaped along the horizon behind the far islands, white on top and melting into the haze below, and a few
+    // thin streaks up high. (No fog: they'd vanish in it.)
+    this.cloudMat = bag.add(new MeshBasicMaterial({ color: '#ffffff', vertexColors: true, fog: false }))
+    const puffs: BufferGeometry[] = []
+    const white = new Color('#FFFFFF')
+    const low = new Color('#C6EAF8')
+    const c = new Color()
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + (i % 3) * 0.24
+      const own = Math.abs(Math.sin(i * 7.3 + 1))
+      for (let k = -6; k <= 6; k++) {
+        const u = k / 6.6
+        const s = (14 + own * 6) * (1 - 0.6 * u * u) * (0.9 + 0.2 * Math.sin(k * 2.7 + i))
+        const b = a + k * 0.022
+        for (const lift of [0, 0.75 + 0.45 * Math.sin(k * 1.7 + i * 2)]) puffs.push(tint(P.sphere(s, '#FFFFFF', { at: [Math.sin(b) * 590, 12 + s * lift * (1 - u * u), Math.cos(b) * 590], scale: [1.2, 0.8, 1.2] }, 12), (_x, y) => c.copy(low).lerp(white, Math.min(1, Math.max(0, (y - 8) / 34)))))
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + 0.5
+      for (let k = 0; k < 3; k++) puffs.push(P.sphere(1, '#E6F5FD', { at: [Math.sin(a + k * 0.06) * 520, 190 + (i % 3) * 26 + k * 5, Math.cos(a + k * 0.06) * 520], rot: [0, a + Math.PI / 2, 0.04], scale: [7, 1.6, 34 - k * 7] }, 10))
     }
     this.clouds = new Group()
     this.clouds.add(new Mesh(bag.add(merge(puffs)), this.cloudMat))

@@ -25,10 +25,11 @@ import { CARGO } from '../../../trip/vehicles/longtail'
 import type { BoatSection } from '../sections'
 import type { Bay } from './bay'
 import { buildCat, type Cat } from './critters'
-import { BALL_START, FIELD, HOUSES, SLOW, VILLAGE, VILLAGE_START } from './layout'
+import { karst } from './karst'
+import { BALL_START, FIELD, FISH_FARMS, HOUSES, SLOW, VILLAGE, VILLAGE_START } from './layout'
 import type { BayPart, Box, Circle, PhotoKind, Spot } from './part'
 import { applyPose, clearPose } from './poses'
-import { POST, tower } from './scenery'
+import { POST } from './scenery'
 
 export const VILLAGE_ANCHORS: AnchorInfo[] = [
   { id: 'ball', label: 'Football', kind: 'thing' },
@@ -42,7 +43,8 @@ export const VILLAGE_ANCHORS: AnchorInfo[] = [
 ]
 
 const WALLS = ['#FFC2A8', '#D9CCFF', '#BDE8D8', '#FFE7A6', '#FFD1E3', '#BFE0FF']
-const ROOFS = ['#E07A8F', '#7FB2E8', '#9AD6B0', '#B9A6F5', '#F2A65A']
+/** Koh Panyee's roofs: bright orange, and teal here and there. */
+const ROOFS = ['#E9783C', '#35A9A9', '#EE8A48', '#DB6A38', '#E9783C']
 export const KIDS: Look[] = [
   { ...CALVES.pied, height: 0.95, open: true, outfit: { kind: 'tee', color: '#FFD27A', shorts: '#7FB2E8' } },
   {
@@ -191,6 +193,28 @@ function stiltHouse(h: (typeof HOUSES)[number], i: number): BufferGeometry[] {
   return out
 }
 
+/** A floating fish farm: bamboo poles lashed in squares round the nets, on blue and white barrels, with a plank to walk
+ *  on, a fish trap and a blue crate. */
+function fishFarm(f: (typeof FISH_FARMS)[number], i: number): BufferGeometry[] {
+  const R = rng(70 + i)
+  const out: BufferGeometry[] = []
+  const BAMBOO = ['#B79A72', '#A5865F', '#C7AD84']
+  const nx = Math.round(f.hx / 1.7)
+  const nz = Math.round(f.hz / 1.7)
+  const pole = (x: number, z: number, len: number, along: 'x' | 'z', y: number) => out.push(P.cyl(0.09, 0.09, len, BAMBOO[Math.floor(R() * 3)], { at: [x, y, z], rot: along === 'x' ? [0, (R() - 0.5) * 0.03, Math.PI / 2] : [Math.PI / 2, 0, (R() - 0.5) * 0.03] }, 6))
+  for (let a = 0; a <= nx; a++) for (const d of [-0.16, 0.16]) pole(f.x - f.hx + 0.3 + ((f.hx * 2 - 0.6) * a) / nx + d, f.z, f.hz * 2 - 0.1, 'z', 0.34)
+  for (let b = 0; b <= nz; b++) for (const d of [-0.16, 0.16]) pole(f.x, f.z - f.hz + 0.3 + ((f.hz * 2 - 0.6) * b) / nz + d, f.hx * 2 - 0.1, 'x', 0.48)
+  // The nets hang in the squares: darker water inside.
+  out.push(P.box(f.hx * 2 - 0.8, 0.02, f.hz * 2 - 0.8, '#4B9C94', { at: [f.x, 0.05, f.z] }))
+  for (let a = 0; a <= nx; a++) for (const s of [-1, 1]) out.push(P.cyl(0.26, 0.26, 0.8, a % 3 ? '#4E93D2' : '#F4F1EA', { at: [f.x - f.hx + 0.4 + ((f.hx * 2 - 0.8) * a) / nx, 0.12, f.z + s * (f.hz - 0.3)], rot: [0, 0, Math.PI / 2] }, 8))
+  out.push(P.box(f.hx * 2 - 0.4, 0.06, 0.5, '#C9A273', { at: [f.x, 0.6, f.z] }))
+  out.push(P.rbox(0.8, 0.45, 0.55, 0.06, '#5C86D6', { at: [f.x - f.hx * 0.45, 0.85, f.z] }))
+  // The trap: a cage of hoops on its side.
+  for (let k = 0; k < 4; k++) out.push(P.torus(0.36, 0.03, '#8A6B48', { at: [f.x + f.hx * 0.3 + k * 0.36, 0.98, f.z], rot: [0, Math.PI / 2, 0] }))
+  for (let k = 0; k < 6; k++) out.push(P.cyl(0.02, 0.02, 1.1, '#8A6B48', { at: [f.x + f.hx * 0.3 + 0.54, 0.98 + Math.sin(k * 1.05) * 0.36, f.z + Math.cos(k * 1.05) * 0.36], rot: [0, 0, Math.PI / 2] }, 4))
+  return out
+}
+
 type Goal = 'loose' | 'hop' | 'kick' | 'goal' | 'gift' | 'done' | 'kickout'
 
 interface Kid {
@@ -236,7 +260,7 @@ export class VillageStop implements BayPart {
   constructor(private bay: Bay) {
     const { bag, scene } = bay
     // ---- The houses on their stilts, their porches on the lane, the big rock behind, the golden dome ----
-    const parts: BufferGeometry[] = [...tower(VILLAGE.rock)]
+    const parts: BufferGeometry[] = [...karst(VILLAGE.rock, { face: 1.2 })]
     HOUSES.forEach((h, i) => parts.push(...stiltHouse(h, i)))
     // The golden dome: on its white drum, on stilts at the foot of the rock, with a little golden spire.
     const dm = VILLAGE.dome
@@ -259,6 +283,7 @@ export class VillageStop implements BayPart {
       parts.push(...[-1, 1].map((k) => P.cyl(0.07, 0.07, 1.3, '#FFFFFF', { at: [F.x + k * 1.4, 1.1, gz] }, 8)), P.cyl(0.07, 0.07, 2.9, '#FFFFFF', { at: [F.x, 1.75, gz], rot: [0, 0, Math.PI / 2] }, 8))
       parts.push(P.box(2.8, 1.25, 0.04, '#E5DDFB', { at: [F.x, 1.1, gz + s * 0.55] }), P.box(2.8, 0.04, 0.6, '#E5DDFB', { at: [F.x, 1.72, gz + s * 0.28] }))
     }
+    FISH_FARMS.forEach((f, i) => parts.push(...fishFarm(f, i)))
     scene.add(solid(merge(parts), bag))
 
     // ---- Laundry lines across the lane (they flap) ----
@@ -453,6 +478,7 @@ export class VillageStop implements BayPart {
     if (x > -80 + 30 || Math.abs(z - 4) > 70) return
     for (const h of HOUSES) boxes.push([h.x, h.z, h.hx, h.hz])
     boxes.push([FIELD.x, FIELD.z, FIELD.hx, FIELD.hz])
+    for (const f of FISH_FARMS) boxes.push([f.x, f.z, f.hx, f.hz])
     boxes.push([CAT_BOAT.x, CAT_BOAT.z, 0.6, 1.7])
     boxes.push([VILLAGE.dome.x, VILLAGE.dome.z, 4.2, 4.2])
     circles.push([VILLAGE.rock.x, VILLAGE.rock.z, VILLAGE.rock.r])

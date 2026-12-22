@@ -234,7 +234,7 @@ export class PierStop implements BayPart {
     if (!this.tying) return null
     const prow = this.lt.v.body.localToWorld(PROW.clone())
     const tall = this.bay.tall
-    return { center: new Vector3((prow.x + BASKET.x) / 2, 1.3, (prow.z + BASKET.z) / 2 + 0.8), half: new Vector3(tall ? 2.2 : 3, 1.4, 2.2), yaw: this.bay.unwrap(160), pitch: 20, minDist: 5, maxDist: 30 }
+    return { center: new Vector3((prow.x + BASKET.x) / 2, 1.3, (prow.z + BASKET.z) / 2 + 0.8), half: new Vector3(tall ? 2.2 : 3, 1.4, 2.2), yaw: this.bay.unwrap(160), pitch: 13, minDist: 5, maxDist: 30 }
   }
 
   sectionNow(): BoatSection | null {

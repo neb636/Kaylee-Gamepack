@@ -64,7 +64,7 @@ export const NAIL_START = { x: -58, z: -80, heading: Math.atan2(NAIL.x + 58, NAI
 export const CLIFFS: Rock[] = [-1, 1].map((s) => {
   const back = 25
   const side = 8
-  return { x: BEACH.x - BEACH_OUT[0] * back + BEACH_OUT[1] * side * s, z: BEACH.z - BEACH_OUT[1] * back - BEACH_OUT[0] * side * s, r: 9, h: 46 }
+  return { x: BEACH.x - BEACH_OUT[0] * back + BEACH_OUT[1] * side * s, z: BEACH.z - BEACH_OUT[1] * back - BEACH_OUT[0] * side * s, r: 9, h: 38 }
 })
 
 /** Koh Panyee, the village on stilts: two rows of houses with a lane of water between them (boats go slowly here), a
@@ -78,7 +78,7 @@ export const VILLAGE = {
   /** Each house: how far it reaches from the lane (x) and along it (z). */
   houseW: 7,
   houseD: 7,
-  rock: { x: -154, z: 2, r: 22, h: 72 } as Rock,
+  rock: { x: -154, z: 2, r: 22, h: 58 } as Rock,
   dome: { x: -140, z: 6 },
 }
 /** The houses (centers and half sizes): each a soft wall the boat bumps along. */
@@ -89,6 +89,11 @@ export const HOUSES: { x: number; z: number; hx: number; hz: number; side: -1 | 
 export const SLOW = { x0: -136, x1: -100, z0: -24, z1: 30, soft: 10, cap: 0.42 }
 /** The floating football field: a raft off the east row, its goals at the north and south ends. */
 export const FIELD = { x: -92, z: 14, hx: 5.5, hz: 8 }
+/** The village's floating fish farms: bamboo walkways round square nets, clear of the lane between the houses. */
+export const FISH_FARMS = [
+  { x: -95, z: -6, hx: 5, hz: 3.6 },
+  { x: -92.5, z: -17, hx: 3.6, hz: 3.4 },
+]
 /** The ball rolled off the field into the sea, out east where she arrives. */
 export const BALL_START = { x: -74, z: 20 }
 export const VILLAGE_GLOW = { x: -68, z: 30, r: 6 }
@@ -96,7 +101,7 @@ export const VILLAGE_GLOW = { x: -68, z: 30, r: 6 }
 export const VILLAGE_START = { x: -62, z: 34, heading: Math.atan2(-1, -0.4) }
 
 /** The rock with the macaques' ledge (on the way to the cave), and the fishing boat pulling up its net. */
-export const MACAQUE_ROCK: Rock = { x: 60, z: 32, r: 7, h: 34 }
+export const MACAQUE_ROCK: Rock = { x: 60, z: 32, r: 7, h: 21 }
 export const FISHING = { x: -38, z: 40, heading: 0.6 }
 /** A coconut floating in the open water near the start. */
 export const COCONUT = { x: -14, z: 44 }
@@ -112,10 +117,10 @@ export const RACE_GLOW = { x: RACE_GATE.x - 1, z: RACE_GATE.z, r: 6 }
 export const RACE_EXIT = { x: RACE_GATE.x - 15, z: RACE_GATE.z, heading: -Math.PI / 2 }
 /** The towers either side of the gate and the lagoon's wall behind it. */
 export const RACE_ROCKS: Rock[] = [
-  { x: RACE_GATE.x + 6, z: RACE_GATE.z - 15, r: 7, h: 38 },
-  { x: RACE_GATE.x + 6, z: RACE_GATE.z + 15, r: 7, h: 33 },
-  { x: RACE_GATE.x + 24, z: RACE_GATE.z - 6, r: 11, h: 52 },
-  { x: RACE_GATE.x + 22, z: RACE_GATE.z + 10, r: 10, h: 46 },
+  { x: RACE_GATE.x + 6, z: RACE_GATE.z - 15, r: 7, h: 24 },
+  { x: RACE_GATE.x + 6, z: RACE_GATE.z + 15, r: 7, h: 20 },
+  { x: RACE_GATE.x + 24, z: RACE_GATE.z - 6, r: 11, h: 36 },
+  { x: RACE_GATE.x + 22, z: RACE_GATE.z + 10, r: 10, h: 30 },
 ]
 
 /** The big white tour boat's loop around the middle of the bay (its wake makes ramps). */
@@ -128,13 +133,11 @@ export const BOUNDS = { x: 0, z: -40, r: 205 }
 export const NAIL_NEAR = 52
 export const NAIL_LEAVE = 80
 
-/** The rock towers out in the bay: placed once, the same every time (a seeded shuffle, kept clear of the stops, the
+/** The islands out in the bay, most with a lower shoulder or two leaning on them (each its own circle): placed once, the same every time (a seeded shuffle, kept clear of the stops, the
  *  lanes between them and the tour boat's loop). */
 export const ROCKS: Rock[] = [...scatter(), MACAQUE_ROCK]
 /** The cliffs of the hong's ring: lumpy columns all round it, leaving the tunnel's gap on the south side. */
 export const RING: Rock[] = ringRocks()
-/** Far towers on the horizon (no bumps, only scenery). */
-export const FAR: Rock[] = farRocks()
 
 function norm([x, z]: XZ): XZ {
   const l = Math.hypot(x, z) || 1
@@ -185,18 +188,36 @@ function scatter(): Rock[] {
     [[VILLAGE_GLOW.x, VILLAGE_GLOW.z], [RAFT.x, RAFT.z + 6]],
     [[SUNSET_START.x, SUNSET_START.z], [PIER_GLOW.x, PIER_GLOW.z]],
   ]
-  for (let tries = 0; out.length < 26 && tries < 4000; tries++) {
-    const x = (r() * 2 - 1) * 180
-    const z = -200 + r() * 260
-    const rad = 5 + r() * 8
-    if (Math.hypot(x - BOUNDS.x, z - BOUNDS.z) > BOUNDS.r - rad - 12 || z > SHORE_Z - 30) continue
-    if (keep.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + rad)) continue
-    if (lanes.some(([a, b]) => segDist(x, z, a[0], a[1], b[0], b[1]) < rad + 9)) continue
+  // Is there room for a rock here? (`near`: how close it may come to the rocks already standing.)
+  const fits = (x: number, z: number, rad: number, near: number) => {
+    if (Math.hypot(x - BOUNDS.x, z - BOUNDS.z) > BOUNDS.r - rad - 12 || z > SHORE_Z - 30) return false
+    if (keep.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + rad)) return false
+    if (lanes.some(([a, b]) => segDist(x, z, a[0], a[1], b[0], b[1]) < rad + 9)) return false
     // Off the tour boat's loop (an ellipse), so its wake stays out in the open.
     const e = Math.hypot((x - TOUR.x) / TOUR.rx, (z - TOUR.z) / TOUR.rz)
-    if (Math.abs(e - 1) < (rad + 10) / Math.min(TOUR.rx, TOUR.rz)) continue
-    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < rad + o.r + 10)) continue
-    out.push({ x, z, r: rad, h: 22 + r() * 34 + rad })
+    if (Math.abs(e - 1) < (rad + 10) / Math.min(TOUR.rx, TOUR.rz)) return false
+    return !out.some((o) => Math.hypot(x - o.x, z - o.z) < rad + o.r + near)
+  }
+  // The big islands first, then smaller ones in the room that's left.
+  let islands = 0
+  for (let tries = 0; islands < 17 && tries < 6000; tries++) {
+    const x = (r() * 2 - 1) * 185
+    const z = -210 + r() * 270
+    const rad = tries < 2500 ? 11 + r() * 7 : 6 + r() * 5
+    if (!fits(x, z, rad, 12)) continue
+    const h = rad * (1.55 + r() * 0.75)
+    // Lower shoulders against its sides: a ridge, not a lone post. (Only where they leave the lanes clear.)
+    const turn = r() * Math.PI * 2
+    const shoulders: Rock[] = []
+    for (const [da, size] of [[0, 0.72], [2.4, 0.55]]) {
+      const sr = rad * size
+      const d = rad * 0.72 + sr * 0.6
+      const sx = x + Math.sin(turn + da) * d
+      const sz = z + Math.cos(turn + da) * d
+      if (fits(sx, sz, sr, 8)) shoulders.push({ x: sx, z: sz, r: sr, h: h * size * (0.75 + r() * 0.2) })
+    }
+    out.push({ x, z, r: rad, h }, ...shoulders)
+    islands++
   }
   return out
 }
@@ -220,20 +241,5 @@ function ringRocks(): Rock[] {
       const rad = 3
       out.push({ x: TUNNEL.x + s * (TUNNEL.half + 0.3 + rad), z, r: rad, h: HONG.h - 1 })
     }
-  return out
-}
-
-function farRocks(): Rock[] {
-  const r = rng(77)
-  const out: Rock[] = []
-  for (let i = 0; i < 46; i++) {
-    const a = (i / 46) * Math.PI * 2 + r() * 0.1
-    const d = 270 + r() * 220
-    // Not over the shore behind the pier.
-    const x = BOUNDS.x + Math.sin(a) * d
-    const z = BOUNDS.z + Math.cos(a) * d
-    if (z > SHORE_Z + 10) continue
-    out.push({ x, z, r: 14 + r() * 26, h: 50 + r() * 90 })
-  }
   return out
 }

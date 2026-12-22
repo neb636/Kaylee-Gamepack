@@ -15,7 +15,8 @@ import { buildTrophy } from '../race/trophy'
 import type { Bay } from './bay'
 import { RACE_GATE, RACE_GLOW, RACE_ROCKS, type Rock } from './layout'
 import type { BayPart, Box, Circle, Spot } from './part'
-import { foamRing, tower } from './scenery'
+import { karst } from './karst'
+import { rockFoam } from './scenery'
 
 export const RACE_GATE_ANCHORS: AnchorInfo[] = [{ id: 'race-gate', label: 'The boat race', kind: 'thing' }]
 
@@ -35,12 +36,12 @@ export class RaceGate implements BayPart {
     const { bag, scene } = bay
     this.armed = !fromRace
     // ---- The towers, the buoy lane, the arch ----
-    const parts: BufferGeometry[] = RACE_ROCKS.flatMap((r) => tower(r))
+    const parts: BufferGeometry[] = RACE_ROCKS.flatMap((r) => karst(r, { among: RACE_ROCKS }))
     for (let x = RACE_GATE.x - 22; x <= RACE_GATE.x - 1; x += 2)
       for (const s of [-1, 1]) parts.push(P.sphere(0.32, ((x - RACE_GATE.x) / 2) % 2 ? '#FFFFFF' : PAL.hotpink, { at: [x, 0.12, RACE_GATE.z + s * (RACE_GATE.half + 0.6)], scale: [1, 0.8, 1] }, 8))
     for (const s of [-1, 1]) parts.push(P.box(21, 0.06, 0.06, '#FFF7F0', { at: [RACE_GATE.x - 11.5, 0.2, RACE_GATE.z + s * (RACE_GATE.half + 0.6)] }))
     scene.add(solid(merge(parts), bag))
-    scene.add(new Mesh(bag.add(merge(RACE_ROCKS.map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))))
+    scene.add(rockFoam(RACE_ROCKS, bag))
     const arch = new Group()
     arch.position.set(RACE_GATE.x, 0, RACE_GATE.z)
     arch.rotation.y = RACE_GATE.heading
