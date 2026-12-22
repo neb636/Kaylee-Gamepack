@@ -4,7 +4,7 @@
 // builds.
 //
 // This file is her rig: the pivots (body, head at the neck, arms at the shoulders, legs at the hips, tail), her colors, and
-// how her arms take the poses. Her eyes are the shared painted ones (eyes.ts). The glasses are traced on her face: each rim
+// how her arms take the poses. Her eyes are the shared ones (eyes.ts), in the style traced off her first model. The glasses are traced on her face: each rim
 // and the bridge follow the face's own surface a few millimetres off it (rays cast at the face), so they sit on her from
 // every side instead of floating as flat rings.
 import { CatmullRomCurve3, Euler, Group, Mesh, Quaternion, Raycaster, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
@@ -61,12 +61,12 @@ const WORN: Worn = {
   tail: [[FINISHES.hair, { tail_swish: HAIR }]],
 }
 
-/** Her eyes: the shared painted ones in her dark brown, with lashes. */
-export const MOM_EYE: Partial<EyeProps> = { style: 'painted', color: '#6A2F12', iris: 0.94, irisX: 0.85, irisY: -0.12, pupil: 0.5, lashes: true, brow: null }
+/** Her eyes: drawn like the ones baked on her first model (eyes.ts, `vinyl`), in the same brown, with lashes. */
+export const MOM_EYE: Partial<EyeProps> = { style: 'vinyl', color: '#72300F', pupil: 0.57, tilt: 7, lashes: true, brow: null }
 
 // Model meters, from the head pivot (three.js axes): the middle of each eye, the eyes' half-height and her head's radius;
 // her smile; where a hat goes round her head (0.4 wide there, under the bun), and how round it is.
-const EYE = { x: 0.0835, y: 0.131, size: 0.0355, R: 0.21 }
+const EYE = { x: 0.0867, y: 0.131, size: 0.0355, R: 0.21 }
 const SMILE: Smile = { y: 0.084, r: 0.032, arc: 0.85, thick: 0.0036, front: 0.15, color: '#5A2A2A' }
 const HAT = { at: [0, 0.26, 0.0184], r: 0.2 }
 /** The glasses: the middle of each rim, its half-width and half-height, how far off the face it stands, and the wire's

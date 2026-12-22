@@ -103,7 +103,8 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   surfaces at the original sockets. Use `bindLids` to control a model's own eyelids when it has them.
   `FaceLife` drives the gaze, brow poses and projected lips. Keep the highlight off the sockets
   (`glowPieces`' `onCut`), or it draws heavy lashes.
-  Dad and Mom have no painted face: they wear the eyes every code-built animal has (`eyes.ts`).
+  Dad and Mom have no painted face: they wear the eyes every code-built animal has (`eyes.ts`). Mom's are the `vinyl`
+  style, traced off the eyes baked on her first model.
 - **Arms:** big hair hides arms raised to the side, so the swing plane tilts forward (`ARM_TILT`). Check a new model's
   arms in the poses the scenes actually use (a reach forward, a wave), not only the lab's buttons.
 - **Glasses go on the face:** trace the rims on the face mesh (rays, pushed out along the normal), no arms.
