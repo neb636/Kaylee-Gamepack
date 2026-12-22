@@ -31,6 +31,8 @@ import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MODELS } from './models'
+import { buildDadHeadRig } from '../characters/dad-head'
+import { dadModel } from '../characters/dad-model'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
@@ -276,7 +278,9 @@ export class Studio implements World3D {
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
       const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
-      char = own
+      char = entry.id === 'dad-head'
+        ? new Member({ ...FAMILY.find((m) => m.id === 'nick')!, spot: null }, bag, undefined, entry.voice, buildDadHeadRig(dadModel(), bag, tried))
+        : own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
       char.place(0, 0, 0, 0)

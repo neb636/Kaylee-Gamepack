@@ -5,6 +5,7 @@ import type { Mesh, Texture } from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadGlb } from '../characters/dad-model'
+import { dadHeadGlb } from '../characters/dad-head'
 import { momGlb } from '../characters/mom-model'
 import { forgetTexture, kayleeGlb } from '../characters/model'
 
@@ -14,6 +15,7 @@ export const MODELS: Record<string, { glb: GlbModel; file: string }> = {
   kaylee: { glb: kayleeGlb, file: `${DIR}/kaylee.glb` },
   ji: { glb: momGlb, file: `${DIR}/mom.glb` },
   nick: { glb: dadGlb, file: `${DIR}/dad.glb` },
+  'dad-head': { glb: dadHeadGlb, file: `${DIR}/dad-head.glb` },
 }
 
 /** The cast id whose GLB is `file` (a path from the repo's root), if any. */

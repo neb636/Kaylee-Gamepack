@@ -24,6 +24,7 @@ import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
 import { dadReady } from '../characters/dad-model'
+import { dadHeadReady } from '../characters/dad-head'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
@@ -166,6 +167,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   use(kayleeReady())
   use(momReady())
   use(dadReady())
+  use(dadHeadReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [filter, setFilterState] = useState(() => filterFromLink(params))
   const [mode, setMode] = useState<RenderMode>('webgl')
