@@ -1,0 +1,2 @@
+{ "kind": "reel", "name": "nan-town", "title": "Into Nan town: before (left), now (right)", "video": "nan-town.mp4", "gif": "nan-town.gif", "seconds": 15, "browser": "chromium", "viewport": "966x690, before beside after",
+  "moments": [{ "name": "The drive into town", "where": "#/world/thailand/nan-trip/drive?road=city", "seconds": 15, "fps": 12, "status": "ok" }] }
