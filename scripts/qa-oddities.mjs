@@ -8,14 +8,14 @@
 //   node scripts/qa-oddities.mjs --eval                         score the questions on known bugs (oddities/eval-labels.json)
 //   [--max-dollars=0.75] stops before spending more (then ask the user before raising it); [--parallel=6]; [--samples=3] calls per frame, averaged
 //
-// Needs TYPESAFE_API_KEY (from the environment, this checkout's .env or the main checkout's .env).
+// Needs TYPESAFE_API_KEY from Keychain or the environment.
 // Writes qa-output/oddities/: results.json (every answer), requests.jsonl (each payload, to rerun one), boxed/<set>/
 // (flagged frames with red boxes), sheet-<n>.png (those frames tiled), summary.md (findings, then the maybes).
 // Questions and thresholds: scripts/oddities/questions.mjs. A screen's scene facts (`oddities: { held: [...] }` on a
 // screen in a country's qa.mjs) add a question per held prop.
 import sharp from 'sharp'
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs'
+import { getKey } from './keys/credentials.mjs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { browserName, flag, args, loadScenarios, out, root } from './qa-lib.mjs'
 import { evalSrc, fetchEvalSet, labels } from './oddities/eval-set.mjs'
@@ -28,23 +28,6 @@ const evalMode = args.includes('--eval')
 const maxDollars = Number(flag('max-dollars') ?? 0.75) // the user's cap per run (2026-11-22)
 const parallel = Number(flag('parallel') ?? 6)
 const samples = Number(flag('samples') ?? 3)
-
-function apiKey() {
-  if (process.env.TYPESAFE_API_KEY) return process.env.TYPESAFE_API_KEY
-  const roots = [root]
-  try {
-    roots.push(path.dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root, encoding: 'utf8' }).trim()))
-  } catch {}
-  for (const r of roots) {
-    const file = path.join(r, '.env')
-    if (!existsSync(file)) continue
-    const m = readFileSync(file, 'utf8').match(/^TYPESAFE_API_KEY=(.+)$/m)
-    if (m) return m[1].trim().replace(/^['"]|['"]$/g, '')
-  }
-  console.error('No TYPESAFE_API_KEY: put it in the main checkout\'s .env (TYPESAFE_API_KEY=...).')
-  process.exit(1)
-}
-const KEY = apiKey()
 
 /** The frames to look at: [{ set, name, file, screen }] */
 function frames() {
@@ -133,7 +116,7 @@ async function ask(frame, facts) {
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)))
       continue
     }
-    throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+    throw new Error(`TypeSafe HTTP ${res.status}`)
   }
 }
 
@@ -197,6 +180,7 @@ async function contactSheets(files) {
 
 // ---- run ----
 const list = frames()
+const KEY = list.length ? getKey('TYPESAFE_API_KEY') : undefined
 const facts = evalMode || flag('dir') ? {} : await sceneFacts()
 mkdirSync(dir, { recursive: true })
 for (const f of ['results.json', 'requests.jsonl', 'summary.md']) rmSync(path.join(dir, f), { force: true })

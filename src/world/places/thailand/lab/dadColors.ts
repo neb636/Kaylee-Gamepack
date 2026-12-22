@@ -1,15 +1,16 @@
-// Dad's texture colors in the character lab, inside DimSum (M5): the draft in the Colors panel (Panels.tsx), its save
-// into dad-colors.json and the recolor (`dad.texture`). The character lab owns one store for as long as it's open and
-// feeds it the bridge's events (CharacterLab.tsx), so a save or a recolor that ends while the panel is closed (another
-// tab, another character) still lands, and the panel shows the store when it opens again.
+// Dad's main colors in the character lab, inside DimSum (M5): the draft in the Colors panel (Inspector.tsx) and its save
+// into dad-colors.json, which his code reads (dad-head.ts, dad-body.ts), so a save shows as a hot update. The character
+// lab owns one store for as long as it's open and feeds it the bridge's events (CharacterLab.tsx), so a save that ends
+// while the panel is closed (another tab, another character) still lands, and the panel shows the store when it opens
+// again.
 //
 // Each color keeps the value its edit started from (`base`): a color you haven't touched follows the file (your save,
 // the agent's edit, Undo), and one you have keeps its base, so a save is refused if the file changed under it.
 import { useSyncExternalStore } from 'react'
 import { callLabOrThrow } from '../../../labs/bridge/host'
-import { DAD_COLORS_FILE, DAD_FAMILIES, LAB_METHODS, QUEUED_NOTE, isHexColor, isQueued, type DadColors, type Queued, type RunResult, type SaveColorsResult } from '../../../labs/bridge/protocol'
+import { DAD_COLORS_FILE, DAD_FAMILIES, LAB_METHODS, QUEUED_NOTE, isHexColor, isQueued, type DadColors, type Queued, type SaveColorsResult } from '../../../labs/bridge/protocol'
 
-export type ColorsBusy = '' | 'saving' | 'waiting' | 'running'
+export type ColorsBusy = '' | 'saving' | 'waiting'
 export interface ColorsState {
   /** dad-colors.json as last read (null: not yet). */
   file: DadColors | null
@@ -23,7 +24,7 @@ export interface ColorsState {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-/** dad-colors.json as it is now, from the dev server (not imported: a save would hot-update the panels). */
+/** dad-colors.json as it is now, from the dev server (not imported: the panel would hold the copy from before a save). */
 async function readDadColors(): Promise<DadColors> {
   const res = await fetch(`${import.meta.env.BASE_URL}${DAD_COLORS_FILE}?t=${Date.now()}`, { cache: 'no-store' })
   if (!res.ok) throw new Error(`${DAD_COLORS_FILE}: ${res.status}`)
@@ -37,8 +38,6 @@ export const editedColors = (s: ColorsState) => DAD_FAMILIES.filter((k) => s.dra
 export class DadColorsStore {
   private state: ColorsState = { file: null, draft: {}, base: {}, busy: '', note: '' }
   private listeners = new Set<() => void>()
-  /** Recolor once the waiting save goes in. */
-  private recolorAfter = false
   private reading: Promise<void> | null = null
 
   constructor(private toast: (text: string) => void) {}
@@ -89,25 +88,18 @@ export class DadColorsStore {
     if (this.state.file) this.set({ draft: { ...this.state.file }, base: { ...this.state.file }, note: '' })
   }
 
-  /** Save the colors you changed (then recolor), or only recolor. */
-  save(thenRecolor: boolean) {
+  /** Save the colors you changed. */
+  save() {
     const s = this.state
     if (s.busy) return
     const edited = editedColors(s)
-    if (!edited.length) {
-      if (thenRecolor) this.recolor()
-      return
-    }
-    this.recolorAfter = thenRecolor
+    if (!edited.length) return
     this.set({ busy: 'saving', note: '' })
     const to = Object.fromEntries(edited.map((k) => [k, s.draft[k]]))
     const from = Object.fromEntries(edited.map((k) => [k, s.base[k]]))
     callLabOrThrow<SaveColorsResult | Queued>(LAB_METHODS.saveColors, { to, from }).then(
       (r) => (isQueued(r) ? this.set({ busy: 'waiting', note: `${QUEUED_NOTE}.` }) : this.saved(r)),
-      (error: unknown) => {
-        this.recolorAfter = false
-        this.set({ busy: '', note: `Not saved: ${message(error)}` })
-      },
+      (error: unknown) => this.set({ busy: '', note: `Not saved: ${message(error)}` }),
     )
   }
 
@@ -115,32 +107,12 @@ export class DadColorsStore {
   saved(r: SaveColorsResult) {
     if (this.state.busy !== 'saving' && this.state.busy !== 'waiting') return
     if (!r.saved) {
-      this.recolorAfter = false
       this.set({ busy: '', note: `Not saved: ${r.message}` })
       return
     }
     this.toast('Saved into dad-colors.json')
     void this.reread()
-    if (this.recolorAfter) {
-      this.recolorAfter = false
-      this.recolor()
-    } else this.set({ busy: '', note: 'Saved. Recolor to see him in them.' })
-  }
-
-  recolor() {
-    this.set({ busy: 'running', note: 'Recoloring… (the drawer below shows it)' })
-    callLabOrThrow<RunResult>(LAB_METHODS.run, { taskId: 'dad.texture', args: {} }).then(
-      (r) => {
-        if ('error' in r) this.set({ busy: '', note: `Not recolored: ${r.error}` })
-        else if ('refused' in r) this.set({ busy: '', note: `Not recolored: missing ${r.missing.join(', ')}` })
-      },
-      (error: unknown) => this.set({ busy: '', note: `Not recolored: ${message(error)}` }),
-    )
-  }
-
-  /** A `dad.texture` run ended (ours, or one the agent ran). */
-  recolored(run: { state: string; error?: string }) {
-    this.set({ busy: this.state.busy === 'running' ? '' : this.state.busy, note: run.state === 'succeeded' ? 'Recolored: the new Dad stands beside the old one.' : `Not recolored: ${run.error ?? run.state}` })
+    this.set({ busy: '', note: 'Saved.' })
   }
 
   /** Files changed (files.changed, a turn's end): the colors file read again. */

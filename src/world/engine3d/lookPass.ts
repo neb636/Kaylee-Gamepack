@@ -28,6 +28,7 @@ import {
   Vector4,
   WebGLRenderTarget,
   type Camera,
+  type Fog,
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
@@ -176,6 +177,7 @@ uniform vec3 uBrights;
 uniform float uHaze;
 uniform vec3 uHazeColor;
 uniform vec2 uHazeSpan;
+uniform vec2 uFogSpan;
 uniform vec3 uGlare;
 uniform float uVignette;
 uniform vec3 uVignetteTint;
@@ -241,6 +243,8 @@ void main() {
       }
     }
     k = clamp( ao / max( wsum, 1e-4 ) * uAO, 0.0, 1.0 );
+    // (What the fog has hidden takes no shade: it would come back as specks on the white.)
+    if ( uFogSpan.y > 0.0 ) k *= 1.0 - smoothstep( uFogSpan.x, uFogSpan.y, z );
     // The shade deepens toward the color's own hue (green toward teal, pink toward rose).
     float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
     c *= mix( vec3( 1.0 ), uAOTint * mix( vec3( 1.0 ), c / top, uAORich ), k );
@@ -334,6 +338,7 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
     uHaze: { value: L.haze },
     uHazeColor: { value: L.hazeColor },
     uHazeSpan: { value: new Vector2() },
+    uFogSpan: { value: new Vector2() },
     uGlare: { value: new Vector3(...L.glareTint).multiplyScalar(L.glare) },
     uVignette: { value: L.vignette },
     uVignetteTint: { value: L.vignetteTint },
@@ -426,6 +431,10 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
     // How far away what the camera looks at is (camera.ts says; else as far as the spot the sun lights).
     const focus = (cam.userData.focus as number | undefined) ?? SUN.focus
     compMat.uniforms.uHazeSpan.value.set(focus * L.hazeFrom, focus * L.hazeTo)
+    // A world with thick fog can ask for its contact shade to go with it (`scene.userData.fogHidesShade`).
+    const fog = (s as Scene).fog as Fog | null
+    if (fog && 'far' in fog && s.userData.fogHidesShade) compMat.uniforms.uFogSpan.value.set(fog.near, fog.far)
+    else compMat.uniforms.uFogSpan.value.set(0, 0)
     // A frame in a corner of the screen (a photo) or one half of it (the snorkel's waterline) gets no glow and no soft
     // focus: the small copies are of the whole screen.
     const whole = bounds.x <= 0 && bounds.y <= 0 && bounds.z >= size.x - 1 && bounds.w >= size.y - 1

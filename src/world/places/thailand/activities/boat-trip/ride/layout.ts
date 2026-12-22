@@ -103,8 +103,7 @@ export function hillLook(road: Road): RoadLook {
     seed: 27,
     jungle: true,
     signs: false,
-    lane: '#A7A3AD',
-    bloom: 0.03,
+    oneLane: '#8D8A94',
     land,
     shape: (x, z, h, d) => {
       // (Beside the road the road's own height wins: it climbs past the lot on a bank.)

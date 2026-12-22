@@ -2,7 +2,7 @@
 // Nan's plants grow): the plants themselves, each about its real size in meters, and the way they're drawn, each kind
 // one shape drawn many times (an InstancedMesh per tile of ground, so tiles off screen aren't drawn), its leaves tinted
 // per plant while its trunk keeps its own brown.
-import { Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, SphereGeometry, type BufferGeometry } from 'three'
+import { Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, SphereGeometry, type BufferGeometry, type Material } from 'three'
 import type { Bag } from './dispose'
 import { joinParts as join, leafBlob as blob, plantPart as part, tintedToon, type V3 } from './plants'
 
@@ -13,6 +13,12 @@ export interface PlantKind {
   geo: BufferGeometry
   h: number
   colors: string[]
+  /** What it's drawn with (none: the plain tinted toon). */
+  mat?: () => Material
+  /** Its own tile size in meters (none: the forest's): small for detailed plants, so few are drawn out of view. */
+  tile?: number
+  /** False: its shadow is too small to miss. */
+  shade?: boolean
 }
 
 /** The plants: broadleaf and tall trees, bamboo, banana, a coconut palm, a shrub, a grass tuft, and the trunkless
@@ -122,13 +128,14 @@ export interface Placed {
  *  frees the shapes of the kinds nothing used. `K` is the kinds the plants were placed from. */
 export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<keyof K, Placed[]>, K: K, bag: Bag, TILE = 160): Group {
   const root = new Group()
-  const mat = tintedToon()
   for (const [id, list] of placed) {
     const kind = K[id]
+    const mat = kind.mat?.() ?? tintedToon()
+    const size = kind.tile ?? TILE
     const geo = bag.add(kind.geo)
     const tiles = new Map<string, typeof list>()
     for (const p of list) {
-      const key = `${Math.floor(p.m.elements[12] / TILE)},${Math.floor(p.m.elements[14] / TILE)}`
+      const key = `${Math.floor(p.m.elements[12] / size)},${Math.floor(p.m.elements[14] / size)}`
       const t = tiles.get(key) ?? []
       t.push(p)
       tiles.set(key, t)
@@ -140,6 +147,7 @@ export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<
         mesh.setColorAt(i, p.c)
       })
       mesh.computeBoundingSphere()
+      if (kind.shade === false) mesh.userData.castShadow = false
       root.add(mesh)
     }
   }

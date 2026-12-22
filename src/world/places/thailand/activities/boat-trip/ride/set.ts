@@ -10,12 +10,13 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Group, Matrix4, 
 import { box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { hazy } from '../../../../../engine3d/far'
-import { forestKinds, instancePlants, type Placed, type PlantKinds } from '../../../../../engine3d/forest'
+import { instancePlants, type Placed } from '../../../../../engine3d/forest'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { fbm } from '../../../../../engine3d/noise'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { Water } from '../../../../../engine3d/water'
 import type { HeightField } from '../../../trip/road/build'
+import { nanKinds, type NanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
 import { boulder } from '../chang/nature'
@@ -32,7 +33,6 @@ const SLAT = '#9A5A3E'
 const ASPHALT = '#B4B1BA'
 const GRAVEL = '#C6C2BC'
 const PAINT = '#FBFAFD'
-const LEAF = ['#5FA855', '#74BA5E', '#4E9650']
 const STONE = '#E2DDD2'
 /** The cafe's sign, on the far side of the pavilion (local to it). */
 const SIGN = { x: 8.6, z: 4.6, yaw: -0.85 }
@@ -202,15 +202,18 @@ function parked(x: number, z: number, color: string, pickup: boolean): BufferGeo
   return place(parts, x, LOT_Y, z)
 }
 
+/** The rainy season's deep green, the same as the forest's round it (trip/road/forest.ts). */
+const WET = new Color('#24482F')
+
 export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet {
   const root = new Group()
   const solids = bag.collisions
   const Y = LOT_Y
-  const plants = new Map<keyof PlantKinds, Placed[]>()
-  const K = forestKinds()
-  const plant = (id: keyof PlantKinds, x: number, y: number, z: number, k: number, trunk = 0.4) => {
+  const plants = new Map<keyof NanKinds, Placed[]>()
+  const K = nanKinds()
+  const plant = (id: keyof NanKinds, x: number, y: number, z: number, k: number, trunk = 0.4) => {
     const list = plants.get(id) ?? []
-    const c = new Color(K[id].colors[Math.floor(Math.abs(Math.sin(x * 7 + z)) * K[id].colors.length)])
+    const c = new Color(K[id].colors[Math.floor(Math.abs(Math.sin(x * 7 + z)) * K[id].colors.length)]).lerp(WET, 0.38)
     list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.1, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), x * 3 + z), new Vector3(k, k, k)), c })
     plants.set(id, list)
     if (trunk) solids.add(disc(id, x, z, trunk * k, y, y + 3))
@@ -257,7 +260,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   solids.add(disc('gravel bed', bed.x, bed.z, 2.2, Y, Y + 0.3))
   for (const [dx, lean] of [[-1.7, 0.16], [0.2, -0.12], [1.8, 0.2]]) {
     bits.push(P.cyl(0.07, 0.11, 3.6, '#8E7258', { at: [bed.x + dx + lean, Y + 1.8, bed.z], rot: [0, 0, -lean * 0.55] }, 6))
-    for (let i = 0; i < 4; i++) bits.push(P.sphere(0.62, LEAF[i % 3], { at: [bed.x + dx + lean * 2 + Math.sin(i * 2.2) * 0.5, Y + 3.6 + (i % 2) * 0.45, bed.z + Math.cos(i * 2.2) * 0.45], scale: [1, 0.75, 1] }, 8))
+    plant('shrub', bed.x + dx + lean * 2, Y + 3, bed.z, 0.85, 0)
   }
 
   // The shelter along the north side, with the gift shop's painted wall behind its right half.
@@ -307,7 +310,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
 
   // Coconut palms and trees behind the shelter and round the edges.
   for (const [x, z, k] of [[-1, -46.5, 1.05], [5, -48, 1.2], [11, -46.8, 0.95], [18, -48.5, 1.15], [24.5, -47, 1.05], [29.5, -45, 1.2], [32.5, -36, 1], [33.5, -27, 1.15], [33.5, -14, 0.95]] as const) plant('palm', x, field.at(x, z), z, k)
-  for (const [x, z, k] of [[2, -50, 1], [8.5, -51.5, 1.1], [15, -52, 1.05], [21.5, -52, 1.1], [28, -51, 1]] as const) plant('broadleaf', x, field.at(x, z), z, k)
+  for (const [x, z, k] of [[2, -50, 1], [8.5, -51.5, 1.1], [15, -52, 1.05], [21.5, -52, 1.1], [28, -51, 1]] as const) plant('near', x, field.at(x, z), z, k)
   for (const [x, z] of [[-3, -44.8], [28, -40], [29.5, -31.5], [27.4, -11.2], [-6, -13]] as const) plant('shrub', x, Y, z, 0.8, 0.9)
 
   // ---------------------------------------------------------------- by the hairpin
@@ -338,8 +341,8 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
     // The railing along the back, the string of bulbs along the front.
     ...[0.75, 1.15].map((y) => P.box(PW - 0.3, 0.07, 0.07, CREAM, { at: [0, y, -PD / 2 + 0.2] })),
     ...Array.from({ length: 14 }, (_, i) => P.sphere(0.07, '#FFE9A8', { at: [-PW / 2 + 0.6 + i * 0.9, 2.82 - Math.sin(((i % 5) / 4) * Math.PI) * 0.16, PD / 2 - 0.05] }, 8)),
-    // Two big old trees growing up through the deck.
-    ...[-4.9, 2.6].flatMap((x, i) => [P.cyl(0.26, 0.4, 7.4, '#86705C', { at: [x, 3.6, -0.7], rot: [0.03, 0, i ? -0.04 : 0.05] }, 9), P.torus(0.5, 0.05, '#7A5A42', { at: [x, 0.22, -0.7], rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3, 4].map((k) => P.sphere(1.5 - (k % 2) * 0.3, LEAF[k % 3], { at: [x + Math.sin(k * 1.3) * 1.3, 7.4 + (k % 3) * 0.6, -0.9 + Math.cos(k * 1.3) * 1.2], scale: [1, 0.7, 1] }, 9))]),
+    // Two big old trees growing up through the deck (planted below), each with a ring round its foot.
+    ...[-4.9, 2.6].flatMap((x) => [P.torus(0.5, 0.05, '#7A5A42', { at: [x, 0.22, -0.7], rot: [Math.PI / 2, 0, 0] })]),
     // A yellow and white barrier, and the white bin.
     P.box(0.12, 1.0, 0.12, '#8B8794', { at: [-PW / 2 - 0.8, 0.5, 2.2] }),
     ...Array.from({ length: 6 }, (_, i) => P.box(0.36, 0.13, 0.09, i % 2 ? PAINT : '#FFC93C', { at: [-PW / 2 - 0.95 - i * 0.36, 0.92, 2.2] })),
@@ -381,6 +384,10 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
     const u = world(x, 0, z)
     solids.add(disc('umbrella', u.x, u.z, 1.2, top.y, top.y + 3))
   }
+  for (const x of [-4.9, 2.6]) {
+    const w = world(x, 0, -0.7)
+    plant('tall', w.x, top.y, w.z, 0.66, 0)
+  }
   // Bananas and trees close behind it, where the hillside goes on up.
   for (const [x, z, k] of [[-6.5, -5, 1.1], [-3, -5.6, 1.3], [1.5, -5.4, 1.1], [5.5, -5.2, 1.25], [8.6, -3.4, 1]] as const) {
     const w = world(x, 0, z)
@@ -388,7 +395,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   }
   for (const [x, z, k] of [[9, -8, 1.2], [1, -9.5, 1.3], [-6, -9, 1.2], [21, -4, 1.1], [20.5, 4.5, 1]] as const) {
     const w = world(x, 0, z)
-    plant('broadleaf', w.x, field.at(w.x, w.z), w.z, k)
+    plant('near', w.x, field.at(w.x, w.z), w.z, k)
   }
   for (const [dx, dz, r] of [[12.4, -1.6, 0.7], [-10.4, 0.2, 0.8]] as const) {
     const w = world(dx, 0, dz)

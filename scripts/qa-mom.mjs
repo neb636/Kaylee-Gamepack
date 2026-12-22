@@ -5,7 +5,8 @@
 //                                            [--screens=pizza-stretch,cafe-pour] [--out=name] [--parallel=3]
 //
 // Each section (or each `--hashes` link) opens on an iPad in landscape; once its 3D world is up (window.__kaylee3d,
-// View3D under webdriver) the robot looks for the toy whose root says `userData.family === who` (familyRig), and saves
+// View3D under webdriver) the robot looks for the toy whose root says `userData.family === who` (familyRig; `--who=kaylee`
+// finds her by `userData.pick`), and saves
 // one sheet: the screen as Kaylee sees it, with her outlined, then three close-ups drawn from the game's own scene (the
 // front, three-quarter, and the face). Things between the close-up camera and her are clipped away by the near plane.
 // `--side` makes the second close-up a side view (seats, a lap). Writes qa-output/mom/<nn>-<name>.jpg
@@ -43,7 +44,7 @@ function shoot([who, side]) {
   if (!v) return { error: 'no 3D world on screen' }
   const { scene, camera, renderer } = v
   const found = []
-  scene.traverse((o) => o.userData?.family === who && found.push(o))
+  scene.traverse((o) => (o.userData?.family === who || (who === 'kaylee' && o.userData?.pick === 'kaylee')) && found.push(o))
   if (!found.length) return { found: 0 }
   // The one most likely on screen: visible all the way up, then nearest the camera.
   const shown = (o) => {

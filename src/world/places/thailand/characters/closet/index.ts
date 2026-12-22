@@ -1,7 +1,7 @@
 // Her own things from the wardrobe (style.ts), fitted to the modelled Kaylee's measured shape like model-wear.ts's
 // costumes (the scrubs, the mongkhon): one file per drawer, in the house's toon look.
 //
-// Every hat stays under the tip of her horn (head-local y 0.56: kaylee.glb's horn tops out at 1.0 m, her head pivot is
+// Every hat stays under the tip of her horn (head-local y 0.56: her horn tops out at 1.0 m, her head pivot is
 // at 0.44), so every roof in the game that clears her horn clears her hats (the plan's horn rule; closetCheck below).
 import { Box3, type Group } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -18,7 +18,7 @@ export const HORN_TIP = 0.56
 
 export const none = (): Worn => ({ head: null, body: null, armL: null, armR: null, legL: null, legR: null })
 
-/** Builds one of her things (null: not a closet thing). `armTilt` is model.ts's forward turn of her arms. */
+/** Builds one of her things (null: not a closet thing). `armTilt` is kaylee-model.ts's forward turn of her arms. */
 export function buildClosetItem(id: string, bag: Bag, armTilt: number): Worn | null {
   const item = itemById(id)
   if (!item) return null

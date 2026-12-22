@@ -74,7 +74,7 @@ export function Ground({ start, onRace, onNext, last = false, onMap }: Props) {
   )
 
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#C9E6F4', overflow: 'clip' }}>
+    <div style={{ position: 'absolute', inset: 0, background: '#C6D0D4', overflow: 'clip' }}>
       <View3D
         key={key}
         name="The Nan Mountain Cup's race ground"
@@ -100,7 +100,7 @@ export function Ground({ start, onRace, onNext, last = false, onMap }: Props) {
             setMode('webgl')
             setKey((k) => k + 1)
           }}
-          style={{ position: 'absolute', inset: 0, background: 'rgba(201,230,244,.88)', border: 'none', fontSize: 'clamp(24px, 5vw, 40px)', fontWeight: 700, color: 'var(--ink)', zIndex: 70 }}
+          style={{ position: 'absolute', inset: 0, background: 'rgba(198,208,212,.88)', border: 'none', fontSize: 'clamp(24px, 5vw, 40px)', fontWeight: 700, color: 'var(--ink)', zIndex: 70 }}
         >
           🏁 Tap to wake the race ground
         </button>

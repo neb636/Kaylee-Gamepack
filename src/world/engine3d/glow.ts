@@ -69,7 +69,7 @@ export interface GlowShape {
   count?: number
   /** Meters the line is drawn nearer the camera than it really is (negative: further). */
   bias?: number
-  /** Makes the hull, for a shape whose plain welded copy isn't good enough (a modelled toy's, model.ts). */
+  /** Makes the hull, for a shape whose plain welded copy isn't good enough. */
   hull?: () => BufferGeometry
 }
 

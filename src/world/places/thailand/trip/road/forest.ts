@@ -1,18 +1,19 @@
 import { disc } from '../../../../engine3d/collisions'
 // The Nan look's forest (build.ts, `look.jungle`; Dad's photos of the hills round Nan, 2026-10-28): the hillsides deep in
 // a lumpy broadleaf canopy, like heads of broccoli packed side by side, every crown its own green (lime, olive, deep
-// green), with now and then one in pink (Chomphu Phu Kha, the flower of Doi Phu Kha) or gold (ratchaphruek). Close to
+// green), wet through from the rain; no trees in blossom. Close to
 // the road: clumps of bamboo arching over, banana plants with big paddle leaves, round shrubs and tufts of tall grass;
-// further off the big trees, tall ones poking up through the canopy; far off a simpler canopy without outlines. Near the
+// further off the big trees, tall ones poking up through the canopy; far off a simpler canopy. Near the
 // road the trees stay short enough that the camera behind the Pajero sees over them. Palms by the villages and out in
 // the paddies.
 //
-// The plants and the way they're drawn (an InstancedMesh per kind per tile, outlines near the road) are the engine's
-// forest kit (engine3d/forest.ts); this file decides where Nan's grow.
-import { Color, Matrix4, Quaternion, Vector3, type Group } from 'three'
+// The plants are greens.ts (real leaves in the first rows, simple canopies behind) and the way they're drawn (an
+// InstancedMesh per kind per tile) is the engine's forest kit (engine3d/forest.ts); this file decides where they grow.
+import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { forestKinds, instancePlants, type Placed, type PlantKinds } from '../../../../engine3d/forest'
+import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
+import { nanKinds, type NanKinds } from './greens'
 import type { Road } from './road'
 
 /** Somewhere to keep clear of plants: `r` meters round (x, z), or (`across`) a strip `w` meters either side of a line
@@ -23,61 +24,114 @@ export interface Clear {
   r: number
   across?: { tx: number; tz: number; w: number }
 }
+/** Where a camera passes over: plants grow, but nothing taller than `top` (world Y). */
+export interface Low {
+  x: number
+  z: number
+  r: number
+  top: number
+}
 
-type KindId = keyof PlantKinds
+type KindId = keyof NanKinds
+/** A plant is as solid as what's drawn below a car's bonnet (BONNET, m off the ground), up to just over its roof (ROOF).
+ *  Its whole crown as a solid was an invisible wall meters out from a banana's stem. */
+const BONNET = 1.2
+const ROOF = 2.5
+/** How far out a plant's drawn shape reaches (m, at its real size), counting only what's below `top`. */
+function reachBelow(geo: BufferGeometry, top: number) {
+  const p = geo.attributes.position
+  let r = 0
+  for (let i = 0; i < p.count; i++) if (p.getY(i) < top) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)))
+  return r
+}
+const WET = new Color('#24482F')
 
 /** Ground tiles (m): each kind of plant is one InstancedMesh per tile, so the tiles out of view aren't drawn. */
 const TILE = 160
-/** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. */
-export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bag: Bag): Group {
+/** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. `bunds`:
+ *  where a palm may stand among the rice fields (paddies.ts). `inReach`: can a car on the road touch something `r` wide
+ *  here? Only those plants are solid. */
+export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
-  const K = forestKinds()
+  const K: Record<KindId, PlantKind> = nanKinds()
   const half = road.half
   const placed = new Map<KindId, Placed[]>()
   const q = new Quaternion()
   const up = new Vector3(0, 1, 0)
   const blocked = (x: number, z: number, r: number) =>
     clears.some((c) => (c.across ? Math.abs((x - c.x) * c.across.tx + (z - c.z) * c.across.tz) < c.across.w + r : Math.hypot(x - c.x, z - c.z) < c.r + r))
-  const bloom = look.bloom ?? 0
   /** Plants one, `k` times its size, its top kept under `cap` meters (a smaller one, or none if it would be tiny). */
-  const plant = (id: KindId, x: number, z: number, k: number, cap = Infinity, color?: string) => {
+  const plant = (id: KindId, x: number, z: number, k: number, cap = Infinity) => {
     const kind = K[id]
     const y = field.at(x, z)
+    if (id !== 'fern' && id !== 'shrub') for (const l of lows) if (Math.hypot(x - l.x, z - l.z) < l.r) cap = Math.min(cap, l.top)
     if (y + kind.h * k > cap) k = (cap - y) / kind.h
     if (k < 0.5) return false
-    const c = new Color(color ?? kind.colors[Math.floor(rand() * kind.colors.length)])
+    const c = new Color(kind.colors[Math.floor(rand() * kind.colors.length)])
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
+    // (The rainy season: deep and dark, wet through, like the photos.)
+    c.lerp(WET, 0.38)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
     const list = placed.get(id) ?? []
     const sy = k * (0.9 + rand() * 0.2)
-    // Only reachable plants enter the index. Measure the shared geometry once per kind.
-    if (id !== 'tuft' && field.dist(x, z) < half + 18) {
+    // (The far crowns have no trunks to speak of: they sit down on the hill, or they'd float on its crest.)
+    const sink = id === 'far' ? 3 : id === 'canopy' ? 2 : 0.15
+    // Every plant near the road must fit beside it, with room to spare: its whole width, from the ground or its crown up.
+    if (id !== 'fern' && field.dist(x, z) < half + 18) {
       if (!kind.geo.boundingBox) kind.geo.computeBoundingBox()
       const { min, max } = kind.geo.boundingBox!
       const radius = k * Math.hypot(Math.max(-min.x, max.x), Math.max(-min.z, max.z))
-      const base = y - 0.15 * k
-      const crown = disc(id, x, z, radius, base + Math.max(min.y, id === 'broadleaf' ? 2.5 : id === 'tall' ? 8 : 0) * sy, base + max.y * sy)
+      const base = y - sink * k
+      const crown = disc(id, x, z, radius, base + Math.max(min.y, id === 'near' || id === 'near2' || id === 'mid' ? 2.5 : id === 'tall' ? 8 : 0) * sy, base + max.y * sy)
       const trunk = disc('stem', x, z, 0.45 * k, base, base + max.y * sy)
       if (!bag.collisions.fits(crown) || !bag.collisions.fits(trunk)) return false
-      bag.collisions.add(crown)
-      bag.collisions.add(trunk)
+      // What she bumps into is what's drawn at a car's height: stems and bushes. Leaves brush past, on purpose.
+      const low = k * reachBelow(kind.geo, (BONNET + sink * k) / sy)
+      if (low > 0 && inReach(x, z, low)) bag.collisions.add(disc(id, x, z, low, base, Math.min(y + ROOF, base + max.y * sy)))
     }
-    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.15 * k, z), q, new Vector3(k, sy, k)), c })
+    list.push({ m: new Matrix4().compose(new Vector3(x, y - sink * k, z), q, new Vector3(k, sy, k)), c })
     placed.set(id, list)
     return true
   }
   /** How tall a plant may be here: near the road low enough for the camera behind the Pajero to see over it. */
   const capAt = (x: number, z: number, d: number) => field.roadY(x, z) + 7 + Math.max(0, d - half - 6) * 1.5
-  const bigTree = (d: number) => {
-    const r = rand()
-    if (r < bloom * 0.6) return { id: 'broadleaf' as const, color: ['#FF9CC4', '#F7B0D0', '#FF86B8'][Math.floor(rand() * 3)] }
-    if (r < bloom) return { id: 'broadleaf' as const, color: ['#FFD055', '#FFC93C'][Math.floor(rand() * 2)] }
-    return { id: (d > 24 && rand() < 0.16 ? 'tall' : 'broadleaf') as KindId, color: undefined }
+  const bigTree = (d: number): KindId => {
+    // (Spent, not used: it keeps every plant where it has always stood.)
+    rand()
+    // (Leaves you can count in the first rows, bigger clumps of them behind.)
+    const id: KindId = d > half + 18 ? 'mid' : rand() < 0.5 ? 'near' : 'near2'
+    return d > 24 && rand() < 0.16 ? 'tall' : id
   }
 
   const x1 = field.x0 + (field.nx - 1) * field.cell
   const z1 = field.z0 + (field.nz - 1) * field.cell
-  // Close in (every 5 m): the full plants, with outlines.
+  // The grass itself: short tufts in drifts over the shoulder and the first of the open ground, each the color of the
+  // ground it stands on, so it reads as deeper grass and not as plants.
+  const tone = new Color()
+  for (let s = Math.max(0, span[0] - 30); s < Math.min(road.length, span[1] + 40); s += 0.5)
+    for (const side of [1, -1])
+      for (let k = 0; k < 4; k++) {
+        const out = 0.75 + rand() * rand() * 9
+        const p = road.spotAt(s + rand() * 0.5, side * (half + out))
+        if (fbm(p.x / 5, p.z / 5, look.seed + 61) < 0.12 - (out < 2 ? 0.25 : 0)) continue
+        const d = field.dist(p.x, p.z)
+        if (d < half + 0.6 || blocked(p.x, p.z, 0.5)) continue
+        if (look.paddies && field.paddyAt(d) && out > (side > 0 ? 4.2 : 7.4)) continue
+        const y = out < 2.2 ? road.sampleAt(s).y - 0.12 - out * 0.08 : field.at(p.x, p.z)
+        const tall = 0.22 + rand() * 0.26 + (out > 3 ? rand() * 0.18 : 0)
+        q.setFromAxisAngle(up, rand() * 6.3)
+        const list = placed.get('tuft') ?? []
+        list.push({ m: new Matrix4().compose(new Vector3(p.x, y - 0.04, p.z), q, new Vector3(tall * 1.5, tall, tall * 1.5)), c: field.colorAt(p.x, p.z, tone).clone().offsetHSL((rand() - 0.5) * 0.02, 0.02, (rand() - 0.4) * 0.05) })
+        placed.set('tuft', list)
+      }
+  // A palm here and there on the bunds between the rice fields.
+  for (const [x, z] of bunds) {
+    if (blocked(x, z, 2)) continue
+    if (rand() < 0.4) plant('palm', x, z, 0.75 + rand() * 0.4, capAt(x, z, field.dist(x, z)))
+    else if (rand() < 0.3) plant('banana', x, z, 0.8 + rand() * 0.4)
+  }
+
+  // Close in (every 5 m): the full plants.
   const G = 5
   for (let gz = field.z0; gz < z1; gz += G)
     for (let gx = field.x0; gx < x1; gx += G) {
@@ -92,22 +146,18 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       const seen = s > span[0] - 30 && s < span[1] + 50
       if (d < half + 5.5) {
         const r = rand()
-        if (r < 0.5) plant('tuft', x, z, 0.8 + rand() * 0.6)
+        if (r < 0.28 && d > half + 2.6 && !field.paddyAt(d)) plant('fern', x, z, 0.6 + rand() * 0.6)
         if (r > 0.55 && d > half + 4.2 && !field.paddyAt(d)) plant(rand() < 0.75 ? 'shrub' : 'banana', x + rand() - 0.5, z + rand() - 0.5, 0.7 + rand() * 0.5)
         continue
       }
-      if (field.paddyAt(d)) {
-        // Out in the paddies, a palm here and there on the bunds.
-        if (d > half + 8 && rand() < 0.012) plant('palm', x, z, 0.8 + rand() * 0.4, cap)
-        continue
-      }
+      if (field.paddyAt(d)) continue
       // (Where the road runs on past her part of it, only the simple canopy: she only glimpses it.)
       if (!seen) {
         if (rand() < 0.55 && !field.open(x, z)) plant('canopy', x, z, 0.8 + rand() * 0.6, cap)
         continue
       }
       if (field.open(x, z) && d > 60) {
-        if (rand() < 0.03) plant('broadleaf', x, z, 0.8 + rand() * 0.5)
+        if (rand() < 0.03) plant('mid', x, z, 0.8 + rand() * 0.5)
         continue
       }
       if (d < 38) {
@@ -119,16 +169,17 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
         else if (r < 0.36 * edge + 0.08) plant('shrub', x, z, 0.8 + rand() * 0.6)
         else {
           const t = bigTree(d)
-          if (!plant(t.id, x, z, 0.75 + rand() * 0.55, cap, t.color)) plant(rand() < 0.5 ? 'banana' : 'shrub', x, z, 0.9 + rand() * 0.4)
+          if (!plant(t, x, z, 0.75 + rand() * 0.55, cap)) plant(rand() < 0.5 ? 'banana' : 'shrub', x, z, 0.9 + rand() * 0.4)
         }
         // (Undergrowth between the trees.)
         if (rand() < 0.12) plant('shrub', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.5)
-      } else if (d < 56) {
+        if (d < half + 16) for (let k = 0; k < 2; k++) plant('fern', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.8)
+      } else if (d < 46) {
         const t = bigTree(d)
-        plant(rand() < 0.1 ? 'bamboo' : t.id, x, z, 0.8 + rand() * 0.6, cap, t.color)
+        plant(rand() < 0.1 ? 'bamboo' : t, x, z, 0.8 + rand() * 0.6, cap)
       } else if (rand() < 0.55) {
         const t = bigTree(d)
-        plant(t.id === 'tall' ? 'tall' : 'canopy', x, z, 0.85 + rand() * 0.6, Infinity, t.color)
+        plant(t === 'tall' ? 'tall' : 'canopy', x, z, 0.85 + rand() * 0.6)
       }
     }
   // Far off (every 10 m, out to where the haze takes over): the simple canopy.
@@ -141,7 +192,9 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       if (field.open(x, z) || blocked(x, z, 4)) continue
       // (Thinner in patches, like the photos' hills.)
       if (fbm(x / 60, z / 60, look.seed + 31) < -0.45) continue
-      plant('far', x, z, 0.85 + rand() * 0.6, Infinity, bigTree(d).color)
+      const size = 0.85 + rand() * 0.6
+      bigTree(d)
+      plant('far', x, z, size)
     }
 
   const root = instancePlants(placed, K, bag, TILE)

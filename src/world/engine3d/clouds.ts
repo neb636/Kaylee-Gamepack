@@ -1,7 +1,6 @@
 // Clouds that sit on mountains (first made for the Nan roads; any country can use them): a layer of fat soft blobs lying across the hills at one height (the sky road drives up
-// into it and pops out on top), the sea of clouds she sees from above it (a white floor out to the horizon with lumps
-// rolling on it), and puffs resting on peaks or hanging low on the hills. Toon white with lavender shade bands; one or
-// two meshes each.
+// into it and pops out on top), and the sea of clouds she sees from above it (a white floor out to the horizon with lumps
+// rolling on it). Toon white with lavender shade bands; one or two meshes each.
 import { CircleGeometry, Group, Mesh, type BufferGeometry, type Material } from 'three'
 import type { Bag } from './dispose'
 import { merge, P, solid } from './geo'
@@ -34,18 +33,6 @@ export function buildCloudLayer(box: { x0: number; x1: number; z0: number; z1: n
   return g
 }
 
-/** Puffy clouds resting on peaks (or anywhere): each a few blobs huddled together. */
-export function buildPuffs(at: [number, number, number][], size: number, seed: number, bag: Bag) {
-  const rand = rng(seed)
-  const parts: BufferGeometry[] = []
-  for (const [x, y, z] of at)
-    for (let k = 0; k < 4; k++) {
-      const r = size * (0.5 + rand() * 0.5)
-      parts.push(P.sphere(r, '#FFFFFF', { at: [x + (k - 1.5) * size * 0.7, y + rand() * size * 0.3, z + (rand() - 0.5) * size * 0.6], scale: [1.2, 0.8, 1] }, 10))
-    }
-  return solid(merge(parts), bag)
-}
-
 /** How high the sea's lumps rise above its floor (meters): the biggest lump's top. */
 export const SEA_LUMPS = 14
 
@@ -72,5 +59,6 @@ export function buildCloudSea(box: { x0: number; x1: number; z0: number; z1: num
   return g
 }
 
-/** The sea of clouds at `seaY` shows once the camera is clear above its lumps. */
-export const seaShows = (cameraY: number, seaY: number) => cameraY > seaY + SEA_LUMPS + 1
+/** The sea of clouds at `seaY` shows once the camera and what it follows (`herY`) are both clear above its lumps: the
+ *  camera rides high, and with only itself clear the lumps would lie over the car. */
+export const seaShows = (cameraY: number, seaY: number, herY = cameraY) => Math.min(cameraY - 1, herY) > seaY + SEA_LUMPS
