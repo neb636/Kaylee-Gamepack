@@ -113,8 +113,8 @@ export const DOCK = {
 } as const
 export type DockKind = keyof typeof DOCK
 
-/** The dock's sky-blue tile, built like the others: the globe on the home screen, the house on the globe. The same two
- *  tiles are the way back to each of them from a country, a book or a game. */
+/** The dock's sky-blue tile, built like the others: the house, on the globe. The house and the globe
+ *  are the way back to each of them from a country, a book or a game. */
 export const WORLD = { color: '#5ab4f0', shade: '#3893d6', Icon: GlobeIcon } as const
 export const HOME = { ...WORLD, Icon: HomeIcon } as const
 

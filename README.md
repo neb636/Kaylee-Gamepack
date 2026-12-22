@@ -12,7 +12,7 @@ Thailand to Agong's house, where she walks around as a unicorn, and to the place
 ([HTML source](docs/game-sections.html)), to test what is built without playing through earlier stories. It is generated from
 each activity's `sections.ts` by `npm run sections-readme`.
 
-**The home screen** is every game as a big picture; one tap plays. Its dock's blue tile swaps to the globe and back:
+**The home screen** is every game as a big picture; one tap plays. The globe has a dock, whose blue tile goes back to the games:
 - [The games](https://neb636.github.io/Kaylee-Gamepack/#/world) (covers for where she left off, what she plays most and something new, then a row per kind of play; 🎁 surprise)
 - [The globe](https://neb636.github.io/Kaylee-Gamepack/#/world?view=map) (spin it, tap a country's pin and Sparkle's balloon flies there; tap the land to hear its continent)
 

@@ -42,7 +42,7 @@ export const WORLD_LINES = {
   tryAgain: "Hmm, let's try again.",
   // The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.
   shelf: {
-    // The dock's globe and house.
+    // The way to the globe (no button uses it now) and the globe dock's house.
     showMap: 'The world map.',
     showList: 'All the games.',
     // Sparkle, tapped, and once per visit when she comes back from a game.

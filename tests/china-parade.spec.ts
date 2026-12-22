@@ -56,7 +56,7 @@ for (const viewport of [{ width: 820, height: 1180 }, { width: 1180, height: 820
       await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeVisible()
       await page.evaluate(() => window.__kaylee?.win())
       await page.getByRole('button', { name: 'Home', exact: true }).tap()
-      await expect(page.getByRole('button', { name: 'My passport', exact: true })).toBeVisible()
+      await expect(page.getByTestId('home')).toBeVisible()
       expect(errors).toEqual([])
     })
   })

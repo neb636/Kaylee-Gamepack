@@ -1,12 +1,12 @@
 // The app's home, in two views: every game as a big picture (Home.tsx, what the app opens on) and the globe
-// (globe/GlobeHome.tsx, #/world?view=map), one tap away. Both float the same dock; its blue tile swaps between them.
+// (globe/GlobeHome.tsx, #/world?view=map). Only the globe floats the dock; its blue tile goes back to the games.
 import { motion } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 import { go } from '../../router'
 import { firstTime as firstTimeHere, lineText, say, sounds, useOnline } from '../../sdk'
 import { useHalloween } from '../../shell/seasonal/season'
 import { GlobeHome } from '../globe/GlobeHome'
-import { DOCK, HOME, WORLD } from '../HomeIcons'
+import { DOCK, HOME } from '../HomeIcons'
 import { WORLD_LINES } from '../lines'
 import { totalStamps, usePassport } from '../stamps'
 import { leaveHome } from './from-home'
@@ -29,15 +29,16 @@ export function HomeScreen({ view }: { view?: string }) {
     if (firstTimeHere(`world:${lineText(hello)}`)) void say(hello, { interrupt: false })
   }, [globe, firstTime])
 
-  const swap = () => {
-    void say(globe ? WORLD_LINES.shelf.showList : WORLD_LINES.shelf.showMap)
-    if (globe) go.world()
-    else go.globe()
+  if (!globe) return <Home halloween={halloween} />
+
+  const showGames = () => {
+    void say(WORLD_LINES.shelf.showList)
+    go.world()
   }
 
   const dock = (
     <div className="home-dock">
-      {globe ? <DockButton label="All the games" word="Games" {...HOME} onClick={swap} /> : <DockButton label="Map" word="World" {...WORLD} onClick={swap} />}
+      <DockButton label="All the games" word="Games" {...HOME} onClick={showGames} />
       <DockButton label="My passport" word="Passport" {...DOCK.passport} badge={totalStamps(passport)} onClick={() => go.world('passport')} />
       <DockButton label="Coloring book" word="Coloring" {...DOCK.coloring} onClick={() => go.world('coloring')} />
       <DockButton label="Puzzle book" word="Puzzles" {...DOCK.puzzles} onClick={() => go.world('puzzles')} />
@@ -45,10 +46,10 @@ export function HomeScreen({ view }: { view?: string }) {
     </div>
   )
 
-  return globe ? <GlobeHome dock={dock} halloween={halloween} /> : <Home dock={dock} halloween={halloween} />
+  return <GlobeHome dock={dock} halloween={halloween} />
 }
 
-/** One of the home dock's buttons: a matte colored tile with a white picture and its word under it (the word is for Dad). */
+/** One of the globe dock's buttons: a matte colored tile with a white picture and its word under it (the word is for Dad). */
 function DockButton({ Icon, label, word, color, shade, onClick, badge }: { Icon: (p: { shade: string }) => ReactNode; label: string; word: string; color: string; shade: string; onClick: () => void; badge?: number }) {
   return (
     <motion.button

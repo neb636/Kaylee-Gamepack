@@ -271,8 +271,8 @@
   border: 0;
 }
 
-/* The app's home (home/): every game as a big picture (.world-home), and the globe (.world-map). Both float the same
-   dock: a bar along the bottom when the screen is tall, a column beside it when it's wide. */
+/* The app's home (home/): every game as a big picture (.world-home), and the globe (.world-map). Only the
+   globe floats the dock: a bar along the bottom when the screen is tall, a column beside it when it's wide. */
 .world .world-home,
 .world .world-map {
   --dock-tile: clamp(64px, min(15vw, 8.5vh), 96px);
@@ -568,12 +568,7 @@
   scrollbar-width: none;
   --left: max(var(--edge), env(safe-area-inset-left, 0px));
   --right: max(var(--edge), env(safe-area-inset-right, 0px));
-  padding: calc(var(--safe-top) + 10px) 0 calc(var(--dock-h) + var(--safe-bottom) + 28px);
-}
-@media (orientation: landscape) {
-  .world .home-scroll {
-    --right: calc(var(--dock-w) + 28px + env(safe-area-inset-right, 0px));
-  }
+  padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 28px);
 }
 .world .home-scroll::-webkit-scrollbar,
 .world .home-strip::-webkit-scrollbar {
@@ -644,7 +639,7 @@
 
 /* The covers: one big square, and small ones beside it, two high. `--cell` is a small one. */
 .world .home-covers {
-  --cell: calc((100vw - var(--left) - var(--right) - 2 * var(--gap)) / 3);
+  --cell: calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns));
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(2, var(--cell));
@@ -655,12 +650,7 @@
 @media (orientation: landscape) {
   .world .home-covers {
     /* As wide as the screen allows, but never so tall that the first row hides under the fold. */
-    --cell: min(calc((100vw - var(--left) - var(--right) - 3 * var(--gap)) / 4), 30vh);
-  }
-}
-@media (orientation: landscape) and (max-height: 560px) {
-  .world .home-covers {
-    --cell: min(calc((100vw - var(--left) - var(--right) - 4 * var(--gap)) / 5), 32vh);
+    --cell: min(calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns)), 34vh);
   }
 }
 .world .home-cover {
@@ -915,7 +905,7 @@
   }
 }
 
-/* The home dock, floating in a frosted bar over the games and the globe. */
+/* The dock, floating in a frosted bar over the globe. */
 .world .home-dock {
   position: absolute;
   z-index: 40;

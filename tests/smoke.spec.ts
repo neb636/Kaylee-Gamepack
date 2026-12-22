@@ -46,21 +46,25 @@ test('a game opened from the home screen goes back to it, and she finds it there
   await page.getByRole('button', { name: 'Back to the games' }).click()
   await expect(page.getByTestId('home')).toBeVisible()
   // From the globe the same country keeps its own map.
-  await page.getByRole('button', { name: 'Map', exact: true }).click()
+  await page.evaluate(() => (location.hash = '#/world?view=map'))
   await page.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
   // (The balloon flies there first: about 2 s, and past the usual 5 on CI's slow drawing.)
   await expect(page.getByRole('button', { name: 'World map' })).toBeVisible({ timeout: 20_000 })
 })
 
-test('the globe is one tap from home, with the dock and country pins', async ({ page }) => {
+test('the home screen has no dock; the globe has it, with country pins and the way back to the games', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('./')
-  await page.getByRole('button', { name: 'Map', exact: true }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
+  await expect(page.locator('.home-dock')).toHaveCount(0)
+  await page.evaluate(() => (location.hash = '#/world?view=map'))
   await expect(page.getByRole('button', { name: 'All the games' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Coloring book' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Australia', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /tea party/i })).toHaveCount(0)
+  await page.getByRole('button', { name: 'All the games' }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
   expect(errors).toEqual([])
 })
 

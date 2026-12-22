@@ -46,7 +46,7 @@ interface Opening {
   round?: boolean
 }
 
-export function Home({ dock, halloween }: { dock: ReactNode; halloween: boolean }) {
+export function Home({ halloween }: { halloween: boolean }) {
   const passport = usePassport()
   const listed = useListed()
   const games = useMemo(() => allGames(listed), [listed])
@@ -55,9 +55,11 @@ export function Home({ dock, halloween }: { dock: ReactNode; halloween: boolean 
   const countries = useMemo(() => [...listed].sort((a, b) => Number(b.meta.id === 'thailand') - Number(a.meta.id === 'thailand')), [listed])
   const landscape = useLandscape()
   const scroller = useRef<HTMLDivElement>(null)
-  const { height } = useElementSize(scroller)
-  // One big cover and two beside it; a wide screen has room for four, a phone on its side for six.
-  const count = !landscape ? 3 : height > 0 && height <= 560 ? 7 : 5
+  const { width, height } = useElementSize(scroller)
+  // One big cover (two columns, two rows) and as many columns beside it as fill the screen: one upright, two or three on an iPad on
+  // its side, three on a laptop, four on a phone on its side.
+  const columns = !landscape ? 3 : height > 0 && height <= 560 ? 6 : height > 0 && width / height >= 1.5 ? 5 : 4
+  const count = 1 + 2 * (columns - 2)
 
   const stamped = (g: Game) => !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
@@ -122,7 +124,7 @@ export function Home({ dock, halloween }: { dock: ReactNode; halloween: boolean 
         <div className="home-column">
           <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
 
-          <div className="home-covers" data-count={covers.length}>
+          <div className="home-covers" data-count={covers.length} style={{ '--columns': columns } as CSSProperties}>
             {covers.map((c, i) => (
               <CoverCard key={c.game.key} cover={c} big={i === 0} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
             ))}
@@ -153,7 +155,6 @@ export function Home({ dock, halloween }: { dock: ReactNode; halloween: boolean 
 
       <div className="home-topfade" />
       <TesterBadge />
-      {dock}
       <AnimatePresence>{opening && <Grow key="open" {...opening} onSkip={() => leave(opening)} />}</AnimatePresence>
     </div>
   )
