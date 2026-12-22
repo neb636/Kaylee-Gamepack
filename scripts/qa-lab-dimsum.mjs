@@ -34,11 +34,9 @@
 //   --only=m4 runs just this part.
 // - (M5) the character lab: Save writes qa-output/lab/nick-wave.png; Attach and Ask agent put the studio's PNG on the
 //   agent's prompt (Ask with the note and the `lab` chip naming dad-model.ts); Dad's Colors writes one line into
-//   dad-colors.json and Recolor runs the real dad.texture (free, local): dad.glb changes, the old Dad stands beside the
-//   new one in the same pose, and the drawer shows qa-output/lab/dad-colors.png. Contact sheet runs the real
-//   qa.art-pass (a build first); while it builds, the Run menu's verify is off (dist/ clash), then the drawer shows the
-//   sheet. The camera lab's Ask agent attaches a capture. dad.glb and dad-colors.json are put back. --only=m5 runs just
-//   this part (after M2's checks of the frame).
+//   dad-colors.json, and he's built again in it. Contact sheet runs the real qa.art-pass (a build first); while it
+//   builds, the Run menu's verify is off (dist/ clash), then the drawer shows the sheet. The camera lab's Ask agent
+//   attaches a capture. dad-colors.json is put back. --only=m5 runs just this part (after M2's checks of the frame).
 // - (M6) Open on iPad, this exact view: the lab moves to a feel link with state, and the card's QR carries it (and
 //   follows the lab while open). With an open PR for this branch (DimSum's own lookup, `workspace.review`, the same PR
 //   `gh` finds), the card offers its preview at that path, and the preview answers; with none, no preview tab. Then
@@ -628,11 +626,10 @@ async function m4({ page, shot, until }) {
 // ── M5: the character lab and the camera lab ──
 const MODELS_DIR = path.join(root, 'src/world/places/thailand/characters/models')
 async function m5({ page, shot, until }) {
-  const files = ['dad.glb', 'dad-colors.json'].map((f) => path.join(MODELS_DIR, f))
+  const files = ['dad-colors.json'].map((f) => path.join(MODELS_DIR, f))
   const originals = files.map((f) => readFileSync(f))
-  const pngs = ['nick-wave.png', 'dad-colors.png'].map((f) => path.join(root, 'qa-output/lab', f))
+  const pngs = ['nick-wave.png'].map((f) => path.join(root, 'qa-output/lab', f))
   for (const f of pngs) rmSync(f, { force: true })
-  if (!existsSync(path.join(root, 'art/source/models/dad/dad-rig.glb'))) check('M5: art/source/models/dad/dad-rig.glb is here', false)
   const tiles = () => page.locator('.embedded-view .attachment-tile')
   try {
     const open = async (hash, ready) => {
@@ -668,37 +665,30 @@ async function m5({ page, shot, until }) {
       return v.includes('Character lab: Dad (nick), wave') && v
     }, 'the character note', 15_000).catch(() => '')
     const asked = await until(async () => (await tiles().count()) === before + 2 && 'yes', 'the second attachment', 10_000).catch(() => '')
-    check('M5: Ask agent puts the note (his files) and the studio PNG on the prompt', draft.includes('model src/world/places/thailand/characters/models/dad.glb') && Boolean(asked), JSON.stringify(draft.slice(0, 160)))
+    check('M5: Ask agent puts the note (his files) and the studio PNG on the prompt', draft.includes('model src/world/places/thailand/characters/models/dad-head.glb') && Boolean(asked), JSON.stringify(draft.slice(0, 160)))
     await shot('30-m5-ask')
     // Clear the prompt for what follows (the drafts and attachments were only to look at).
     await prompt(page).fill('')
     for (let i = await tiles().count(); i > 0; i--) await tiles().first().getByRole('button', { name: /^Remove / }).click({ force: true }).catch(() => {})
 
-    // Dad's Colors: a pink shirt, Save and recolor → dad-colors.json (one line), dad.texture, the old Dad beside.
+    // Dad's Colors: a pink shirt, Save → dad-colors.json (one line).
     f = await liveFrame(page)
     if ((await f.getByRole('button', { name: 'Show the controls' }).count()) === 1) await f.getByRole('button', { name: 'Show the controls' }).click()
     await f.getByRole('radio', { name: 'Design' }).or(f.getByRole('button', { name: 'Design', exact: true })).first().click({ timeout: 5000 }).catch(() => {})
     const shirt = f.getByLabel("Dad's shirt color")
     await shirt.waitFor({ timeout: 20_000 })
     await shirt.fill('#ff9ec8')
-    await f.getByRole('button', { name: 'Save and recolor' }).click()
+    await f.getByRole('button', { name: 'Save', exact: true }).click()
     const colors = await until(async () => {
-      const now = readFileSync(files[1], 'utf8')
-      return now !== originals[1].toString() && now
+      const now = readFileSync(files[0], 'utf8')
+      return now !== originals[0].toString() && now
     }, 'dad-colors.json', 20_000).catch(() => '')
-    check('M5: Colors saves one line into dad-colors.json', JSON.stringify(changedLines(originals[1].toString(), colors)) === '["\\"shirt\\": \\"#FF9EC8\\","]', JSON.stringify(changedLines(originals[1].toString(), colors)))
-    const glb = await until(async () => !readFileSync(files[0]).equals(originals[0]) && 'changed', 'dad.texture to rewrite dad.glb', 120_000).catch(() => '')
-    check('M5: Recolor runs dad.texture, which rewrites dad.glb', Boolean(glb))
-    const both = await until(async () => {
-      const fr = await liveFrame(page)
-      const q = await fr?.evaluate(() => window.__thaiCastQA?.())
-      return q?.before?.includes('nick') && (await fr.locator('.cl-before').count()) === 1 && q
-    }, 'the old Dad beside the new one', 90_000).catch(() => undefined)
-    check('M5: the new Dad loads beside the old one, same pose', both?.pose === 'wave' && both.selected === 'nick', JSON.stringify(both && { pose: both.pose, before: both.before, lineup: both.lineup }))
-    const sheet = await until(async () => (await page.locator('section[aria-label="Task output"] img[alt="qa-output/lab/dad-colors.png"]').count()) === 1 && existsSync(pngs[1]), 'the recolor sheet in the drawer', 30_000).catch(() => false)
-    check('M5: the drawer shows qa-output/lab/dad-colors.png (before and now)', sheet)
-    await page.waitForTimeout(1500)
-    await shot('31-m5-recolor')
+    check('M5: Colors saves one line into dad-colors.json', JSON.stringify(changedLines(originals[0].toString(), colors)) === '["\\"shirt\\": \\"#FF9EC8\\","]', JSON.stringify(changedLines(originals[0].toString(), colors)))
+    // His code reads the file, so the lab builds him again in it.
+    await page.waitForTimeout(4000)
+    const pink = await (await liveFrame(page)).evaluate(() => window.__thaiCastQA?.())
+    check('M5: the lab builds him again, same pose', pink?.pose === 'wave' && pink.selected === 'nick', JSON.stringify(pink && { pose: pink.pose, lineup: pink.lineup }))
+    await shot('31-m5-colors')
 
     // Contact sheet: qa.art-pass (a build first). While it builds, verify is off in the Run menu.
     f = await liveFrame(page)
@@ -734,7 +724,7 @@ async function m5({ page, shot, until }) {
   } finally {
     files.forEach((f, i) => writeFileSync(f, originals[i]))
   }
-  check('M5: dad.glb and dad-colors.json put back', files.every((f, i) => readFileSync(f).equals(originals[i])))
+  check('M5: dad-colors.json put back', files.every((f, i) => readFileSync(f).equals(originals[i])))
 }
 
 /** The one real agent run (QA_REAL_AGENT=1): Claude Code, haiku, low effort. */

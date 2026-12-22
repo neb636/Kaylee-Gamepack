@@ -6,7 +6,7 @@
 // with their length, curl when poofed, stand up when spiked, lie down when combed flat, and blow in the dryer's wind,
 // never going into the head.
 //
-// Dad is a modelled vinyl toy whose own hair is a sculpted cap (`Rig.barber`, dad-model.ts). On him the strands are
+// Dad is a modelled vinyl toy whose own hair is a sculpted cap (`Rig.barber`, dad-head.ts). On him the strands are
 // only what grows out past his own hair: at his own length nothing sticks out and he looks like himself. The cap
 // under them (cap.ts) follows the strands rooted in it: the spray colors it, the dryer poofs it, and a snip on hair
 // that is already at his own length shaves that patch down to his mint scalp (the tonic grows it back).
@@ -176,7 +176,7 @@ export class Mane {
     }
     this.tubes = strand(bag.add(segmentGeometry()))
     this.knots = strand(bag.add(new SphereGeometry(1, 10, 7)))
-    // A modelled head swaps its own face and hair for the bald head and the hair cap.
+    // A modelled head swaps its own hair for the scalp under it and the hair cap.
     const b = rig.barber
     if (b) {
       for (const o of b.own) o.visible = false

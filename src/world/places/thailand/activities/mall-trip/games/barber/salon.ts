@@ -20,7 +20,7 @@ import { CapsuleGeometry, Color, IcosahedronGeometry, OctahedronGeometry, Vector
 import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
 import { L } from '../../../../lines'
-import { DAD_HAIR } from '../../../../characters/dad-model'
+import { DAD_HAIR } from '../../../../characters/dad-head'
 import type { Member } from '../../../../characters/member'
 import type { AnchorInfo } from '../../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../../engine3d/camera'

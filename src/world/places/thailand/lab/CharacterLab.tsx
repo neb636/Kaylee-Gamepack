@@ -12,7 +12,7 @@
 //
 // Inside DimSum (src/world/labs/bridge/): Export becomes Save (a PNG in qa-output/lab) and Attach (on the lab agent's
 // prompt); Ask agent fills that prompt with who's on stage and attaches the studio's picture; Contact sheet runs
-// `qa.art-pass` for the selected character. When a modelled character's GLB changes (an agent's turn, Dad's recolor),
+// `qa.art-pass` for the selected character. When a modelled character's GLB changes (an agent's turn),
 // the studio is built again in the same pose and camera with the old model on the left of the new one. A change to
 // the lab's own code or a look (a hot update) builds it again too.
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -23,8 +23,7 @@ import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
-import { dadReady } from '../characters/dad-model'
-import { dadHeadReady } from '../characters/dad-head'
+import { dadReady } from '../characters/dad-glb'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
@@ -37,7 +36,7 @@ import { CAST, castById, sourceOf } from './catalog'
 import { DadColorsStore } from './dadColors'
 import { castFor, filterFromLink, filterToLink, type CastFilter } from './facets'
 import { Inspector, INSPECTOR_TABS, type InspectorTab } from './Inspector'
-import { MODELS, modelAt, releaseModel, reloadModel, shownNow, wearerOf, type Shown } from './models'
+import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Befores, type Shown } from './models'
 import { Portraits } from './portraits'
 import { LineupStrip, NamePlate, StageTools } from './Stage'
 import { Studio, type Action, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
@@ -162,12 +161,11 @@ interface RunEvent {
 const coarse = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 export default function CharacterLab({ id, params = {} }: { id?: string; params?: Record<string, string> }) {
-  // Kaylee and Mom are modelled vinyl toys: their GLBs load before the studio builds anyone (World.tsx's Suspense).
+  // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before the studio builds anyone (World.tsx's Suspense).
   const timers = useTimers()
   use(kayleeReady())
   use(momReady())
   use(dadReady())
-  use(dadHeadReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [filter, setFilterState] = useState(() => filterFromLink(params))
   const [mode, setMode] = useState<RenderMode>('webgl')
@@ -204,10 +202,10 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const canSheet = framed && offers(LAB_METHODS.run)
   // A new key builds the studio again (a model reloaded, the code changed); the models from before a change stand beside.
   const [studioKey, setStudioKey] = useState(0)
-  const [befores, setBefores] = useState<Map<string, GLTF>>(() => new Map())
+  const [befores, setBefores] = useState<Befores>(() => new Map())
   const beforesRef = useRef(befores)
   beforesRef.current = befores
-  const shown = useRef(new Map<string, Shown>())
+  const shown = useRef(new Map<string, Shown[]>())
   const generation = useRef(GENERATION)
   /** Models no longer shown (a before replaced or hidden): their textures go once the studio has let them go. */
   const retired = useRef<GLTF[]>([])
@@ -278,17 +276,15 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
         if (!now) continue
         shown.current.set(id, now)
         // The before it replaces (two changes in a row) is no longer shown.
-        const gone = next.get(id)
-        if (gone) retired.current.push(gone)
-        if (was) next.set(id, was.gltf)
+        retired.current.push(...(next.get(id) ?? []))
+        if (was) next.set(id, was.map((s) => s.gltf))
         changed.push(id)
       }
       if (!changed.length) return
-      const who = [...new Set(changed.map(wearerOf))]
-      pictures.forget(who)
+      pictures.forget(changed)
       setBefores(next)
       rebuild()
-      showToast(`${who.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${who.length > 1 ? 's' : ''}, beside the one before`)
+      showToast(`${changed.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${changed.length > 1 ? 's' : ''}, beside the one before`)
     })
   }
   const modelsIn = (files: string[]) => [...new Set(files.map(modelAt).filter((id): id is string => !!id))]
@@ -307,19 +303,18 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   useLabEvent<RunEvent>(LAB_EVENTS.taskFinished, (run) => {
     const ids = run.state === 'succeeded' ? modelsIn((run.changedFiles ?? []).map((f) => (typeof f === 'string' ? f : f.path))) : []
     if (ids.length) reloadModels(ids)
-    if (run.taskId === 'dad.texture') dadColors.recolored(run)
   })
   useLabSaved((n: SavedNote) => {
     if (n.method === LAB_METHODS.saveColors) dadColors.saved(n.result)
   })
   const hideBefore = () => {
-    retired.current.push(...befores.values())
+    retired.current.push(...[...befores.values()].flat())
     setBefores(new Map())
     studio.current?.setBefore(new Map())
   }
   // Once the studio has let them go (built again, or the befores hidden), retired models free their textures.
   useEffect(() => {
-    const shownNow = new Set([...befores.values(), ...[...shown.current.values()].map((s) => s.gltf)])
+    const shownNow = new Set([...[...befores.values()].flat(), ...[...shown.current.values()].flat().map((s) => s.gltf)])
     for (const gltf of retired.current.splice(0)) if (!shownNow.has(gltf)) releaseModel(gltf)
   }, [befores, studioKey])
 
@@ -505,7 +500,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     const angle = view.yaw ? `, turned ${Math.round(view.yaw)}°` : ''
     const lines = [
       `Character lab: ${who.length > 1 ? `${who.map((e) => `${e.name} (${e.id})`).join(', ')}, ${sel ? `${sel.name} selected` : ''}` : sel ? `${sel.name} (${sel.id})` : view.selected}, ${view.pose}${view.expression === 'neutral' ? '' : `, ${view.expression} (${Math.round(view.strength * 100)}%)`}${angle}${view.shot === 'face' ? ', the face' : ''}.`,
-      `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].file}` : ''}`,
+      `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].map((m) => m.file).join(', ')}` : ''}`,
       `Lab link: ${location.origin}${location.pathname}${location.hash}`,
       ...(url ? ['(The studio as it is now is attached.)'] : []),
     ]
