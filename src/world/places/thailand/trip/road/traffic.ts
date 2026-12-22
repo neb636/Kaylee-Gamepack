@@ -26,7 +26,7 @@ export interface MoverPlan {
   /** Where it sets off from (s), coming toward her. */
   from: number
   speed: number
-  /** The car behind a blind bend (its round mirror shows it coming): it beeps back if she beeps first. */
+  /** The car behind a blind bend (hidden round the bend): it beeps back if she beeps first. */
   blind?: number
 }
 
@@ -182,7 +182,7 @@ export class Traffic {
     return best
   }
 
-  /** Is the blind bend's car hidden behind its bend right now (the mirror shows it, and a beep gets one back)? */
+  /** Is the blind bend's car hidden behind its bend right now (a beep gets one back)? */
   blindWarning(her: Her) {
     for (const m of this.movers)
       if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s > her.s + 6) return m.plan.blind

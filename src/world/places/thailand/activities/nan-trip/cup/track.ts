@@ -82,8 +82,6 @@ export interface TrackDef {
   /** The cloud the road climbs through (heights in meters): white inside, lanterns showing the way. */
   cloud?: { y0: number; y1: number }
   showers?: { f: number; side: number }[]
-  /** Round mirrors on the blind hairpins (where along the race, which side). */
-  mirrors?: { f: number; side: number }[]
   /** The scenery (where along the race; `side` +1 is the road's left). The forest: the hollow log, the stream across
    *  the road, the dark stretch under the big trees (fireflies). */
   log?: { f: number }
@@ -257,11 +255,6 @@ const CLOUD: TrackDef = {
     { f: 0.36, side: 1 },
     { f: 0.84, side: -1 },
     { f: 0.93, side: 1 },
-  ],
-  mirrors: [
-    { f: 0.14, side: -1 },
-    { f: 0.4, side: 1 },
-    { f: 0.66, side: -1 },
   ],
 }
 
