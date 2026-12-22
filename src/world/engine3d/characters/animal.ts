@@ -16,6 +16,7 @@ import { canGlow } from '../glow'
 import type { Gait, WalkStyle } from './gait'
 import { bindLegs } from './legs'
 import { seaBirdBody, seaBirdWing } from './seaBird'
+import { penguinHead, penguinScarf } from './penguin'
 import { expressiveMouth } from './mouth'
 import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
 import { kitFor } from './kits'
@@ -850,6 +851,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'penguin': {
+      if (look.sculpted) {
+        // (penguin.ts: one smooth head with the white face rising over each eye, a short beak and a tuft.)
+        const face = penguinHead(look, f)
+        head.push(...face.outlined)
+        headPlain.push(...face.plain)
+        mouthAt = face.mouth
+        break
+      }
       const top = look.cap ?? look.fur
       head.push(P.sphere(R, top, { at: [0, headY, 0] }, 26))
       // An emperor's gold patches, on the sides of the head behind the face.
@@ -1209,6 +1218,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     if (e === 'scarf' && cut?.scarf) {
       torso.push(...cut.scarf('#FF8FB8', H, round))
+    } else if (e === 'scarf' && penguin && look.sculpted) {
+      torso.push(...penguinScarf(look.scarf ?? '#FF8FB8', H))
     } else if (e === 'scarf' && look.species === 'beaver') {
       // Close around the neck with the loose end over her sternum. Her raised
       // paws sweep outside the collar on either side.
