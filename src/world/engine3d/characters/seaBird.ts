@@ -36,7 +36,7 @@ export function seaBirdBody(look: Look) {
         [0.021, 0.11], [0.029, 0.18], [0, 0.208]]).translate(x, 0, 0).scale(H, H, H))
     }
     // Fan the web out at the toes, with two shallow scallops and a flat sole.
-    parts.push(sculpt(dark, 36, p => {
+    parts.push(sculpt(look.feet ?? dark, 36, p => {
       const fan = 1 + 0.38 * p.z
       const notch = Math.exp(-(((Math.abs(p.x) - 0.36) / 0.13) ** 2)) * Math.max(0, p.z)
       const z = p.z - 0.13 * notch
@@ -46,7 +46,7 @@ export function seaBirdBody(look: Look) {
     endLeg()
   }
   // Soft tips of down along the sides of the emperor chick.
-  if (penguin && look.cap) {
+  if (penguin && look.cap && !look.sculpted) {
     for (const side of [-1, 1]) for (const a of [0.96, 1.32, 1.68, 2.04, 2.4]) {
       parts.push(sculpt(fur, 16, p => {
         const t = (1 - p.y) / 2

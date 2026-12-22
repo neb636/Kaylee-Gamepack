@@ -68,6 +68,9 @@ pose (lean, settle); never jump between poses in one frame.
   Taeng both use the sculpted rig. It has a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
+- **A penguin with `sculpted: true` is the hooded chick** (`penguinChick.ts`, 2026-12-22, from the user's picture): a dark
+  hood (`cap`) that dips to the bill, white cheeks, down in `fur` and `light`, webbed `feet` in their own color. The
+  flight attendant is it; the other penguins keep the plain head.
 - **Hens** use the bare rig in `hen.ts`. Set `species: 'hen'` and choose `fur` (down), `light` (neck feathers),
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless

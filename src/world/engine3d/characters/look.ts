@@ -220,12 +220,14 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
+   *  A penguin with it has the hooded chick's head (penguinChick.ts). Its `cap` is the hood, `feet` the webbed feet.
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
   foxMask?: boolean
-  /** Paw color override. On bears, the front paws can differ from the hind feet. */
+  /** Paw color override. On bears, the front paws can differ from the hind feet. On penguins, `feet` can differ
+   *  from the beak. */
   paws?: string
   feet?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */

@@ -60,8 +60,13 @@ export const PLANE_ANCHORS: AnchorInfo[] = [
 /** Where the plane comes down: Krabi by the sea, or Nan's green valley in the mountains (then the trip's map). */
 export type Landing = 'krabi' | 'nan'
 
-/** The flight attendant (a background figure with a line or two): a navy penguin in a pink scarf. */
-export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+/** The flight attendant (a background figure with a line or two): a fluffy grey penguin chick with a dark hood, white
+ *  cheeks and a neat pink scarf (2026-12-22, from the user's picture). */
+export const ATTENDANT: Look = {
+  species: 'penguin', sculpted: true, height: 1.32, fur: '#B6B2BE', light: '#CBC7CF', dark: '#4A3535', cap: '#2A2430', feet: '#E9857A',
+  extras: ['scarf'], lashes: true,
+  eye: { style: 'round', color: '#2B1A18', width: 0.86, height: 0.92, iris: 0.9, irisX: 0.45, pupil: 0.8, irisY: -0.05, hood: 0, cheek: 0.08, tilt: 2, spacing: 1, y: 0.03, lashLength: 0.7, shine: 0.7, brow: null },
+}
 
 // The cabin (meters; the plane flies toward -x, the window wall is on Kaylee's side at -z, the aisle at +z).
 const WALL_Z = -1.25
