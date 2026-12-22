@@ -82,7 +82,7 @@ export function buildHillTruck(bag: Bag, number: '3' | '4' = '4', driver = 2): H
     P.rbox(W * 2 + 0.02, 0.22, 0.22, 0.08, CHROME, { at: [0, 0.5, 2.5] }),
     P.box(0.42, 0.13, 0.03, WHITE, { at: [0, 0.5, 2.62] }),
     ...[-1, 1].flatMap((s) => [
-      P.rbox(0.36, 0.22, 0.1, 0.05, '#FFF6D8', { at: [s * 0.74, 0.94, 2.5] }),
+      P.rbox(0.36, 0.22, 0.1, 0.05, '#FFF6D8', { at: [s * 0.74, 0.94, 2.53] }),
       P.rbox(0.1, 0.18, 0.1, 0.03, AMBER, { at: [s * 0.98, 0.94, 2.44] }),
       P.box(0.07, 0.95, 0.09, WHITE, { at: [s * (W - 0.1), 1.56, 1.37], rot: [-0.32, 0, 0] }),
       P.rbox(0.06, 0.2, 0.14, 0.03, DARK, { at: [s * (W + 0.12), 1.3, 1.36] }),
@@ -100,7 +100,8 @@ export function buildHillTruck(bag: Bag, number: '3' | '4' = '4', driver = 2): H
     P.box(W * 1.94, 0.7, 0.06, CREAM_IN, { at: [0, FLOOR + 0.35, BED.z1 - 0.02] }),
     ...[-1, 1].flatMap((s) => [
       P.box(0.07, 0.6, len, CREAM, { at: [s * (W - 0.035), FLOOR + 0.3, mid] }),
-      P.box(0.08, 0.13, len + 0.02, BROWN, { at: [s * (W - 0.03), FLOOR + 0.56, mid] }),
+      // (Proud of the wall inside and out: a face flush with another colour's flickers.)
+      P.box(0.09, 0.13, len + 0.02, BROWN, { at: [s * (W - 0.035), FLOOR + 0.56, mid] }),
       P.box(0.07, 0.16, len, CREAM, { at: [s * (W - 0.035), SIDE_TOP - 0.02, mid] }),
       ...[BED.z0 + 0.09, mid, BED.z1 - 0.09].map((z) => P.box(0.07, SIDE_TOP - FLOOR - 0.5, 0.16, CREAM, { at: [s * (W - 0.035), (SIDE_TOP + FLOOR + 0.5) / 2, z] })),
       // The benches, along both sides.
@@ -112,7 +113,7 @@ export function buildHillTruck(bag: Bag, number: '3' | '4' = '4', driver = 2): H
       P.rbox(0.25, 0.42, 0.03, 0.09, GLASS, { at: [s * (W + DOOR) / 2, 2.1, BED.z0 - 0.04] }),
       ...digit(number, (s * (W + DOOR)) / 2, 1.13, BED.z0 - 0.05, 0.31),
       P.rbox(0.13, 0.32, 0.08, 0.03, RED, { at: [s * (W - 0.1), 0.72, BED.z0 - 0.05] }),
-      P.rbox(0.13, 0.1, 0.085, 0.03, AMBER, { at: [s * (W - 0.1), 0.62, BED.z0 - 0.055] }),
+      P.rbox(0.15, 0.1, 0.1, 0.03, AMBER, { at: [s * (W - 0.1), 0.62, BED.z0 - 0.055] }),
     ]),
     // Over the doorway, the round of the roof; the chrome step to climb in by; the grab rails.
     P.prism([...arch, ...[...arch].reverse().map(([x, y]): [number, number] => [x * 0.8, SIDE_TOP + (y - SIDE_TOP) * 0.45])], 0.08, CREAM, { at: [0, 0, BED.z0] }),
