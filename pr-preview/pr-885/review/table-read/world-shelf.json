@@ -7,15 +7,14 @@
   "page": "world-shelf.html",
   "audio": null,
   "lines": 91,
-  "seconds": 105,
-  "missing": 17,
+  "seconds": 129,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "shelf.kinds.again",
       "text": "Play again.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -23,7 +22,6 @@
       "key": "shelf.kinds.dressup",
       "text": "Dress up.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -31,7 +29,6 @@
       "key": "shelf.kinds.play",
       "text": "Playtime.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -39,7 +36,6 @@
       "key": "shelf.kinds.animals",
       "text": "Animals.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -47,7 +43,6 @@
       "key": "shelf.kinds.yummy",
       "text": "Yummy things.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -55,7 +50,6 @@
       "key": "shelf.kinds.zoom",
       "text": "Go fast.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -63,7 +57,6 @@
       "key": "shelf.kinds.make",
       "text": "Make something.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -71,7 +64,6 @@
       "key": "shelf.kinds.explore",
       "text": "Adventures.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -79,7 +71,6 @@
       "key": "shelf.kinds.places",
       "text": "Visit a country.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -87,7 +78,6 @@
       "key": "shelf.places.thailand",
       "text": "Thailand.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -137,7 +127,6 @@
       "key": "shelf.places.poles",
       "text": "The Poles.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -145,7 +134,6 @@
       "key": "shelf.games.thailand/boardgames",
       "text": "Board games.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -153,7 +141,6 @@
       "key": "shelf.games.poles/floe",
       "text": "The ice floes.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -161,7 +148,6 @@
       "key": "shelf.games.poles/narwhal",
       "text": "The narwhal ride.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -169,7 +155,6 @@
       "key": "shelf.games.poles/coats",
       "text": "Snow coats.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -177,7 +162,6 @@
       "key": "shelf.games.poles/slide",
       "text": "The penguin slide.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -185,7 +169,6 @@
       "key": "shelf.games.poles/night",
       "text": "The longest night.",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -254,9 +237,8 @@
       "key": "shelf.kinds.again",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1704,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -271,9 +253,8 @@
       "key": "shelf.kinds.dressup",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1152,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -288,9 +269,8 @@
       "key": "shelf.kinds.play",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 960,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -305,9 +285,8 @@
       "key": "shelf.kinds.animals",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 912,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -322,9 +301,8 @@
       "key": "shelf.kinds.yummy",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1560,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -339,9 +317,8 @@
       "key": "shelf.kinds.zoom",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1392,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -356,9 +333,8 @@
       "key": "shelf.kinds.make",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1392,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -373,9 +349,8 @@
       "key": "shelf.kinds.explore",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1128,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -390,9 +365,8 @@
       "key": "shelf.kinds.places",
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
-      "ms": 0,
+      "ms": 1536,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -407,9 +381,8 @@
       "key": "shelf.places.thailand",
       "part": "shelf › places",
       "when": "The countries' round pictures.",
-      "ms": 0,
+      "ms": 816,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -520,9 +493,8 @@
       "key": "shelf.places.poles",
       "part": "shelf › places",
       "when": "The countries' round pictures.",
-      "ms": 0,
+      "ms": 1080,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -579,9 +551,8 @@
       "key": "shelf.games.thailand/boardgames",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1272,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -1450,9 +1421,8 @@
       "key": "shelf.games.poles/floe",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 2136,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -1467,9 +1437,8 @@
       "key": "shelf.games.poles/narwhal",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1752,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -1484,9 +1453,8 @@
       "key": "shelf.games.poles/coats",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1440,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -1501,9 +1469,8 @@
       "key": "shelf.games.poles/slide",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1728,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -1518,9 +1485,8 @@
       "key": "shelf.games.poles/night",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 2016,
       "flags": [
-        "not recorded",
         "new"
       ]
     }
