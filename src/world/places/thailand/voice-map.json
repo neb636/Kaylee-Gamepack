@@ -2933,34 +2933,6 @@
     "file": "d523fa3bd884.mp3"
   },
   {
-    "text": "Ooh, puddles! Splash them!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2880,
-    "file": "7bdfd77f1405.mp3"
-  },
-  {
-    "text": "Hey! I got all wet!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1728,
-    "file": "95a7b0dbe99f.mp3"
-  },
-  {
-    "text": "My socks are soggy!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2112,
-    "file": "8e39a597fbc9.mp3"
-  },
-  {
-    "text": "Splash him again!",
-    "voice": "ji",
-    "sig": "ba2e98c34e",
-    "ms": 1776,
-    "file": "7e24e6e19bf7.mp3"
-  },
-  {
     "text": "Whoa, so steep!",
     "voice": "ji",
     "sig": "ba2e98c34e",
@@ -2973,13 +2945,6 @@
     "sig": "a2881bb105",
     "ms": 1128,
     "file": "df6292b30412.mp3"
-  },
-  {
-    "text": "Uh oh. That one is huge!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2448,
-    "file": "91fe12614cb1.mp3"
   },
   {
     "text": "We made it to the top!",

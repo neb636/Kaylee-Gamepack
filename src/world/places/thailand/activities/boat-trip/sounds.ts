@@ -194,7 +194,7 @@ export const hillSfx = {
 /** Up on the hill: a breeze, birds in the jungle, the sea far below. */
 export const terraceBed = () => bed(c('hill-air'), 0.3)
 
-/** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road, puddles and leaves. */
+/** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road and leaves. */
 export const rideSfx = {
   ...sfx,
   /** Called every beat: `level` is the speed, `load` how steep it is (0..1): a lower, louder growl. */
@@ -202,8 +202,6 @@ export const rideSfx = {
   hiss: held(nanClip('drive-wet-tyres'), (_k: number) => {}, (k: number) => ({ vol: 0.3 * k, rate: 0.9 + 0.2 * k }), { linger: 0.5 }),
   toot: clip(tripClip('krabi-horn'), sfx.toot, { vol: 0.6 }),
   clunk: clip(c('ride-hop'), sfx.thump, { vol: 0.6, jitter: 0.08 }),
-  puddle: clip(nanClip('drive-puddle'), () => sfx.splash(0.6), { vol: 0.75, jitter: 0.1 }),
-  huge: clip(c('ride-splash'), () => sfx.splash(1.4), { vol: 0.9 }),
   leaves: clip(c('ride-leaves'), sfx.swish, { vol: 0.6, jitter: 0.1 }),
   brake: clip(c('ride-brake'), sfx.puff, { vol: 0.5 }),
   pass: () => void playClip(nanClip('drive-songthaew'), { vol: 0.55 }),

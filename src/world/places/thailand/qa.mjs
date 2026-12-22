@@ -1320,8 +1320,8 @@ const hillTap = async (page, id) => {
 }
 const hillQa = (page) => page.evaluate(() => window.__thaiBoatQA())
 motion.push(
-  // The truck up the hill: into the back, then a finger steering for the puddles, all the way to the turnaround.
-  changMoment('hill-truck', 75, 'truck', async (page) => {
+  // The truck up the hill: into the back, then a finger steering from side to side, all the way to the turnaround.
+  changMoment('hill-truck', 46, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
     await page.waitForFunction(() => window.__thaiBoatQA().mode === 'drive', null, { timeout: 25000 })
@@ -1331,7 +1331,7 @@ motion.push(
     for (let i = 0; i < 600; i++) {
       const q = await page.evaluate(() => window.__thaiBoatQA?.())
       if (!q || q.mode !== 'drive') break
-      const want = q.puddles?.[0]?.lat ?? 1.3
+      const want = Math.floor(q.s / 45) % 2 ? -1.6 : 1.6
       await page.mouse.move(ox + Math.max(-1, Math.min(1, (q.lat - want) * 0.8)) * 74, oy, { steps: 2 })
       await page.waitForTimeout(110)
     }

@@ -703,9 +703,9 @@ export interface Puddle {
 }
 
 /** The road after rain: the asphalt a shade darker and puddles here and there that she can drive through (splash!).
- *  Two meshes, laid just over the ribbon. `dull`: grey water for the village lane's concrete. `gap`: meters between
- *  puddles (at least, and up to this much more); `more`: puddles placed by hand. */
-export function buildWet(road: Road, seed: number, bag: Bag, o: { dull?: boolean; gap?: [number, number]; more?: Puddle[] } = {}): { root: Group; puddles: Puddle[] } {
+ *  Two meshes, laid just over the ribbon. `dull`: grey water for the village lane's concrete. `puddles: false`: just
+ *  the dark wet road. */
+export function buildWet(road: Road, seed: number, bag: Bag, o: { dull?: boolean; puddles?: boolean } = {}): { root: Group; puddles: Puddle[] } {
   const rand = rng(seed * 7 + 3)
   const root = new Group()
   const h = road.half
@@ -728,6 +728,7 @@ export function buildWet(road: Road, seed: number, bag: Bag, o: { dull?: boolean
   const filmMesh = new Mesh(bag.add(fg), bag.add(new MeshBasicMaterial({ color: '#5E5878', transparent: true, opacity: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })))
   filmMesh.renderOrder = 2
   root.add(filmMesh)
+  if (o.puddles === false) return { root, puddles: [] }
 
   // The puddles, one mesh with vertex colors. (No shine streaks along the lanes: short pale bars read as phantom lane
   // dashes.)
@@ -735,9 +736,7 @@ export function buildWet(road: Road, seed: number, bag: Bag, o: { dull?: boolean
   const col: number[] = []
   const c = new Color()
   const puddles: Puddle[] = []
-  const [gap, spread] = o.gap ?? [22, 30]
-  for (let s = 18 + rand() * 20; s < road.length - 30; s += gap + rand() * spread) puddles.push({ s, lat: (rand() < 0.6 ? 1 : -1) * (0.8 + rand() * 2), r: 0.7 + rand() * 0.7 })
-  puddles.push(...(o.more ?? []))
+  for (let s = 18 + rand() * 20; s < road.length - 30; s += 22 + rand() * 30) puddles.push({ s, lat: (rand() < 0.6 ? 1 : -1) * (0.8 + rand() * 2), r: 0.7 + rand() * 0.7 })
   for (const p of puddles) {
     const { s } = p
     // An ellipse, longer along the road, a paler rim round a sky-blue middle, lying on the road's slope.

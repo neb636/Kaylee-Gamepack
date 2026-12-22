@@ -385,7 +385,6 @@
   {"id": "ride-air", "label": "the jungle after the rain (loop)", "prompt": "A lush tropical jungle hillside just after heavy rain: water dripping off big leaves, a few happy birds, soft frogs and insects. Peaceful, bright. Seamless loop. No thunder, no music, no voices.", "seconds": 12, "loop": true},
   {"id": "ride-engine", "label": "the truck's engine (loop)", "prompt": "Steady engine of an old diesel pickup truck climbing a hill in low gear, warm friendly chugging, constant speed, heard from the open back. Seamless loop. No horn, no music, no voices.", "seconds": 6, "loop": true},
   {"id": "ride-hop", "label": "hopping into the truck", "prompt": "Someone hops into the back of a pickup truck: one soft metal clunk and a springy suspension squeak. Cute, short. No music, no voices.", "seconds": 0.8},
-  {"id": "ride-splash", "label": "the huge puddle", "prompt": "A truck drives through a huge deep puddle: one giant fun whoosh of water splashing up both sides, then water raining back down. No music, no voices.", "seconds": 2},
   {"id": "ride-leaves", "label": "brushing the wet leaves", "prompt": "A truck brushing past big wet jungle leaves: a quick leafy rustle and a sprinkle of drops. No music, no voices.", "seconds": 0.8},
   {"id": "ride-brake", "label": "the truck stops", "prompt": "An old pickup truck rolls to a stop on gravel: soft crunch of small stones, a tiny brake squeak, a gentle hiss. No music, no voices.", "seconds": 1.4}
 ]

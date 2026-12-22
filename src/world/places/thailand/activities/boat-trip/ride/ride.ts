@@ -1,13 +1,13 @@
 // The truck ride up Khaothong Hill (section `truck`), before the painting. Nobody drives their own car up the real hill:
 // you leave it in the lot by the coast road and the hill's truck, number 4, takes you up. The rain has only just stopped
-// (it washed Pui grey), so the whole road is puddles.
+// (it washed Pui grey), so the road is still dark and wet.
 //
 //   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. She taps it, they hop in the open back and it
 //            pulls out past the parked cars
 //   drive    she steers it like a sled (engine3d/wheel.ts): it always rolls uphill by itself, and her finger slides it
-//            across the road, into the puddles. Splash: over Dad, every time. Let go and it eases back to the left. The
-//            edge of the road brushes the wet leaves; everyone slides about on the benches round the bends; truck number
-//            3 comes down and waves; chickens, a monkey; and just before the top a puddle right across the road
+//            across the road. Let go and it eases back to the left. The edge of the road brushes the wet leaves;
+//            everyone slides about on the benches round the bends; truck number 3 comes down and waves; chickens, a
+//            monkey
 //   top      the turnaround by the long pavilion: everyone hops down, and it's on to the cafe (hill.ts)
 //
 // Nothing can go wrong: it can't leave the road or hit anything, and with no finger down it gets there by itself. The
@@ -26,7 +26,7 @@ import type { Member } from '../../../characters/member'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { wearing } from '../../../trip/packing'
-import { buildRoadScene, buildWet, type Puddle, type RoadScene } from '../../../trip/road/build'
+import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
 import { CLEAR, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, PARKED, SWAY, topOf } from './layout'
@@ -37,7 +37,7 @@ const FILE = 'src/world/places/thailand/activities/boat-trip/ride/ride.ts'
 const STEER = knobs('truckSteer', 'Steering the truck', FILE, {
   slide: { value: 7, min: 3, max: 12, step: 0.25, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides the truck across the road', main: true },
   reach: { value: 1.1, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  top: { value: 13.5, min: 7, max: 20, step: 0.5, label: 'Speed', unit: 'm/s', note: 'on the straights (it slows for the bends)', main: true },
+  top: { value: 27, min: 7, max: 34, step: 0.5, label: 'Speed', unit: 'm/s', note: 'on the straights (it slows for the bends)', main: true },
   lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'the nose turns toward a push this much straight away', main: true },
   sway: { value: 1, min: 0, max: 2.5, step: 0.1, label: 'Sliding on the benches', unit: '×', note: 'how much everyone leans round the bends', main: true },
   dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
@@ -57,10 +57,9 @@ const WAIT: Record<Who, [number, number, number]> = {
   ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
   nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
 }
-/** Where the chickens peck, the monkey sits, and the huge puddle lies (shares of the road). */
+/** Where the chickens peck and the monkey sits (shares of the road). */
 const CHICKENS = [0.2, 0.66]
 const MONKEY = 0.4
-const HUGE = 0.885
 
 export const TRUCK_ANCHORS: AnchorInfo[] = [
   { id: 'truck', label: 'The truck, number 4', kind: 'thing' },
@@ -88,7 +87,6 @@ export class TruckRide extends Stage {
   private other: HillTruck
   private traffic: Traffic
   private riders: Record<Who, Avatar | Member>
-  private puddles: (Puddle & { hit: boolean })[]
   private spray: Particles
   private leaves: Particles
   private sky: ReturnType<typeof buildSky>
@@ -123,8 +121,7 @@ export class TruckRide extends Stage {
   private lastEngine = 0
   private lastPuff = 0
   private told = new Set<string>()
-  private wetN = 0
-  private counts = { splashes: 0, brushes: 0, pokes: 0, steered: 0 }
+  private counts = { brushes: 0, pokes: 0, steered: 0 }
   private unwatch: () => void
   private left = false
 
@@ -146,10 +143,7 @@ export class TruckRide extends Stage {
     this.set = buildRideSet(road, this.world.field, bag)
     scene.add(this.set.root)
     const L_ = road.length
-    const wet = buildWet(road, 12, bag, { gap: [12, 13], more: [{ s: L_ * HUGE, lat: 0, r: 2.7 }] })
-    scene.add(wet.root)
-    // (None under the huge one, on the way out of the lot, or at the very top.)
-    this.puddles = wet.puddles.map((p) => ({ ...p, hit: p.s < this.out.joins + 2 }))
+    scene.add(buildWet(road, 12, bag, { puddles: false }).root)
     this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS.map((k) => k * L_), monkeys: [{ s: L_ * MONKEY, side: this.world.railed(L_ * MONKEY, -1) ? -1 : 1 }] }, bag)
     scene.add(this.traffic.root)
 
@@ -173,7 +167,7 @@ export class TruckRide extends Stage {
     this.leaves = new Particles({ kind: 'spray', count: 60, colors: ['#74BA5E', '#5FA855', '#A9D37A', '#DDF2FF'], gravity: 5 }, bag)
     scene.add(this.spray.mesh, this.leaves.mesh)
     this.set.lamps.forEach(() => this.lampSwing.push(0))
-    this.unwatch = watch('truckSteer', () => ({ 'push': [this.wheel.k, 1], 'speed (m/s)': [this.speed, 20] }))
+    this.unwatch = watch('truckSteer', () => ({ 'push': [this.wheel.k, 1], 'speed (m/s)': [this.speed, 34] }))
     this.pose(0)
     this.later(700, () => this.events.say(L.hill.truck.start))
     this.later(3200, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
@@ -246,18 +240,17 @@ export class TruckRide extends Stage {
   // ---------------------------------------------------------------- the frame
 
   protected step(dt: number, t: number) {
-    const before = this.s
     if (this.phase === 'out') this.driveOut(dt)
     else if (this.phase === 'drive' || this.phase === 'arrive') this.drive(dt)
     else this.speed = 0
     this.pose(dt)
-    this.life(dt, t, before)
+    this.life(dt, t)
   }
 
   /** Out of the lot by itself: along the shelter, past the cars, onto the hill's road. */
   private driveOut(dt: number) {
     const { path, joins } = this.out
-    this.speed += (6.2 - this.speed) * (1 - Math.exp(-dt * 1.6))
+    this.speed += (12.4 - this.speed) * (1 - Math.exp(-dt * 1.6))
     this.s += this.speed * dt
     if (this.s >= path.length) {
       this.s = joins + (this.s - path.length)
@@ -296,7 +289,9 @@ export class TruckRide extends Stage {
     else this.lat += (LANE - this.lat) * (1 - Math.exp(-dt * STEER.back))
     // Truck number 3 coming down: the driver keeps to their own half until it's gone by.
     const gap = this.otherState === 'go' ? this.otherS - this.s : -99
-    const low = gap > -7 && gap < 26 ? 0.55 : -SWAY
+    const low = gap > -7 && gap < 52 ? 0.55 : -SWAY
+    // (A push toward it doesn't count while it passes.)
+    this.lat = Math.max(this.lat, Math.min(before, low))
     if (this.lat < low) this.lat += (low - this.lat) * (1 - Math.exp(-dt * 7))
     if (this.phase === 'arrive') this.lat += (0.9 - this.lat) * (1 - Math.exp(-dt * 2))
     const edge = Math.abs(this.lat) >= SWAY - 0.02 && Math.abs(k) > 0.2
@@ -334,10 +329,8 @@ export class TruckRide extends Stage {
   private story(L_: number, bend: number) {
     const u = this.s / L_
     const say = L.hill.truck
-    if (u > 0.09) this.once('puddle', say.puddle)
     if (this.grade > 0.2) this.once('steep', say.steep)
     if (bend > 1.1 && u > 0.5) this.once('turn', say.turn)
-    if (u > HUGE - 0.075) this.once('huge', say.huge)
     if (this.otherState === 'wait' && u > 0.33) {
       this.otherState = 'go'
       this.other.root.visible = true
@@ -360,27 +353,6 @@ export class TruckRide extends Stage {
     for (let i = 0; i < 12; i++) this.leaves.emit(p.x, p.y + 1 + Math.random() * 1.4, p.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.9, 0.12 + Math.random() * 0.12)
     this.roll.v -= side * 1.4
     this.riders.kaylee.react('wiggle')
-  }
-
-  /** Through a puddle: water up both sides, and in at the back, over Dad. */
-  private splash(p: Puddle) {
-    const big = clamp(p.r / 1.2, 0.5, 2.2)
-    this.counts.splashes++
-    if (big > 1.8) sfx.huge()
-    else sfx.puddle()
-    const fx = Math.sin(this.heading)
-    const fz = Math.cos(this.heading)
-    const n = Math.round(16 * big)
-    for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
-      const out = 1.2 + Math.random() * 3.2 * Math.sqrt(big)
-      const along = (Math.random() - 0.3) * 2.4
-      this.spray.emit(this.x + fz * side * 1.05 + fx * along, this.y + 0.25, this.z - fx * side * 1.05 + fz * along, fz * side * out + fx * this.speed * 0.55, 3 + Math.random() * 3.4 * Math.sqrt(big), -fx * side * out + fz * this.speed * 0.55, 0.95, 0.14 + Math.random() * 0.2 * big)
-    }
-    this.pitch.v -= 0.7 * big
-    this.bounce = Math.max(this.bounce, 0.5 * big)
-    this.riders.nick.react(big > 1.8 ? 'hop' : 'wiggle')
-    if (big > 1.8) this.riders.kaylee.react('hop')
-    if (!speakingVoice() && this.told.has('puddle') && big <= 1.8 && this.wetN < L.hill.truck.wet.length && this.counts.splashes % 3 === 1) this.events.say(L.hill.truck.wet[this.wetN++])
   }
 
   /** The truck on the road: its slope, its lean out of the bends, its springs. */
@@ -408,7 +380,7 @@ export class TruckRide extends Stage {
     this.camHeading += wrapAngle(want - this.camHeading) * (1 - Math.exp(-dt / 0.38))
   }
 
-  private life(dt: number, t: number, before: number) {
+  private life(dt: number, t: number) {
     const moving = this.speed > 0.5
     this.lights.follow(this.x, this.y, this.z)
     this.scene.userData.sunReach = { at: v2.set(this.x, this.y, this.z), r: this.phase === 'lot' || this.phase === 'board' ? 15 : 24 }
@@ -424,15 +396,10 @@ export class TruckRide extends Stage {
     })
     const her = { s: this.phase === 'drive' || this.phase === 'arrive' || this.phase === 'top' ? this.s : 0, lat: this.lat, speed: this.speed }
     this.traffic.update(dt, t, her, this.trafficEvents)
-    if ((this.phase === 'drive' || this.phase === 'arrive') && this.s > before) for (const p of this.puddles) {
-      if (p.hit || Math.abs(this.s + 0.6 - p.s) > p.r * 1.3 + 0.8 || Math.abs(this.lat - p.lat) > p.r + 0.75) continue
-      p.hit = true
-      this.splash(p)
-    }
     if (moving && t - this.lastEngine > 0.12) {
       this.lastEngine = t
-      sfx.engine(clamp(this.speed / 14, 0, 1), clamp(this.grade / 0.24, 0, 1))
-      if (this.phase !== 'out') sfx.hiss(clamp(this.speed / 14, 0, 1))
+      sfx.engine(clamp(this.speed / 28, 0, 1), clamp(this.grade / 0.24, 0, 1))
+      if (this.phase !== 'out') sfx.hiss(clamp(this.speed / 28, 0, 1))
     }
     if (moving && t - this.lastPuff > 0.09) {
       // A little spray off the back wheels all the way: the road is wet.
@@ -639,7 +606,6 @@ export class TruckRide extends Stage {
     return {
       mode: this.phase, s: Math.round(this.s), of: Math.round(this.road.length), lat: Math.round(this.lat * 100) / 100, speed: Math.round(this.speed * 10) / 10,
       heading: Math.round(this.heading / deg), grade: Math.round(this.grade * 100) / 100, touches: this.touches, ...this.counts, wheel: this.wheel.k,
-      puddles: this.puddles.filter((p) => !p.hit && p.s > this.s).slice(0, 3).map((p) => ({ s: Math.round(p.s), lat: Math.round(p.lat * 10) / 10, r: Math.round(p.r * 10) / 10 })),
       other: this.otherState, traffic: this.traffic.qa(), stats: this.stats, yaw: Math.round(this.rig.yaw),
     }
   }

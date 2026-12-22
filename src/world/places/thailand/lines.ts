@@ -468,16 +468,10 @@ export const L = {
       hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
       // Out on the hill's road (and again if she isn't steering).
       steer: onDevice('Steer the truck with your finger.', 'Click and drag to steer the truck.'),
-      // The first puddles.
-      puddle: nick('Ooh, puddles! Splash them!'),
-      // Water comes in at the back, over Dad (every few splashes, in turn).
-      wet: [nick('Hey! I got all wet!'), nick('My socks are soggy!'), ji('Splash him again!')],
       // The steepest part.
       steep: ji('Whoa, so steep!'),
       // Into the hairpin bend.
       turn: nick('Hold on tight!'),
-      // The puddle right across the road, just before the top.
-      huge: nick('Uh oh. That one is huge!'),
       // Down on the gravel at the top.
       top: ji('We made it to the top!'),
     },

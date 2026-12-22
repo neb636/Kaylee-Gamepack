@@ -1085,31 +1085,11 @@
   "Steer the truck with your finger.",
   "Click and drag to steer the truck.",
   {
-    "text": "Ooh, puddles! Splash them!",
-    "voice": "nick"
-  },
-  {
-    "text": "Hey! I got all wet!",
-    "voice": "nick"
-  },
-  {
-    "text": "My socks are soggy!",
-    "voice": "nick"
-  },
-  {
-    "text": "Splash him again!",
-    "voice": "ji"
-  },
-  {
     "text": "Whoa, so steep!",
     "voice": "ji"
   },
   {
     "text": "Hold on tight!",
-    "voice": "nick"
-  },
-  {
-    "text": "Uh oh. That one is huge!",
     "voice": "nick"
   },
   {
