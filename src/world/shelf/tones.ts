@@ -94,6 +94,10 @@ const CARDS: Record<string, Tone> = {
   'thailand/bangkok': 'teal',
   'thailand/mall': 'mint',
   'thailand/nan': 'sky',
+  // Outside the countries
+  'extras/coloring': 'orange',
+  'extras/theater': 'violet',
+  'extras/passport': 'sky',
   // Whole countries
   'places/thailand': 'pink',
   'places/australia': 'teal',

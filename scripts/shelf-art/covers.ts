@@ -1,7 +1,8 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Box3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { Box3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
+import { toonGradient } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
@@ -28,6 +29,7 @@ import { buildKart, PINK_KART } from '../../src/world/places/thailand/trip/vehic
 import { buildLongtail } from '../../src/world/places/thailand/trip/vehicles/longtail'
 import { buildTuktuk } from '../../src/world/places/thailand/trip/vehicles/locals'
 import { buildPajero } from '../../src/world/places/thailand/trip/vehicles/pajero'
+import { PRINTS } from './prints'
 import { ready, shoot, type Stage } from './stage'
 
 /** A ball pit's balls, scattered (always the same way). */
@@ -86,6 +88,62 @@ const shoppingBag = (s: Stage, w: number, h: number, color: string, side: string
     ...(tissue ? [-0.3, 0, 0.3] : []).map((x, i) => P.cone(w * 0.2, w * 0.36, tissue!, { at: [x * w, h + w * 0.08, (i % 2) * 0.03 - 0.03], rot: [0.2, i, -x * 0.9] }, 5)),
     P.torus(w * 0.27, 0.016, '#FFFFFF', { at: [0, h, d * (tissue ? 0.42 : -0.42)], scale: [1, 1.5, 1] }, Math.PI),
   ]), s.bag)
+}
+
+/** A sheet with a picture on it, facing the camera. */
+const print = (s: Stage, w: number, h: number, map: (typeof PRINTS)[keyof typeof PRINTS], bend = 0): Mesh => {
+  const g = s.bag.add(new PlaneGeometry(w, h, 24, 1))
+  const p = g.attributes.position
+  // (An open booklet: its middle lies back in the fold, and its pages swell a little on the way out.)
+  if (bend) for (let i = 0; i < p.count; i++) p.setZ(i, bend * (Math.abs(p.getX(i)) / (w / 2)) ** 0.8)
+  g.computeVertexNormals()
+  return new Mesh(g, s.bag.add(new MeshToonMaterial({ map, gradientMap: toonGradient() })))
+}
+
+/** A fat crayon, tip up, standing on its end: `wax` and the darker bands of its paper. */
+const crayon = (wax: string, band: string, r = 0.1, h = 0.72): BufferGeometry =>
+  merge([
+    P.cyl(r * 0.94, r * 0.94, h, wax, { at: [0, h / 2, 0] }, 40), P.cyl(r, r, h * 0.8, wax, { at: [0, h * 0.45, 0] }, 40),
+    ...[0.12, 0.78].map((y) => P.cyl(r * 1.015, r * 1.015, h * 0.07, band, { at: [0, h * y, 0] }, 40)),
+    P.cyl(r * 0.36, r * 0.94, r * 1.5, wax, { at: [0, h + r * 0.75, 0] }, 40), P.sphere(r * 0.36, wax, { at: [0, h + r * 1.5, 0], scale: [1, 0.7, 1] }, 24),
+  ])
+
+/** One side of a stage's curtains, `h` tall, tied back towards its outer edge (`side` -1 left, 1 right). */
+const curtain = (side: 1 | -1, half: number, h: number): BufferGeometry => {
+  const g = new PlaneGeometry(1, 1, 120, 40)
+  const { position: p } = g.attributes
+  const wide = (v: number) => (v < 0.62 ? 0.82 - 0.5 * Math.sin((v / 0.62) * Math.PI * 0.5) ** 2 : 0.32 + 0.14 * Math.sin(((v - 0.62) / 0.38) * Math.PI * 0.5))
+  const fold = (x: number) => Math.cos((side < 0 ? x : 1 - x) * Math.PI * 2 * 5.5)
+  for (let i = 0; i < p.count; i++) {
+    const [x, v] = [p.getX(i) + 0.5, 0.5 - p.getY(i)]
+    const w = wide(v) * half
+    p.setXYZ(i, side < 0 ? -half + x * w : half - (1 - x) * w, h * (1 - v), 0.045 * fold(x))
+  }
+  g.computeVertexNormals()
+  const [low, high] = [new Color('#C9304F'), new Color('#FF5C74')]
+  const c = new Color()
+  return tint(bake(g, '#FFFFFF', {}, true), (_x, _y, z) => c.copy(low).lerp(high, Math.min(1, Math.max(0, z / 0.09 + 0.5))))
+}
+
+/** A striped tub heaped with popcorn, `r` wide at the rim. */
+const popcorn = (r: number): BufferGeometry => {
+  const tub = P.cyl(r, r * 0.74, r * 1.9, '#FFFFFF', { at: [0, r * 0.95, 0] }, 160)
+  const [red, white] = [new Color('#F2486A'), new Color('#FFFDF8')]
+  tint(tub, (x, _y, z) => (Math.floor((Math.atan2(x, z) / (Math.PI * 2)) * 14 + 14.5) % 2 ? white : red))
+  const puffs: BufferGeometry[] = []
+  const puff = (x: number, y: number, z: number, i: number) => {
+    const k = r * (0.2 + 0.04 * (i % 3))
+    for (let j = 0; j < 4; j++) {
+      const a = i * 1.7 + j * 1.6
+      puffs.push(P.sphere(k * (0.62 + 0.1 * (j % 2)), ['#FFF6D8', '#FFE79A', '#FFFDF2'][(i + j) % 3], { at: [x + Math.cos(a) * k * 0.5, y + (j % 2) * k * 0.45, z + Math.sin(a) * k * 0.5] }, 16))
+    }
+  }
+  for (let i = 0; i < 34; i++) {
+    const k = Math.sqrt((i + 0.5) / 34)
+    const a = i * 2.39996
+    puff(Math.sin(a) * k * r * 0.92, r * (1.9 + 0.62 * (1 - k * k)), Math.cos(a) * k * r * 0.92, i)
+  }
+  return merge([tub, P.torus(r * 1.01, r * 0.05, '#FFFDF8', { at: [0, r * 1.9, 0], rot: [Math.PI / 2, 0, 0] }), ...puffs])
 }
 
 export const COVERS: Record<string, (s: Stage) => void> = {
@@ -465,6 +523,60 @@ export const COVERS: Record<string, (s: Stage) => void> = {
   },
   'china/bamboo': (s) => {
     s.toy('baobao', { yaw: -8, act: 'wave', secs: 0.55 })
+  },
+  // ---- Outside the countries
+  'extras/coloring': (s) => {
+    // Miu's page (in the butter frame it has on the coloring shelf), half colored in, and the baby dragon with the crayon that did it.
+    const page = new Group()
+    page.add(print(s, 1, 1.19, PRINTS.coloring), solid(P.rbox(1.1, 1.29, 0.04, 0.02, '#FFE07A', { at: [0, 0, -0.035] }), s.bag))
+    s.add(page, { at: [-0.14, 1.0, 0], tip: [-4, 0, 6] })
+    s.who('doudou', { at: [0.32, 0.02, 0.5], yaw: -10, mouth: 0.6, arms: [-1.3, 0.55, -1.05, -0.4], head: [0, 0, -5], scale: 1.12 })
+    s.add(solid(crayon('#FF5FA2', '#D8367F', 0.085, 0.5), s.bag), { at: [0.49, 0.22, 0.9], tip: [0, 0, 50] })
+    s.add(solid(crayon('#8B78E6', '#6A57C7', 0.115, 0.5), s.bag), { at: [-0.66, 0.3, 0.36], tip: [0, 0, -84] })
+    s.add(solid(crayon('#5DB8F5', '#2F8FD8', 0.115, 0.46), s.bag), { at: [-0.58, 0.17, 0.6], tip: [0, 0, -99] })
+    s.cam.pitch = 5
+  },
+  'extras/theater': (s) => {
+    const [half, h, foot] = [0.68, 1.36, 0.16]
+    s.add(solid(merge([curtain(-1, half, h), curtain(1, half, h)]), s.bag), { at: [0, foot, 0] })
+    // The arch on top, the pelmet's scallops with their gold hem, the ties, and the round stage.
+    const top = foot + h
+    s.add(solid(merge([
+      P.sphere(0.6, '#F2486A', { at: [0, top + 0.02, 0], scale: [1, 0.42, 0.14] }, 48),
+      P.torus(0.6, 0.05, '#FFC83D', { at: [0, top + 0.02, 0.02], scale: [1, 0.42, 1] }, Math.PI),
+      P.sphere(0.09, '#FFE189', { at: [0, top + 0.31, 0.02] }, 28),
+      ...[-2, -1, 0, 1, 2].flatMap((i) => [P.sphere(0.165, '#F2486A', { at: [i * 0.275, top - 0.1, 0.09], scale: [1, 1.1, 0.3] }, 32), P.torus(0.158, 0.02, '#FFC83D', { at: [i * 0.275, top - 0.1, 0.1], rot: [0, 0, Math.PI], scale: [1, 1.1, 1] }, Math.PI)]),
+      P.rbox(1.5, 0.13, 0.36, 0.05, '#FFC83D', { at: [0, top + 0.02, 0.02] }),
+      ...[-1, 1].map((k) => P.torus(0.115, 0.024, '#FFC83D', { at: [k * 0.565, foot + h * 0.38, 0], rot: [Math.PI / 2, 0, 0], scale: [1.1, 0.7, 1] })),
+      P.cyl(0.8, 0.8, 0.16, '#E08A4A', { at: [0, 0.07, 0.1], scale: [1, 1, 0.75] }, 64),
+      P.cyl(0.82, 0.82, 0.04, '#FFDC8A', { at: [0, 0.14, 0.1], scale: [1, 1, 0.75] }, 64),
+    ]), s.bag))
+    const owl = s.toy('barred-owl', { at: [-0.04, foot, 0.34], scale: 1.75 })
+    // A wing up: hello!
+    owl.children[0].children[3].rotation.z = -2.2
+    s.add(solid(popcorn(0.2), s.bag), { at: [0.36, foot, 0.62], tip: [0, 0, -5] })
+    s.cam.pitch = 4
+  },
+  'extras/passport': (s) => {
+    // The stamper in its paw: a wooden knob on a pink pad.
+    const stamper = solid(merge([P.sphere(0.06, '#F0B878', { at: [0, 0.2, 0] }, 28), P.cyl(0.028, 0.04, 0.13, '#E5A35F', { at: [0, 0.11, 0] }, 28), P.cyl(0.1, 0.1, 0.055, '#E5A35F', { at: [0, 0.035, 0] }, 36), P.cyl(0.094, 0.094, 0.03, '#F9508F', { at: [0, -0.005, 0] }, 36)]), s.bag)
+    s.who('otter', {
+      at: [-0.06, 0.34, 0], yaw: 4, scale: 1.55, mouth: 0.7, head: [4, 0, 5], lean: [0, 0, -4],
+      rig: ({ armL, armR }) => {
+        armL.rotation.set(-1.3, 0, 0.1)
+        armR.rotation.set(-0.35, 0, 1.9)
+        stamper.position.set(0.02, -0.2, 0.05)
+        stamper.rotation.z = -2.2
+        armR.add(stamper)
+      },
+    })
+    // Open like a book, its fold away from us.
+    const book = new Group()
+    const V = 0.17
+    book.add(print(s, 1.16, 0.83, PRINTS.passport, V))
+    for (const k of [-1, 1]) book.add(solid(P.rbox(0.64, 0.9, 0.035, 0.017, '#FF4F9A', { at: [k * 0.305, 0, V * 0.42], rot: [0, -k * 0.27, 0] }), s.bag))
+    s.add(book, { at: [0, 0.42, 0.5], tip: [-12, 0, -4] })
+    s.cam.pitch = 6
   },
 }
 
