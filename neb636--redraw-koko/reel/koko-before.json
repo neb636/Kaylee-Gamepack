@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "koko-before",
+  "title": "Koko before",
+  "video": "koko-before.mp4",
+  "gif": "koko-before.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "forest-feed",
+      "where": "forest-feed",
+      "seconds": 3,
+      "fps": 11.5,
+      "status": "ok"
+    },
+    {
+      "name": "forest-lullaby",
+      "where": "forest-lullaby",
+      "seconds": 9,
+      "fps": 6.9,
+      "status": "ok"
+    }
+  ]
+}
