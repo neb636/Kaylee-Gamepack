@@ -19,7 +19,7 @@ function device(holds, full = PHONE) {
     q.end(headroom)
     return opened
   }
-  return { open, visit, kept, down: () => JSON.parse(kept.get('q') ?? '{}').heavy?.down ?? 0 }
+  return { open, visit, kept, down: () => JSON.parse(kept.get('q') ?? '{}')?.['heavy 2.5x']?.down ?? 0 }
 }
 
 test('each kind of screen has its own finest pixel ratio', () => {
@@ -119,10 +119,34 @@ test('hiding the page saves the visit, and going on can still change it', () => 
   assert.equal(d.open().down, 2, 'and it waits')
 })
 
+test('losing the GPU in the background is not a failed try, losing it after coming back is', () => {
+  for (const [more, down] of [[0, 1], [300, 2]]) {
+    const d = device(2)
+    d.visit()
+    d.visit()
+    const q = d.open()
+    for (let i = 0; i < 1800; i++) q.frame(1 / 60, false)
+    q.end()
+    for (let i = 0; i < more; i++) q.frame(1 / 60, false)
+    q.gpuLost()
+    q.end()
+    assert.equal(d.down(), down)
+  }
+})
+
+test('a door that starts lower keeps its own level', () => {
+  const kept = new Map()
+  const memory = { storage: () => ({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v) }), key: 'q' }
+  const pier = { msaa: false, dpr: 1.75 }
+  new SceneQuality('bay', pier, memory).drop()
+  assert.deepEqual(new SceneQuality('bay', { msaa: true, dpr: 1.75 }, memory).now, { msaa: true, dpr: 1.75 })
+  assert.deepEqual(new SceneQuality('bay', pier, memory).now, { msaa: false, dpr: 1.5 })
+})
+
 test('blocked or broken storage just forgets', () => {
   const blocked = new SceneQuality('x', PHONE, { storage: () => { throw new Error('blocked') }, key: 'q' })
   assert.ok(blocked.drop())
   blocked.end()
-  for (const junk of ['nope', '[]', 'null', '{"x":7}', '{"x":{"down":-3}}', '{"x":null}'])
+  for (const junk of ['nope', '[]', 'null', '{"x 2.5x":7}', '{"x 2.5x":{"down":-3}}', '{"x 2.5x":null}'])
     assert.equal(new SceneQuality('x', PHONE, { storage: () => ({ getItem: () => junk, setItem() {} }), key: 'q' }).down, 0)
 })

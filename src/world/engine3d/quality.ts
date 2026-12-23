@@ -15,6 +15,8 @@ const SMOOTH = 0.1
 /** Smooth visits to wait after a sharper try failed: doubled each time, up to the most. */
 const WAIT = 8
 const WAIT_MOST = 32
+/** Frames since the page was last hidden that say she is playing again. */
+const PLAYING = 60
 
 /** The finest pixel ratio on this screen. A phone has the densest screen and a small one: at 2.5x even
  *  the biggest iPhone draws fewer pixels than her iPad does at 1.75x. Her iPad is a 10th gen, an older chip than most
@@ -76,14 +78,18 @@ export class SceneQuality {
   private seconds = 0
   private dropped = false
   private lost = false
+  /** Frames played when the visit was last saved. */
+  private savedAt = 0
 
   /** `memory`: null keeps nothing (a robot, or a link that fixes the quality or the frame rate). */
   constructor(scene: string, full: Quality, memory: Memory | null) {
-    this.scene = scene
+    // Steps only mean something from the level they're counted from: a scene that starts lower from one door (the boat
+    // trip's pier), or a window on another screen, keeps its own.
+    this.scene = `${scene} ${full.dpr}x${full.msaa ? '' : ' fxaa'}`
     this.full = full
     this.memory = memory
     this.most = mostSteps(full)
-    const saved = memory ? readAll(memory)[scene] : undefined
+    const saved = memory ? readAll(memory)[this.scene] : undefined
     this.before = { down: Math.min(this.most, count(saved?.down)), wait: count(saved?.wait), fails: count(saved?.fails) }
     this.trying = this.before.down > 0 && this.before.wait === 0
     this.down = this.before.down - (this.trying ? 1 : 0)
@@ -111,8 +117,10 @@ export class SceneQuality {
     return true
   }
 
-  /** The GPU was taken away: a sharper try that ended this way stays a failed one. */
+  /** The GPU was taken away. In the middle of play, a sharper try has failed. Straight after the page was hidden it says
+   *  nothing (iOS takes it back from any page in the background): what was saved then stands. */
   gpuLost() {
+    if (this.trying && !this.dropped && this.frames - this.savedAt > PLAYING) this.keep(this.failed(this.before.down))
     this.lost = true
   }
 
@@ -121,6 +129,7 @@ export class SceneQuality {
   end(headroom = true) {
     const { before } = this
     if (this.dropped || this.lost || !before.down) return
+    this.savedAt = this.frames
     if (this.seconds < ENOUGH_S || !headroom) this.keep(before) // too little to go on: as if she hadn't been
     else if (this.slow > this.frames * SMOOTH) this.keep(this.trying ? this.failed(before.down) : before)
     else this.keep(this.trying ? { down: this.down, wait: 0, fails: 0 } : { ...before, wait: before.wait - 1 })
