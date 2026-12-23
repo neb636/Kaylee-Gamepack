@@ -154,18 +154,18 @@
     "file": "1ebc99611dad.mp3"
   },
   {
-    "text": "Let's take Pebble home. Tap the first picture.",
+    "text": "Let's take Pebble home. Tap the glowing snow globe.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4049,
-    "file": "988f0825f622.mp3"
+    "ms": 4510,
+    "file": "09c7eaf582f6.mp3"
   },
   {
-    "text": "Let's take Pebble home. Click the first picture.",
+    "text": "Let's take Pebble home. Click the glowing snow globe.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4332,
-    "file": "4254e1aa3b8d.mp3"
+    "ms": 4546,
+    "file": "218f49217bcf.mp3"
   },
   {
     "text": "Next stop: across the floating ice.",
@@ -203,32 +203,32 @@
     "file": "ce96a83329b7.mp3"
   },
   {
-    "text": "Every stamp. Tap the last picture to fly home.",
+    "text": "Every stamp. Tap the last snow globe to fly home.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4514,
-    "file": "775e36953cd7.mp3"
+    "ms": 4966,
+    "file": "7c95479d48f5.mp3"
   },
   {
-    "text": "Every stamp. Click the last picture to fly home.",
+    "text": "Every stamp. Click the last snow globe to fly home.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4311,
-    "file": "044c46ca43da.mp3"
+    "ms": 3981,
+    "file": "370687e50122.mp3"
   },
   {
-    "text": "Tap a picture to play.",
+    "text": "Tap the glowing snow globe.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1627,
-    "file": "5cd91fe5e609.mp3"
+    "ms": 2210,
+    "file": "f071d8cbe8a2.mp3"
   },
   {
-    "text": "Click a picture to play.",
+    "text": "Click the glowing snow globe.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 2136,
-    "file": "efddfb25be02.mp3"
+    "ms": 2201,
+    "file": "7071ea4ff210.mp3"
   },
   {
     "text": "Spin the globe up or down.",
