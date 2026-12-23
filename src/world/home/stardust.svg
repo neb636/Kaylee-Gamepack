@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 430">
+  <title>Stardust</title>
+  <defs>
+    <path id="spark" d="M0-13Q1-2 10 0Q1 2 0 13Q-1 2-10 0Q-1-2 0-13"/>
+    <g id="pair">
+      <use href="#spark"/><use href="#spark" transform="translate(13 -10) scale(.45)"/>
+    </g>
+  </defs>
+  <g fill="#fff">
+    <g opacity=".9">
+      <use href="#pair" transform="translate(334 62)"/>
+      <use href="#spark" transform="translate(185 283) rotate(10)"/>
+      <use href="#pair" transform="translate(576 365) scale(.75)"/>
+      <use href="#spark" transform="translate(405 386) scale(.6)"/>
+      <use href="#spark" transform="translate(57 141) scale(.64)"/>
+      <use href="#spark" transform="translate(456 166) scale(.82)"/>
+    </g>
+    <g opacity=".6">
+      <circle cx="145" cy="20" r="3"/><circle cx="283" cy="150" r="2"/>
+      <circle cx="79" cy="354" r="4"/><circle cx="223" cy="253" r="3"/>
+      <circle cx="497" cy="100" r="4"/><circle cx="596" cy="46" r="2"/>
+      <circle cx="177" cy="155" r="4"/><circle cx="550" cy="317" r="3"/>
+      <circle cx="533" cy="238" r="3"/><circle cx="361" cy="274" r="3"/>
+      <circle cx="624" cy="185" r="4"/><circle cx="295" cy="378" r="3"/>
+      <circle cx="42" cy="264" r="2"/><circle cx="73" cy="63" r="2"/>
+      <circle cx="491" cy="417" r="2"/><circle cx="413" cy="180" r="2"/>
+    </g>
+  </g>
+</svg>

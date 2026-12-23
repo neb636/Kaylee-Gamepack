@@ -1,17 +1,17 @@
-// The color of each card on the home screen. One flat gradient a card, bright enough that the friend on it pops, and
-// never the same as the card beside it in its row (cards.ts has the rows). Pick one the friend's own colors stand out on.
+// Each card gets a highlight, a main color and a shade under the banner title. Shift the yellows
+// towards tangerine and the greens towards blue to keep the shadows colorful.
 import type { CSSProperties } from 'react'
 
 const TONES = {
-  pink: ['#ff86b9', '#f9508f'],
-  coral: ['#ff9384', '#f7595f'],
-  orange: ['#ffb15c', '#fb8330'],
-  yellow: ['#ffd65a', '#ffb21f'],
-  mint: ['#6fdcb0', '#2bb98d'],
-  teal: ['#5fd8dc', '#1fabc0'],
-  sky: ['#7cc9ff', '#3a9bf0'],
-  blue: ['#8aa2ff', '#5a6cee'],
-  violet: ['#b99bff', '#8a63ea'],
+  pink: ['#ff99cc', '#fd509b', '#ba2275'],
+  coral: ['#ff9e89', '#ff6069', '#bd275e'],
+  orange: ['#ffbf67', '#ff8539', '#cc422a'],
+  yellow: ['#ffe478', '#ffb820', '#e76314'],
+  mint: ['#77e7b9', '#2bbf94', '#047a83'],
+  teal: ['#70e7e1', '#1fbccd', '#126eac'],
+  sky: ['#8bd9ff', '#3aa6fa', '#3056c8'],
+  blue: ['#99b4ff', '#6273f7', '#4836bc'],
+  violet: ['#c1a0ff', '#9062f3', '#6635be'],
 } as const
 export type Tone = keyof typeof TONES
 
@@ -100,8 +100,8 @@ const CARDS: Record<string, Tone> = {
   surprise: 'yellow',
 }
 
-/** A card's color, as the two variables `.home-card` paints with. A card nobody has colored yet is violet. */
+/** A card nobody has colored yet is violet. */
 export const toneOf = (key: string): CSSProperties => {
-  const [light, deep] = TONES[CARDS[key] ?? 'violet']
-  return { '--light': light, '--deep': deep } as CSSProperties
+  const [light, deep, shade] = TONES[CARDS[key] ?? 'violet']
+  return { '--light': light, '--deep': deep, '--shade': shade } as CSSProperties
 }

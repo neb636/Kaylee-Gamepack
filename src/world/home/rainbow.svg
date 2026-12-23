@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 204">
+  <title>A shooting star with a rainbow tail</title>
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#fff4b4" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#ffbded" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="honey" x2=".3" y2="1">
+      <stop stop-color="#fffcab"/><stop offset=".6" stop-color="#ffda4c"/><stop offset="1" stop-color="#ffa71d"/>
+    </linearGradient>
+    <linearGradient id="blush" x2="0" y2="1">
+      <stop stop-color="#fff8e9"/><stop offset=".55" stop-color="#ffceed"/><stop offset="1" stop-color="#f8b4ff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="spark" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>
+    <path id="star" d="M-5-25Q0-35 6-25L12-14L25-12Q36-10 28-1L19 8L21 21Q23 32 12 27L0 21L-12 27Q-23 32-21 21L-19 8L-28-1Q-36-10-25-12L-12-14Z"/>
+  </defs>
+
+  <!-- The outer bands open out as the tail disappears over the top. -->
+  <path fill="#ff86c9" d="M68 72Q260 86 356-30H483Q342 113 68 72"/>
+  <path fill="#ffb380" d="M68 72Q277 103 381-28H495Q359 135 68 72"/>
+  <path fill="#ffe787" d="M68 72Q297 120 407-26H510Q385 157 68 72"/>
+  <path fill="#8af1df" d="M68 72Q316 136 431-24H532Q407 176 68 72"/>
+  <path fill="#80caff" d="M68 72Q331 151 461-22H552Q426 198 68 72"/>
+  <path fill="#bf9dff" d="M68 72Q352 167 487-20H520Q397 176 68 72"/>
+  <path fill="none" stroke="#ffebfa" stroke-linecap="round" stroke-width="2" opacity=".55" d="M188 59Q290 39 331-12M244 114Q375 116 466 54"/>
+  <!-- Soft clouds behind the gift. -->
+  <path fill="url(#blush)" d="M267 190C267 142 282 114 319 119C306 84 357 58 378 87C380 42 411 26 452 37C467-2 530-12 555 32V190Z"/>
+  <path fill="url(#blush)" d="M368 204C368 151 402 120 439 134C426 102 467 72 501 85Q506 46 545 46V204Z"/>
+  <path fill="#fff5fd" opacity=".8" d="M319 98C326 77 356 70 369 85Q339 76 319 98M397 53Q413 25 445 40Q416 37 397 53"/>
+
+  <!-- A rounded gold star with a shaded edge and two little glints. -->
+  <circle cx="69" cy="71" r="69" fill="url(#glow)"/>
+  <g transform="translate(69 67) rotate(-16)">
+    <use href="#star" y="5" fill="#dd6493" opacity=".5"/>
+    <use href="#star" y="3" fill="#f19229"/>
+    <use href="#star" fill="url(#honey)"/>
+    <path fill="#fffdeb" d="M-22-6Q-22-9-13-10Q-7-10-5-17Q-2-25 1-25Q4-19-2-11Q-10-3-22-6"/>
+    <ellipse cx="-15" cy="17" rx="1.5" ry="3" fill="#fff9b2"/>
+  </g>
+  <g fill="#fffceb">
+    <use href="#spark" x="121" y="39"/><use href="#spark" x="273" y="68"/>
+    <use href="#spark" transform="translate(118 101) scale(.6)"/>
+    <circle cx="45" cy="30" r="3"/><circle cx="153" cy="59" r="2.5"/>
+    <circle cx="297" cy="62" r="2"/><circle cx="212" cy="106" r="3"/>
+  </g>
+</svg>

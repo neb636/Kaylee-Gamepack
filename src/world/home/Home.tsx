@@ -1,4 +1,4 @@
-// The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
+// The home screen: a sky of picture cards with each game's friend breaking out of the top.
 // Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
 // wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
@@ -157,7 +157,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
       >
         <SparklePuppet ref={sparkle} height="100%" />
       </button>
-      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
+      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: '#fff', textShadow: '0 0.065em #8241bd, 0 0.12em 0.18em #5735a670' }} />
       {halloween && (
         <span className="halloween-map-friends" aria-hidden>
           <span>
@@ -234,14 +234,14 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
       <Card card={game} now={index < 2}>
         <span className="home-cover-side">
           <span className="home-cover-tags">
-            {flag && <Flag id={flag} width="100%" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none' }} />}
+            {flag && <Flag id={flag} width="100%" style={{ borderWidth: 2, borderRadius: '16% / 28%', boxShadow: '0 3px 6px #39135b40' }} />}
             {why === 'new' && (
               <svg viewBox="0 0 24 24" aria-hidden className="home-new">
                 <path d="M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="currentColor" />
               </svg>
             )}
           </span>
-          <span className="home-cover-name">{game.name}</span>
+          <span className="home-cover-name" data-long={game.name.length > 16 || undefined}>{game.name}</span>
           <span className="home-play" aria-hidden>
             {HUD_ICONS.play}
           </span>
@@ -251,9 +251,10 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
   )
 }
 
-const StarShape = () => (
-  <svg viewBox="0 0 24 24" width="100%" height="100%" style={{ display: 'block' }}>
-    <path d="m12 3.6 2.5 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.1 2.8 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+const StampStar = () => (
+  <svg className="home-stamp" aria-hidden viewBox="-34 -34 68 68">
+    <path d="M-5-25Q0-35 6-25L12-14L25-12Q36-10 28-1L19 8L21 21Q23 32 12 27L0 21L-12 27Q-23 32-21 21L-19 8L-28-1Q-36-10-25-12L-12-14Z" fill="#ffcb32" stroke="#fff8ba" strokeWidth="4" />
+    <path fill="#fffad7" d="M-22-6Q-22-9-13-10Q-7-10-5-17Q-2-25 1-25Q4-19-2-11Q-10-3-22-6" />
   </svg>
 )
 
@@ -333,15 +334,8 @@ function Tile({ card, name, stamp, onTap }: { card: CardArt; name: string; stamp
   const { pressed, press } = usePressed()
   return (
     <motion.button className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
-      <Card card={card} />
-      <span className="home-name">
-        <span className="home-name-word">{name}</span>
-        {stamp && (
-          <span aria-hidden className="home-stamp">
-            <StarShape />
-          </span>
-        )}
-      </span>
+      <Card card={card}>{stamp && <StampStar />}</Card>
+      <span className="home-name">{name}</span>
     </motion.button>
   )
 }
@@ -361,12 +355,8 @@ function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: bool
               <Flag id={meta.flag} width="200%" style={{ borderWidth: 0, borderRadius: 0, boxShadow: 'none', flexShrink: 0 }} />
             </span>
           )}
-          <span className="home-name-word">{meta.name}</span>
-          {stamp && (
-            <span aria-hidden className="home-stamp">
-              <StarShape />
-            </span>
-          )}
+          <span>{meta.name}</span>
+          {stamp && <StampStar />}
         </span>
       </Card>
     </motion.button>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 48">
+  <title>A little pink paper plane</title>
+  <defs>
+    <linearGradient id="trail">
+      <stop stop-color="#a361cb" stop-opacity=".2"/><stop offset="1" stop-color="#a361cb"/>
+    </linearGradient>
+  </defs>
+  <path d="M3 30C37 48 95 31 79 13C63-4 40 40 97 37Q117 36 133 23" fill="none" stroke="url(#trail)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 9"/>
+  <g transform="rotate(8 157 20)">
+    <path fill="#ff92c1" d="M134 18Q131 16 136 14L174 0Q181-2 179 5L168 38Q167 41 164 39Z"/>
+    <path fill="#cb4087" d="M145 25L176 3L154 30L146 38Z"/>
+    <path fill="#ff638f" d="M150 28L176 3L154 30L146 38Z"/>
+    <path fill="#ff5c9c" d="M150 28L176 3L168 38Q167 41 164 39Z"/>
+    <path fill="#ffd1e5" d="M145 25L176 3L142 23Z"/>
+  </g>
+</svg>
