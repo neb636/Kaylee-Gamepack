@@ -1,10 +1,13 @@
 # The games' pictures
 
-The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
-A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
-breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
-(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
-and an app-store page of characters bursting out of flat cards was the reference.)
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a magic evening sky (deep violet to
+berry pink, soft lights and a few twinkling stars) with one glossy card per game. A card is **one candy color and the
+game's own friend cut out on it, taller than the card**, so a head, a horn or a hat breaks out of the top. The shine, the
+light behind the friend and the darker floor are all in the card's background, so nothing washes over a face; each card
+glows in its own color. No borders, no press lips, no scenery behind the friend.
+(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken
+back, an app-store page of characters bursting out of flat cards was the reference, and a plain white page then felt
+too flat.)
 
 ```
 src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key

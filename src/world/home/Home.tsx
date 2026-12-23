@@ -1,4 +1,4 @@
-// The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
+// The home screen: what the app opens on. A magic evening sky with one glossy card per game, its friend breaking out of the top.
 // Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
 // wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
@@ -101,6 +101,7 @@ export function Home({ halloween }: { halloween: boolean }) {
 
   return (
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
+      <Sky />
       <div className="home-scroll" data-testid="home">
         <div className="home-column">
           <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
@@ -137,6 +138,28 @@ export function Home({ halloween }: { halloween: boolean }) {
   )
 }
 
+/** Where the twinkles sit (percent across, percent down, size in px). Fixed, so the sky is the same every visit. */
+const TWINKLES: [number, number, number][] = [
+  [2, 14, 14], [52, 3, 9], [63, 12, 18], [68, 5, 11], [88, 19, 13], [96, 44, 9], [3, 52, 10], [47, 41, 8],
+  [73, 60, 15], [15, 76, 16], [38, 93, 10], [61, 82, 9], [93, 88, 17], [26, 34, 7], [83, 36, 7],
+]
+
+/** The evening sky behind the cards: it stays put while she scrolls, so only the cards move. */
+function Sky() {
+  return (
+    <div className="home-sky" aria-hidden>
+      {TWINKLES.map(([x, y, size], i) => (
+        <svg key={i} viewBox="0 0 24 24" className="home-twinkle" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${(i * 0.73) % 3}s` }}>
+          <path d={SPARK} fill="currentColor" />
+        </svg>
+      ))}
+    </div>
+  )
+}
+
+/** A four-pointed sparkle. */
+const SPARK = 'M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z'
+
 /** Sparkle, the hello, and the present. */
 function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNode }) {
   const sparkle = useRef<PuppetHandle>(null)
@@ -157,7 +180,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
       >
         <SparklePuppet ref={sparkle} height="100%" />
       </button>
-      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
+      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'var(--hello-shadow)' }} />
       {halloween && (
         <span className="halloween-map-friends" aria-hidden>
           <span>
@@ -237,7 +260,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
             {flag && <Flag id={flag} width="100%" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none' }} />}
             {why === 'new' && (
               <svg viewBox="0 0 24 24" aria-hidden className="home-new">
-                <path d="M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="currentColor" />
+                <path d={SPARK} fill="currentColor" />
               </svg>
             )}
           </span>

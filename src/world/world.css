@@ -549,13 +549,14 @@
     animation: none;
   }
 }
-/* ---- The home screen (home/Home.tsx): a white page, one bright card per game with its friend breaking out of the top.
-   The cards are the only color: ink text, no borders, and a soft shadow in each card's own color. ---- */
+/* ---- The home screen (home/Home.tsx): a magic evening sky, one glossy candy card per game with its friend breaking
+   out of the top. The cards glow in their own color; no borders and no scenery behind the friends. ---- */
 .world .world-home {
-  --text: #2b2440;
+  --text: #fff;
+  --hello-shadow: 0 0.06em 0 #c2338b, 0 0 0.6em rgba(255, 122, 200, 0.85);
   --edge: clamp(14px, 2.6vw, 30px);
   --head: clamp(76px, 11vmin, 104px);
-  --hello: clamp(30px, 5.4vmin, 52px);
+  --hello: clamp(32px, 6.2vmin, 60px);
   --tile: clamp(132px, 24vmin, 204px);
   /* A banner: its card's height, and its width (the next one always peeks in at the edge). */
   --banner: clamp(172px, 36vmin, 320px);
@@ -565,7 +566,31 @@
   color: var(--text);
 }
 .world .world-home.decorated {
-  background: #fff;
+  background: linear-gradient(180deg, #2c1a63 0%, #4a2386 34%, #7a2f97 68%, #b8428f 100%);
+}
+/* Soft lights in the sky: rose by the hello, turquoise off to one side, warm pink along the bottom. */
+.world .home-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 34% at 12% 6%, rgba(255, 104, 188, 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 32% at 100% 30%, rgba(66, 196, 255, 0.38), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 0% 68%, rgba(146, 108, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 90% 34% at 72% 104%, rgba(255, 158, 140, 0.6), transparent 70%);
+}
+.world .home-twinkle {
+  position: absolute;
+  color: #ffe9a8;
+  opacity: 0.35;
+  animation: home-shine 3s ease-in-out infinite;
+}
+@keyframes home-shine {
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
 }
 .world .home-scroll {
   position: absolute;
@@ -583,7 +608,7 @@
 .world .home-strip::-webkit-scrollbar {
   display: none;
 }
-/* The status bar's clock is white: a band of lilac behind it, and the cards fade into it. */
+/* The status bar's clock is white: the top of the sky again behind it, and the cards fade into it. */
 .world .home-topfade {
   position: absolute;
   top: 0;
@@ -591,7 +616,7 @@
   right: 0;
   z-index: 30;
   height: calc(var(--safe-top) * 1.35);
-  background: linear-gradient(180deg, #a48fe6 40%, rgba(164, 143, 230, 0));
+  background: linear-gradient(180deg, #2c1a63 40%, rgba(44, 26, 99, 0));
   pointer-events: none;
 }
 .world .home-head {
@@ -615,7 +640,10 @@
   min-width: 64px;
   padding: 0;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ffd3e6, #ffb0d2);
+  background: linear-gradient(180deg, #ffe0ef, #ff9fce);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 24px 4px rgba(255, 122, 200, 0.7);
 }
 .world .home-surprise {
   flex: 0 0 auto;
@@ -623,6 +651,7 @@
   min-width: 64px;
   aspect-ratio: 1;
   padding: 0;
+  filter: drop-shadow(0 0 14px rgba(255, 214, 90, 0.8));
 }
 
 /* A card: its color, and the friend on it, taller than the card and cut off at its bottom edge. */
@@ -633,8 +662,17 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--round);
-  background: linear-gradient(160deg, var(--light), var(--deep));
-  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--deep) 60%, transparent);
+  /* Candy: a shine across the top, a light behind the friend, and a darker floor they stand on. All in the
+     background, so nothing ever washes over a face. */
+  background:
+    radial-gradient(ellipse 78% 30% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 100%),
+    radial-gradient(ellipse 62% 16% at 50% 97%, rgba(52, 12, 92, 0.3), transparent 100%),
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.5), transparent 56%),
+    linear-gradient(165deg, var(--light) 8%, var(--deep) 88%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 0 rgba(52, 12, 92, 0.14),
+    0 6px 18px -4px color-mix(in srgb, var(--light) 70%, transparent);
 }
 /* As tall as the pictures (640 x 768: 128 of it above the card), with the card's own bottom corners. */
 .world .home-pop {
@@ -681,7 +719,7 @@
      rows glide and settle like the rows in Apple's apps. */
   scroll-padding-left: var(--left);
   /* Above: room for whoever breaks out of the top. Below: for the shadows. */
-  padding: calc(var(--tile) * 0.2 + 4px) var(--right) 20px var(--left);
+  padding: calc(var(--tile) * 0.2 + 4px) var(--right) 26px var(--left);
 }
 
 /* The banners. They turn like the App Store's: one per swipe, always landing square. */
@@ -691,7 +729,7 @@
   /* (A tall one reaches up beside the hello.) */
   margin-top: calc(var(--banner) * -0.12);
   padding-top: calc(var(--banner) * 0.31);
-  padding-bottom: 32px;
+  padding-bottom: 38px;
 }
 .world .home-cover {
   flex: 0 0 var(--banner-wide);
@@ -704,15 +742,24 @@
   --round: calc(var(--banner) * 0.14);
   height: var(--banner);
   aspect-ratio: auto;
-  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--deep) 65%, transparent);
+  background:
+    radial-gradient(ellipse 60% 34% at 30% 0%, rgba(255, 255, 255, 0.42), transparent 100%),
+    radial-gradient(circle at 74% 62%, rgba(255, 255, 255, 0.55), transparent 44%),
+    linear-gradient(125deg, var(--light), var(--deep) 75%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -8px 0 rgba(52, 12, 92, 0.14),
+    0 10px 28px -6px color-mix(in srgb, var(--light) 65%, transparent);
 }
-/* A soft round light behind the friend. */
+/* Sunbeams from behind the friend: the big cards are the stage. */
 .world .home-cover .home-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at 76% 62%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 46%);
+  background: repeating-conic-gradient(from 6deg at 74% 62%, rgba(255, 255, 255, 0.22) 0 9deg, transparent 9deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle at 74% 62%, #000 8%, transparent 62%);
+  mask-image: radial-gradient(circle at 74% 62%, #000 8%, transparent 62%);
 }
 .world .home-cover .home-pop {
   left: auto;
@@ -745,18 +792,21 @@
   width: calc(var(--banner) * 0.15) !important; /* the flag sets its own */
 }
 .world .home-new {
+  color: #ffe680;
   display: block;
   width: calc(var(--banner) * 0.12);
   height: calc(var(--banner) * 0.12);
   animation: home-twinkle 1.8s ease-in-out infinite;
 }
 .world .home-cover-name {
-  font-size: calc(var(--banner) * 0.145);
+  font-size: calc(var(--banner) * 0.16);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  text-shadow: 0 0 14px var(--deep);
+  text-shadow:
+    0 0.07em 0 rgba(52, 12, 92, 0.28),
+    0 0 14px var(--deep);
 }
 .world .home-play {
   display: grid;
@@ -767,6 +817,7 @@
   border-radius: 50%;
   background: #fff;
   color: var(--deep);
+  box-shadow: 0 5px 0 rgba(52, 12, 92, 0.22);
 }
 .world .home-play > svg {
   width: 54%;
@@ -803,10 +854,11 @@
   min-height: 64px;
   margin: 0 0 -18px var(--left);
   padding: 0 12px 0 0;
-  font-size: clamp(22px, 3.5vmin, 32px);
+  font-size: clamp(23px, 3.8vmin, 36px);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
+  text-shadow: 0 0.08em 0 rgba(30, 8, 66, 0.45);
 }
 .world .home-kind {
   flex: 0 0 auto;
@@ -814,6 +866,9 @@
   height: 1.4em;
   padding: 0.24em;
   border-radius: 50%;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 18px 3px rgba(255, 190, 240, 0.55);
 }
 .world .home-tile {
   flex: 0 0 var(--tile);
@@ -830,6 +885,7 @@
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
+  text-shadow: 0 1px 3px rgba(30, 8, 66, 0.6);
 }
 .world .home-name-word {
   overflow: hidden;
@@ -851,6 +907,13 @@
   height: 100%;
   border-radius: var(--round);
 }
+.world .home-map .home-pop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
 .world .home-map .home-emoji {
   inset: 0;
 }
@@ -867,17 +930,20 @@
 }
 .world .home-map-name {
   position: absolute;
-  inset: auto 0 0;
+  left: 0.6em;
+  bottom: 0.6em;
+  max-width: calc(100% - 1.2em);
   display: flex;
   align-items: center;
   gap: 0.45em;
-  padding: 2.4em 0.8em 0.7em;
-  border-radius: 0 0 var(--round) var(--round);
-  background: linear-gradient(0deg, rgba(38, 30, 84, 0.72), rgba(38, 30, 84, 0.42) 45%, rgba(38, 30, 84, 0));
+  padding: 0.28em 0.8em 0.28em 0.3em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 12px rgba(30, 8, 66, 0.3);
   font-size: clamp(17px, 2.6vmin, 23px);
   font-weight: 700;
   line-height: 1.2;
-  color: #fff;
+  color: #33205f;
 }
 .world .home-map-flag {
   flex: 0 0 auto;
@@ -885,7 +951,7 @@
   width: 1.5em;
   height: 1.5em;
   overflow: hidden;
-  border: 2px solid #fff;
+  border: 2px solid #e8dcfb;
   border-radius: 50%;
 }
 /* An iPad's touch targets are 88 px or more. (A title's extra height goes under its neighbors' empty edges.) */
@@ -922,8 +988,8 @@
   place-items: center;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 6px 22px rgba(43, 36, 64, 0.2);
-  color: var(--text);
+  box-shadow: 0 6px 22px rgba(20, 6, 48, 0.4);
+  color: #33205f;
 }
 .world .home-covers .home-arrow {
   --middle: calc(var(--banner) * 0.69);
@@ -946,12 +1012,12 @@
     display: grid;
   }
 }
-/* Halloween's page is dusky, so the words on it are light. */
+/* Halloween has its own sky (halloween.css). */
 .world .halloween.world-home {
-  --text: #fff;
+  --hello-shadow: 0 0.06em 0 #4b2a6b;
 }
-.world .halloween .home-arrow {
-  color: #2b2440;
+.world .halloween .home-sky {
+  display: none;
 }
 
 /* The picked card growing to fill the screen while the game loads. */
@@ -991,6 +1057,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .world .home-cover:first-child .home-play,
+  .world .home-twinkle,
   .world .home-new {
     animation: none;
   }
