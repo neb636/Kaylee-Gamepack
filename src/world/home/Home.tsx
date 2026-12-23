@@ -1,17 +1,17 @@
 // The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
-// Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
-// wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
+// Wide banners first (where she left off, then the featured games: picks.ts), then the countries (each a
+// wide tile of its own map), then a row of games per kind of play (catalog.ts). She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
 // opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
-import { worldLink } from '../../router'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
-import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game, type KindId } from '../cards'
+import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game } from '../cards'
+import type { KindId } from '../catalog'
 import { Flag, type FlagId } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
@@ -39,7 +39,7 @@ const COUNTRY_ORDER = ['thailand', 'canada', 'china', 'italy', 'egypt', 'peru', 
 const rank = ({ meta }: PlaceEntry) => (COUNTRY_ORDER.indexOf(meta.id) + 1 || COUNTRY_ORDER.length + 1)
 
 /** Where a card opens. */
-const gameLink = (g: Game) => worldLink(g.place, g.activity, g.section)
+const gameLink = (g: Game) => `#/world/${g.link}`
 const placeLink = (id: string) => `#/world/${id}`
 
 /** A card is a real link, so on a computer a right click, a middle click or a click with a key held opens its game in a
@@ -68,17 +68,13 @@ interface Opening {
 export function Home({ halloween }: { halloween: boolean }) {
   const passport = usePassport()
   const listed = useListed()
-  const games = useMemo(() => allGames(listed), [listed])
-  const rows = useMemo(() => kindRows(games), [games])
+  const rows = useMemo(() => kindRows(listed), [listed])
+  const games = useMemo(() => allGames(rows), [rows])
   const countries = useMemo(() => [...listed].sort((a, b) => rank(a) - rank(b)), [listed])
-  const stamped = (g: Game) => !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
+  const stamped = (g: Game) => !!g.activity && !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
   const [opened] = useState(() => ({ plays: readPlays(), now: Date.now() }))
   const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, ...opened }), [games, passport, opened])
-
-  // A row starts with what isn't already on a banner right above it.
-  const onCover = new Set(covers.map((c) => c.game.key))
-  const freshFirst = (list: Game[]) => [...list.filter((g) => !onCover.has(g.key)), ...list.filter((g) => onCover.has(g.key))]
 
   const timers = useTimers()
   const [opening, setOpening] = useState<Opening | null>(null)
@@ -140,7 +136,7 @@ export function Home({ halloween }: { halloween: boolean }) {
           </Row>
           {rows.map((r) => (
             <Row key={r.id} kind={r.id} title={r.title}>
-              {freshFirst(r.games).map(tile(r.id))}
+              {r.games.map(tile(r.id))}
             </Row>
           ))}
         </div>
@@ -249,7 +245,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
       {...press}
       {...cardLink(gameLink(game), onTap)}
     >
-      <Card card={game} now={index < 2}>
+      <Card card={game.feature ? { ...game, art: game.feature } : game} now={index < 2}>
         <span className="home-cover-side">
           <span className="home-cover-tags">
             {flag && <Flag id={flag} width="100%" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none' }} />}

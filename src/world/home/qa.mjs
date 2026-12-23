@@ -39,7 +39,7 @@ export const motion = [
       await glide('.home-scroll', { top: 330 }, 800)
       await glide('[data-row="places"] .home-strip', { left: 560 }, 1000)
       await glide('.home-scroll', { top: 1000 }, 900)
-      await glide('[data-row="animals"] .home-strip', { left: 520 }, 1100)
+      await glide('[data-row="play"] .home-strip', { left: 520 }, 1100)
       await page.waitForTimeout(300)
       await glide('.home-scroll', { top: 1700 }, 1000)
     },

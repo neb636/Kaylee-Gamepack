@@ -17,13 +17,13 @@ const OUT = 'src/world/shelf/covers'
 const [WIDE, TALL, CARD] = [640, 768, 640]
 /** Taller than wide, but all of it shows (a bike has wheels, a tower has a bottom). The others stand a little below the
  *  card's edge, so their faces come out bigger. */
-const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/cafe', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'poles/slide', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot'])
+const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/cafe', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'poles/slide', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot', 'thailand/bangkok', 'thailand/mall', 'thailand/nan', 'thailand/cup', 'poles/huddle', 'extras/puzzles', 'extras/coloring', 'extras/theater', 'extras/passport', 'thailand/three'])
 
 /** Long or busy pictures, closer: [how much, which way (px)]. What runs past the sides is cut off by the card. */
-const CLOSER = { 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
+const CLOSER = { 'thailand/bangkok': [1.05, 0], 'thailand/mall': [1.05, 0], 'thailand/nan': [1.08, 0], 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
 
 /** Pictures with a ground of their own (a splash): as wide as the card, standing on its bottom edge. [how much wider]. */
-const GROUND = { 'poles/narwhal': 1.12 }
+const GROUND = { 'poles/narwhal': 1.12, 'thailand/krabi': 1.22 }
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'

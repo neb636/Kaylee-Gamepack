@@ -272,7 +272,7 @@
 }
 
 /* ---- The home screen (home/Home.tsx): a white page, one bright card per game with its friend breaking out of the top.
-   The cards are the only color: ink text, no borders, and a soft shadow in each card's own color. ---- */
+   The cards are the only color: ink text, no borders, a lit top edge and a soft shadow in each card's own color. ---- */
 .world .world-home {
   --text: #2b2440;
   --edge: clamp(14px, 2.6vw, 30px);
@@ -355,8 +355,13 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--round);
-  background: linear-gradient(160deg, var(--light), var(--deep));
-  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--deep) 60%, transparent);
+  background:
+    radial-gradient(ellipse 68% 56% at 48% 65%, #fff7, transparent),
+    linear-gradient(165deg, #ffffff2b 8%, transparent 36%),
+    linear-gradient(150deg, var(--light), var(--deep) 74%, var(--shade));
+  box-shadow:
+    inset 0 3px 2px #fff5, inset 0 -4px 6px #491d7e1f,
+    0 5px 8px -3px #48117733, 0 12px 20px -10px color-mix(in srgb, var(--deep) 72%, transparent);
 }
 /* As tall as the pictures (640 x 768: 128 of it above the card), with the card's own bottom corners. */
 .world .home-pop {
@@ -375,6 +380,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(2px 5px 3px #370b682b);
 }
 .world .home-emoji {
   position: absolute;
@@ -394,7 +400,7 @@
 }
 .world .home-strip {
   display: flex;
-  gap: clamp(14px, 2.4vmin, 24px);
+  gap: clamp(18px, 3.2vmin, 32px);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -437,15 +443,23 @@
   --round: calc(var(--banner) * 0.14);
   height: var(--banner);
   aspect-ratio: auto;
-  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--deep) 65%, transparent);
+  background:
+    radial-gradient(circle at 77% 46%, #fff9, transparent 42%),
+    linear-gradient(125deg, var(--deep), var(--light) 70%, var(--deep));
+  box-shadow:
+    inset 0 3px 2px #fff6, inset 0 -6px 14px #34167126,
+    0 7px 13px -5px #431e8566, 0 20px 24px -15px var(--deep);
 }
-/* A soft round light behind the friend. */
+/* Leave the right side lit, shade under the title even on the yellow cover. */
 .world .home-cover .home-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at 76% 62%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 46%);
+  background: linear-gradient(70deg, var(--shade) 5%, transparent 63%);
+}
+.world .home-cover .home-pop > img {
+  filter: drop-shadow(4px 9px 6px #45115947);
 }
 .world .home-cover .home-pop {
   left: auto;
@@ -489,7 +503,7 @@
   line-height: 1.02;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  text-shadow: 0 0 14px var(--deep);
+  text-shadow: 0 0.065em 0 #46127150, 0 0.08em 0.2em #470c7366;
 }
 .world .home-play {
   display: grid;
@@ -579,10 +593,14 @@
 .world .home-map {
   --round: clamp(20px, 3.4vmin, 30px);
   aspect-ratio: 3 / 2;
+  box-shadow: 0 4px 6px #46157729, 0 12px 22px -10px #49217a85;
 }
 .world .home-map .home-pop {
   height: 100%;
   border-radius: var(--round);
+}
+.world .home-map .home-pop > img {
+  filter: none;
 }
 .world .home-map .home-emoji {
   inset: 0;
@@ -606,7 +624,7 @@
   gap: 0.45em;
   padding: 2.4em 0.8em 0.7em;
   border-radius: 0 0 var(--round) var(--round);
-  background: linear-gradient(0deg, rgba(38, 30, 84, 0.72), rgba(38, 30, 84, 0.42) 45%, rgba(38, 30, 84, 0));
+  background: linear-gradient(0deg, #241044e6, #32206670 46%, transparent);
   font-size: clamp(17px, 2.6vmin, 23px);
   font-weight: 700;
   line-height: 1.2;

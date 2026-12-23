@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -190 560 640" width="560" height="640">
+  <title>A hippo's face on four chunky jigsaw pieces, the last one on its way in</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset="1" stop-color="#fff6cc"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ed3dc"/><stop offset="1" stop-color="#2aa9bd"/></linearGradient>
+    <path id="tl" d="M26 0L174 0Q200 0 200 26L200 26L200 80C200 86 210 86 216 80C226 66 250 72 250 100C250 128 226 134 216 120C210 114 200 114 200 120L200 174Q200 200 174 200L174 200L120 200C114 200 114 190 120 184C134 174 128 150 100 150C72 150 66 174 80 184C86 190 86 200 80 200L26 200Q0 200 0 174L0 174L0 26Q0 0 26 0Z"/>
+    <clipPath id="c-tl"><use href="#tl"/></clipPath>
+    <path id="bl" d="M26 200L80 200C86 200 86 190 80 184C66 174 72 150 100 150C128 150 134 174 120 184C114 190 114 200 120 200L174 200Q200 200 200 226L200 226L200 280C200 286 190 286 184 280C174 266 150 272 150 300C150 328 174 334 184 320C190 314 200 314 200 320L200 374Q200 400 174 400L174 400L26 400Q0 400 0 374L0 374L0 226Q0 200 26 200Z"/>
+    <clipPath id="c-bl"><use href="#bl"/></clipPath>
+    <path id="br" d="M226 200L280 200C286 200 286 210 280 216C266 226 272 250 300 250C328 250 334 226 320 216C314 210 314 200 320 200L374 200Q400 200 400 226L400 226L400 374Q400 400 374 400L374 400L226 400Q200 400 200 374L200 374L200 320C200 314 190 314 184 320C174 334 150 328 150 300C150 272 174 266 184 280C190 286 200 286 200 280L200 226Q200 200 226 200Z"/>
+    <clipPath id="c-br"><use href="#br"/></clipPath>
+    <path id="tr" d="M226 0L374 0Q400 0 400 26L400 26L400 174Q400 200 374 200L374 200L320 200C314 200 314 210 320 216C334 226 328 250 300 250C272 250 266 226 280 216C286 210 286 200 280 200L226 200Q200 200 200 174L200 174L200 120C200 114 210 114 216 120C226 134 250 128 250 100C250 72 226 66 216 80C210 86 200 86 200 80L200 26Q200 0 226 0Z"/>
+    <clipPath id="c-tr"><use href="#tr"/></clipPath>
+    <g id="pic">
+      <!-- the river -->
+      <rect x="-60" y="-60" width="520" height="330" fill="url(#sky)"/>
+      <rect x="-60" y="262" width="520" height="200" fill="url(#sea)"/>
+      <!-- the hippo -->
+      <ellipse cx="78" cy="62" rx="35" ry="38" fill="#b9a6f5"/><ellipse cx="80" cy="66" rx="19" ry="22" fill="#ff8fb8"/>
+      <ellipse cx="322" cy="62" rx="35" ry="38" fill="#937ee0"/><ellipse cx="320" cy="66" rx="19" ry="22" fill="#ff8fb8"/>
+      <path d="M62 170C54 82 116 34 200 34s146 48 138 136l8 130H54Z" fill="#b9a6f5"/>
+      <path d="M200 34c84 0 146 48 138 136l8 130h-48c22-70 26-210-98-266Z" fill="#a490ec"/>
+      <path d="M88 96C104 66 136 50 168 48c-30 12-52 28-64 54-6 10-20 6-16-6Z" fill="#ddd2ff"/>
+      <ellipse cx="130" cy="130" rx="33" ry="37" fill="#fff"/><ellipse cx="134" cy="133" rx="24" ry="29" fill="#2b2330"/><circle cx="142" cy="121" r="9.5" fill="#fff"/><circle cx="125" cy="146" r="4.5" fill="#fff"/><ellipse cx="270" cy="130" rx="33" ry="37" fill="#fff"/><ellipse cx="266" cy="133" rx="24" ry="29" fill="#2b2330"/><circle cx="274" cy="121" r="9.5" fill="#fff"/><circle cx="257" cy="146" r="4.5" fill="#fff"/>
+      <path d="M200 190c96 0 172 34 172 100s-72 98-172 98S28 356 28 290s76-100 172-100Z" fill="#cdbffb"/>
+      <path d="M372 290c0 66-72 98-172 98-82 0-148-22-167-66 40 30 98 38 167 38 88 0 150-20 170-84 1 4 2 9 2 14Z" fill="#a490ec"/>
+      <ellipse cx="96" cy="228" rx="34" ry="11" fill="#e9e1ff" transform="rotate(-16 96 228)"/>
+      <ellipse cx="150" cy="246" rx="14" ry="18" fill="#6a57c7" transform="rotate(12 150 246)"/><ellipse cx="250" cy="246" rx="14" ry="18" fill="#6a57c7" transform="rotate(-12 250 246)"/>
+      <ellipse cx="72" cy="284" rx="27" ry="19" fill="#ff8fb8" opacity=".7"/><ellipse cx="328" cy="284" rx="27" ry="19" fill="#ff8fb8" opacity=".7"/>
+      <path d="M118 302c40 46 124 46 164 0" fill="none" stroke="#2b2330" stroke-width="8" stroke-linecap="round"/>
+      <g transform="translate(338 34) scale(1.45)"><ellipse cy="-15" rx="11" ry="15" fill="#ffc4da" transform="rotate(0)"/><ellipse cy="-15" rx="11" ry="15" fill="#ff8fb8" transform="rotate(72)"/><ellipse cy="-15" rx="11" ry="15" fill="#ffc4da" transform="rotate(144)"/><ellipse cy="-15" rx="11" ry="15" fill="#ff8fb8" transform="rotate(216)"/><ellipse cy="-15" rx="11" ry="15" fill="#ffc4da" transform="rotate(288)"/><circle r="9" fill="#ffc83d"/></g>
+    </g>
+  </defs>
+  <!-- three pieces in place -->
+  <g transform="translate(-4.5 4.5)">
+    <g fill="#d9d0f0" stroke="#d9d0f0" stroke-width="10" stroke-linejoin="round"><use href="#bl" y="18"/><use href="#bl" y="14"/><use href="#bl" y="10"/><use href="#bl" y="6"/><use href="#bl" y="2"/></g>
+    <g clip-path="url(#c-bl)"><use href="#pic"/></g>
+    <use href="#bl" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(4.5 4.5)">
+    <g fill="#d9d0f0" stroke="#d9d0f0" stroke-width="10" stroke-linejoin="round"><use href="#br" y="18"/><use href="#br" y="14"/><use href="#br" y="10"/><use href="#br" y="6"/><use href="#br" y="2"/></g>
+    <g clip-path="url(#c-br)"><use href="#pic"/></g>
+    <use href="#br" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(-4.5 -4.5)">
+    <g fill="#d9d0f0" stroke="#d9d0f0" stroke-width="10" stroke-linejoin="round"><use href="#tl" y="18"/><use href="#tl" y="14"/><use href="#tl" y="10"/><use href="#tl" y="6"/><use href="#tl" y="2"/></g>
+    <g clip-path="url(#c-tl)"><use href="#pic"/></g>
+    <use href="#tl" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+  <!-- the last one -->
+  <g transform="translate(32 -100) rotate(12 300 100)">
+    <g fill="#d9d0f0" stroke="#d9d0f0" stroke-width="10" stroke-linejoin="round"><use href="#tr" y="18"/><use href="#tr" y="14"/><use href="#tr" y="10"/><use href="#tr" y="6"/><use href="#tr" y="2"/></g>
+    <g clip-path="url(#c-tr)"><use href="#pic"/></g>
+    <use href="#tr" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+</svg>

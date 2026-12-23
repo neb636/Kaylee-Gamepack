@@ -51,6 +51,8 @@ export interface SectionDef<P extends string = string> {
   name: string
   /** Which params matter when starting here (for the section index and PR links). */
   params?: readonly P[]
+  /** The param that makes this section a different thing to play (the drive's `road`): her play diary keeps its values apart. */
+  part?: P
   /** The stage of a long activity this section belongs to, e.g. "Getting there": the game-sections page lists the sections of one
    *  group together under it. */
   group?: string
@@ -163,7 +165,8 @@ export function useSections<P extends string, S extends string>(def: ActivitySec
       const kept = [...new URLSearchParams(location.hash.split('?')[1] ?? '')].filter(([k]) => sticky(k))
       if (here) {
         history.replaceState(history.state, '', worldLink(def.place, def.activity, id, { ...shown, ...Object.fromEntries(kept) }))
-        diaryEnter(def.place, def.activity, id)
+        const part = def.sections.find((s) => s.id === id)?.part
+        diaryEnter(def.place, def.activity, id, part && `${part}=${state[part] ?? def.params[part].default}`)
       }
     },
     [def],

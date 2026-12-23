@@ -4,7 +4,6 @@ import { savedKey } from '../../sdk/hooks'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { allGames, gameAt } from '../cards'
 import { onSection } from '../diary'
-import { places } from '../registry'
 
 export interface Played {
   /** Seconds she has played it, older play counting less (half after two weeks), so an old favorite fades. */
@@ -53,9 +52,9 @@ export function rememberPlays() {
   if (listening) return
   listening = true
   // Every place, not only the listed ones: a hidden place has no card to show, so its plays do no harm.
-  const games = allGames(places)
+  const games = allGames()
   onSection((e) => {
-    const game = gameAt(games, e.place, e.activity, e.section)
+    const game = gameAt(games, e.place, e.activity, e.section, e.part)
     if (!game) return
     if (e.event === 'world_section_left') {
       if ((e.seconds ?? 0) >= A_PLAY_S) addPlay(game.key, e.seconds!)
