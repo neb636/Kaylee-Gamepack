@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "lift-before",
+  "title": "Lift before",
+  "video": "lift-before.mp4",
+  "gif": "lift-before.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "mall-lift-ride",
+      "where": "mall-lift-ride",
+      "seconds": 7,
+      "fps": 7.4,
+      "status": "ok"
+    }
+  ]
+}

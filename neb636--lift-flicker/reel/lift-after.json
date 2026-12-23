@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "lift-after",
+  "title": "Lift after",
+  "video": "lift-after.mp4",
+  "gif": "lift-after.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "mall-lift-ride",
+      "where": "mall-lift-ride",
+      "seconds": 7,
+      "fps": 9.3,
+      "status": "ok"
+    }
+  ]
+}

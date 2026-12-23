@@ -1,0 +1,10 @@
+{
+  "title": "The ICONSIAM lift: no more flickering edges",
+  "checkIn": "fix",
+  "kaylee": "The lift's frame stays solid while it rides up to 6, and no blue sky shows through its sides.",
+  "questions": [],
+  "reels": [{ "name": "lift-before", "moments": ["mall-lift-ride"] }, { "name": "lift-after", "moments": ["mall-lift-ride"] }],
+  "pictures": [{ "title": "The lift's left edge", "before": "pics/corner-before.jpg", "after": "pics/corner-after.jpg", "caption": "The cream sliver that flickered and the blue gap are gone" }],
+  "links": [{ "label": "Ride the lift", "hash": "#/world/thailand/mall-trip/arrive" }],
+  "scenes": [{ "label": "The lift", "hash": "#/world/thailand/mall-trip/arrive" }]
+}
