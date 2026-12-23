@@ -1,7 +1,7 @@
 {
   "title": "Khaothong Hill",
   "checkIn": "Ship",
-  "kaylee": "The thatched roofs are plain now: no more speckle when she walks past them. The truck and painting videos are from earlier builds.",
+  "kaylee": "The parked cars look like real cars now, the leaves grow out of their trees, and the ticket shelter doesn't flicker. The truck and painting videos are from earlier builds.",
   "questions": [
     "Is the waiting pavilion before the view deck in the right place? Your new photos don't show it."
   ],
@@ -177,6 +177,24 @@
     }
   ],
   "pictures": [
+    {
+      "title": "The parked cars",
+      "before": "pics/cars-before.jpg",
+      "after": "pics/cars-after.jpg",
+      "caption": "SUVs, little hatchbacks and pickups, with windows, doors, mirrors, lamps, plates and spoked wheels."
+    },
+    {
+      "title": "The leaves",
+      "before": "pics/leaves-before.jpg",
+      "after": "pics/leaves-after.jpg",
+      "caption": "Every leaf starts on its tree now, so none hang in the sky. The trees stand where they did."
+    },
+    {
+      "title": "The shelter by the truck",
+      "before": "pics/shelter-before.jpg",
+      "after": "pics/shelter-after.jpg",
+      "caption": "The wall and the beam no longer flicker, and the tin roof doesn't cut through the ceiling."
+    },
     {
       "title": "The thatched roofs",
       "before": "pics/roof-before.jpg",
