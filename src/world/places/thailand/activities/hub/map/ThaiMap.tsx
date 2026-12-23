@@ -3,22 +3,20 @@
 // pin over it. Tap one and it opens. Bangkok is the Bangkok map (bangkok/: the house, ICONSIAM). Krabi is the boat trip
 // and the elephants, Nan the road trip, Koh Samet the island: each goes straight there, no packing or plane ride
 // (Krabi's landing signpost, the Nan map, the island where she left it or the speedboat). Packing will start from a
-// place-picker inside Agong's house later. A trip ends back here (`stamp=<trip>`): the stamp lands on its pin. Each pin
-// wears its trip's stamp.
+// place-picker inside Agong's house later. A trip ends back here. The pins wear no stamps (the passport in the top bar
+// counts them); a pin whose trip is done just bobs more gently.
 //
 // Everything on the map does something when she pokes it (the elephants, the rain cloud over Nan, the gibbon, the
 // buffalo, the hornbill, the tuk-tuk, the dolphins, the longtail boat, the coconut palm, Sparkle's balloon). Sparkle
 // says something true the first time she meets each (lines.ts L.map), welcomes her once a session and glows the pins
 // after ~8 s with nothing touched.
 import { HudButton } from '../../../../../kit/Hud'
-import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { sounds, useTimers } from '../../../../../../sdk'
 import { onDevice } from '../../../../../../sdk/device'
 import { worldLink } from '../../../../../../router'
 import { Anchors } from '../../../../../engine3d/Anchors'
 import { View3D, type AnchorInput, type RenderMode } from '../../../../../engine3d/View3D'
-import { sfx } from '../../../../../kit/sfx'
 import { useSections } from '../../../../../kit/sections'
 import type { PlaceProps } from '../../../../../types'
 import { L } from '../../../lines'
@@ -35,9 +33,7 @@ const told = new Set<string>()
 
 export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
   const timers = useTimers()
-  const { param, enter } = useSections(HUB_SECTIONS)
-  // Read once: the stamp that lands (the end of a trip).
-  const [arriving] = useState(() => param('stamp') || null)
+  const { enter } = useSections(HUB_SECTIONS)
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [engine, setEngine] = useState(0)
   const worldRef = useRef<ThaiMapWorld | null>(null)
@@ -46,17 +42,14 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
   const [picked, setPicked] = useState<PinId | null>(null)
   const pickedRef = useRef<PinId | null>(null)
   const lastTouch = useRef(performance.now() + 3000)
-  // The stamp that lands: hidden on its pin until it drops in.
-  const [landed, setLanded] = useState(!arriving)
   // The loading screen stays over the board for its first second while the camera already moves (the first frames
   // hitch while the board's textures go up), then fades into it.
   const [revealed, setRevealed] = useState(false)
 
   const live = (pin: Pin) => pin.id === 'bangkok' || meta.activities.some((a) => a.id === pin.activity)
-  const stamped = (pin: Pin) => stamps.includes(pin.activity) && (landed || pin.activity !== arriving)
   const allStamps = meta.activities.length > 0 && meta.activities.every((a) => stamps.includes(a.id))
   const pins = PINS.filter(live)
-  const done = pins.filter(stamped).map((p) => p.id)
+  const done = pins.filter((p) => stamps.includes(p.activity)).map((p) => p.id)
   const doneKey = done.join(',')
 
   useEffect(() => {
@@ -66,24 +59,17 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
     return () => clearTimeout(safety)
   }, [])
 
-  // Once she can see the board: the welcome, or the stamp from the trip landing on its pin.
+  // Once she can see the board: the welcome.
   useEffect(() => {
     if (!revealed) return
     lastTouch.current = Math.max(lastTouch.current, performance.now() + 3000)
     const hello =
-      !welcomed && !arriving
+      !welcomed
         ? timers.later(() => {
             welcomed = true
             guide.current?.speak(L.map.hello)
           }, 400)
         : undefined
-    const land = arriving
-      ? timers.later(() => {
-          setLanded(true)
-          sfx.thump()
-          timers.later(() => sounds.sparkle(), 250)
-        }, 700)
-      : undefined
     // After ~8 s with nothing touched the pins glow. No voice: it's a toy map, and she just heard the welcome.
     const idle = timers.every(() => {
       if (performance.now() - lastTouch.current < 8000) return
@@ -91,12 +77,11 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
     }, 1000)
     return () => {
       clearTimeout(hello)
-      clearTimeout(land)
       clearInterval(idle)
     }
   }, [revealed])
 
-  // The 3D pins show what the page knows: which places are stamped, and when Sparkle is hinting.
+  // The 3D pins show what the page knows: which places are done, and when Sparkle is hinting.
   useEffect(() => worldRef.current?.setPins(pins.map((p) => p.id), done, hint), [doneKey, hint, engine])
 
   /**
@@ -159,29 +144,7 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
         anchors={(input, els) => (
           <>
             <Anchors list={MAP_ANCHORS} els={els} {...input} />
-            <PinTargets input={input} els={els} pins={pins} picked={picked}>
-              {(pin) => {
-                const act = meta.activities.find((a) => a.id === pin.activity) ?? meta.inTheWorks?.find((a) => a.id === pin.activity)
-                // Put the stamp beside the friend, away from the neighboring pin.
-                const stampLeft = pin.id === 'bangkok' || pin.id === 'krabi'
-                const fresh = pin.activity === arriving && landed
-                return (
-                  <AnimatePresence>
-                    {stamped(pin) && act && (
-                      <motion.img
-                        key="stamp"
-                        src={act.sticker.img}
-                        alt=""
-                        initial={fresh ? { scale: 3.2, rotate: -40, opacity: 0 } : false}
-                        animate={{ scale: 1, rotate: -12, opacity: 1 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-                        style={{ position: 'absolute', left: stampLeft ? '5%' : '95%', top: '22%', translate: '-50% -50%', width: 'clamp(30px, 5vmin, 48px)', height: 'clamp(30px, 5vmin, 48px)', objectFit: 'contain', background: '#fff', borderRadius: '50%', border: '4px solid var(--hotpink)', padding: 3, boxShadow: 'var(--shadow)', pointerEvents: 'none' }}
-                      />
-                    )}
-                  </AnimatePresence>
-                )
-              }}
-            </PinTargets>
+            <PinTargets input={input} els={els} pins={pins} picked={picked} />
           </>
         )}
       />
@@ -207,9 +170,8 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
   )
 }
 
-/** The pins' tap targets: see-through buttons the world keeps over each place's model and its pin (the stamp she
- *  earned there rides beside the friend). */
-function PinTargets({ input, els, pins, picked, children }: { input: AnchorInput; els: Map<string, HTMLElement>; pins: Pin[]; picked: PinId | null; children: (pin: Pin) => React.ReactNode }) {
+/** The pins' tap targets: see-through buttons the world keeps over each place's model and its pin. */
+function PinTargets({ input, els, pins, picked }: { input: AnchorInput; els: Map<string, HTMLElement>; pins: Pin[]; picked: PinId | null }) {
   return (
     <>
       {pins.map((pin) => (
@@ -228,9 +190,7 @@ function PinTargets({ input, els, pins, picked, children }: { input: AnchorInput
           }}
           onClick={(e) => e.detail === 0 && input.onKey(`pin:${pin.id}`)}
           style={{ position: 'absolute', left: 0, top: 0, display: 'none', padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', touchAction: 'none', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
-        >
-          {children(pin)}
-        </button>
+        />
       ))}
     </>
   )

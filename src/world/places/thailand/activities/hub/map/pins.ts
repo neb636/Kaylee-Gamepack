@@ -15,8 +15,7 @@ export interface PinToy {
   root: Group
   /** The pink pin itself (under the friend). */
   pin: Group
-  /** How high the stamp rides over its feet, clear of the friend's face; the tap target's top is measured from it
-   *  (on a pin of size 1). */
+  /** Tip to the friend's head: the tap target's top is measured from it (on a pin of size 1). */
   head: number
   /** How wide its tap target is (on a pin of size 1). */
   wide: number
