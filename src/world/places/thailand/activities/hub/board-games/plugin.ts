@@ -118,6 +118,8 @@ export class TablePlugin implements HousePlugin {
     if (!this.view.open || this.view.curtain) return
     const box = this.games.find(g => g.id === this.view.game)
     if (!box) return
+    // (After a win, any box off the shelf is another go at the table.)
+    ends.again()
     fx.box()
     this.enter(this.view.section === 'table' && box.setup ? box.setup : box.id)
   }
@@ -129,10 +131,7 @@ export class TablePlugin implements HousePlugin {
   }
 
   shelf() {
-    if (!this.view.open || this.view.curtain) return
-    // (After a win, another box is another go at the table.)
-    ends.again()
-    this.enter('table')
+    if (this.view.open && !this.view.curtain) this.enter('table')
   }
 
   // Only the active game can write its checkpoint to the address bar.
