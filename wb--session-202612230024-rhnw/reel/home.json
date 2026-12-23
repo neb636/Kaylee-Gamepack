@@ -12,14 +12,14 @@
       "name": "home-stage",
       "where": "home-stage",
       "seconds": 7,
-      "fps": 7.3,
+      "fps": 9,
       "status": "ok"
     },
     {
       "name": "home-rows",
       "where": "home-rows",
       "seconds": 9,
-      "fps": 4.8,
+      "fps": 7.8,
       "status": "ok"
     }
   ]
