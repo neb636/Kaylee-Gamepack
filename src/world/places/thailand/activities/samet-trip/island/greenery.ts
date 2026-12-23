@@ -62,7 +62,7 @@ export function bushGeo(R: () => number, x: number, y: number, z: number, s: num
   const out = [colored(crown([
     { at: [0, 0.49, 0], r: 0.84, s: [1.06, 0.7, 0.97] },
     { at: [-0.29, 0.81, -0.12], r: 0.51, s: [1, 0.84, 1] },
-  ], { leaf: 0.36, fine: true, leafBacks: true, cover: 1.06, inset: 0.115, seed: Math.round(41 + x * 203 + z * 409) }), '#48A565')]
+  ], 'closeBush', { leafBacks: true, inset: 0.115, seed: Math.round(41 + x * 203 + z * 409) }), '#48A565')]
   const bracts = ['#FF2979', '#ED3484', '#FF689E'].map(flowers)
   for (let j = 0; j < 6; j++) {
     const a = j * Math.PI / 3 + R() * 0.6
@@ -99,7 +99,7 @@ export function duneGrass(R: () => number, ground: Ground, x: number, z: number,
     const h = (grass ? 0.38 : 0.29) * (1.29 - 0.22 * j + R() * 0.44)
     if (ground.surfaceAt(px, pz) !== (grass ? 'grass' : 'sand')) continue
     const green = grass ? ['#67BA52', '#94CC59', '#6DBF62'][j] : ['#9CCA60', '#B5D965', '#8CC46B'][j]
-    parts.push(leaves(tuft(seed, j === 0 ? 11 : 7), green).scale(h * 1.45, h, h * 1.45)
+    parts.push(leaves(tuft(seed, j === 0 ? 8 : 5), green).scale(h * 1.45, h, h * 1.45)
       .translate(px, ground.heightAt(px, pz) - 0.06, pz))
   }
   if (grass && R() < 0.5) {

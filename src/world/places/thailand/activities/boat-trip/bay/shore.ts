@@ -171,7 +171,7 @@ export function buildShore(bag: Bag): Group {
       const x = s * (56 + i * 4 + rand() * 2)
       mangroves.push({ at: [x, 1, SHORE_Z + 3 + (i % 3) * 3 + rand()], s: [2.6 + rand(), 1.5 + rand() * 0.8, 2.3], turn: rand() * 6.28, c: ['#5E9A4C', '#4B8B4A', '#79A955'][i % 3] })
     }
-  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.31, cover: 0.9, core: [5, 8] }), [...belt, ...mangroves], bag, { shade: false }))
+  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], 'tree', { seed: 7 }), [...belt, ...mangroves], bag, { shade: false }))
   return root
 }
 

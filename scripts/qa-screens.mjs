@@ -33,34 +33,22 @@ async function raceTo(page, until, taps = 0, after = 0) {
 }
 
 const CENTRAL = [
-  // The home globe (it turns into place as it arrives, so wait for it), a continent's name, and the flight to a country.
-  { name: 'world-map', hash: '#/world', wait: 2200 },
+  // The home screen: the covers of a new device, further down, and a card growing on its way into a game.
+  { name: 'home', hash: '#/world', reset: true },
   {
-    name: 'world-map-continent',
+    name: 'home-rows',
     hash: '#/world',
-    wait: 2200,
     act: async (p) => {
-      await p.getByRole('button', { name: 'africa' }).click({ force: true })
-      await p.waitForTimeout(600)
+      await p.evaluate(() => document.querySelector('.home-scroll').scrollTo(0, 900))
+      await p.waitForTimeout(400)
     },
   },
   {
-    name: 'world-map-flight',
+    name: 'home-opening',
     hash: '#/world',
-    wait: 2200,
     act: async (p) => {
-      await p.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
-      await p.waitForTimeout(1000)
-    },
-  },
-  // The game shelf (the world map's list view) and a game's own page.
-  { name: 'world-shelf', hash: '#/world?view=list' },
-  {
-    name: 'world-shelf-page',
-    hash: '#/world?view=list',
-    act: async (p) => {
-      await p.getByRole('button', { name: 'Vet' }).click()
-      await p.waitForTimeout(900)
+      await p.locator('.home-cover').first().click()
+      await p.waitForTimeout(350)
     },
   },
   { name: 'passport-empty', hash: '#/world/passport', reset: true },

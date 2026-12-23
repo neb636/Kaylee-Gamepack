@@ -159,7 +159,7 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
   }
   const root = new Group()
   for (const block of blocks.values()) root.add(solid(merge(block), bag))
-  root.add(planted(bush(33), green, bag))
-  if (flowers.length) root.add(planted(blossoms(), flowers, bag, { shade: false }))
+  root.add(planted(bush(33), green, bag, { tile: 30 }))
+  if (flowers.length) root.add(planted(blossoms(), flowers, bag, { tile: 30, shade: false }))
   return { root, clears }
 }

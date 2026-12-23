@@ -5,18 +5,6 @@ import { onDevice } from '../sdk/device.ts'
 
 export const WORLD_LINES = {
   title: 'Around the World.',
-  firstHello: onDevice(`Let's fly around the world. Tap the sparkly pin.`, `Let's fly around the world. Click the sparkly pin.`),
-  hello: 'Where should we fly?',
-  takeoff: 'Up, up and away.',
-  continents: {
-    northAmerica: "That's North America.",
-    southAmerica: "That's South America.",
-    europe: "That's Europe.",
-    africa: "That's Africa.",
-    asia: "That's Asia. It's the biggest continent.",
-    australia: "That's Australia. It's a country and a continent.",
-    antarctica: "That's Antarctica. Brrr, it's icy.",
-  },
   soon: {
     egypt: "We'll fly to Egypt soon. It has pyramids.",
     china: "We'll fly to China soon. It has pandas.",
@@ -40,32 +28,40 @@ export const WORLD_LINES = {
   numbers: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
   praise: [`Great job.`, 'Yay.', 'You did it.', `Amazing.`, 'Super.', 'Hooray.'],
   tryAgain: "Hmm, let's try again.",
-  // The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.
+  // The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.
   shelf: {
-    showMap: 'The world map.',
-    showList: 'All the games.',
+    // Sparkle, tapped, and once per visit when she comes back from a game.
     hello: 'Pick any game.',
+    // The present: it spins and opens a game.
     surprise: 'Surprise.',
-    loved: 'Yay, a favorite.',
-    favorites: 'Your favorites.',
-    rows: {
-      house: "Agong's house.",
-      mall: 'Mall day.',
-      krabi: 'Krabi.',
-      nan: 'Nan.',
-      samet: 'Koh Samet.',
+    // Tapping a row's title.
+    kinds: {
+      again: 'Play again.',
+      dressup: 'Dress up.',
+      play: 'Playtime.',
+      animals: 'Animals.',
+      yummy: 'Yummy things.',
+      zoom: 'Go fast.',
+      make: 'Make something.',
+      explore: 'Adventures.',
+      places: 'Visit a country.',
+    },
+    // The countries' round pictures.
+    places: {
+      thailand: 'Thailand.',
       australia: 'Australia.',
       china: 'China.',
       egypt: 'Egypt.',
       italy: 'Italy.',
       peru: 'Peru.',
       canada: 'Canada.',
+      poles: 'The Poles.',
     },
     games: {
       'thailand/street': "Agong's house.",
       'thailand/upstairs': 'Your room.',
       'thailand/wardrobe': 'Your wardrobe.',
-      'thailand/map': 'Where should we fly?',
+      'thailand/boardgames': 'Board games.',
       'thailand/hall': 'HarborLand.',
       'thailand/vet': 'The vet.',
       'thailand/barber': 'The barber.',
@@ -88,11 +84,6 @@ export const WORLD_LINES = {
       'thailand/rice': 'The rice farm.',
       'thailand/salt': 'The salt wells.',
       'thailand/island': 'The island.',
-      'thailand/jetski': 'The jet ski.',
-      'thailand/sandcastle': 'The sandcastle.',
-      'thailand/snorkel': 'Snorkeling.',
-      'thailand/hideseek': 'Hide and seek.',
-      'thailand/fireshow': 'The fire show.',
       'australia/outback': 'The Red Outback.',
       'australia/forest': 'The gum tree forest.',
       'australia/reef': 'The Great Barrier Reef.',
@@ -127,6 +118,11 @@ export const WORLD_LINES = {
       'canada/canoe': 'The red canoe.',
       'canada/whales': 'Whale peek-a-boo.',
       'canada/bath': "Misty's bubble bath.",
+      'poles/floe': 'The ice floes.',
+      'poles/narwhal': 'The narwhal ride.',
+      'poles/coats': 'Snow coats.',
+      'poles/slide': 'The penguin slide.',
+      'poles/night': 'The longest night.',
     },
   },
 }

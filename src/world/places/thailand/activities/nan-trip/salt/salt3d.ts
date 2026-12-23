@@ -24,8 +24,8 @@
 // begins (dip, fire, scrape) and, after ~8 s with nothing done (counted from 3 s after the round's line), what to do
 // (stuckLine); the aunty says when the fire's lit, the salt shows and the bags fill; Dad reacts to the brine on his
 // foot and Kaylee's salty face; tapped, the aunty and Dad say their lines in turn (not while Sparkle talks); the first
-// poke at the steam (or the boiling pan) tells the fact. Ambient life: drips off the eaves, rings on the road's
-// puddles, low cloud drifting on the mountains, steam, the cat, the rooster, a scooter now and then.
+// poke at the steam (or the boiling pan) tells the fact. Ambient life: drips off the eaves,
+// low cloud drifting on the mountains, steam, the cat, the rooster, a scooter now and then.
 import { Color, IcosahedronGeometry, Matrix4, Mesh, MeshBasicMaterial, OctahedronGeometry, Plane, Quaternion, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, speakingVoice, spendHint, type Line } from '../../../../../../sdk'
 import { Letterbox } from '../../../../../engine3d/cinema'
@@ -1330,9 +1330,9 @@ export class SaltHut extends Stage {
         this.scooterT = 10 + Math.random() * 8
       }
     } else if (sc.position.x < -9 || sc.position.x > 9) sc.position.set(-10, 0, ROAD_Z - 0.45)
-    // ---- The street: the clouds drift, drizzle rings on the puddles, drips off the back eave; a wisp of steam off
+    // ---- The street: the clouds drift, drips off the back eave; a wisp of steam off
     // the hot pan of salt ----
-    stepVillage(this.hut.village, dt, t)
+    stepVillage(this.hut.village, t)
     if (Math.random() < dt * 1.6) this.drops.emit(tmp.set(-3 + Math.random() * 6, EAVE.y, EAVE.z), tmp2.set(0, -0.5, 0), 0.9, 0.022)
     if (this.round === '3' && !this.doneSaid && Math.random() < dt * 1.2) this.steam.emit(tmp.set(PAN.x0 + Math.random() * (PAN.x1 - PAN.x0), PAN.top, (Math.random() - 0.5) * 0.5), tmp2.set(0, 0.3, 0), 1.4, 0.08)
     this.story.update(dt, t)

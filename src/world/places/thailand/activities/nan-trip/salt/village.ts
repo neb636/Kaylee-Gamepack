@@ -1,10 +1,10 @@
 // Bo Kluea's street outside the salt hut, in the toon look, cooler and greener for the mountains (plan: "The look in
-// 3D"): the rain-wet road (darker, with shiny streaks and puddles that drizzle rings across), its ditches and the power
+// 3D"): the rain-wet road (darker, with shiny streaks), its ditches and the power
 // poles along it, the wooden house across the road with the Tai Lue couple painted big on its wall (from Dad's video,
 // drawn by us in our flat style), the neighbours' houses, banana plants, bamboo and trees, and behind it all the green
 // mountains with low cloud lying on them (a painted ring all the way round, and soft clouds that drift). A scooter (the
 // one on the Nan roads) putters past now and then, on the far lane (Thailand drives on the left).
-import { BackSide, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, RingGeometry, SRGBColorSpace } from 'three'
+import { BackSide, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -13,7 +13,6 @@ import { MURAL, ROAD_Z, type V3 } from './layout'
 
 const ROAD = '#8F8BA6'
 const ROAD_WET = '#A9B4CF'
-const PUDDLE = '#C4D9EE'
 const GRASS = '#86BE86'
 const GRASS_DARK = '#6FAE7E'
 const PLANK = '#A57C64'
@@ -36,9 +35,6 @@ export interface Village {
   ride: Local
   /** Low clouds on the mountains (they drift; soft). */
   clouds: Group[]
-  /** Drizzle rings on the puddles (each one grows and fades, then starts again somewhere else). */
-  rings: Mesh[]
-  puddles: V3[]
   /** A hen and her chicks pecking about in the yard in front of the hut. */
   hen: { root: Group; head: Group }
   chicks: Group[]
@@ -64,7 +60,7 @@ export function buildVillage(bag: Bag): Village {
     P.box(5.4, 0.02, roadF - 0.23 - MURAL.z, '#C2B19F', { at: [MURAL.x + 0.2, -0.04, (MURAL.z + roadF - 0.23) / 2] }),
   ]
   root.add(solid(merge(ground), bag))
-  // The wet shine: soft light streaks along the road, and puddles (flat, no lighting: they mirror the pale sky).
+  // The wet shine: soft light streaks along the road (flat, no lighting: they mirror the pale sky).
   const sheen = new MeshBasicMaterial({ color: ROAD_WET, transparent: true, opacity: 0.55, depthWrite: false })
   bag.add(sheen)
   const streaks: [number, number, number][] = [[-6.5, -0.35, 2.6], [-2.4, 0.4, 1.8], [1.6, -0.5, 2.4], [5.2, 0.3, 2.0], [8.5, -0.2, 2.2], [-9.5, 0.2, 2.4]]
@@ -74,23 +70,6 @@ export function buildVillage(bag: Bag): Village {
     m.position.set(x, -0.026, ROAD_Z + dz)
     root.add(m)
   }
-  const puddles: V3[] = [[-3.3, -0.024, ROAD_Z + 0.55], [2.6, -0.024, ROAD_Z - 0.55], [-0.6, -0.024, ROAD_Z + 0.35], [5.8, -0.024, ROAD_Z + 0.5], [-6.8, -0.024, ROAD_Z - 0.4], [-1.4, -0.034, 2.55], [1.9, -0.034, 3.1]]
-  const pMat = bag.add(new MeshBasicMaterial({ color: PUDDLE }))
-  for (const [i, [x, y, z]] of puddles.entries()) {
-    const m = new Mesh(bag.add(new CylinderGeometry(1, 1, 0.004, 24)), pMat)
-    m.scale.set(0.45 + rnd(i, 1) * 0.35, 1, 0.16 + rnd(i, 2) * 0.08)
-    m.position.set(x, y, z)
-    root.add(m)
-  }
-  const ringMat = bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false }))
-  const rings = Array.from({ length: 6 }, () => {
-    const r = new Mesh(bag.add(new RingGeometry(0.8, 1, 24)), ringMat.clone())
-    bag.add(r.material as MeshBasicMaterial)
-    r.rotation.x = -Math.PI / 2
-    r.userData.t = Math.random()
-    root.add(r)
-    return r
-  })
   // ---- The yard in front of the hut: a row of stones along the floor's edge, tufts of grass and little pink flowers ----
   const yard = [
     ...Array.from({ length: 22 }, (_, i) => P.sphere(0.09 + rnd(i, 11) * 0.04, i % 3 ? '#B7B0C6' : '#C9C3D6', { at: [-3.7 + i * 0.355, 0.0, 1.93 + rnd(i, 12) * 0.05], scale: [1.3, 0.55, 1] }, 8)),
@@ -266,24 +245,12 @@ export function buildVillage(bag: Bag): Village {
   scooter.scale.setScalar(0.85)
   scooter.position.set(-20, 0, ROAD_Z - 0.45)
   root.add(scooter)
-  return { root, sky, mural, scooter, ride, clouds, rings, puddles, hen: { root: hen, head: henHead }, chicks }
+  return { root, sky, mural, scooter, ride, clouds, hen: { root: hen, head: henHead }, chicks }
 }
 
-/** Each frame: the clouds drift, the drizzle rings spread on the puddles. */
-export function stepVillage(v: Village, dt: number, t: number) {
+/** Each frame: the clouds drift. */
+export function stepVillage(v: Village, t: number) {
   for (const [i, c] of v.clouds.entries()) c.position.x = (c.userData.home as number) + Math.sin(t * 0.04 + i * 1.9) * 2.2
-  for (const [i, r] of v.rings.entries()) {
-    let k = (r.userData.t as number) + dt / 1.3
-    if (k >= 1) {
-      k = 0
-      const p = v.puddles[Math.floor(Math.random() * v.puddles.length)]
-      r.position.set(p[0] + (Math.random() - 0.5) * 0.5, p[1] + 0.004, p[2] + (Math.random() - 0.5) * 0.12)
-    }
-    r.userData.t = k
-    const s = 0.03 + k * 0.14
-    r.scale.set(s, s, s)
-    ;(r.material as MeshBasicMaterial).opacity = (1 - k) * 0.8 * (i < 4 ? 1 : 0.6)
-  }
 }
 
 /** Far mountains with cloud lying on their tops, all the way round, painted on the inside of a big open cylinder: cool

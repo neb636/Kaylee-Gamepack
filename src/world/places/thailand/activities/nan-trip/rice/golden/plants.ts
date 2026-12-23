@@ -18,7 +18,7 @@ function trees() {
     plant([
       limb([0, -0.1, 0], [lean * 0.5, 0.55, 0], 0.13, 0.085, BARK),
       ...forks.map((f) => limb([lean * 0.5, 0.5, 0], f, 0.07, 0.035, BARK, 5)),
-      crown(lobes, { leaf: 0.17, seed, cover: 0.95, sway: 0.018 }),
+      crown(lobes, 'tree', { seed, sway: 0.018 }),
     ])
   return [
     make(1, [{ at: [0.05, 1.42, 0], r: 0.56 }, { at: [0.48, 1.12, 0.14], r: 0.4 }, { at: [-0.44, 1.14, 0.1], r: 0.42 }, { at: [0.02, 1.08, 0.36], r: 0.38 }], [[0.4, 1.0, 0.1], [-0.35, 1.0, 0.05], [0.05, 1.2, 0]], 0.06),
@@ -30,8 +30,8 @@ function trees() {
 /** Two bushes, about 1 m across, with round leaves: they stand near the camera. */
 function bushes() {
   return [
-    crown([{ at: [0, 0.3, 0], r: 0.4, s: [1.15, 0.95, 1] }, { at: [0.38, 0.2, 0.08], r: 0.29 }, { at: [-0.36, 0.22, 0.1], r: 0.31 }], { leaf: 0.15, seed: 21, fine: true, cover: 1.25, sway: 0.012 }),
-    crown([{ at: [0.08, 0.34, 0], r: 0.38 }, { at: [-0.3, 0.2, 0.05], r: 0.31, s: [1.15, 1, 1] }, { at: [0.36, 0.16, 0.14], r: 0.25 }], { leaf: 0.15, seed: 22, fine: true, cover: 1.25, sway: 0.012 }),
+    crown([{ at: [0, 0.3, 0], r: 0.4, s: [1.15, 0.95, 1] }, { at: [0.38, 0.2, 0.08], r: 0.29 }, { at: [-0.36, 0.22, 0.1], r: 0.31 }], 'closeBush', { seed: 21, sway: 0.012 }),
+    crown([{ at: [0.08, 0.34, 0], r: 0.38 }, { at: [-0.3, 0.2, 0.05], r: 0.31, s: [1.15, 1, 1] }, { at: [0.36, 0.16, 0.14], r: 0.25 }], 'closeBush', { seed: 22, sway: 0.012 }),
   ]
 }
 
@@ -158,7 +158,7 @@ export function farmPlants(bag: Bag, hillY: (x: number, z: number) => number, HI
       if (open(x, z, 0.1)) sprout(x, z, top(x, z), 0.08 + rand() * 0.09)
     }
   }
-  mix([tuft(5), tuft(6, 8), tuft(8, 10)], grass, bag, root, false)
+  mix([tuft(5), tuft(6), tuft(8, 7)], grass, bag, root, false)
 
   // ---- Daisies, in little families ----
   for (let i = 0; i < 34; i++) {
@@ -224,7 +224,7 @@ export function seedlings(bag: Bag): Group {
   const spots: Spot[] = []
   for (let i = 0; i < 6; i++)
     for (let j = 0; j < 12; j++) spots.push({ at: [-NURSERY.w / 2 + 0.14 + i * 0.144 + (rand() - 0.5) * 0.03, 0.14, -NURSERY.d / 2 + 0.14 + j * 0.13 + (rand() - 0.5) * 0.03], s: [0.2, 0.24 + rand() * 0.08, 0.2], turn: rand() * 6.3, c: pick(['#A9E04E', '#98D848', '#BCE85C'], rand()) })
-  return planted(tuft(17, 7), spots, bag)
+  return planted(tuft(17, 5), spots, bag)
 }
 
 /** A rice plant's leaves, 1 m tall (hills.ts scales, leans and colors it): long blades rising and arching out. */

@@ -86,7 +86,7 @@ export class Garden {
 
   plant(root: Group) {
     const { bag } = this
-    root.add(planted(bush(33), this.hedge, bag), planted(blossoms(), this.flowers, bag, { shade: false }))
+    root.add(planted(bush(33), this.hedge, bag, { tile: 30 }), planted(blossoms(), this.flowers, bag, { tile: 30, shade: false }))
     root.add(planted(banana(), this.bananas, bag), planted(areca(), this.palms, bag), planted(spiky(), this.spikes, bag))
   }
 }

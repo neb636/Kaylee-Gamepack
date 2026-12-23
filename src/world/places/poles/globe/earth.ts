@@ -4,7 +4,7 @@
 // Oceans are left transparent: the globe's shader paints them (and the snow on the land), see material.ts.
 import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import { DEG } from '../../../../sdk/math'
-import { antarcticaCoast, AFRICA, ARABIA, AUSTRALIA, EURASIA, EUROPE_BOX, GREENLAND, ISLANDS, LAND_COLORS as C, NORTH_AMERICA, SOUTH_AMERICA, type Pt } from '../../../globe/land'
+import { antarcticaCoast, AFRICA, ARABIA, AUSTRALIA, EURASIA, EUROPE_BOX, GREENLAND, ISLANDS, LAND_COLORS as C, NORTH_AMERICA, SOUTH_AMERICA, type Pt } from './land'
 
 /** A point at latitude/longitude (degrees), `r` from the center, with the same mapping as three's SphereGeometry UVs, so
  *  3D things land where the painted map puts them. */

@@ -1,18 +1,36 @@
-# The game shelf's pictures
+# The games' pictures
 
-The world map's list view (`src/world/Shelf.tsx`, cards in `src/world/cards.ts`) shows every place as a **banner**
-and every game as an **icon**. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
-generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
+A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
+breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
+(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
+and an app-store page of characters bursting out of flat cards was the reference.)
 
 ```
-src/world/shelf/banners/<row>.svg          # favorites, house, mall, krabi, nan, or a country's id
-src/world/shelf/icons/<place>/<card>.svg   # card = the part after "<place>/" in the game's key (thailand/vet -> icons/thailand/vet.svg)
-src/world/shelf/icons/surprise.svg
+src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
+src/world/shelf/maps/<place>.webp            # a country's own map, for its wide tile in "Visit a country"
+src/world/shelf/tones.ts                     # each card's color
+src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall and the
+                                             # landmarks behind the 2D games' friends
 ```
 
-A game without an icon still shows (its activity emoji on a pastel tile), but every new game and place gets its
-picture in the same PR. Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in
-`qa-output/shelf/`), then on the real shelf (`#/world?view=list`).
+### A new game's card
+
+1. **3D game:** pose its cast and one prop in `scripts/shelf-art/covers.ts` (`s.kaylee`, `s.who`, `s.toy`, `s.add`).
+   **2D game:** its puppet in front of a piece of its icon, in `scripts/shelf-art/drawn.mjs`.
+2. `npm run dev -- --port 5199`, then `node scripts/shelf-art.mjs <place>/<card>`; look at `qa-output/shelf/covers.jpg`,
+   then at the home screen on a phone and an iPad.
+3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
+
+A **country** is a wide 3:2 tile of its own map (user's pick, 2026-12-22), shot from the game: `node scripts/map-shots.mjs
+[place]`, again whenever its map changes. A new country gets a line in `MAPS` there and a color in `tones.ts`.
+
+What makes a good one: **one or two characters and the one thing the game is about** (she can't read, so the picture has
+to say which game it is), big faces with open eyes, nothing that looks like another game's card. Kaylee isn't on every
+card: a row of the same face says nothing. A game without a picture shows its activity's emoji until it has one.
+
+The rest of this page is the style of the hand-drawn icons. Check those with
+`node scripts/shelf-sheet.mjs icons [files]` (a contact sheet in `qa-output/shelf/`).
 
 ## The look
 
@@ -24,7 +42,7 @@ realistic.
   mountain, the lower half of a ball, the inside of a sail); the light is a small shape on the top-left edge.
 - **Light from the top-left.** Shades fall right and down. Shades are cool (they lean lavender), never grey or black.
 - **Gradients only on big areas**: the sky, water, hills, a tile's background, a glow. Two stops, gentle.
-- **Depth by haze** (banners): far layers are lighter, paler and more lavender; near layers are richer.
+- **Depth by haze:** far layers are lighter, paler and more lavender; near layers are richer.
 - **Faces** (animals and friends only): eyes are ink (`#2b2330`) ovals with a white catchlight up and right, pink
   blush ovals (`#ff8fb8`, opacity 0.55), a small smile. Strokes are allowed only for little line details like these:
   mouths, whiskers, steam, rain, birds, sparkle rays (round caps, 2-4 units wide, ink or white).
@@ -33,7 +51,7 @@ realistic.
 - **SVG hygiene**: `xmlns`, `viewBox`, a `<title>`, `<defs>` first, layers as commented `<g>`s. No `<text>`, no
   `<script>`, no `<image>` or links to other files, no `filter` (blur and drop shadows are slow on the iPad: use a
   gradient or a soft ellipse instead), no CSS animation (each one repaints the whole picture). Coordinates rounded to
-  0.5. Icons stay under about 8 KB, banners under about 30 KB.
+  0.5. Icons stay under about 8 KB.
 
 ### Palette: base / shade / light
 
@@ -66,7 +84,7 @@ tones when a subject needs them (a sunset, a mossy rock), keeping them soft and 
 
 ## Icons (one per game)
 
-`viewBox="0 0 120 120"`, square, full bleed. The shelf rounds the corners (about 26%) and adds a white rim, so keep the
+`viewBox="0 0 120 120"`, square, full bleed. The home screen rounds the corners (about 22%) and adds a white rim, so keep the
 subject inside a circle of radius 50 around the centre and nothing important near the corners.
 
 - **One hero subject** a five-year-old who can't read knows at 90 px: big (about 70% of the tile), centred a little
@@ -85,6 +103,9 @@ subject inside a circle of radius 50 around the centre and nothing important nea
   | peach | `#ffe9de` | `#ffc3a8` |
 
 - **Detail**: readable at 90 px, lovely at 400 px. About 15-60 shapes; nothing thinner than 2 units.
+- **A face sells it.** She picks by picture, like in Roblox: an animal or a friend looking at her, one action, big. A
+  tool or a building only when the game has no face to show (issue #858).
+- On a cover the bottom fifth sits under the name: nothing that matters down there.
 - Two games must not look alike (the Italian pizzeria and the Thai pizza; the two penguin games; the two races).
 
 Start from this template:
@@ -102,32 +123,3 @@ Start from this template:
   <!-- the subject, back to front -->
 </svg>
 ```
-
-## Pins (one per country, on the home globe)
-
-A country's pin is a round picture of the one thing a five-year-old knows it by, big: its animal (a moose, a panda, an
-elephant), a slice of pizza, the pyramid. A building or a wide view is too quiet at 90 px (user feedback, 2026-11-24).
-`WINDOWS` in `src/world/globe/Medallion.tsx` says what each pin shows: a circle of the pin's own drawing
-(`src/world/globe/pins/<place>.svg`), of one of the icons above, or of the place's banner.
-
-- A pin's own drawing follows the icon rules (`viewBox="0 0 120 120"`, one hero subject), with a little of the place
-  behind it instead of a tile tint (the sea and the rocks of Krabi, the Andes, pines and snowy mountains).
-- The pin is a circle and wears a ring, so the corners are gone: everything that matters stays inside a circle of
-  radius 50 around the centre (the moose's antlers fan up along that edge).
-- Look at it on the globe (`#/world?view=map`), on an iPad and on an iPhone, where the pin is 64 px.
-
-## Banners (one per place)
-
-`viewBox="0 0 1200 450"` with `preserveAspectRatio="xMidYMid slice"`. The shelf shows it as wide as 4:1 (phones on
-their side: the top and bottom 75 crop away) and as narrow as 2.6:1 (phones upright: about 15 off each side), and its
-white sheet overlaps the bottom edge. So everything that names the place stays inside **x 60-1140, y 75-350**; above
-is sky, below is foreground ground or water, and both may be cut.
-
-- **Layers, back to front**: the sky (a soft gradient, lighter at the horizon, often a warm glow near the sun) → the
-  sun (a pale disc and a wide soft glow) → clouds (round puffs with flat bottoms, white, slightly see-through) → the far
-  layer (hazy, pale, lavender-tinted hills or skyline) → the middle (the landmark, hills with lit and shaded faces) →
-  the near ground or water (richer colour, light streaks on water) → small life (birds as little curved strokes, a
-  boat, an animal, flowers, sparkles).
-- **One landmark or idea** per place, known at a glance (the karst islands and a longtail boat for Krabi), plus two or
-  three supporting things. Leave calm areas: it sits behind a title and a row of icons.
-- Skies: day `#9fd4fa` to `#e4f4ff`; the app's dreamy sky `#a9b4f7` to `#f7d6ee`; dusk `#b7a6f2` to `#ffc9b8`.
