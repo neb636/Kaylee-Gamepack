@@ -16,7 +16,7 @@ const OUT = 'src/world/shelf/covers'
 const [WIDE, TALL, CARD] = [640, 768, 640]
 /** Taller than wide, but all of it shows (a bike has wheels, a tower has a bottom). The others stand a little below the
  *  card's edge, so their faces come out bigger. */
-const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot'])
+const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/cafe', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'poles/slide', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot'])
 
 /** Long or busy pictures, closer: [how much, which way (px)]. What runs past the sides is cut off by the card. */
 const CLOSER = { 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
