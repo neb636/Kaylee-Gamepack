@@ -16,7 +16,7 @@ const icon = (key, from, to, skip = []) => ({ icon: `${W}/shelf/icons/${key}.svg
 
 export const DRAWN = {
   'australia/croc': [[place('australia', 'sticker-chompy.svg'), 500, 900, 620]],
-  'australia/forest': [[icon('australia/forest', 11, 25), 500, 960, 400], [place('australia', 'sticker-koko.svg'), 500, 860, 800]],
+  'australia/forest': [[icon('australia/forest', 5, 5), 500, 980, 430], [place('australia', 'sticker-koko.svg'), 500, 899, 1040]],
   'australia/outback': [[icon('australia/outback', 6, 6), 500, 920, 480], [place('australia', 'sticker-pip.svg'), 500, 960, 900]],
   'australia/postcard': [[icon('australia/postcard', 5, 5), 500, 920, 780]],
   'australia/stars': [[icon('australia/stars', 5, 8), 500, 560, 520], [place('australia', 'sticker-kooky.svg'), 500, 960, 820]],

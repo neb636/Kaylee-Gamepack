@@ -4,10 +4,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { burst, DragArea, Draggable, DropZone, pick, say, shuffle, sounds, useAlive, wait, type PuppetHandle, useTimers } from '../../../../sdk'
+import { clip } from '../../../kit/clips'
 import { sfx } from '../../../kit/sfx'
 import { Stage, WIGGLE } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
 import { useSections } from '../../../kit/sections'
+import leafBite from '../../china/activities/tea/sfx/munch.mp3'
 import SECTIONS from './Forest.sections'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
@@ -15,6 +17,7 @@ import { Koko } from '../puppets/Koko'
 import { Butterfly, FOODS, GumLeaf, Heart, Note, type FoodName } from './ForestArt'
 import { GumBranch, GumForest } from './ForestScene'
 
+const munch = clip(leafBite, sfx.munch, { vol: 0.65 })
 const ROUNDS = [
   { need: 2, prompt: L.forest.feed2 },
   { need: 4, prompt: L.forest.feed4 },
@@ -166,7 +169,7 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
     setTotal((t) => t + 1)
     setHearts((h) => [...h, ++heartId.current])
     void koko.current?.play('chew')
-    sfx.munch()
+    munch()
     sounds.note(n + 1)
     void say(L.forest.count[n - 1])
     if (n < need) return
@@ -414,7 +417,7 @@ function Lullaby({ onDone }: { onDone: () => void }) {
         }}
       >
         <GumBranch night={night} />
-        <Koko ref={koko} height="100%" sleepy={night} full={1} />
+        <Koko ref={koko} height="100%" sleepy={night} full={1} style={{ position: 'relative' }} />
       </div>
       {ready &&
         NOTES.map((n, i) =>
