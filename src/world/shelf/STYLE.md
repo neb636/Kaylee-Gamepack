@@ -1,15 +1,15 @@
 # The games' pictures
 
 The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
-A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
-breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
+A card is **one color, softly lit and shaded, and the game's own friend cut out on it, taller than the card**, so a head,
+a horn or a hat breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
 (User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
 and an app-store page of characters bursting out of flat cards was the reference.)
 
 ```
 src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
 src/world/shelf/maps/<place>.webp            # a country's own map, for its wide tile in "Visit a country"
-src/world/shelf/tones.ts                     # each card's color
+src/world/shelf/tones.ts                     # each card's highlight, main color and shade
 src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall and the
                                              # landmarks behind the 2D games' friends
 ```
