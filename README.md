@@ -1,7 +1,7 @@
 # 🦄 Kaylee's Gamepack
 
-A pink, unicorn-filled learning app made just for Kaylee. In **Around the World** she flies Sparkle's hot-air balloon
-from country to country, helps a friend in each one, collects passport stamps and stickers, and wins a gold trophy
+A pink, unicorn-filled learning app made just for Kaylee. In **Around the World** she goes
+from country to country with Sparkle, helps a friend in each one, collects passport stamps and stickers, and wins a gold trophy
 with its achievement title on it. **Thailand**, the family's country, is in 3D: she flies a toy plane around a map of
 Thailand to Agong's house, where she walks around as a unicorn, and to the places the family loves.
 
@@ -12,9 +12,10 @@ Thailand to Agong's house, where she walks around as a unicorn, and to the place
 ([HTML source](docs/game-sections.html)), to test what is built without playing through earlier stories. It is generated from
 each activity's `sections.ts` by `npm run sections-readme`.
 
-**The home screen** is every game as a big picture; one tap plays. The globe has a dock, whose blue tile goes back to the games:
+**The home screen** is every game as a big picture; one tap plays. (The old globe home page is kept at the git tag
+`archive/globe-home`.)
 - [The games](https://neb636.github.io/Kaylee-Gamepack/#/world) (big banners for where she left off, what she plays most and something new, then a row per kind of play; 🎁 surprise)
-- [The globe](https://neb636.github.io/Kaylee-Gamepack/#/world?view=map) (spin it, tap a country's pin and Sparkle's balloon flies there; tap the land to hear its continent)
+
 
 **The lab** (development tools, one bar with a tab for each lab below: Characters, Camera, Feel, Dialogue; each tab keeps
 your scene, and this link opens the one you used last):

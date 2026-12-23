@@ -14,7 +14,6 @@ const meta: PlaceMeta = {
   name: 'Australia',
   emoji: '🦘',
   flag: 'australia',
-  globe: { lon: 134, lat: -25 },
   friend: { name: 'Pip the joey', img: art.pip },
   trophyTitle: 'Australia Explorer',
   // Spots sit where the real places are on the map picture (mapLand.ts).

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Route =
   | { name: 'home' }
-  // Around the World: #/world (the home screen: every game), #/world?view=map (the globe), #/world/passport, #/world/coloring, #/world/<place>, #/world/<place>/<activity>,
+  // Around the World: #/world (the home screen: every game), #/world/passport, #/world/coloring, #/world/<place>, #/world/<place>/<activity>,
   // and deep links into one section of an activity: #/world/<place>/<activity>/<section>?<state> (see world/kit/sections.ts)
   | { name: 'world'; place?: string; activity?: string; section?: string; params: Record<string, string> }
 
@@ -34,7 +34,7 @@ export function isLabLink(hash: string): boolean {
   return 'cam' in route.params || 'feel' in route.params
 }
 
-/** The home screen or its globe: they open without the Splash, so the tap that turns the sound on is already her pick. */
+/** The home screen: it opens without the Splash, so the tap that turns the sound on is already her pick. */
 export function isHomeLink(hash: string): boolean {
   const route = parse(hash)
   return route.name === 'home' || !route.place
@@ -70,8 +70,6 @@ export const useRoute = () => useSyncExternalStore(subscribe, () => current)
 export const go = {
   /** `go.world()` is the home screen; `go.world('australia', 'reef')` opens a place or one of its activities. */
   world: (...parts: string[]) => (location.hash = ['#/world', ...parts.map(encodeURIComponent)].join('/')),
-  /** The globe. */
-  globe: () => (location.hash = '#/world?view=map'),
 }
 
 /** The hash for one section of an activity, with the state it needs: `#/world/italy/pizzeria/own?at=oven&sauce=pink`. */
