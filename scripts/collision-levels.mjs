@@ -11,6 +11,7 @@ export const levels = [
   ['thailand/activities/mall-trip/arrive', 'Arrive', {}],
   ['thailand/activities/mall-trip/hall/hall', 'Hall', { socks: 'pink', done: [], from: '', hungry: false }],
   ['thailand/activities/mall-trip/harborland/frame', 'BigFrame', { at: 'out', socks: 'pink' }],
+  ['thailand/activities/boat-trip/ride/ride', 'TruckRide', { packed: [], summit: true }],
   ['thailand/activities/boat-trip/bay/bay', 'Bay', { section: 'bay', ribbons: ['pink'], packed: [], stops: [], photos: [], album: [], found: [] }],
   ['thailand/activities/boat-trip/race/race', 'Race', { section: 'race', ribbons: ['pink'], packed: [], lap: 1, again: false }],
   ['thailand/activities/samet-trip/island/island', 'SametIsland', { at: 'nadan', flags: [], time: null }],

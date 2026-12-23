@@ -158,11 +158,11 @@ function frond(len: number, lift: number, droop: number, seed: number, N: number
 const turned = (g: BufferGeometry, a: number, at: V3) => g.rotateY(a).translate(...at)
 
 /** A big broadleaf tree: a forked trunk under a wide heap of leafy lobes. */
-function broadleaf(seed: number, lobes: Lobe[], lean: number, style: 'tree' | 'far' = 'tree') {
+function broadleaf(seed: number, lobes: Lobe[], lean: number, style: 'tree' | 'far' = 'tree', rooted = false) {
   return plant([
     ...trunk([[0, -0.4, 0], [lean * 0.4, 1.5, 0.05], [lean, 3.2, 0]], 0.36, 0.2, BARK),
     ...lobes.slice(1, 4).map((l) => limb([lean * 0.8, 2.6, 0], [l.at[0] * 0.75, l.at[1] - l.r * 0.35, l.at[2] * 0.75], 0.16, 0.08, BARK, 5)),
-    crown(lobes, style, { seed, sway: 0.07 }),
+    crown(lobes, style, { seed, sway: 0.07, rooted }),
   ])
 }
 const ROUND: Lobe[] = [
@@ -176,6 +176,12 @@ const TALLER: Lobe[] = [
   { at: [1.9, 5.5, -0.8], r: 1.75 },
   { at: [-1.7, 5.7, 0.7], r: 1.9 },
   { at: [0.1, 4.5, 1.5], r: 1.7, s: [1.25, 0.8, 1] },
+]
+
+const TALL: Lobe[] = [
+  { at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] },
+  { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] },
+  { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] },
 ]
 
 /** A clump of bamboo: arching canes with sprays of narrow leaves along their upper half. */
@@ -255,8 +261,9 @@ export function blossoms() {
   }), 'flower', { seed: 72, sway: 0.03 })
 }
 
-export const bush = (seed: number) =>
-  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], 'bush', { seed, sway: 0.03 })
+const BUSH: Lobe[] = [{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }]
+export const bush = (seed: number, rooted = false) =>
+  crown(BUSH, 'bush', { seed, sway: 0.03, rooted })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
  *  A clump is five wide triangles. */
@@ -291,21 +298,22 @@ export const shadeTree = () => broadleaf(4, ROUND, 0.2)
 /** Rice in rows, for paddies.ts. */
 export const riceKind = (): PlantKind => ({ geo: rice(), h: 1, colors: [], mat: leafToon, tile: 40, shade: false })
 
-/** The plants of the Nan roads. `near`, `tallNear`: the first rows; `mid`: behind them; `canopy` and `far`: the hills. */
-export function nanKinds() {
+/** The plants of the Nan roads. `near`, `tallNear`: the first rows; `mid`: behind them; `canopy` and `far`: the hills.
+ *  `rooted`: every leaf grows out of its crown (foliage.ts). */
+export function nanKinds({ rooted = false } = {}) {
   const leafy = { mat: leafToon, tile: 60 }
   const tree = { mat: leafyToon, tile: 60 }
   return {
-    near: { ...tree, geo: broadleaf(1, ROUND, 0.2), h: 8.6, colors: LEAVES },
-    near2: { ...tree, geo: broadleaf(2, TALLER, -0.3), h: 8.9, colors: LEAVES },
-    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 0.1, 'far'), h: 8.6, colors: LEAVES },
+    near: { ...tree, geo: broadleaf(1, ROUND, 0.2, 'tree', rooted), h: 8.6, colors: LEAVES },
+    near2: { ...tree, geo: broadleaf(2, TALLER, -0.3, 'tree', rooted), h: 8.9, colors: LEAVES },
+    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 0.1, 'far', rooted), h: 8.6, colors: LEAVES },
     tall: {
       ...tree,
       tile: 100,
       geo: plant([
         ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
         ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], 'far', { seed: 5, sway: 0.09 }),
+        crown(TALL, 'far', { seed: 5, sway: 0.09, rooted }),
       ]),
       h: 14.5,
       shade: false,
@@ -314,7 +322,7 @@ export function nanKinds() {
     bamboo: { ...leafy, geo: bamboo(), h: 8.4, colors: ['#8DB850', '#7DAD4C', '#9DC25A'] },
     banana: { ...leafy, geo: banana(), h: 4.4, colors: ['#72AE48', '#65A244', '#80B850'] },
     palm: { ...leafy, tile: 100, geo: palm(), h: 11, colors: ['#66A04A', '#74AC50', '#5C9848'] },
-    shrub: { ...tree, shade: false, geo: bush(30), h: 1.8, colors: ['#5B9A4A', '#4A8A48', '#6CA84E', '#3F7E4C'] },
+    shrub: { ...tree, shade: false, geo: bush(30, rooted), h: 1.8, colors: ['#5B9A4A', '#4A8A48', '#6CA84E', '#3F7E4C'] },
     fern: { ...leafy, geo: fern(), h: 0.9, colors: ['#6CAC4A', '#5C9C48', '#7CB852'], shade: false },
     tuft: { ...leafy, tile: 50, geo: tuft(5), h: 1, colors: ['#FFFFFF'], shade: false },
     canopy: { geo: lumps([{ r: 2.8, at: [0, 6.6, 0], s: [1.2, 0.85, 1.15], seg: [7, 5] }, { r: 2.3, at: [2.1, 5.5, 0.6], s: [1, 0.85, 1], seg: [6, 4] }, { r: 2.3, at: [-1.8, 5.6, -0.9], s: [1, 0.85, 1], seg: [6, 4] }], 40), h: 8.6, colors: LEAVES, mat: canopyToon, tile: 100, shade: false },
@@ -322,3 +330,10 @@ export function nanKinds() {
   } satisfies Record<string, PlantKind>
 }
 export type NanKinds = ReturnType<typeof nanKinds>
+
+/** The same plants, drawn by smaller squares of ground: at most `size` meters for the ones that cast a shadow, twice that
+ *  for the rest. Far fewer are drawn out of view and into the sun's shadow, for a few more draws. */
+export function smallTiles<K extends Record<string, PlantKind>>(kinds: K, size = Infinity): K {
+  for (const kind of Object.values<PlantKind>(kinds)) if (kind.tile && kind.mat !== canopyToon) kind.tile = Math.min(kind.tile, kind.shade === false ? size * 2 : size)
+  return kinds
+}

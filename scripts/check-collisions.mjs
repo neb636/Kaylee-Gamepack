@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const load = p => server.ssrLoadModule('/src/world/' + p + '.ts')
   const { Bag } = await load('engine3d/dispose')
-  const { box, CollisionWorld, disc, WALK } = await load('engine3d/collisions')
+  const { box, CollisionWorld, disc, WALK, DRIVE, CAMERA, FILM } = await load('engine3d/collisions')
   const { Driver } = await load('engine3d/drive')
   const { NavGrid } = await load('engine3d/nav')
   const grid = new NavGrid(-4, -4, 4, 4)
@@ -260,6 +260,119 @@ try {
   for (const id of TRACK_IDS) audit('Cup ' + id, bag => {
     const r = new Track(id)
     buildRoadScene(r.road, r.def.look, bag)
+  })
+  const hill = thai + 'activities/boat-trip/ride/'
+  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, JOY_FROM, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO } = await load(hill + 'layout')
+  const { DeckWalk, atDoor } = await load(hill + 'walk')
+  const { buildRideSet } = await load(hill + 'set')
+  const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
+  audit('Khaothong Hill truck', bag => {
+    // The truck stays on the road's own corridor, and drives out of the lot along the reserved way.
+    for (const lat of [LANE, DOWN_LANE, STOP_LAT]) assert.ok(Math.abs(lat) + TRUCK.half <= HALF, 'the truck hangs off the road')
+    assert.ok(LANE - DOWN_LANE > TRUCK.half * 2 + 0.5, 'the two trucks touch as they pass')
+    const road = hillRoad()
+    const { field } = buildRoadScene(road, hillLook(road), bag, viewOf(road))
+    buildRideSet(road, field, bag)
+    const { path, joins } = exitRoad(road)
+    assert.ok(path.half >= TRUCK.half)
+    const on = road.sampleAt(joins), off = path.sampleAt(path.length)
+    assert.ok(Math.hypot(off.x - on.x, off.z - on.z) < HALF && off.tx * on.tx + off.tz * on.tz > 0.98, 'the way out joins the road')
+    // The whole body along the way out and up the road, bend by bend, against the parked cars, the shelter and the trees.
+    const c = bag.collisions
+    const run = (r, from, to, lats) => {
+      for (const lat of lats) for (let s = from; s < to; s++) {
+        const a = r.spotAt(s, lat), b = r.spotAt(s + 1, lat)
+        for (const at of [-1.7, -0.6, 0.6, 1.6]) {
+          const p = q => ({ x: q.x + Math.sin(q.heading) * at, z: q.z + Math.cos(q.heading) * at })
+          const hit = c.sweep(p(a), p(b), TRUCK.half, a.y + 0.05, a.y + TRUCK.top, DRIVE)
+          assert.ok(!hit, 'the truck hits the ' + hit?.id + ' at ' + s + ' m, ' + lat + ' m across')
+        }
+      }
+    }
+    run(path, 2, path.length - 1, [0])
+    run(road, joins, topOf(road).stop - 1, [DOWN_LANE, STOP_LAT, LANE])
+    // The film's cameras: the chase, anywhere between its two ends all the way along its piece of the road, and the one
+    // waiting at the top (clear of the truck where it stops).
+    const { chase } = CLIMB
+    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
+      const [back, lat, up] = ['back', 'lat', 'up'].map(q => CHASE.from[q] + (CHASE.to[q] - CHASE.from[q]) * k)
+      for (let s = chase.from; s < chase.from + chase.speed * chase.dur; s++) {
+        const a = road.spotAt(s - back, lat), b = road.spotAt(s + 1 - back, lat)
+        const hit = c.sweep(a, b, 0.3, a.y + up - 0.3, a.y + up + 0.3, CAMERA)
+        assert.ok(!hit, 'the chase camera hits the ' + hit?.id + ' at ' + s + ' m')
+      }
+    }
+    const end = topOf(road), [w0, w1] = [WELCOME.from, WELCOME.to].map(p => end.at(p.x, p.z))
+    const post = c.sweep(w0, w1, 0.3, end.y + WELCOME.from.up - 0.3, end.y + WELCOME.to.up + 0.3, CAMERA)
+    assert.ok(!post, 'the camera at the top is in the ' + post?.id)
+    assert.ok(WELCOME.to.x > TRUCK.front + 2, 'the truck stops on the camera')
+    // Everyone hops in and out through the doorway, clear of the panels beside it (truck space: +z forward, +x left).
+    const { seats } = buildHillTruck(bag, '4', 2)
+    for (const id of WHO) {
+      const seat = [seats[id].position.x, seats[id].position.z], door = [DOORWAY.at[0], DOORWAY.at[2]]
+      const wait = [WAIT[id][1] - PARKED[1], PARKED[0] - WAIT[id][0]], down = [DOWN[id][1] - STOP_LAT, DOWN[id][0]]
+      for (const [way, from, to] of [['in', wait, door], ['to the seat', door, seat], ['out of the seat', seat, door], ['down', door, down]])
+        for (let k = 0; k <= 1; k += 0.02) {
+          const x = from[0] + (to[0] - from[0]) * k, z = from[1] + (to[1] - from[1]) * k
+          const gap = Math.hypot(Math.max(0, DOORWAY.half - Math.abs(x)), Math.max(0, Math.abs(z - DOORWAY.z) - 0.05))
+          assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
+        }
+    }
+    // Aunt Joy jumps out from beside the shelter to her place behind the truck.
+    {
+      const [a, b] = [JOY_FROM, WAIT.joy].map(([x, z]) => ({ x, z }))
+      const hit = c.sweep(a, b, 0.4, LOT_Y + 0.05, LOT_Y + 1.9, FILM)
+      assert.ok(!hit, 'joy jumps through the ' + hit?.id)
+    }
+    // Then up onto the deck at the top, clear of its rail and the pavilion.
+    const { stop, y } = topOf(road)
+    for (const id of WHO) {
+      const [a, b] = [DOWN[id], ON_DECK[id]].map(([ds, lat]) => road.spotAt(stop + ds, lat))
+      const hit = c.sweep(a, b, 0.4, y + 0.25, y + 1.9, FILM)
+      assert.ok(!hit, id + ' hops into the ' + hit?.id)
+      assert.ok(-ON_DECK[id][1] > DECK.z0 + 0.3 && -ON_DECK[id][1] < DECK.z1 - 0.8, id + ' lands off the deck')
+    }
+    const deck = new DeckWalk(end, c)
+    const spot = (x, z) => ({ x, z })
+    // [from, to, may they walk it straight, what it proves]
+    for (const [from, to, open, what] of [
+      [spot(3, 7), spot(3, 11), false, 'off the deck, through its rail'],
+      [spot(-1, 7), spot(-1, 1), true, 'off the deck by the slabs'],
+      [spot(5, 7), spot(5, 2), false, 'through the bed of staked trees'],
+      [spot(3, 0), spot(24, 0), true, 'along the lane'],
+      [spot(5.6, -1), spot(5.6, -7), false, 'into the bank'],
+      [spot(26, -1), spot(31, -1), false, 'through the sign'],
+      [spot(26.9, 1), DOOR, true, 'over the landing, down the stairs and out on the terrace'],
+      [spot(26.9, 6), spot(31, 6), false, 'through the landing rail'],
+      [spot(26.9, 10), spot(23, 10), false, 'off the stairs into the hall'],
+      [spot(26.9, 14), spot(21, 14), false, 'into the hall from the foot of the stairs'],
+      [spot(26.9, 18), spot(26.9, 25), false, 'off the terrace, through its rail'],
+    ]) assert.equal(deck.clear(from, to), open, what)
+    // The restaurant is DOWN the stairs, a step she can take at a time.
+    assert.ok(floorAt(DOOR.x, DOOR.z) < floorAt(3, 0) - 2 && floorAt(3, 12) === null)
+    for (let z = 3; z < DOOR.z; z += 0.1) assert.ok(Math.abs(floorAt(26.9, z + 0.1) - floorAt(26.9, z)) < 0.4, 'a step too tall at ' + z)
+    for (const id of WHO) {
+      const [ds, lat] = ON_DECK[id]
+      const p = road.spotAt(stop + ds, lat)
+      let from = end.local(p.x, p.z)
+      assert.ok(!atDoor(from))
+      const follow = (steps, goal) => {
+        assert.ok(steps?.length, id + ' cannot reach ' + goal)
+        for (const step of steps) {
+          const to = end.local(step.x, step.z)
+          assert.ok(deck.clear(from, to), id + ' cut through the furniture')
+          from = to
+        }
+      }
+      follow(deck.pathIn(from), 'the restaurant')
+      assert.ok(atDoor(from), id + ' missed the terrace')
+      for (const goal of [spot(23, 18.5), spot(32.5, 17), spot(26.9, 6), spot(24, 1), spot(5, -2), spot(7, 7.5), spot(-5, 0), DOOR]) follow(deck.path(from, goal), JSON.stringify(goal))
+      assert.ok(atDoor(from), id + ' missed the terrace on the way back')
+    }
+    let climb = 0, tight = 0
+    for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }
+    console.log('  ', road.length, 'm, steepest', climb.toFixed(2), ', tightest radius', (1 / tight).toFixed(1), 'm')
+    assert.ok(1 / tight > HALF + 1.5, 'the road folds over itself in the hairpin')
   })
   const { Course } = await load('places/canada/activities/bike/trail')
   const { buildForest } = await load('places/canada/activities/bike/scenery')

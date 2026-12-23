@@ -45,6 +45,37 @@ try {
           if (world.collisions.hits.size) world.collisions.assertClear()
           if (film && i > 20 && world.films && !world.films.on) break
         }
+        if (name === 'TruckRide') {
+          // Starting on the summit must hand over to the player, with no countdown to the patio.
+          const step = n => { for (let i = 0; i < n; i++) world.update(0.05) }
+          const start = world.qa().walk
+          step(160)
+          const idle = world.qa().walk
+          if (!world.roam()?.walk || idle.moving || idle.entering || idle.x !== start.x || idle.z !== start.z)
+            throw Error('No free walk at the summit')
+          world.roamStick(0, 1)
+          step(12)
+          world.roamStick(0, 0)
+          step(5)
+          if (world.qa().walk.x < start.x + 0.5) throw Error('Thumbstick did not move up the deck')
+          world.tap(0, 0, 'restaurant')
+          step(1)
+          if (!world.qa().walk.moving || world.qa().walk.entering) throw Error('Missed the walk to the restaurant')
+          let lane = false
+          for (let i = 0; i < 500 && !world.qa().walk.entering; i++) {
+            step(1)
+            lane ||= world.qa().walk.z < 3.75
+          }
+          if (!lane) throw Error('Missed the lane on the way to the restaurant')
+          // Everyone is down on the path by now, not floating at the deck's height. (The last of the four is still on the
+          // stairs, easing down a tread: let that step finish.)
+          if (!world.qa().walk.entering) throw Error('Missed the mat at the restaurant')
+          step(20)
+          const up = world.qa().walk.up
+          if (up.some(y => Math.abs(y) > 0.06)) throw Error('Off the ground at the restaurant: ' + up)
+          if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
+          world.collisions.assertClear()
+        }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()
           if (walkways.gaps || Object.values(reach).includes(null)) throw Error(JSON.stringify({ walkways, reach }))

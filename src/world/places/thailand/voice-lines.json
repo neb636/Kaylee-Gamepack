@@ -1069,7 +1069,7 @@
   "Look. They each want a snack.",
   "They're full. Splash.",
   "The elephants are waiting.",
-  "Elephants or the boat? You pick.",
+  "Elephants, the boat or the hill? You pick.",
   "Tap the cup to make a drink.",
   "Click the cup to make a drink.",
   "Pour in the milk.",
@@ -1090,6 +1090,111 @@
   "An elephant's trunk is its nose and its hand.",
   "Elephants eat almost all day long.",
   "In Thailand, everyone has a fun nickname.",
+  {
+    "text": "Surprise! Aunt Joy is coming too!",
+    "voice": "joy"
+  },
+  "Tap the truck to hop in.",
+  "Click the truck to hop in.",
+  {
+    "text": "The rain stopped! Up we go!",
+    "voice": "ji"
+  },
+  {
+    "text": "Whoa, so steep!",
+    "voice": "ji"
+  },
+  {
+    "text": "Hold on tight!",
+    "voice": "nick"
+  },
+  {
+    "text": "Wheee! Again, again!",
+    "voice": "joy"
+  },
+  {
+    "text": "We made it to the top!",
+    "voice": "ji"
+  },
+  {
+    "text": "Pizza and french fries!",
+    "voice": "nick"
+  },
+  {
+    "text": "Uh oh! A rain storm!",
+    "voice": "ji"
+  },
+  {
+    "text": "The rain washed my color off!",
+    "voice": "pui"
+  },
+  "Paint Pui with a french fry.",
+  {
+    "text": "Ooh, that tickles!",
+    "voice": "pui"
+  },
+  {
+    "text": "Ah, ah, achoo!",
+    "voice": "pui"
+  },
+  {
+    "text": "Hey! I taste mango!",
+    "voice": "nick"
+  },
+  "Now paint the whole sky.",
+  {
+    "text": "Ooh! Pink and blue!",
+    "voice": "pui"
+  },
+  "Look. The colors mix.",
+  "Now try the lime on the blue.",
+  {
+    "text": "Wow! It turned purple!",
+    "voice": "ji"
+  },
+  {
+    "text": "Yum! Was that your brush?",
+    "voice": "nick"
+  },
+  {
+    "text": "Oops! I ate it again!",
+    "voice": "nick"
+  },
+  {
+    "text": "Mmm! Crunchy colors!",
+    "voice": "nick"
+  },
+  {
+    "text": "I brought coconut milk!",
+    "voice": "joy"
+  },
+  "Paint a cloud with the coconut milk.",
+  {
+    "text": "Look! A new friend!",
+    "voice": "pui"
+  },
+  {
+    "text": "They want french fries!",
+    "voice": "pui"
+  },
+  "Pull the sun down into the sea.",
+  "Now paint some stars.",
+  {
+    "text": "The best sunset ever!",
+    "voice": "ji"
+  },
+  {
+    "text": "Pui, say cheese!",
+    "voice": "ji"
+  },
+  {
+    "text": "I'm so glad I came!",
+    "voice": "joy"
+  },
+  "Dip your fry in a new color.",
+  "Tap the hill to paint the sky.",
+  "Click the hill to paint the sky.",
+  "Lime turns blue flowers purple.",
   {
     "text": "We're home!",
     "voice": "sri"
@@ -2678,7 +2783,6 @@
     "text": "Look! The sun is going to sleep!",
     "voice": "nick"
   },
-  "Pull the sun down into the sea.",
   "The sun always sets in the west.",
   {
     "text": "Sunset photo! Smile!",

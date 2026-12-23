@@ -79,12 +79,12 @@ export const RIVER_W = 0.09
 
 // ---------------------------------------------------------------- the places
 
-/** Krabi's two places (each its own part of the trip, done in either order: the `been` param). */
-export const STOPS = ['chang', 'bay'] as const
+/** Krabi's places (each its own part of the trip, done in any order: the `been` param). */
+export const STOPS = ['chang', 'bay', 'hill'] as const
 export type Stop = (typeof STOPS)[number]
 /** The places on the map: the stops, Krabi Town (to poke) and the airport (the way home). */
-export type PlaceId = 'airport' | 'town' | 'chang' | 'pier'
-export const STOP_PLACE: Record<Stop, PlaceId> = { chang: 'chang', bay: 'pier' }
+export type PlaceId = 'airport' | 'town' | 'chang' | 'pier' | 'hill'
+export const STOP_PLACE: Record<Stop, PlaceId> = { chang: 'chang', bay: 'pier', hill: 'hill' }
 
 /** Where each place's toy stands. (They're spread a little further apart than they really are, so the big toys don't
  *  crowd: Baan Chang up toward the hills, the pier up the bay's shore toward the Nail Island.) `scale`: how much
@@ -94,6 +94,8 @@ export const PLACES: Record<PlaceId, { at: XZ; label: string; scale: number }> =
   town: { at: ll(98.93, 8.11), label: 'Krabi Town', scale: 1.5 },
   chang: { at: ll(98.855, 8.245), label: 'Baan Chang, the elephants', scale: 2.0 },
   pier: { at: ll(98.712, 8.268), label: 'The pier', scale: 2.0 },
+  // (Its own spot is 98.753, 8.173: a little south here, clear of the pier's pin.)
+  hill: { at: ll(98.805, 8.125), label: 'Khaothong Hill, the sunset', scale: 1.9 },
 }
 export const PLACE_IDS = Object.keys(PLACES) as PlaceId[]
 /** After this many stops the way home opens too (the plane's pin pops up over the airport). */
@@ -126,11 +128,12 @@ export type SpotId = keyof typeof SPOTS
 export const PINS = {
   chang: { at: PLACES.chang.at, lift: 0.5, label: 'To the elephants', place: 'chang' },
   bay: { at: PLACES.pier.at, lift: 0.4, label: 'To the boat', place: 'pier' },
+  hill: { at: PLACES.hill.at, lift: 0.7, label: 'To the hill', place: 'hill' },
   home: { at: PLACES.airport.at, lift: 0.46, label: 'Fly home', place: 'airport' },
 } satisfies Record<string, { at: XZ; lift: number; label: string; place: PlaceId }>
 export type PinId = keyof typeof PINS
 export const PIN_IDS = Object.keys(PINS) as PinId[]
-export const PLACE_PIN: Partial<Record<PlaceId, PinId>> = { chang: 'chang', pier: 'bay', airport: 'home' }
+export const PLACE_PIN: Partial<Record<PlaceId, PinId>> = { chang: 'chang', pier: 'bay', hill: 'hill', airport: 'home' }
 
 /** The limestone towers standing in the sea, in three loose groups with open water between them (the references: a
  *  calm bay, a few clusters, not a forest of rocks): [lon, lat, size]. (The coasts are coarse: ground.ts buildRocks()

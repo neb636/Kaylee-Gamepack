@@ -103,6 +103,11 @@ export const sfx = {
     tone(140, 460, 0.5, 0.05, 'square', 0.05)
     noise(0.7, 0.06, 'bandpass', 600, 2400, 0, 1.5)
   },
+  /** Thunder a long way off: a soft low rumble, never a crack. */
+  thunder: () => {
+    noise(1.1, 0.14, 'lowpass', 260, 90)
+    noise(1.6, 0.1, 'lowpass', 160, 60, 0.45)
+  },
   /** Landing in the water off a wake, or a big splash. */
   splash: (big = 1) => {
     noise(0.45 * big, 0.12 * big, 'lowpass', 2400, 300)

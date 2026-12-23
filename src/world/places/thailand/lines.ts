@@ -12,6 +12,8 @@ const by = (voice: string) => (text: string) => ({ text, voice })
 const nick = by('nick')
 const ji = by('ji')
 const lung = by('lung')
+const pui = by('pui')
+const joy = by('joy')
 const kids = by('kids')
 // Koh Samet's islanders (activities/samet-trip/cast.ts): the gecko fire dancers Tuk and Kae, the jet ski man (an
 // otter), the boat captain (a pelican) and the green taxi's driver (a sun bear).
@@ -454,7 +456,7 @@ export const L = {
     waiting: 'The elephants are waiting.',
     // Sparkle, after a while with nothing done.
     hint: {
-      fork: 'Elephants or the boat? You pick.',
+      fork: 'Elephants, the boat or the hill? You pick.',
       cup: onDevice('Tap the cup to make a drink.', 'Click the cup to make a drink.'),
       milk: 'Pour in the milk.',
       choc: onDevice('Squeeze in the chocolate.', 'Click and hold to squeeze in the chocolate.'),
@@ -472,6 +474,82 @@ export const L = {
       trunk: "An elephant's trunk is its nose and its hand.",
       eat: 'Elephants eat almost all day long.',
       nickname: 'In Thailand, everyone has a fun nickname.',
+    },
+  },
+
+  // Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she
+  // paints the sunset with a french fry dipped in juice. Pui is a little cloud who loses her color when a storm
+  // rolls in.
+  hill: {
+    // `truck`, the ride up from the parking lot.
+    truck: {
+      // As it opens, Aunt Joy jumps out by the shelter (she isn't on the rest of the trip: she came for the sunset).
+      surprise: joy('Surprise! Aunt Joy is coming too!'),
+      // Sparkle, right after (the truck glows).
+      hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
+      // As they all hop in the back.
+      start: ji('The rain stopped! Up we go!'),
+      // The film up: zooming up the steep part.
+      steep: ji('Whoa, so steep!'),
+      // Looking out of the back, over the bumps.
+      turn: nick('Hold on tight!'),
+      // The truck pulls up at the top, the bumps over.
+      again: joy('Wheee! Again, again!'),
+      // Down on the gravel at the top.
+      top: ji('We made it to the top!'),
+    },
+    // `hill`, as it opens, still sunny: Dad at the table.
+    fries: nick('Pizza and french fries!'),
+    // Then thunder, and dark clouds roll over the sky.
+    storm: ji('Uh oh! A rain storm!'),
+    // The shower has washed Pui from pink to grey.
+    grey: pui('The rain washed my color off!'),
+    // Sparkle, if she hasn't started yet (and again when she's stuck).
+    paint: 'Paint Pui with a french fry.',
+    // The fry on Pui.
+    tickle: pui('Ooh, that tickles!'),
+    // All painted, she sneezes juice all over Dad.
+    sneeze: pui('Ah, ah, achoo!'),
+    splat: nick('Hey! I taste mango!'),
+    // Then the sky (and again when she's stuck).
+    sky: 'Now paint the whole sky.',
+    // `juices`: the pink and the blue come out.
+    pink: pui('Ooh! Pink and blue!'),
+    // Two juices meet in the sky.
+    mix: 'Look. The colors mix.',
+    // The blue is on, the lime not yet.
+    lime: 'Now try the lime on the blue.',
+    // Lime on the blue pea flower.
+    purple: ji('Wow! It turned purple!'),
+    // Dad eats her paintbrush (in turn).
+    yum: nick('Yum! Was that your brush?'),
+    oops: nick('Oops! I ate it again!'),
+    crunchy: nick('Mmm! Crunchy colors!'),
+    // `clouds`: a new glass on the table.
+    treat: joy('I brought coconut milk!'),
+    // Sparkle, right after (and again when she's stuck).
+    coconut: 'Paint a cloud with the coconut milk.',
+    // Her first cloud puffs up into an animal.
+    alive: pui('Look! A new friend!'),
+    // The second one is hungry.
+    beg: pui('They want french fries!'),
+    // `stars`: the sun waits over the sea (and again when she's stuck).
+    sun: 'Pull the sun down into the sea.',
+    // Night (and again when she's stuck).
+    stars: 'Now paint some stars.',
+    // The payoff, and the photo.
+    best: ji('The best sunset ever!'),
+    cheese: ji('Pui, say cheese!'),
+    // Right after the photo.
+    glad: joy(`I'm so glad I came!`),
+    // Sparkle, after a while with nothing done.
+    hint: {
+      glass: 'Dip your fry in a new color.',
+      go: onDevice('Tap the hill to paint the sky.', 'Click the hill to paint the sky.'),
+    },
+    // The tap-to-hear facts: the photo in the album.
+    facts: {
+      pea: 'Lime turns blue flowers purple.',
     },
   },
 
