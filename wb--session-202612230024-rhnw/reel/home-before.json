@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "home-before",
+  "title": "Home before",
+  "video": "home-before.mp4",
+  "gif": "home-before.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-portrait",
+  "moments": [
+    {
+      "name": "home-stage",
+      "where": "home-stage",
+      "seconds": 7,
+      "fps": 22.7,
+      "status": "ok"
+    },
+    {
+      "name": "home-rows",
+      "where": "home-rows",
+      "seconds": 9,
+      "fps": 18.1,
+      "status": "ok"
+    }
+  ]
+}
