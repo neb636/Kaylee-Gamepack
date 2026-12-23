@@ -32,10 +32,10 @@ const TEAK = '#C07A45'
 const TILE = ['#D28F68', '#C98560', '#DA9A74']
 const ORANGE = '#F28A3C'
 
-/** The planks have their grain, the thatch its straw and the gravel its grit (engine3d/surface.ts). */
+/** The planks have their grain and the gravel its grit (engine3d/surface.ts). The thatch stays plain: straw on this many
+ *  small leaves shimmers as the camera moves. */
 const { P, merge, solid } = surfaces({
   ...Object.fromEntries([...PALE, CAP, TEAK, POLE, ...PLANK, '#BFAE86', '#CDBD96', '#D6C7A2', '#D6C7AC', '#D9CDB8'].map((c) => [c, ['wood', c] as ['wood', string]])),
-  ...Object.fromEntries(THATCH.map((c) => [c, ['straw', c] as ['straw', string]])),
   [GRAVEL]: ['earth'],
 })
 /** Parts built round the origin, turned to `yaw` and moved. */
