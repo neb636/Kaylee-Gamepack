@@ -11,12 +11,11 @@
 .world .halloween.screen.decorated {
   background: radial-gradient(ellipse at 10% 80%, #ffd8b8, transparent 65%), linear-gradient(155deg, #7768aa, #c4a9de 55%, #f9cad5);
 }
-.world .halloween .shelf-topfade {
+.world .halloween .home-topfade {
   background: linear-gradient(180deg, #7768aa 55%, transparent);
 }
-.world .halloween .shelf-sheet { background: #fff8ed; }
-.world .halloween .shelf-card { border: 3px solid #ffe0bc; }
-.world .halloween .shelf-surprise .shelf-art { background: #ffdbb6; }
+/* The music button sits in the top left corner. */
+.world .halloween .home-head { padding-left: calc(var(--left) + 92px); }
 .halloween-guest {
   position: absolute;
   width: clamp(88px, 12vw, 150px);
