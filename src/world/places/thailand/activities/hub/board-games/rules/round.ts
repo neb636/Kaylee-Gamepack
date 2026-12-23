@@ -17,6 +17,7 @@ interface Hand {
   to: number
   n: number
   card?: Card
+  second?: boolean
   ride?: Ride
   nap?: boolean
 }
@@ -79,7 +80,7 @@ export function begin(id: RaceId, local: boolean, p: TableParams = {}, random = 
   s.phase = ready(s)
   if (!p.play) return s
   // Rebuild the pending path from the rules. Never accept a destination from a URL.
-  const [start, token] = p.play.split('.')
+  const [start, token, slot] = p.play.split('.')
   const from = Number(start)
   const card = id === 'candy' ? parseCard(token ?? '') : null
   const n = Number(token)
@@ -87,6 +88,7 @@ export function begin(id: RaceId, local: boolean, p: TableParams = {}, random = 
   if (id === 'candy' ? !card || !s.deck.discard.length || cardToken(s.deck.discard.at(-1)!) !== token
     : !Number.isInteger(n) || n < 1 || n > 6) return s
   const hand = plan(id, from, n, card ?? undefined)
+  if (card && slot === '2') hand.second = true
   const at = position(s)
   if ((at - from) * (at - hand.to) > 0) return s
   return { ...s, hand, phase: hand.nap ? 'rest' : at !== from && at === hand.to ? (hand.ride ? 'ride' : 'passing') : 'placing' }
@@ -101,7 +103,8 @@ export function checkpoint(s: Round): TableParams {
     else if (s.fixed || s.deck.discard.length) out.pack = [s.fixed ? 'fixed' : 'mix', cards(s.deck.draw), cards(s.deck.discard)].join('~')
   }
   if (s.hand && s.phase !== 'finished' && s.phase !== 'passing') {
-    out.play = s.hand.from + '.' + (s.hand.card ? cardToken(s.hand.card) : s.hand.n)
+    // The selected card keeps its physical spot on the tray across a reload.
+    out.play = s.hand.from + '.' + (s.hand.card ? cardToken(s.hand.card) : s.hand.n) + (s.hand.second ? '.2' : '')
   }
   if (s.phase === 'passing') out.turn = s.turn ? 'kaylee' : 'cousin'
   return out
@@ -125,7 +128,9 @@ export function swapCard(s: Round): Round {
     draw: [s.hand!.card!, ...s.deck.draw.slice(1)],
     discard: [...s.deck.discard.slice(0, -1), alt],
   }
-  return { ...s, hand: plan(s.id, position(s), 0, alt), deck }
+  const hand = plan(s.id, position(s), 0, alt)
+  if (!s.hand!.second) hand.second = true
+  return { ...s, hand, deck }
 }
 
 // Show one dot per pip or matching sweet. A double card can stop at the first match.

@@ -1,7 +1,7 @@
 // Three things to put in the hand: a tumbling die, a card pack and a flywheel.
 // The pointer moves the object immediately. On release its last direction and
 // speed drive the throw. The result is independent of strength and handedness.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { clamp, lerp, smooth, TO_DEG, useGameLoop, wrapAngle } from '../../../../../../sdk'
 import { FLAVORS, Glove, Heart, Shine, Star, Sweet, SweetMark } from './art/Toys'
 import { drawDie, FACES } from './art/die'
@@ -67,8 +67,6 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
   const { phase, hand, id } = s
   const wheel = id === 'chutes', deck = id === 'candy'
   const alt = otherCard(s)
-  // Changing the selection moves the check mark, never the card she touched.
-  const [second, setSecond] = useState(false)
   const rolling = phase === 'rolling'
   const value = (deck || !hand) ? 1 : hand.n
   const dim = (e: PointerEvent<HTMLButtonElement>) => {
@@ -172,7 +170,7 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
     if (t >= 1) settle()
   }, rolling)
 
-  const pair = alt ? second ? ' gn-pair gn-second' : ' gn-pair' : ''
+  const pair = alt ? hand?.second ? ' gn-pair gn-second' : ' gn-pair' : ''
   return <div className={'gn-throw' + pair + (phase === 'awaiting' ? ' gn-ready' : '')}>
     <button ref={cup} className={'gn-cup gn-' + (wheel ? 'spinner' : deck ? 'deck' : 'die')}
       aria-pressed={alt ? true : undefined}
@@ -194,6 +192,6 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
       </svg>}
     </button>
     {phase === 'awaiting' && <Glove/>}
-    {alt && <button className="gn-alt" aria-pressed={false} aria-label={`Swap for ${cardToken(alt)}`} onClick={() => { setSecond(!second); swap() }}><PlayingCard card={alt}/></button>}
+    {alt && <button className="gn-alt" aria-pressed={false} aria-label={`Swap for ${cardToken(alt)}`} onClick={swap}><PlayingCard card={alt}/></button>}
   </div>
 }
