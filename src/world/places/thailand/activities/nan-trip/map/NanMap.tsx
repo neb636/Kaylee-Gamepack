@@ -69,6 +69,7 @@ export function NanMap({ stops, from, onGo }: Props) {
       <View3D
         key={key}
         name="The Nan map"
+        edgesLast
         qaKey="__thaiNanQA"
         worldRef={worldRef}
         onMode={setMode}

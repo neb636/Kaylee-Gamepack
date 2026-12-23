@@ -9,6 +9,7 @@ interface Open {
   place: string
   activity: string
   section: string
+  part?: string
   at: number
   taps: number
   hints: number
@@ -19,6 +20,8 @@ export interface DiaryEvent {
   place: string
   activity: string
   section: string
+  /** Which of the section's things to play, as in its link (`road=three`), if it has several (kit/sections.ts `part`). */
+  part?: string
   seconds?: number
   taps?: number
   hints?: number
@@ -70,17 +73,17 @@ function send(e: DiaryEvent) {
 
 function close(why: DiaryEvent['why']) {
   if (!open) return
-  const { place, activity, section, at, taps, hints } = open
+  const { place, activity, section, part, at, taps, hints } = open
   open = null
-  send({ event: 'world_section_left', place, activity, section, seconds: Math.round((performance.now() - at) / 100) / 10, taps, hints, why })
+  send({ event: 'world_section_left', place, activity, section, part, seconds: Math.round((performance.now() - at) / 100) / 10, taps, hints, why })
 }
 
 /** A section began (kit/sections.ts calls this from enter()). */
-export function diaryEnter(place: string, activity: string, section: string) {
-  if (open && open.place === place && open.activity === activity && open.section === section) return
+export function diaryEnter(place: string, activity: string, section: string, part?: string) {
+  if (open && open.place === place && open.activity === activity && open.section === section && open.part === part) return
   close('next')
-  open = { place, activity, section, at: performance.now(), taps: 0, hints: 0 }
-  send({ event: 'world_section_entered', place, activity, section })
+  open = { place, activity, section, part, at: performance.now(), taps: 0, hints: 0 }
+  send({ event: 'world_section_entered', place, activity, section, part })
   changed()
 }
 
@@ -100,7 +103,7 @@ if (typeof window !== 'undefined') {
       away = open
       close('hidden')
     } else if (away && !open && location.hash.startsWith(`#/world/${away.place}`)) {
-      diaryEnter(away.place, away.activity, away.section)
+      diaryEnter(away.place, away.activity, away.section, away.part)
       away = null
     }
   })

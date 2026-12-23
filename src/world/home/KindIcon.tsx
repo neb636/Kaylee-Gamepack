@@ -1,7 +1,7 @@
 // The picture beside each row's title on the home screen: flat white shapes (details in the tile's
 // darker shade) on a small colored tile, so a row says what it is without a word.
 import type { ReactNode } from 'react'
-import type { KindId } from '../cards'
+import type { KindId } from '../catalog'
 
 const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) => ReactNode }> = {
   again: {
@@ -35,19 +35,6 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
         <circle cx="50" cy="50" r="36" fill="#fff" />
         <path d="m50 26 7 15.5 17 2-12.5 11.5 3.5 16.5L50 63l-15 8.5 3.5-16.5L26 43.5l17-2z" fill={shade} stroke={shade} strokeWidth="4" strokeLinejoin="round" />
       </>
-    ),
-  },
-  animals: {
-    color: '#ffab4c',
-    shade: '#e88c2a',
-    art: () => (
-      <g fill="#fff">
-        <ellipse cx="22" cy="46" rx="9" ry="12" transform="rotate(-18 22 46)" />
-        <ellipse cx="40" cy="28" rx="9.5" ry="13" transform="rotate(-6 40 28)" />
-        <ellipse cx="61" cy="28" rx="9.5" ry="13" transform="rotate(6 61 28)" />
-        <ellipse cx="79" cy="46" rx="9" ry="12" transform="rotate(18 79 46)" />
-        <path d="M50 48c13 0 26 14 26 25 0 8-6 12-13 11-5-1-8-2-13-2s-8 1-13 2c-7 1-13-3-13-11 0-11 13-25 26-25z" />
-      </g>
     ),
   },
   yummy: {
@@ -95,6 +82,27 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
         <circle cx="50" cy="50" r="37" fill="#fff" />
         <path d="m68 32-11 25-25 11 11-25z" fill={shade} stroke={shade} strokeWidth="5" strokeLinejoin="round" />
         <circle cx="50" cy="50" r="5.5" fill="#fff" />
+      </>
+    ),
+  },
+  care: {
+    color: '#ffab4c',
+    shade: '#e88c2a',
+    art: (shade) => (
+      <>
+        <path d="M50 84C24 66 12 52 12 36a19 19 0 0 1 38-7 19 19 0 0 1 38 7c0 16-12 30-38 48z" fill="#fff" />
+        <path d="M50 36v28M36 50h28" stroke={shade} strokeWidth="10" strokeLinecap="round" />
+      </>
+    ),
+  },
+  harborland: {
+    color: '#ff8fb8',
+    shade: '#e7699c',
+    art: (shade) => (
+      <>
+        <path d="M24 18v64M42 18v64M24 36h18M24 52h18M24 68h18" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+        <path d="M42 24c18 0 14 50 44 52" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+        <circle cx="72" cy="34" r="10" fill={shade} />
       </>
     ),
   },

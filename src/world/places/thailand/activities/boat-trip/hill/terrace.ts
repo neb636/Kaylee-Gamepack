@@ -100,7 +100,7 @@ export function buildTerrace(bag: Bag): Terrace {
     const x = side * (1.5 + R() * 15)
     spots.push({ at: [x, -4.6 + Math.abs(x) * 0.15 + R() * 0.9, -5 - R() * 6], s: [1.5 + R(), 1.2 + R() * 0.9, 1.5 + R()], turn: R() * 6.28, c: ['#4E9E58', '#3F8A52', '#6DB25A', '#5BA763'][i % 4] })
   }
-  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 11, leaf: 0.3, cover: 0.85 }), spots, bag, { shade: false }))
+  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], 'tree', { seed: 11 }), spots, bag, { shade: false }))
   // Big banana leaves right under the rail, their tips just over it.
   const K = nanKinds()
   const bananas: Placed[] = Array.from({ length: 11 }, (_, i) => {

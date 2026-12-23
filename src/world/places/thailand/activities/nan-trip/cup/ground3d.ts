@@ -41,7 +41,7 @@ import { buildRider, type Rider } from './riders'
 import { CROWD } from './scenery'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { cupDone, giftsOf, podiumOf, type CupRecord, type Place } from './rules'
-import { trackPicture } from './tilePictures'
+import { poster } from './posters'
 import { animateGifts, buildGift, type Gift } from './gifts'
 import { HOME, RIVAL_IDS, RIVALS, type RivalId } from './rivals'
 import { cupSfx as sfx } from './sounds'
@@ -940,7 +940,7 @@ export class CupGround extends Stage {
       const tile = new Group()
       tile.position.set(tileX(t), TILE.y, z + 0.22)
       tile.add(K.solid(K.merge(tileParts()), this.bag))
-      const pic = new Mesh(this.bag.add(new PlaneGeometry(TILE.size - 0.2, TILE.size - 0.2)), this.bag.add(new MeshBasicMaterial({ map: this.bag.add(trackPicture(t)), color: '#EDE6DA', transparent: true, fog: false })))
+      const pic = poster(t, TILE.size - 0.2, new MeshBasicMaterial({ color: '#EDE6DA', fog: false }), this.bag)
       pic.position.z = 0.085
       tile.add(pic)
       g.add(tile)
@@ -987,7 +987,7 @@ export class CupGround extends Stage {
 
 // ---------------------------------------------------------------- the props
 
-/** A track's tile: a painted wooden frame; its picture (tilePictures.ts) goes on the front. */
+/** A track's tile: a painted wooden frame; its picture (posters.ts) goes on the front. */
 function tileParts(): BufferGeometry[] {
   return [K.P.box(TILE.size, TILE.size, 0.12, CREAM, {}), K.P.box(TILE.size + 0.12, TILE.size + 0.12, 0.08, FRAME, { at: [0, 0, -0.03] })]
 }

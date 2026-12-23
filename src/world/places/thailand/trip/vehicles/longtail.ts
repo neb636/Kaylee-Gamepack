@@ -11,11 +11,12 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 import type { Feel } from '../../../../engine3d/drive'
+import { krabiHull } from './krabi-hull'
 import type { Vehicle } from './vehicle'
 
-const WOOD = '#E6A375'
-const WOOD_DARK = '#C9875C'
-const WOOD_IN = '#F6D3AE'
+const WOOD = '#B4643F'
+const WOOD_DARK = '#8F4E33'
+const WOOD_IN = '#EFC79C'
 const ENGINE = '#A3AAC4'
 const ENGINE_DARK = '#7E86A6'
 const POLE = '#5E5468'
@@ -45,7 +46,7 @@ export const CARGO = {
 } satisfies Record<string, [number, number, number]>
 
 const L = 6.4
-/** The tip of the prow, where the ribbons and the garland are tied (local to the body). */
+/** The neck of the prow (its board goes on up above it), where the ribbons and the garland are tied (local to the body). */
 export const PROW = new Vector3(0, 1.66, L / 2 + 0.66)
 
 export interface Longtail extends Vehicle {
@@ -58,36 +59,28 @@ export interface Longtail extends Vehicle {
   grip(out: Vector3): Vector3
 }
 
-/** Another family's longtail (the village kids' in the boat race): its hull, the stripe along the top and the trim
- *  under it. */
+/** Another family's longtail (the village kids' in the boat race): its hull, the rail along the top, the line above the
+ *  water and what's under it. */
 export interface LongtailPaint {
   hull: string
   hullDark: string
   inside: string
   stripe: string
   trim: string
+  bottom: string
 }
-const FAMILY_PAINT: LongtailPaint = { hull: WOOD, hullDark: WOOD_DARK, inside: WOOD_IN, stripe: PAL.hotpink, trim: PAL.butter }
+const FAMILY_PAINT: LongtailPaint = { hull: WOOD, hullDark: WOOD_DARK, inside: WOOD_IN, stripe: PAL.hotpink, trim: '#FFFFFF', bottom: '#3F87B8' }
 
 export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Longtail {
   const root = new Group()
   const body = new Group()
   root.add(body)
   const parts = [
-    // The hull: a long rounded tub, a pink stripe along the top, the inside lighter, a darker keel line.
-    P.rbox(1.3, 0.55, L, 0.25, paint.hull, { at: [0, 0.2, 0] }),
-    P.box(1.36, 0.1, L - 0.6, paint.stripe, { at: [0, 0.43, -0.1] }),
-    P.box(1.34, 0.05, L - 0.8, paint.trim, { at: [0, 0.33, -0.1] }),
-    P.box(1.1, 0.06, L - 1.2, paint.inside, { at: [0, 0.46, -0.2] }),
-    // Planks along the inside floor.
-    ...[-0.32, 0, 0.32].map((x) => P.box(0.04, 0.02, L - 1.6, paint.hullDark, { at: [x, 0.495, -0.2] })),
-    // The bow sweeps up into a tall prow.
-    P.rbox(0.9, 0.4, 1.3, 0.18, paint.hull, { at: [0, 0.48, L / 2 - 0.25], rot: [-0.45, 0, 0] }),
-    P.rbox(0.42, 0.34, 1.1, 0.15, paint.hull, { at: [0, 0.92, L / 2 + 0.25], rot: [-0.9, 0, 0] }),
-    P.cyl(0.07, 0.09, 0.7, paint.hull, { at: [0, 1.32, L / 2 + 0.55], rot: [-0.35, 0, 0] }),
-    P.sphere(0.1, PAL.gold, { at: [PROW.x, PROW.y, PROW.z] }),
+    // The hull and its tall prow (krabi-hull.ts), planks along the inside floor.
+    ...krabiHull({ bottom: paint.bottom, line: paint.trim, side: paint.hull, rail: paint.stripe, inside: paint.hullDark, floor: paint.inside }, L),
+    ...[-0.3, 0, 0.3].map((x) => P.box(0.04, 0.02, L - 1.8, paint.hullDark, { at: [x, 0.475, -0.35] })),
     // Two benches.
-    ...[0.9, -0.5].map((z) => P.box(1.2, 0.08, 0.36, paint.inside, { at: [0, 0.5, z] })),
+    ...[0.9, -0.5].map((z) => P.box(1.12, 0.08, 0.36, paint.inside, { at: [0, 0.52, z] })),
     // The engine's post at the stern.
     P.cyl(0.09, 0.12, 0.5, POLE, { at: [0, 0.62, -L / 2 + 0.35] }),
   ]
@@ -129,7 +122,7 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
   const buds: BufferGeometry[] = []
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2
-    buds.push(P.sphere(0.045, i % 4 === 0 ? '#FFE9A8' : '#FFFFFF', { at: [Math.sin(a) * 0.12, -0.12 + Math.cos(a) * 0.02, Math.cos(a) * 0.12] }, 8))
+    buds.push(P.sphere(0.045, i % 4 === 0 ? '#FFE9A8' : '#FFFFFF', { at: [Math.sin(a) * 0.13, -0.12 + Math.cos(a) * 0.05, -0.12 + Math.cos(a) * 0.27] }, 8))
   }
   // A strand hanging down the front of the prow, a marigold and a pink rose at its end.
   for (let i = 0; i < 6; i++) buds.push(P.sphere(0.04, '#FFFFFF', { at: [0, -0.16 - i * 0.07, 0.1 + i * 0.012] }, 8))
@@ -160,17 +153,20 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
       ribbonRoot.clear()
       ribbons = colors.slice(0, 3).map((name, i) => {
         const c = RIBBON_COLORS[name] ?? PAL.pink
+        const side = i === 1 ? 1 : -1
         const joints: Group[] = []
         let parent: Group = ribbonRoot
         for (let k = 0; k < 5; k++) {
           const j = new Group()
           if (k === 0) {
-            j.position.set((i - 1) * 0.09, 0, -0.02)
-            j.rotation.set(-0.7, (i - 1) * 0.5, 0)
+            // (Down one side of the prow's board or the other, its knot wrapped round the board.)
+            j.position.set(side * 0.11, 0.05 + i * 0.12, -0.1 + i * 0.03)
+            j.rotation.set(-0.7, -side * 0.35, 0)
+            ribbonRoot.add(solid(P.box(0.21, 0.1, 0.5, c, { at: [0, 0.05 + i * 0.12, -0.12 + i * 0.035], rot: [-0.25, 0, 0] }), bag))
           } else j.position.set(0, 0, -SEG)
           // A strip trailing back (local -z), a little narrower toward the end, with a bow where it's tied.
           const strip = [P.box(0.2 - k * 0.025, 0.02, SEG, c, { at: [0, 0, -SEG / 2] })]
-          if (k === 0) strip.push(...[-1, 1].map((s) => P.sphere(0.09, c, { at: [s * 0.1, 0.03, 0.02], scale: [1.2, 0.5, 0.8] }, 8)))
+          if (k === 0) strip.push(...[-1, 1].map((s) => P.sphere(0.09, c, { at: [side * 0.05, 0.03 + s * 0.06, 0.02], scale: [0.6, 1, 1.1] }, 8)))
           j.add(solid(merge(strip), bag))
           parent.add(j)
           joints.push(j)

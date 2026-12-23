@@ -1,4 +1,4 @@
-// Around the World: the shell section with the home screen, the globe, the passport, the coloring book, the theater and every country
+// Around the World: the shell section with the home screen, the passport, the coloring book, the theater and every country
 // (and the labs: 2D puppets, 3D characters, the camera lab, the feel lab, the dialogue lab, under one lab bar).
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { go } from '../router'
@@ -78,7 +78,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
     lab = params.cam !== undefined
     feel = params.feel !== undefined
     tab = lab ? 'camera' : feel ? 'feel' : undefined
-  } else if (params.feel !== undefined && params.view === undefined) {
+  } else if (params.feel !== undefined) {
     tab = 'feel'
     screen = (
       <Suspense fallback={null}>
@@ -86,10 +86,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
       </Suspense>
     )
   } else {
-    // The home screen. Its globe has feel knobs too (#/world?view=map&feel=1).
-    screen = <HomeScreen view={params.view} />
-    feel = params.feel !== undefined
-    tab = feel ? 'feel' : undefined
+    screen = <HomeScreen />
   }
   // In a lab the shared bar sits on top and the world (the game, or the lab's own page) fills the rest. The game's element
   // (`host`) stays the same element either way, so switching between the camera and feel labs never restarts it.

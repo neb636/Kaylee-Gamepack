@@ -35,11 +35,11 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 
 | Event | Properties | From |
 |---|---|---|
-| `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
+| `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; `part` where a section holds several things to play (the Nan drive: `road=three`); on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big banners), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |
-| `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for the globe, a country's map or a link); once per launch | `src/world/home/plays.ts` |
+| `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for a country's map or a link); once per launch | `src/world/home/plays.ts` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
@@ -68,6 +68,8 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 - `verdict`: `smooth` is 55+ fps, under 5% slow frames, no quality drop and `gpu_ms` under 33; `rough` is under 45 fps or 15%+ slow frames;
   otherwise `ok`. It's empty when the numbers say nothing about the build: Low Power Mode, or a link with `fps=`, `dpr=`...
 - **Read `quality_drops` with `fps`.** A slow device gets a lower resolution, so a regression can hold 60 fps and look blurrier.
+  A scene opens at the level it settled on last time (`quality.ts`), so read `dpr_start` too: a low one with no drops is a
+  device that already gave up some of the picture.
 - **The same `fps` can feel different.** `fps` counts the frames we asked for; the GPU can be behind, and then the world
   trails her finger. `gpu_ms` and `touch_ms` (`src/world/engine3d/gpuWatch.ts`) are medians of a few frames a second.
   Compare them between builds on one device, not with a target: the screen adds time no browser reports, and a phone
@@ -126,7 +128,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   the work it's for. Only the main deploy has PostHog.
 - **On for testers.** Each flag is released to the person property `tester = true`. Testers send no play, so a
   `?tester=1` browser sends `tester: true` with its flags request instead (`posthog.ts`, `setPersonPropertiesForFlags`).
-- **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the globe and the home screen until the
+- **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the home screen until the
   flag is on. Its links still work, and `?all=1` shows it anywhere.
 - **Adding one:** create it in PostHog (key in kebab case, one release condition: person `tester` exactly `true`,
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`

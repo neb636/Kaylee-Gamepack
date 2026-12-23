@@ -17,8 +17,6 @@ const SLOTS: Why[] = ['last', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'l
 const LOVED = ['thailand/wardrobe', 'thailand/barber', 'thailand/island', 'thailand/boardgames', 'thailand/vet']
 /** New games to offer first: the ones most like what she replays. */
 const TRY = ['china/dumplings', 'italy/pizzeria', 'canada/bath', 'australia/forest', 'peru/alpaca', 'canada/snowman', 'canada/campfire', 'china/bamboo']
-/** Never offered as something new (they stay in their rows): she has tried them and handed the iPad over. */
-const NOT_FOR_COVERS = new Set(['poles/floe', 'peru/penguins', 'peru/river', 'italy/venice'])
 
 const DAY = 24 * 3600 * 1000
 /** The list, starting somewhere else every day. */
@@ -33,8 +31,9 @@ export function pickCovers({ games, plays, stamped, count, now }: { games: Game[
   const played = games.filter((g) => plays[g.key])
   const recent = [...played].sort((a, b) => plays[b.key].last - plays[a.key].last)
   const most = [...played].sort((a, b) => scoreAt(plays[b.key], now) - scoreAt(plays[a.key], now))
-  const loved = [...most, ...find(LOVED)]
-  const untried = games.filter((g) => !plays[g.key] && !stamped(g) && !NOT_FOR_COVERS.has(g.key))
+  // Only the featured games go up here (catalog.ts `featureTile`), except what she played last: that can be any game.
+  const loved = [...most, ...find(LOVED)].filter((g) => g.feature)
+  const untried = games.filter((g) => g.feature && !plays[g.key] && !stamped(g))
   const first = new Set(TRY)
   const fresh = [...turned(find(TRY).filter((g) => untried.includes(g)), day), ...turned(untried.filter((g) => !first.has(g.key) && !LOVED.includes(g.key)), day)]
   const pool: Record<Why, Game[]> = { last: recent, loved, new: fresh }

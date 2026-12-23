@@ -27,7 +27,7 @@ makes the sound effects (`sfx` skill).
   Kaylee speaks Thai: no "in Thai" or "that means" explainers.
 - **Don't nag.** A stuck hint goes through `spendHint(line)` (`src/sdk/hints.ts`): shown first (glow, finger,
   Sparkle's bubble), then said at most twice per visit, 25 s apart from any other hint. `kit/Guide` does this.
-  Hubs and free-play toys (maps, the house, the globe) never speak an idle hint: they glow. A welcome line plays once
+  Hubs and free-play toys (maps, the house) never speak an idle hint: they glow. A welcome line plays once
   per visit (`useSayOnMount(line, { once: true })`, `firstTime(key)`).
 
 **Recording.** Push: the PR preview's `voices` job records every line without a clip (the `OPENAI_API_KEY` repository

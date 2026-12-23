@@ -27,7 +27,6 @@ const meta: PlaceMeta = {
   emoji: '🫎',
   flag: 'canada',
   // The prairies: clear of the pin on top of the world.
-  globe: { lon: -106, lat: 56 },
   friend: { name: 'Maple the beaver', img: maple },
   trophyTitle: 'Canada Champion',
   // The chapters, east to west across the map (story/chapters.ts; `pos` is unused: the hub is the 3D map).

@@ -14,7 +14,6 @@ const meta: PlaceMeta = {
   name: 'Peru',
   emoji: '🦙',
   flag: 'peru',
-  globe: { lon: -75, lat: -10 },
   friend: { name: 'Luna the alpaca', img: art.luna },
   trophyTitle: 'Peru Explorer',
   activities: [

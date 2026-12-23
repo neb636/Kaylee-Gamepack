@@ -10,7 +10,7 @@ import { unlockSpeech } from './sdk/speech'
 export default function App() {
   const route = useRoute()
   // Audio on the iPad needs a tap first. The home screen takes it from her first touch, which is usually already her pick
-  // (issue #864: the Splash and the globe were 40 seconds of the way in). A link straight into a game still starts at the
+  // (issue #864: the Splash and a globe home page were 40 seconds of the way in). A link straight into a game still starts at the
   // Splash, whose button is that tap. Lab links skip it too (a reload in DimSum keeps its place).
   const [noSplash] = useState(() => isLabLink(location.hash) || isHomeLink(location.hash))
   const [started, setStarted] = useState(noSplash)

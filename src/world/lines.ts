@@ -5,18 +5,6 @@ import { onDevice } from '../sdk/device.ts'
 
 export const WORLD_LINES = {
   title: 'Around the World.',
-  firstHello: onDevice(`Let's fly around the world. Tap the sparkly pin.`, `Let's fly around the world. Click the sparkly pin.`),
-  hello: 'Where should we fly?',
-  takeoff: 'Up, up and away.',
-  continents: {
-    northAmerica: "That's North America.",
-    southAmerica: "That's South America.",
-    europe: "That's Europe.",
-    africa: "That's Africa.",
-    asia: "That's Asia. It's the biggest continent.",
-    australia: "That's Australia. It's a country and a continent.",
-    antarctica: "That's Antarctica. Brrr, it's icy.",
-  },
   soon: {
     egypt: "We'll fly to Egypt soon. It has pyramids.",
     china: "We'll fly to China soon. It has pandas.",
@@ -42,9 +30,6 @@ export const WORLD_LINES = {
   tryAgain: "Hmm, let's try again.",
   // The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.
   shelf: {
-    // The way to the globe (no button uses it now) and the globe dock's house.
-    showMap: 'The world map.',
-    showList: 'All the games.',
     // Sparkle, tapped, and once per visit when she comes back from a game.
     hello: 'Pick any game.',
     // The present: it spins and opens a game.
@@ -54,11 +39,12 @@ export const WORLD_LINES = {
       again: 'Play again.',
       dressup: 'Dress up.',
       play: 'Playtime.',
-      animals: 'Animals.',
       yummy: 'Yummy things.',
       zoom: 'Go fast.',
       make: 'Make something.',
       explore: 'Adventures.',
+      care: 'Take care of them.',
+      harborland: 'HarborLand.',
       places: 'Visit a country.',
     },
     // The countries' round pictures.
@@ -74,7 +60,6 @@ export const WORLD_LINES = {
     },
     games: {
       'thailand/street': "Agong's house.",
-      'thailand/upstairs': 'Your room.',
       'thailand/wardrobe': 'Your wardrobe.',
       'thailand/boardgames': 'Board games.',
       'thailand/hall': 'HarborLand.',
@@ -90,12 +75,10 @@ export const WORLD_LINES = {
       'thailand/pizza': 'Pizza time.',
       'thailand/feed': 'Feed the elephants.',
       'thailand/drinks': 'The elephant cafe.',
-      'thailand/pier': 'Ribbons on the boat.',
-      'thailand/bay': 'The boat ride.',
-      'thailand/village': 'Floating football.',
+      'thailand/bay': 'The boat trip.',
       'thailand/boatrace': 'The boat race.',
       'thailand/hill': 'Paint the sunset.',
-      'thailand/drive': 'The mountain road.',
+      'thailand/three': 'The number three road.',
       'thailand/mushrooms': 'The mushroom farm.',
       'thailand/rice': 'The rice farm.',
       'thailand/salt': 'The salt wells.',
@@ -111,7 +94,6 @@ export const WORLD_LINES = {
       'china/hotpot': 'Hotpot night.',
       'china/ice': 'The ice castle.',
       'china/dumplings': 'The dumpling house.',
-      'china/tea': 'The tea hill.',
       'egypt/pyramid': 'Build a pyramid.',
       'egypt/passage': 'The secret passage.',
       'egypt/sphinx': 'Wake the Sphinx.',
@@ -139,6 +121,8 @@ export const WORLD_LINES = {
       'poles/coats': 'Snow coats.',
       'poles/slide': 'The penguin slide.',
       'poles/night': 'The longest night.',
+      'extras/puzzles': 'Puzzles.',
+      'extras/coloring': 'The coloring book.',
     },
   },
 }

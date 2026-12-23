@@ -1,9 +1,9 @@
-// Every game as a card for the home screen (home/Home.tsx): its picture, its spoken name and where it opens. She picks by
-// picture, the way she does in Roblox, so the rows are kinds of play (dress up, animals, yummy things), not countries.
-// A card opens its activity, or one section of it (#/world/<place>/<activity>/<section>), skipping the flight and the
-// country map. A card is one flat color (shelf/tones.ts) with the game's own friend cut out on it, breaking out of the
-// top: shelf/covers/<place>/<card>.webp, made by scripts/shelf-art.mjs (style: shelf/STYLE.md).
-import { HUB } from './kit/sections'
+// The catalog's tiles (catalog.ts) as cards for the home screen (home/Home.tsx): the picture, the spoken name and where it
+// opens. She picks by picture, the way she does in Roblox, so the rows are kinds of play, not countries. A card opens its
+// activity, or one section of it, skipping the flight and the country map. A card has one color family (shelf/tones.ts)
+// with the game's own friend cut out on it, breaking out of the top: shelf/covers/<place>/<card>.webp, made by
+// scripts/shelf-art.mjs (style: shelf/STYLE.md).
+import { CATALOG, itemsIn, LISTS, type CatalogItem, type RowId, type TilePath } from './catalog'
 import { WORLD_LINES } from './lines'
 import type { PlaceEntry } from './registry'
 
@@ -12,15 +12,20 @@ export interface Game {
   key: string
   /** Short name on the card, for the grown-ups. */
   name: string
-  /** Its picture (shelf/covers/), or none yet: then `emoji`. */
+  /** Its square picture. */
   art?: string
+  /** Its big picture at the top, if it's one of the featured ones. */
+  feature?: string
+  /** Shown only if a picture is missing. */
   emoji: string
-  /** Where it opens: a country's activity (or one section of it). */
+  /** Where it opens: `#/world/<link>`. */
+  link: string
+  /** The country, activity and section in the link (puzzles and coloring have only the first). */
   place: string
-  activity: string
+  activity?: string
   section?: string
-  /** Other sections of the activity that are this same game (the board games on the game table), for her plays. */
-  also?: string[]
+  /** The sections that count as playing it (`drive?road=three`: only that part of it). None: all of its activity's. */
+  plays?: readonly string[]
 }
 
 /** A card's spoken name (a new activity's line goes in lines.ts with its card). */
@@ -28,87 +33,23 @@ export const nameLine = (key: string): string | undefined => (WORLD_LINES.shelf.
 
 // The pictures, found by name. Their URLs, never inlined: inlined they would all ride in the startup bundle; as files
 // they load when the home screen shows them and the offline cache keeps them.
-const covers = import.meta.glob<string>('./shelf/covers/**/*.webp', { eager: true, import: 'default', query: '?no-inline' })
-const maps = import.meta.glob<string>('./shelf/maps/*.webp', { eager: true, import: 'default', query: '?no-inline' })
-const banners = import.meta.glob<string>('./shelf/banners/*.svg', { eager: true, import: 'default', query: '?no-inline' })
-/** A card's picture: `cover('thailand/vet')` is shelf/covers/thailand/vet.webp. */
-export const cover = (path: string): string | undefined => covers[`./shelf/covers/${path}.webp`]
-/** A country's own map, shot from the game (scripts/map-shots.mjs): `mapShot('peru')` is shelf/maps/peru.webp. */
-export const mapShot = (place: string): string | undefined => maps[`./shelf/maps/${place}.webp`]
-export const banner = (place: string): string | undefined => banners[`./shelf/banners/${place}.svg`]
+const pictures: Record<string, string> = {
+  ...import.meta.glob<string>('./shelf/covers/**/*.webp', { eager: true, import: 'default', query: '?no-inline' }),
+  ...import.meta.glob<string>('./shelf/maps/*.webp', { eager: true, import: 'default', query: '?no-inline' }),
+}
+const picture = (path?: TilePath): string | undefined => (path ? pictures[path] : undefined)
 
-export const SURPRISE_ART = cover('surprise')
+/** A country's own map, shot from the game (scripts/map-shots.mjs). */
+export const mapShot = (place: string): string | undefined => picture(CATALOG.countries.find((c) => c.id === place)?.countryTile)
 
-/** One Thailand card: a section of a trip (or of the house, `hub`), or a whole trip (no section). */
-const th = (card: string, name: string, activity: string, section: string | undefined, emoji: string, also?: string[]): Game => ({
-  key: `thailand/${card}`,
-  name,
-  art: cover(`thailand/${card}`),
-  emoji,
-  place: 'thailand',
-  activity,
-  section,
-  also,
-})
+export const SURPRISE_ART = picture('./shelf/covers/surprise.webp')
 
-// Thailand: the house and its four trips, each game its own card. (The Nan Mountain Cup joins when it's out of greybox.)
-const THAILAND: Game[] = [
-  th('street', "Agong's house", HUB, 'street', '🏠', ['arrive', 'downstairs', 'family']),
-  th('upstairs', 'My room', HUB, 'upstairs', '🛏️'),
-  th('wardrobe', 'Wardrobe', HUB, 'wardrobe', '👗'),
-  th('boardgames', 'Board games', HUB, 'table', '🎲', ['colors', 'unicorn', 'candy', 'chutes']),
-  th('hall', 'HarborLand', 'mall-trip', 'hall', '🛝'),
-  th('vet', 'Vet', 'mall-trip', 'vet', '🐶'),
-  th('cafe', 'Cafe', 'mall-trip', 'cafe', '🍓'),
-  th('barber', 'Barber', 'mall-trip', 'barber', '✂️'),
-  th('race', 'Racing slide', 'mall-trip', 'race', '🏁'),
-  th('blocks', 'Giant blocks', 'mall-trip', 'blocks', '🧱'),
-  th('mountain', 'Climbing wall', 'mall-trip', 'mountain', '🧗'),
-  th('boxing', 'Muay Thai', 'mall-trip', 'boxing', '🥊'),
-  th('skypod', 'Sky pod', 'mall-trip', 'skypod', '💡'),
-  th('frame', 'Big frame', 'mall-trip', 'frame', '🎪'),
-  th('pizza', 'Pizza', 'mall-trip', 'menu', '🍕', ['share']),
-  th('feed', 'Elephants', 'boat-trip', 'feed', '🐘', ['favorites', 'lamyai', 'splash']),
-  th('drinks', 'Elephant cafe', 'boat-trip', 'drinks', '🥤'),
-  th('pier', 'Boat ribbons', 'boat-trip', 'pier', '🎀'),
-  th('bay', 'Boat ride', 'boat-trip', 'bay', '🚤', ['cave', 'hong', 'nail']),
-  th('village', 'Floating football', 'boat-trip', 'village', '⚽'),
-  th('boatrace', 'Boat race', 'boat-trip', 'race', '🏆', ['podium']),
-  th('hill', 'Paint the sunset', 'boat-trip', 'hill', '🌅'),
-  th('drive', 'Mountain road', 'nan-trip', 'drive', '🚙'),
-  th('mushrooms', 'Mushrooms', 'nan-trip', 'mushrooms', '🍄'),
-  th('rice', 'Rice farm', 'nan-trip', 'rice', '🌾'),
-  th('salt', 'Salt wells', 'nan-trip', 'salt', '🧂'),
-  // Koh Samet is one story (The Lost Fireflies), so the whole trip is one card: it starts the story, or picks it back up.
-  th('island', 'Koh Samet', 'samet-trip', undefined, '🏝️'),
-]
-
-/** Every game she can play (`listed`, from `useListed()`): Thailand's cards, then each country's ready activities (not
- *  `inTheWorks`), each with its picture, or the activity's emoji until it has one. */
-export const allGames = (listed: PlaceEntry[]): Game[] =>
-  listed.flatMap(({ meta }) =>
-    meta.id === 'thailand'
-      ? THAILAND
-      : meta.activities.map((a) => ({ key: `${meta.id}/${a.id}`, name: a.name, art: cover(`${meta.id}/${a.id}`), emoji: a.icon, place: meta.id, activity: a.id })),
-  )
-
-/** The game a moment of play belongs to (a section of an activity), if it has a card. */
-export const gameAt = (games: Game[], place: string, activity: string, section: string): Game | undefined =>
-  games.find((g) => g.place === place && g.activity === activity && (!g.section || g.section === section || g.also?.includes(section)))
-
-export type KindId = keyof typeof WORLD_LINES.shelf.kinds
-type RowId = Exclude<KindId, 'again' | 'places'>
-
-/** The rows under the covers, by kind of play, best first. A new game's key goes in one of them. */
-const KINDS: { id: RowId; title: string; keys: string[] }[] = [
-  { id: 'dressup', title: 'Dress up', keys: ['thailand/wardrobe', 'thailand/barber', 'canada/bath', 'peru/alpaca', 'canada/snowman', 'poles/coats'] },
-  { id: 'play', title: 'Playtime', keys: ['thailand/street', 'thailand/boardgames', 'thailand/hall', 'thailand/upstairs', 'thailand/frame', 'thailand/village', 'thailand/skypod', 'thailand/boxing', 'thailand/mountain'] },
-  { id: 'animals', title: 'Animals', keys: ['thailand/vet', 'thailand/feed', 'australia/forest', 'china/bamboo', 'canada/whales', 'australia/reef', 'poles/narwhal', 'australia/outback', 'peru/river', 'peru/penguins', 'australia/croc', 'poles/floe'] },
-  { id: 'yummy', title: 'Yummy things', keys: ['italy/pizzeria', 'thailand/cafe', 'china/dumplings', 'thailand/drinks', 'thailand/pizza', 'china/hotpot', 'thailand/mushrooms', 'china/tea', 'egypt/market', 'thailand/rice', 'italy/olives', 'thailand/salt'] },
-  { id: 'zoom', title: 'Go fast', keys: ['thailand/race', 'poles/slide', 'canada/bike', 'thailand/boatrace', 'china/wall', 'thailand/drive', 'italy/etna'] },
-  { id: 'make', title: 'Make something', keys: ['china/ice', 'thailand/blocks', 'thailand/pier', 'thailand/hill', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
-  { id: 'explore', title: 'Adventures', keys: ['thailand/island', 'canada/campfire', 'thailand/bay', 'poles/night', 'egypt/passage', 'australia/stars', 'canada/canoe', 'egypt/sphinx', 'egypt/nile', 'italy/venice', 'italy/trevi', 'italy/colosseum'] },
-]
+function toGame({ card, id, name, link, sections, tile, featureTile }: CatalogItem): Game {
+  const [path, query] = link.split('?')
+  const [place, activity, section] = path.split('/')
+  const plays = section ? [query ? `${section}?${query}` : section, ...(sections ?? [])] : undefined
+  return { key: card ?? id, name, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays }
+}
 
 export interface KindRow {
   id: RowId
@@ -116,14 +57,18 @@ export interface KindRow {
   games: Game[]
 }
 
-/** The rows, with the games she can play. One nobody has put in a row yet still shows, at the end of Adventures. */
-export const kindRows = (games: Game[]): KindRow[] => {
-  const byKey = new Map(games.map((g) => [g.key, g]))
-  const placed = new Set(KINDS.flatMap((k) => k.keys))
-  const unplaced = games.filter((g) => !placed.has(g.key))
-  return KINDS.map(({ id, title, keys }) => ({
-    id,
-    title,
-    games: [...keys.map((k) => byKey.get(k)).filter((g): g is Game => !!g), ...(id === 'explore' ? unplaced : [])],
-  })).filter((r) => r.games.length > 0)
+const ROWS: KindRow[] = LISTS.map((list) => ({ id: list.id, title: list.title, games: itemsIn(list).map(toGame) }))
+const COUNTRIES = new Set<string>(CATALOG.countries.map((c) => c.id))
+
+/** The rows, without the games of a country that isn't listed (`useListed()`). */
+export const kindRows = (listed: PlaceEntry[]): KindRow[] => {
+  const open = new Set(listed.map((p) => p.meta.id))
+  return ROWS.map((r) => ({ ...r, games: r.games.filter((g) => open.has(g.place) || !COUNTRIES.has(g.place)) })).filter((r) => r.games.length > 0)
 }
+
+/** Every game in the rows, once. */
+export const allGames = (rows: KindRow[] = ROWS): Game[] => [...new Map(rows.flatMap((r) => r.games).map((g) => [g.key, g])).values()]
+
+/** The game a moment of play belongs to (a section of an activity), if it has a card. */
+export const gameAt = (games: Game[], place: string, activity: string, section: string, part?: string): Game | undefined =>
+  games.find((g) => g.place === place && g.activity === activity && (!g.plays || g.plays.includes(section) || (!!part && g.plays.includes(`${section}?${part}`))))

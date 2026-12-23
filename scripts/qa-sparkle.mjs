@@ -26,7 +26,7 @@ try {
     await page.screenshot({ path: `${output}/${vp.name}-splash.png` })
     await page.getByRole('button', { name: /let's play/i }).click()
     for (const [name, route] of [
-      ['home', '#/world'], ['world', '#/world?view=map'], ['passport', '#/world/passport'],
+      ['home', '#/world'], ['passport', '#/world/passport'],
       ['sparkle', '#/world/puppets/sparkle'], ['snorkel', '#/world/puppets/sparkle-snorkel'],
       ['australia', '#/world/australia/croc'], ['italy', '#/world/italy/pizzeria'],
       ['china', '#/world/china/dumplings'], ['egypt', '#/world/egypt/party'],
