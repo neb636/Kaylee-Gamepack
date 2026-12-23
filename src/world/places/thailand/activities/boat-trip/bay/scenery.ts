@@ -200,7 +200,7 @@ export function buildScenery(bag: Bag): Scenery {
     s: [2.6 + rand() * 2, 1.5 + rand() * 3.8, 3.2],
     turn: rand() * 6.28, c: ['#3C914F', '#448357', '#7AB453', '#5C9D4E'][i % 4],
   }))
-  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.36, cover: 0.82 }), spots, bag, { shade: false }))
+  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], 'tree', { seed: 7 }), spots, bag, { shade: false }))
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {
