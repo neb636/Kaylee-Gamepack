@@ -1,0 +1,13 @@
+{
+  "title": "Home screen: lights on",
+  "checkIn": "fix",
+  "kaylee": "The top of the home screen is now a stage: her friend stands big in front, lit in that game's color, and a swipe changes the friend and the light. Below, every kind of play has its own color, and the cards glow.",
+  "questions": ["Is it awesome now, or too much color?", "The countries row is dark blue: keep it, or make it bright like the rest?"],
+  "pictures": [
+    { "title": "On the iPad", "before": "pics/ipadp-before.jpg", "after": "pics/ipadp-after.jpg", "caption": "The white page, and the stage" },
+    { "title": "On the iPhone", "before": "pics/phonep-before.jpg", "after": "pics/phonep-after.jpg", "caption": "The same on a phone" }
+  ],
+  "reels": [{ "name": "home", "moments": ["home-stage", "home-rows"] }],
+  "links": [{ "label": "Open the new home screen", "hash": "#/world" }],
+  "scenes": false
+}

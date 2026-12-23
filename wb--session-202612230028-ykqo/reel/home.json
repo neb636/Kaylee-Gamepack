@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "home",
+  "title": "Home",
+  "video": "home.mp4",
+  "gif": "home.gif",
+  "seconds": 17,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-stage",
+      "where": "home-stage",
+      "seconds": 7,
+      "fps": 9.1,
+      "status": "ok"
+    },
+    {
+      "name": "home-rows",
+      "where": "home-rows",
+      "seconds": 7,
+      "fps": 7.6,
+      "status": "ok"
+    }
+  ]
+}
