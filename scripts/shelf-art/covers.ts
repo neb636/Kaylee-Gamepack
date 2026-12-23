@@ -3,10 +3,12 @@
 import { Box3, CatmullRomCurve3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { setLids } from '../../src/world/engine3d/characters/blink'
+import { animatedEyes } from '../../src/world/engine3d/characters/eyes'
 import { toonGradient } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
+import { chinaFriend } from '../../src/world/places/china/characters/friends'
 import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
 import { Elephant } from '../../src/world/places/thailand/activities/boat-trip/chang/elephant'
@@ -22,9 +24,8 @@ import { BH, BRICK_COLORS, BW } from '../../src/world/places/thailand/activities
 import { buildCup, buildItem } from '../../src/world/places/thailand/activities/mall-trip/games/cafe/props'
 import { holdShape } from '../../src/world/places/thailand/activities/mall-trip/games/mountain/build'
 import { Monkey } from '../../src/world/places/thailand/activities/mall-trip/games/mountain/monkey'
-import { buildSlice } from '../../src/world/places/thailand/activities/mall-trip/pizza/share'
 import { dressKart } from '../../src/world/places/thailand/activities/nan-trip/cup/karts'
-import { buildBasket, ShroomKit } from '../../src/world/places/thailand/activities/nan-trip/mushrooms/shroom'
+import { buildBasket } from '../../src/world/places/thailand/activities/nan-trip/mushrooms/shroom'
 import { lungNgob, sheaf } from '../../src/world/places/thailand/activities/nan-trip/rice/farm'
 import { beachBall, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
 import { buildItem as packed } from '../../src/world/places/thailand/trip/props'
@@ -77,20 +78,6 @@ const without = (o: Object3D, min: [number, number, number], max: [number, numbe
     const p = m.geometry.attributes.position
     for (let i = 0; i < p.count; i++) if (box.containsPoint(v.fromBufferAttribute(p, i))) p.setXYZ(i, ...box.getCenter(new Vector3()).toArray())
   })
-}
-
-/** A paper shopping bag `w` wide, standing on its bottom, with a heart on the front, and a rope handle. With no
- *  `tissue` on top there's room for a toy to look out, in front of the handle. */
-const shoppingBag = (s: Stage, w: number, h: number, color: string, side: string, tissue?: string) => {
-  const d = w * 0.5
-  const heart = sculpt('#FFFFFF', 32, (p) => { p.set(p.x * 0.9, p.y * 0.8 + 0.55 * Math.abs(p.x) ** 0.8 - 0.22, p.z) }, { at: [0, h * 0.46, d / 2], scale: [w * 0.27, w * 0.27, 0.03] })
-  return solid(merge([
-    P.rbox(w, h, d, 0.018, color, { at: [0, h / 2, 0] }),
-    P.rbox(w + 0.012, h * 0.13, d + 0.012, 0.015, side, { at: [0, h * 0.95, 0] }),
-    heart,
-    ...(tissue ? [-0.3, 0, 0.3] : []).map((x, i) => P.cone(w * 0.2, w * 0.36, tissue!, { at: [x * w, h + w * 0.08, (i % 2) * 0.03 - 0.03], rot: [0.2, i, -x * 0.9] }, 5)),
-    P.torus(w * 0.27, 0.016, '#FFFFFF', { at: [0, h, d * (tissue ? 0.42 : -0.42)], scale: [1, 1.5, 1] }, Math.PI),
-  ]), s.bag)
 }
 
 /** A sheet with a picture on it, facing the camera. */
@@ -287,12 +274,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.cam = { yaw: 22, pitch: 7, fov: 28 }
   },
   // ---- The mall
-  'thailand/mall': (s) => {
-    s.who('ji', { mouth: 0.6, arms: [-0.35, -1.75, -0.35, 1.75] })
-    s.add(shoppingBag(s, 0.48, 0.5, '#FFC83D', '#FF9C57'), { at: [-0.56, 0.12, 0.36], yaw: 12, tip: [0, 0, -5] })
-    s.add(packed('teddy', s.bag), { at: [-0.585, 0.44, 0.29], yaw: 6, scale: 1.12 })
-    s.add(shoppingBag(s, 0.48, 0.5, '#5A8CFF', '#8FD3FF', '#FFB3D3'), { at: [0.56, 0.12, 0.36], yaw: -12, tip: [0, 0, 5] })
-  },
   'thailand/hall': (s) => {
     s.kaylee({ look: 'overalls', at: [0, 0.18, 0], gesture: 'cheer', yaw: -6 })
     ;[[-0.62, 0.1, 0.1, 0.17], [-0.36, 0.12, 0.34, 0.16], [-0.06, 0.1, 0.44, 0.17], [0.27, 0.12, 0.36, 0.17], [0.56, 0.1, 0.14, 0.16], [0.42, 0.34, 0.2, 0.14], [-0.5, 0.36, 0.14, 0.14], [0.72, 0.8, 0.05, 0.12], [-0.7, 0.95, 0, 0.12]].forEach(([x, y, z, r], i) => ball(s, r, BALLS[i % 6], [x, y, z]))
@@ -361,11 +342,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.add(solid(merge([P.torus(0.72, 0.18, '#FFC83D', { at: [0, 0.68, 0.1] }), P.torus(0.72, 0.16, '#F2A91E', { at: [0, 0.68, -0.14] }), P.cyl(0.72, 0.72, 0.04, '#5B3FA8', { at: [0, 0.68, -0.3], rot: [Math.PI / 2, 0, 0] }, 56)]), s.bag))
     s.who('hall-kid-3', { at: [0, 0.02, 0.28], gesture: 'cheer', pose: 'sit' })
     s.cam.yaw = 14
-  },
-  'thailand/pizza': (s) => {
-    s.who('server', { at: [0, 0, 0], yaw: -10, mouth: 0.7, gesture: 'wave' })
-    const slice = buildSlice('hawaiian', 0, s.bag)
-    s.add(slice.root, { at: [-0.4, 0.62, 0.55], tip: [62, 0, 12], scale: 2.6 })
   },
   // ---- Krabi
   'thailand/krabi': (s) => {
@@ -567,13 +543,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     ]), s.bag), { at: [0.76, 0.65, 0.08], yaw: 28, scale: 1.06, tip: [0, 0, -7] })
     s.cam = { yaw: 28, pitch: 12, fov: 30 }
   },
-  'thailand/mushrooms': (s) => {
-    const kit = new ShroomKit(s.bag)
-    const b = buildBasket(s.bag, 0.24, 0.2)
-    s.add(b.root)
-    ;[[-0.12, 0.05], [0.12, 0.04], [0, 0.12], [-0.05, -0.1], [0.1, -0.1]].forEach(([x, z], i) => s.add(kit.clump((['pink', 'gold', 'grey'] as const)[i % 3] as never), { at: [x, 0.24 + (i === 2 ? 0.02 : 0.04), z], tip: [-55, i * 50, 0], scale: 1.35 }))
-    s.cam.pitch = 16
-  },
   'thailand/rice': (s) => {
     const lung = s.who('lung', { yaw: -12, arms: [-1.2, 0.35, -1.2, -0.35], mouth: 0.5 })
     const ngob = lungNgob(s.bag)
@@ -698,7 +667,22 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.cam = { yaw: 30, pitch: 16, fov: 24 }
   },
   'china/bamboo': (s) => {
-    s.toy('baobao', { yaw: -8, act: 'wave', secs: 0.55 })
+    // Her game wave winks, and her cheek hides a paw held this high. So: that wave's smile, both eyes open, her head
+    // tipped away from the paw, and the arm a little longer.
+    const bao = chinaFriend('baobao', s.bag)
+    bao.place(0, 0, 0, 0)
+    const live = (frames: number) => { for (let i = 1; i <= frames; i++) bao.update(1 / 60, i / 60) }
+    live(30)
+    bao.wave()
+    live(33)
+    const { rig } = bao
+    setLids(rig.eyes, 1)
+    animatedEyes(rig.eyes)?.({ brow: 0.12, slope: 0, ask: 0, lid: 0, cheek: 0.1, slant: 0, shut: 0, arc: 0, wink: 0, x: 0, y: 0, pupil: 0.05, width: 0, curl: 0, jaw: 0 })
+    rig.armR.position.x += 0.02 * rig.height
+    rig.armR.rotation.set(-0.35, 0, 2.3)
+    rig.armR.scale.y = 1.2
+    rig.head.rotation.set(0, 0, 0.2)
+    s.add(bao.root, { yaw: -8 })
   },
   // ---- Outside the countries
   'extras/coloring': (s) => {
