@@ -19,11 +19,11 @@ async function slideTo(page, until, taps = 0, after = 0) {
 
 /** Screenshots (scripts/qa-screens.mjs): how to get to each screen from a fresh start. */
 export const screens = [
-  // Thailand: the Thailand map (thailand-map.md in git history: where she lands; home from a trip with a stamp landing, every stamp
-  // in), then Agong's house in 3D (the arrival mid-ride, each spot, a few things in
+  // Thailand: the Thailand map (thailand-map.md in git history: where she lands; and with every trip
+  // done), then Agong's house in 3D (the arrival mid-ride, each spot, a few things in
   // use), and the party card.
   { name: 'thailand-map', hash: '#/world/thailand', reset: true, wait: 3000 },
-  { name: 'thailand-map-home', hash: '#/world/thailand/hub/map?stamp=boat-trip', stampAll: 'thailand', wait: 3200 },
+  { name: 'thailand-map-done', hash: '#/world/thailand/hub/map', stampAll: 'thailand', wait: 3200 },
   // The Bangkok map: fresh, and back from the mall day with the stamp beside ICONSIAM's pin.
   { name: 'bangkok-map', hash: '#/world/thailand/hub/bangkok', reset: true, wait: 5200 },
   { name: 'bangkok-map-stamp', hash: '#/world/thailand/hub/bangkok?stamp=mall-trip', stampAll: 'thailand', wait: 5600 },

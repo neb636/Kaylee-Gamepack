@@ -6,7 +6,7 @@ import { GAMES, TABLE_PARAMS } from './board-games/list'
 
 const HUB_SECTIONS = defineSections('thailand', HUB, {
   params: {
-    stamp: { default: '', values: ['', 'boat-trip', 'nan-trip', 'mall-trip', 'samet-trip'], doc: "the map: this trip's stamp lands on its pin (the end of a trip: Krabi's for boat-trip, Nan's for nan-trip, Bangkok's for mall-trip, Koh Samet's for samet-trip). The Bangkok map: mall-trip lands the mall day's stamp beside ICONSIAM's pin" },
+    stamp: { default: '', values: ['', 'mall-trip'], doc: "the Bangkok map: mall-trip lands the mall day's stamp beside ICONSIAM's pin" },
     at: {
       default: '',
       doc: 'start already using a thing on that floor: table, ground-couch, altar, desk, fridge, photos (downstairs); mattress, pillows, couch, suitcase, balcony, game-table (upstairs); motorbike, spirit-house, cat (street)',
@@ -27,7 +27,7 @@ const HUB_SECTIONS = defineSections('thailand', HUB, {
     },
   },
   sections: [
-    { id: 'map', name: 'The Thailand map: tap a pin to go there', params: ['stamp'], group: 'The Thailand map', links: [{ label: 'The map', bare: true }, { label: 'Home from a trip: the stamp lands on Krabi', params: { stamp: 'boat-trip' } }] },
+    { id: 'map', name: 'The Thailand map: tap a pin to go there', group: 'The Thailand map', links: [{ label: 'The map', bare: true }] },
     { id: 'bangkok', name: 'The Bangkok map: tap the house or ICONSIAM', params: ['stamp'], group: 'The Bangkok map', links: [{ label: 'The Bangkok map' }, { label: "Back from the mall day: the stamp lands beside ICONSIAM's pin", params: { stamp: 'mall-trip' } }] },
     { id: 'arrive', name: 'Arrive by tuk-tuk', group: "Agong's house" },
     { id: 'street', name: "In front of Agong's house", params: ['at'], group: "Agong's house" },
