@@ -1,6 +1,6 @@
 // The truck ride up Khaothong Hill (section `truck`), before the painting. Nobody drives their own car up the real hill:
 // you leave it in the lot by the coast road and the hill's truck, number 4, takes you up. The rain has only just stopped
-// (it washed Pui grey), so the road is still dark and wet.
+// and the sun is out, so the road is still dark and wet. (The storm rolls in once they sit down: hill/hill.ts.)
 //
 //   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. She taps it, they hop in the open back and it
 //            pulls out past the parked cars
@@ -30,6 +30,7 @@ import { Member } from '../../../characters/member'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { wearing } from '../../../trip/packing'
+import { SUNNY } from '../hill/layout'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
@@ -139,12 +140,12 @@ export class TruckRide extends Stage {
     bag.add({ dispose: rideBed() })
     this.rig.fov = 52
     this.rig.camera.far = 2600
-    // The same washed-out sky as up on the terrace, a little brighter where the rain has gone.
-    const haze = new Color('#CBD6DF')
+    // The same sunny day as on the terrace, before its storm.
+    const haze = new Color(SUNNY.haze)
     scene.fog = new Fog(haze, 90, 620)
     scene.background = haze
     this.sky = buildSky(bag)
-    this.sky.set(new Color('#9FB2C8'), haze)
+    this.sky.set(new Color(SUNNY.top), haze)
     scene.add(this.sky.mesh)
     this.world = buildRoadScene(road, hillLook(road), bag, viewOf(road))
     scene.add(this.world.root)

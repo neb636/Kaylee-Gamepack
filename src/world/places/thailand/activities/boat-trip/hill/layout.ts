@@ -48,6 +48,12 @@ export const PUI = { close: [0, 4.15, -0.6], rail: [0.34, 1.78, -2.5] } as const
 /** The sun: straight out over the bay, a little right (degrees), and how high it waits. */
 export const SUN = { az: 7, el: 15, down: -4 }
 
+/** The hill on a sunny day: the whole way up and the walk (ride/), and the terrace until the storm rolls in. */
+export const SUNNY = { top: '#2E97EA', low: '#BFE6FB', haze: '#A9DBF8', deep: '#2F9CBC', shallow: '#74D3D1', sun: '#FFF7F0', ambient: '#FFF7F0' }
+/** The storm as they sit down (seconds): how long the sun shines first (`after`); then, from when it starts, how long the
+ *  clouds take to cover the sky, when Pui's color starts to wash off and how long that takes, and when the rain is over. */
+export const STORM = { after: 2.4, roll: 2.4, washAt: 1.5, wash: 1.6, rainAt: 1, end: 4.2 }
+
 /** The bay's limestone islands, far below. Phang Nga's towers, a few groups with open water between them. */
 export const ISLES: Rock[] = [
   { x: -78, z: -190, r: 15, h: 58 },

@@ -1109,6 +1109,10 @@
     "voice": "nick"
   },
   {
+    "text": "Uh oh! A rain storm!",
+    "voice": "ji"
+  },
+  {
     "text": "The rain washed my color off!",
     "voice": "pui"
   },

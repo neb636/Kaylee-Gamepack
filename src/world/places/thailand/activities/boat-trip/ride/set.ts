@@ -17,6 +17,7 @@ import type { HeightField } from '../../../trip/road/build'
 import { nanKinds, smallTiles } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
+import { SUNNY } from '../hill/layout'
 import { parkedCar, type CarKind } from './cars'
 import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SHELTER, SOLAR } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
@@ -203,7 +204,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   root.add(instancePlants(plants, K, bag))
 
   // ---------------------------------------------------------------- the sea, the islands and the far hills
-  const water = new Water({ size: 3600, deep: '#5FA0B0', shallow: '#7FBCC2', haze: '#CBD6DF', hazeNear: 380, hazeFar: 1700 }, bag)
+  const water = new Water({ size: 3600, deep: SUNNY.deep, shallow: SUNNY.shallow, haze: SUNNY.haze, hazeNear: 380, hazeFar: 1700 }, bag)
   water.mesh.position.y = 0
   root.add(water.mesh)
   const isles = new Mesh(bag.add(merge(([[-300, -210, 26, 62], [-350, -120, 18, 44], [-420, -10, 32, 80], [-330, 70, 15, 36], [-460, 160, 30, 66], [-520, -260, 40, 96], [-380, -330, 22, 54], [-215, 300, 13, 40], [-290, 330, 24, 62], [-340, 250, 13, 34], [-310, 500, 34, 84]] as const).flatMap(([x, z, r, h]) => tower({ x, z, r, h } as never, { seg: 9 })))), hazy(0.45, bag))

@@ -471,7 +471,8 @@ export const L = {
   },
 
   // Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she
-  // paints the sunset with a french fry dipped in juice. Pui is a little cloud who lost her color in the rain.
+  // paints the sunset with a french fry dipped in juice. Pui is a little cloud who loses her color when a storm
+  // rolls in.
   hill: {
     // `truck`, the ride up from the parking lot.
     truck: {
@@ -486,9 +487,11 @@ export const L = {
       // Down on the gravel at the top.
       top: ji('We made it to the top!'),
     },
-    // `hill`, as it opens: Dad at the table.
+    // `hill`, as it opens, still sunny: Dad at the table.
     fries: nick('Pizza and french fries!'),
-    // Pui floats down, all grey.
+    // Then thunder, and dark clouds roll over the sky.
+    storm: ji('Uh oh! A rain storm!'),
+    // The shower has washed Pui from pink to grey.
     grey: pui('The rain washed my color off!'),
     // Sparkle, if she hasn't started yet (and again when she's stuck).
     paint: 'Paint Pui with a french fry.',
