@@ -6,8 +6,8 @@
   "intro": "",
   "page": "thailand-chang-hint.html",
   "audio": null,
-  "lines": 19,
-  "seconds": 42,
+  "lines": 18,
+  "seconds": 39,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -19,14 +19,6 @@
         "changed"
       ],
       "was": "Elephants or the boat? You pick."
-    },
-    {
-      "key": "chang.hint.forkTwo",
-      "text": "Elephants or the boat? You pick.",
-      "flags": [
-        "long",
-        "reused"
-      ]
     },
     {
       "key": "chang.hint.choc.mouse",
@@ -54,23 +46,6 @@
         "changed"
       ],
       "was": "Elephants or the boat? You pick."
-    },
-    {
-      "path": [
-        "chang",
-        "hint",
-        "forkTwo"
-      ],
-      "text": "Elephants or the boat? You pick.",
-      "voice": "sparkle",
-      "key": "chang.hint.forkTwo",
-      "part": "chang › hint",
-      "when": "(While Khaothong Hill is behind its flag, src/flags.ts.)",
-      "ms": 3083,
-      "flags": [
-        "long",
-        "reused"
-      ]
     },
     {
       "path": [
