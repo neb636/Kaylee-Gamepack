@@ -13,10 +13,15 @@ import posthog, { isPostHogEnabled } from './posthog'
  * are matched by the person property `tester = true`, which `posthog.ts` sends with the flags request.
  *
  * Add a flag: create it in PostHog (off by default, released to `tester = true`), name it here, and check it with
- * `useFlag()` (components) or `flagOn()`. A place can take one in its meta (`featureFlag`) to stay off the map until it's on.
+ * `useFlag()` (components) or `flagOn()`. A place can take one in its meta, or a game
+ * in the catalog (`featureFlag`), to stay off the home screen until it's on.
  * Delete it here and in PostHog once the work ships to everyone.
  */
-export const FLAGS = {} as const
+export const FLAGS = {
+  /** Khaothong Hill on the boat trip (the truck up, the walk to the restaurant, painting the sunset): its card on the home
+   *  screen, its pin on the Krabi map and its leg on the boarding pass. */
+  khaothongHill: 'khaothong-hill',
+} as const
 
 export type FeatureFlag = (typeof FLAGS)[keyof typeof FLAGS]
 

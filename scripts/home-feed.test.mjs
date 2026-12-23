@@ -86,3 +86,9 @@ test('destination rows open only playable top-level pins, with no nested activit
   assert.deepEqual(links('krabi'), ['thailand/boat-trip/chang', 'thailand/boat-trip/pier'])
   assert.deepEqual(links('nan'), ['cup', 'drive?road=three&to=lookout', 'mushrooms', 'rice', 'salt'].map((s) => 'thailand/nan-trip/' + s))
 })
+
+test('Khaothong Hill is behind its feature flag in every row', () => {
+  const hill = LISTS.flatMap(itemsIn).filter((item) => item.link.startsWith('thailand/boat-trip/hill'))
+  assert.ok(hill.length)
+  for (const item of hill) assert.equal(item.featureFlag, 'khaothong-hill')
+})

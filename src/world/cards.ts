@@ -3,6 +3,7 @@
 // activity, or one section of it, skipping the flight and the country map. A card has one color family (shelf/tones.ts)
 // with the game's own friend cut out on it, breaking out of the top: shelf/covers/<place>/<card>.webp, made by
 // scripts/shelf-art.mjs (style: shelf/STYLE.md).
+import type { FeatureFlag } from '../flags'
 import { CATALOG, itemsIn, LISTS, type CatalogItem, type RowId, type TilePath } from './catalog'
 import { WORLD_LINES } from './lines'
 import type { PlaceEntry } from './registry'
@@ -27,6 +28,8 @@ export interface Game {
   section?: string
   /** The sections that count as playing it (`drive?road=three`: only that part of it). None: all of its activity's. */
   plays?: readonly string[]
+  /** Shown only while this flag is on. */
+  featureFlag?: FeatureFlag
 }
 
 /** A card's spoken name (a new activity's line goes in lines.ts with its card). */
@@ -45,11 +48,11 @@ export const mapShot = (place: string): string | undefined => picture(CATALOG.co
 
 export const SURPRISE_ART = picture('./shelf/covers/surprise.webp')
 
-function toGame({ card, id, name, link, sections, tile, featureTile, weight }: CatalogItem): Game {
+function toGame({ card, id, name, link, sections, tile, featureTile, weight, featureFlag }: CatalogItem): Game {
   const [path, query] = link.split('?')
   const [place, activity, section] = path.split('/')
   const plays = section ? [query ? `${section}?${query}` : section, ...(sections ?? [])] : undefined
-  return { key: card ?? id, name, weight, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays }
+  return { key: card ?? id, name, weight, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays, featureFlag }
 }
 
 export interface KindRow {
@@ -61,10 +64,13 @@ export interface KindRow {
 const ROWS: KindRow[] = LISTS.map((list) => ({ id: list.id, title: list.title, games: itemsIn(list).map(toGame) }))
 const COUNTRIES = new Set<string>(CATALOG.countries.map((c) => c.id))
 
-/** The rows, without the games of a country that isn't listed (`useListed()`). */
-export const kindRows = (listed: PlaceEntry[]): KindRow[] => {
+/** The games whose feature flag, if they have one, is on (`useFlags()`). */
+export const released = (games: Game[], on: (flag: FeatureFlag) => boolean): Game[] => games.filter((g) => !g.featureFlag || on(g.featureFlag))
+
+/** The rows, without the games of a country that isn't listed (`useListed()`) or whose flag is off. */
+export const kindRows = (listed: PlaceEntry[], on: (flag: FeatureFlag) => boolean): KindRow[] => {
   const open = new Set(listed.map((p) => p.meta.id))
-  return ROWS.map((r) => ({ ...r, games: r.games.filter((g) => open.has(g.place) || !COUNTRIES.has(g.place)) })).filter((r) => r.games.length > 0)
+  return ROWS.map((r) => ({ ...r, games: released(r.games, on).filter((g) => open.has(g.place) || !COUNTRIES.has(g.place)) })).filter((r) => r.games.length > 0)
 }
 
 /** Every game in the rows, once. */

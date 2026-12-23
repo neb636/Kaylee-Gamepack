@@ -8,9 +8,10 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEven
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
+import { useFlags } from '../../flags'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
-import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game } from '../cards'
+import { allGames, kindRows, mapShot, nameLine, released, SURPRISE_ART, type Game } from '../cards'
 import type { KindId } from '../catalog'
 import { Flag, type FlagId } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
@@ -72,7 +73,9 @@ const roll = () => Math.floor(Math.random() * 2 ** 32)
 export function Home({ halloween }: { halloween: boolean }) {
   const passport = usePassport()
   const listed = useListed()
-  const rows = useMemo(() => kindRows(listed), [listed])
+  const on = useFlags()
+  // (`listed` is new on every render, so a flag that comes on is in the rows at once.)
+  const rows = useMemo(() => kindRows(listed, on), [listed, on])
   const games = useMemo(() => allGames(rows), [rows])
   const countries = useMemo(() => [...listed].sort((a, b) => rank(a) - rank(b)), [listed])
   const stamped = (g: Game) => !!g.activity && !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
@@ -81,8 +84,9 @@ export function Home({ halloween }: { halloween: boolean }) {
   const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, ...opened }), [games, passport, opened])
 
   const [saved, save] = useSaved<Arrivals | null>('world:arrivals', null)
-  // Track the catalog, independent of which countries are currently listed.
-  const [arrivals] = useState(() => noteArrivals(saved, allGames(), opened.now))
+  // Track the catalog, independent of which countries are currently listed. A game behind a flag arrives once it's on, so
+  // it's still new to her the day it's released.
+  const [arrivals] = useState(() => noteArrivals(saved, released(allGames(), on), opened.now))
   useEffect(() => save(arrivals), [arrivals, save])
   const [mix, setMix] = useState(() => ({ seed: roll(), previous: [] as FeedRow[] }))
   const { feed, fresh } = rankFeed({ rows, again, stamped, arrivals, ...opened, ...mix })

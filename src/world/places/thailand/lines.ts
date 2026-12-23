@@ -448,6 +448,8 @@ export const L = {
     // Sparkle, after a while with nothing done.
     hint: {
       fork: 'Elephants, the boat or the hill? You pick.',
+      // (While Khaothong Hill is behind its flag, src/flags.ts.)
+      forkTwo: 'Elephants or the boat? You pick.',
       cup: onDevice('Tap the cup to make a drink.', 'Click the cup to make a drink.'),
       milk: 'Pour in the milk.',
       choc: onDevice('Squeeze in the chocolate.', 'Click and hold to squeeze in the chocolate.'),
