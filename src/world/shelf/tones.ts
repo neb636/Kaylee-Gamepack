@@ -1,17 +1,19 @@
-// The color of each card on the home screen. One flat gradient a card, bright enough that the friend on it pops, and
-// never the same as the card beside it in its row (cards.ts has the rows). Pick one the friend's own colors stand out on.
+// The color of each card on the home screen. One gradient a card, bright enough that the friend on it pops, and never the
+// same as the card beside it in its row (cards.ts has the rows). Pick one the friend's own colors stand out on.
+// A tone is the card's light and deep color, and the sky over the stage when that card is the banner in front: the next
+// color round the wheel, toward pink or violet, so no two skies look alike and none goes brown.
 import type { CSSProperties } from 'react'
 
 const TONES = {
-  pink: ['#ff86b9', '#f9508f'],
-  coral: ['#ff9384', '#f7595f'],
-  orange: ['#ffb15c', '#fb8330'],
-  yellow: ['#ffd65a', '#ffb21f'],
-  mint: ['#6fdcb0', '#2bb98d'],
-  teal: ['#5fd8dc', '#1fabc0'],
-  sky: ['#7cc9ff', '#3a9bf0'],
-  blue: ['#8aa2ff', '#5a6cee'],
-  violet: ['#b99bff', '#8a63ea'],
+  pink: ['#ff86b9', '#f9508f', '#a855ec'],
+  coral: ['#ff9384', '#f7595f', '#e23f9f'],
+  orange: ['#ffb15c', '#fb8330', '#f4497f'],
+  yellow: ['#ffd65a', '#ffb21f', '#ff6d8a'],
+  mint: ['#6fdcb0', '#2bb98d', '#2a8fdc'],
+  teal: ['#5fd8dc', '#1fabc0', '#5a6cf0'],
+  sky: ['#7cc9ff', '#3a9bf0', '#7a5cf0'],
+  blue: ['#8aa2ff', '#5a6cee', '#a04fe6'],
+  violet: ['#b99bff', '#8a63ea', '#e055b8'],
 } as const
 export type Tone = keyof typeof TONES
 
@@ -100,8 +102,9 @@ const CARDS: Record<string, Tone> = {
   surprise: 'yellow',
 }
 
-/** A card's color, as the two variables `.home-card` paints with. A card nobody has colored yet is violet. */
+/** A card's color, as the variables `.home-card` and the stage's `.home-light` paint with. A card nobody has colored yet
+ *  is violet. */
 export const toneOf = (key: string): CSSProperties => {
-  const [light, deep] = TONES[CARDS[key] ?? 'violet']
-  return { '--light': light, '--deep': deep } as CSSProperties
+  const [light, deep, sky] = TONES[CARDS[key] ?? 'violet']
+  return { '--light': light, '--deep': deep, '--sky': sky } as CSSProperties
 }

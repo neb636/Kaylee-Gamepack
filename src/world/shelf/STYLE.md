@@ -1,15 +1,23 @@
 # The games' pictures
 
-The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
-A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
-breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
-(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
-and an app-store page of characters bursting out of flat cards was the reference.)
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is one bright card per game on **Sparkle's
+rainbow**. A card is **one color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a
+hat breaks out of the top. (User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games
+were tried and taken back, an app-store page of characters bursting out of their cards was the reference, and that on a
+white page was right but "too flat, basic, too white".)
+
+- **The page is the color** (`world.css`, "The home screen"). The top is a stage lit in the color of the banner in front,
+  so it changes as she swipes, with Sparkle standing on the banners. Every row after it is the next stripe of the rainbow,
+  its round edge lying over the row above, down to a starry night under Adventures. A new row takes the color between its
+  neighbors' (`--band`, `--band-end`, and `--text`, a dark version of it).
+- **Depth comes from light, never from decoration:** the arcs behind each friend, their own shadow, the card's shadow.
+  No borders or frames, no press lips, no scenery behind the friend, no clouds or clip art on the page.
+- **Shadows are in the pictures** (`scripts/shelf-art.mjs` paints them), so the iPad has no filters to draw.
 
 ```
 src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
 src/world/shelf/maps/<place>.webp            # a country's own map, for its wide tile in "Visit a country"
-src/world/shelf/tones.ts                     # each card's color
+src/world/shelf/tones.ts                     # each card's color, and the stage's sky behind it
 src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall, the globe's pins, and the
                                              # landmarks behind the 2D games' friends
 src/world/shelf/banners/<row>.svg            # what a globe pin can show a circle of (globe/Medallion.tsx)

@@ -1,7 +1,7 @@
 // Every game as a card for the home screen (home/Home.tsx): its picture, its spoken name and where it opens. She picks by
 // picture, the way she does in Roblox, so the rows are kinds of play (dress up, animals, yummy things), not countries.
 // A card opens its activity, or one section of it (#/world/<place>/<activity>/<section>), skipping the flight and the
-// country map. A card is one flat color (shelf/tones.ts) with the game's own friend cut out on it, breaking out of the
+// country map. A card is one color (shelf/tones.ts) with the game's own friend cut out on it, breaking out of the
 // top: shelf/covers/<place>/<card>.webp, made by scripts/shelf-art.mjs (style: shelf/STYLE.md).
 import { HUB } from './kit/sections'
 import { WORLD_LINES } from './lines'

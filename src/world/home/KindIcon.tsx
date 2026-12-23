@@ -88,8 +88,8 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
     ),
   },
   explore: {
-    color: '#8b78e6',
-    shade: '#6a57c7',
+    color: '#35c4d8',
+    shade: '#1a8fa6',
     art: (shade) => (
       <>
         <circle cx="50" cy="50" r="37" fill="#fff" />

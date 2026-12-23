@@ -549,23 +549,28 @@
     animation: none;
   }
 }
-/* ---- The home screen (home/Home.tsx): a white page, one bright card per game with its friend breaking out of the top.
-   The cards are the only color: ink text, no borders, and a soft shadow in each card's own color. ---- */
+/* ---- The home screen (home/Home.tsx): one bright card per game with its friend breaking out of the top, on Sparkle's
+   rainbow. The top is a stage lit in the color of the banner in front; every row after it is a stripe of the rainbow with
+   a round top edge, lying over the one above; the last one is a starry night. ---- */
 .world .world-home {
   --text: #2b2440;
   --edge: clamp(14px, 2.6vw, 30px);
-  --head: clamp(76px, 11vmin, 104px);
-  --hello: clamp(30px, 5.4vmin, 52px);
-  --tile: clamp(132px, 24vmin, 204px);
+  --head: clamp(96px, 17vmin, 164px);
+  --hello: clamp(34px, 7.4vmin, 76px);
+  --hello-shadow: 0 0.045em 0 rgba(66, 28, 120, 0.28), 0 0.12em 0.5em rgba(66, 28, 120, 0.35);
+  --tile: clamp(136px, 25vmin, 220px);
+  /* How high a stripe's round edge rises. */
+  --hill: clamp(30px, 6vmin, 64px);
   /* A banner: its card's height, and its width (the next one always peeks in at the edge). */
-  --banner: clamp(172px, 36vmin, 320px);
+  --banner: clamp(176px, 40vmin, 372px);
   --banner-wide: min(84vw, calc(var(--banner) * 2.25));
   /* The friend on it: this wide, so a head taller than the card. */
   --pop: calc(var(--banner) * 1.09);
   color: var(--text);
 }
+/* What shows past the end of the page when it bounces: the night. */
 .world .world-home.decorated {
-  background: #fff;
+  background: #2c1c70;
 }
 .world .home-scroll {
   position: absolute;
@@ -577,13 +582,12 @@
   scrollbar-width: none;
   --left: max(var(--edge), env(safe-area-inset-left, 0px));
   --right: max(var(--edge), env(safe-area-inset-right, 0px));
-  padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 28px);
 }
 .world .home-scroll::-webkit-scrollbar,
 .world .home-strip::-webkit-scrollbar {
   display: none;
 }
-/* The status bar's clock is white: a band of lilac behind it, and the cards fade into it. */
+/* The status bar's clock is white: a dusky band behind it, and the page fades into it. */
 .world .home-topfade {
   position: absolute;
   top: 0;
@@ -591,8 +595,59 @@
   right: 0;
   z-index: 30;
   height: calc(var(--safe-top) * 1.35);
-  background: linear-gradient(180deg, #a48fe6 40%, rgba(164, 143, 230, 0));
+  background: linear-gradient(180deg, rgba(92, 62, 178, 0.62) 40%, rgba(92, 62, 178, 0));
   pointer-events: none;
+}
+/* The stage. */
+.world .home-stage {
+  position: relative;
+  padding: calc(var(--safe-top) + 10px) 0 calc(var(--hill) + 6px);
+}
+.world .home-lights {
+  position: absolute;
+  /* Above the top too: that's what a bounce shows. */
+  inset: -60vh 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.world .home-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 34% at 74% 78%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(178deg, var(--sky) 60vh, color-mix(in srgb, var(--sky) 38%, var(--light)) 74%, var(--light) 90%, color-mix(in srgb, var(--light) 55%, #fff));
+  transition: opacity 0.55s ease;
+}
+/* The rainbow's own arcs, big and barely there, round the friend in front. */
+.world .home-rings {
+  position: absolute;
+  left: 72%;
+  bottom: 4%;
+  width: calc(var(--banner) * 4.4);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1) 0 46%, rgba(255, 255, 255, 0.13) 46.2% 64%, rgba(255, 255, 255, 0.08) 64.2% 82%, rgba(255, 255, 255, 0.06) 82.2% 99.6%, rgba(255, 255, 255, 0) 100%);
+}
+.world .home-twinkle {
+  position: absolute;
+  color: #fff;
+  animation: home-star 3.4s ease-in-out infinite;
+}
+.world .home-lights .home-twinkle {
+  /* Placed on the part below the bounce. */
+  translate: 0 60vh;
+}
+@keyframes home-star {
+  0%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1) rotate(20deg);
+    opacity: 0.95;
+  }
 }
 .world .home-head {
   display: flex;
@@ -604,28 +659,32 @@
   position: relative;
   z-index: 2;
 }
-/* Sparkle looking out of her round window. */
+/* Sparkle, standing on the banners' top edge. */
 .world .home-sparkle {
+  --tall: calc(var(--head) + var(--banner) * 0.16);
   position: relative;
   flex: 0 0 auto;
+  align-self: flex-end;
   display: grid;
   place-items: end center;
-  width: calc(var(--head) * 0.86);
-  height: calc(var(--head) * 0.86);
-  min-width: 64px;
+  width: calc(var(--tall) * 0.86);
+  height: var(--tall);
+  margin: 0 0 calc(var(--banner) * -0.2);
   padding: 0;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffd3e6, #ffb0d2);
 }
 .world .home-surprise {
+  --gift: clamp(72px, 12vmin, 104px);
   flex: 0 0 auto;
-  width: calc(var(--head) * 0.8);
+  /* Up out of the way of the friends below it. */
+  align-self: flex-start;
+  width: var(--gift);
   min-width: 64px;
   aspect-ratio: 1;
   padding: 0;
 }
 
-/* A card: its color, and the friend on it, taller than the card and cut off at its bottom edge. */
+/* A card: its color, lit from the top left, with the rainbow's arcs behind the friend, who is taller than the card and cut
+   off at its bottom edge. */
 .world .home-card {
   --round: 21%;
   position: relative;
@@ -633,8 +692,14 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--round);
-  background: linear-gradient(160deg, var(--light), var(--deep));
-  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--deep) 60%, transparent);
+  background:
+    radial-gradient(circle at 50% 66%, rgba(255, 255, 255, 0.24) 0 34%, rgba(255, 255, 255, 0) 34.6%),
+    radial-gradient(circle at 50% 66%, rgba(255, 255, 255, 0.15) 0 51%, rgba(255, 255, 255, 0) 51.6%),
+    radial-gradient(circle at 50% 66%, rgba(255, 255, 255, 0.1) 0 69%, rgba(255, 255, 255, 0) 69.6%),
+    linear-gradient(160deg, var(--light), var(--deep) 88%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 14px 24px -8px color-mix(in srgb, var(--deep) 42%, rgba(60, 26, 120, 0.7));
 }
 /* As tall as the pictures (640 x 768: 128 of it above the card), with the card's own bottom corners. */
 .world .home-pop {
@@ -654,6 +719,42 @@
   width: 100%;
   height: 100%;
 }
+/* They jump up out of their cards as the row comes into view, and stretch under her finger. */
+.world .home-strip .home-pop > img {
+  transform-origin: 50% 100%;
+  transition: transform 0.22s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.world .home-strip:not(.home-arrived) .home-card:not(.home-map) img {
+  visibility: hidden;
+}
+.world .home-arrived .home-card:not(.home-map) img {
+  animation: home-jump 0.62s backwards;
+}
+.world .home-arrived > :nth-child(2) img { animation-delay: 0.07s; }
+.world .home-arrived > :nth-child(3) img { animation-delay: 0.14s; }
+.world .home-arrived > :nth-child(4) img { animation-delay: 0.21s; }
+.world .home-arrived > :nth-child(5) img { animation-delay: 0.28s; }
+.world .home-arrived > :nth-child(6) img { animation-delay: 0.35s; }
+@keyframes home-jump {
+  0% {
+    transform: translateY(70%) scale(0.9, 0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  52% {
+    transform: scale(0.96, 1.09);
+    animation-timing-function: ease-in-out;
+  }
+  76% {
+    transform: scale(1.03, 0.96);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+.world [data-pressed='true'] .home-card:not(.home-map) .home-pop > img {
+  transform: scale(1.08);
+}
 .world .home-emoji {
   position: absolute;
   inset: 16.7% 0 0;
@@ -663,7 +764,7 @@
   font-size: 50cqw;
 }
 .world .home-surprise .home-pop {
-  border-radius: 0 0 calc(var(--head) * 0.168) calc(var(--head) * 0.168);
+  border-radius: 0 0 calc(var(--gift) * 0.21) calc(var(--gift) * 0.21);
 }
 
 /* A line of cards. */
@@ -691,7 +792,9 @@
   /* (A tall one reaches up beside the hello.) */
   margin-top: calc(var(--banner) * -0.12);
   padding-top: calc(var(--banner) * 0.31);
-  padding-bottom: 32px;
+  /* Room for the whole shadow, over the start of the next stripe. */
+  padding-bottom: 64px;
+  margin-bottom: -32px;
 }
 .world .home-cover {
   flex: 0 0 var(--banner-wide);
@@ -704,15 +807,16 @@
   --round: calc(var(--banner) * 0.14);
   height: var(--banner);
   aspect-ratio: auto;
-  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--deep) 65%, transparent);
-}
-/* A soft round light behind the friend. */
-.world .home-cover .home-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 76% 62%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 46%);
+  /* The arcs go round the friend, who stands on the right. */
+  --x: calc(100% - var(--pop) / 2);
+  background:
+    radial-gradient(circle at var(--x) 70%, rgba(255, 255, 255, 0.3) 0 calc(var(--banner) * 0.42), rgba(255, 255, 255, 0) calc(var(--banner) * 0.424)),
+    radial-gradient(circle at var(--x) 70%, rgba(255, 255, 255, 0.18) 0 calc(var(--banner) * 0.66), rgba(255, 255, 255, 0) calc(var(--banner) * 0.664)),
+    radial-gradient(circle at var(--x) 70%, rgba(255, 255, 255, 0.12) 0 calc(var(--banner) * 0.92), rgba(255, 255, 255, 0) calc(var(--banner) * 0.924)),
+    linear-gradient(150deg, color-mix(in srgb, var(--light) 40%, var(--deep)), var(--deep) 70%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.5),
+    0 26px 40px -16px color-mix(in srgb, var(--deep) 45%, rgba(60, 26, 120, 0.85));
 }
 .world .home-cover .home-pop {
   left: auto;
@@ -790,9 +894,62 @@
   }
 }
 
-/* A kind of play: its title and its cards. */
+/* A kind of play: its title and its cards, on its stripe of the rainbow. Each stripe lies over the end of the one above.
+   --band: its color, top and bottom. */
 .world .home-row {
-  margin-bottom: clamp(2px, 0.8vmin, 10px);
+  --band: #ffa9d0;
+  --band-end: #ffc0da;
+  --text: #6d1550;
+  position: relative;
+  margin-top: calc(var(--hill) * -1);
+  padding: calc(var(--hill) * 0.62) 0 calc(var(--hill) + 4px);
+  border-radius: 64% 36% 0 0 / var(--hill) calc(var(--hill) * 0.72) 0 0;
+  background: linear-gradient(180deg, var(--band), var(--band-end));
+  box-shadow:
+    inset 0 3px 2px -1px rgba(255, 255, 255, 0.6),
+    0 -12px 26px -6px color-mix(in srgb, var(--text) 26%, transparent);
+}
+.world .home-row:nth-child(odd) {
+  border-radius: 36% 64% 0 0 / calc(var(--hill) * 0.72) var(--hill) 0 0;
+}
+/* Every other row or so is bigger, so the page has a rhythm to scroll by. */
+.world .home-row[data-row='dressup'],
+.world .home-row[data-row='animals'],
+.world .home-row[data-row='zoom'],
+.world .home-row[data-row='explore'] {
+  --tile: clamp(168px, 33.5vmin, 296px);
+}
+.world .home-row[data-row='places'] { --band: #ffb3b5; --band-end: #ffc4ba; --text: #7a1c38; }
+.world .home-row[data-row='dressup'] { --band: #ffc59a; --band-end: #ffd3a4; --text: #7d3213; }
+.world .home-row[data-row='play'] { --band: #ffe07a; --band-end: #ffea9c; --text: #6f4300; }
+.world .home-row[data-row='animals'] { --band: #aee8a0; --band-end: #bdefb4; --text: #17553a; }
+.world .home-row[data-row='yummy'] { --band: #8de4d2; --band-end: #a6ecde; --text: #0b5557; }
+.world .home-row[data-row='zoom'] { --band: #8fcfff; --band-end: #a8dbff; --text: #123f80; }
+.world .home-row[data-row='make'] { --band: #a9b0ff; --band-end: #b8b4ff; --text: #2f2a8c; }
+.world .home-row[data-row='explore'] {
+  --band: #6a4fd0;
+  --band-end: #2c1c70;
+  --text: #fff;
+  padding-bottom: calc(var(--safe-bottom) + var(--hill) * 1.6);
+}
+/* The night: small still stars, a few that twinkle, and the moon. */
+.world .home-night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='380'%3E%3Ccircle cx='209' cy='212' r='1.7' fill='%23ffe9a8' opacity='0.82'/%3E%3Ccircle cx='89' cy='194' r='1' fill='%23fff' opacity='0.67'/%3E%3Ccircle cx='206' cy='58' r='0.8' fill='%23ffe9a8' opacity='0.63'/%3E%3Ccircle cx='438' cy='247' r='1' fill='%23fff' opacity='0.67'/%3E%3Ccircle cx='379' cy='29' r='0.8' fill='%23fff' opacity='0.63'/%3E%3Ccircle cx='355' cy='126' r='1' fill='%23fff' opacity='0.67'/%3E%3Ccircle cx='293' cy='190' r='0.8' fill='%23ffe9a8' opacity='0.63'/%3E%3Ccircle cx='253' cy='349' r='0.8' fill='%23fff' opacity='0.63'/%3E%3Ccircle cx='147' cy='91' r='1.2' fill='%23fff' opacity='0.71'/%3E%3Ccircle cx='37' cy='288' r='1.7' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='435' cy='318' r='0.8' fill='%23fff' opacity='0.63'/%3E%3Ccircle cx='100' cy='341' r='1.7' fill='%23ffe9a8' opacity='0.82'/%3E%3Ccircle cx='445' cy='152' r='0.8' fill='%23fff' opacity='0.63'/%3E%3Ccircle cx='45' cy='128' r='1.7' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='11' cy='177' r='1.7' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='312' cy='75' r='1' fill='%23fff' opacity='0.67'/%3E%3Ccircle cx='194' cy='147' r='1.7' fill='%23ffe9a8' opacity='0.82'/%3E%3Ccircle cx='450' cy='6' r='1.2' fill='%23fff' opacity='0.71'/%3E%3Ccircle cx='51' cy='370' r='1' fill='%23ffe9a8' opacity='0.67'/%3E%3Ccircle cx='122' cy='290' r='1.2' fill='%23fff' opacity='0.71'/%3E%3Ccircle cx='27' cy='46' r='1.2' fill='%23fff' opacity='0.71'/%3E%3Ccircle cx='195' cy='339' r='1.7' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='390' cy='353' r='0.8' fill='%23ffe9a8' opacity='0.63'/%3E%3Ccircle cx='263' cy='236' r='1.7' fill='%23ffe9a8' opacity='0.82'/%3E%3Ccircle cx='121' cy='10' r='1.2' fill='%23fff' opacity='0.71'/%3E%3Ccircle cx='386' cy='268' r='1.2' fill='%23fff' opacity='0.71'/%3E%3C/svg%3E");
+}
+.world .home-moon {
+  position: absolute;
+  --glow: clamp(30px, 6vmin, 56px);
+  top: calc(var(--hill) * 0.9 - var(--glow));
+  right: calc(9% - var(--glow));
+  box-sizing: content-box;
+  width: clamp(44px, 9vmin, 84px);
+  padding: var(--glow);
+  background: radial-gradient(circle closest-side, rgba(255, 226, 150, 0.34), rgba(255, 226, 150, 0));
 }
 .world .home-title {
   display: inline-flex;
@@ -801,19 +958,20 @@
   position: relative;
   z-index: 1;
   min-height: 64px;
-  margin: 0 0 -18px var(--left);
+  margin: 0 0 -24px var(--left);
   padding: 0 12px 0 0;
-  font-size: clamp(22px, 3.5vmin, 32px);
+  font-size: clamp(25px, 4.4vmin, 42px);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
 }
 .world .home-kind {
   flex: 0 0 auto;
-  width: 1.4em;
-  height: 1.4em;
-  padding: 0.24em;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.27em;
   border-radius: 50%;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.5), 0 6px 12px -3px color-mix(in srgb, var(--text) 45%, transparent);
 }
 .world .home-tile {
   flex: 0 0 var(--tile);
@@ -855,7 +1013,7 @@
   inset: 0;
 }
 .world .home-row[data-row='places'] {
-  --map: clamp(216px, 37vmin, 320px);
+  --map: clamp(232px, 44vmin, 380px);
 }
 .world .home-row[data-row='places'] .home-strip {
   /* Nobody breaks out of the top here. */
@@ -890,23 +1048,18 @@
 }
 /* An iPad's touch targets are 88 px or more. (A title's extra height goes under its neighbors' empty edges.) */
 @media (min-width: 700px) and (min-height: 700px) {
-  .world .world-home {
-    --head: clamp(104px, 12vmin, 116px);
-  }
-  .world .home-sparkle,
-  .world .home-surprise {
-    width: 88px;
-  }
-  .world .home-sparkle {
-    height: 88px;
-  }
-  .world .home-surprise .home-pop {
-    border-radius: 0 0 18.5px 18.5px;
-  }
   .world .home-title {
     min-height: 88px;
     margin-top: -12px;
-    margin-bottom: -30px;
+    margin-bottom: -44px;
+  }
+}
+/* A phone on its side: a lower stage, so the first row still peeks in. */
+@media (max-height: 480px) {
+  .world .world-home {
+    --head: 76px;
+    --hello: 32px;
+    --banner: 150px;
   }
 }
 /* Arrows for a mouse, which can't swipe a strip. A finger never sees them. */
@@ -925,8 +1078,9 @@
   box-shadow: 0 6px 22px rgba(43, 36, 64, 0.2);
   color: var(--text);
 }
+/* On the banner's bottom edge, clear of its name and its play button. */
 .world .home-covers .home-arrow {
-  --middle: calc(var(--banner) * 0.69);
+  --middle: calc(var(--banner) * 1.19);
 }
 .world .home-row[data-row='places'] .home-arrow {
   --middle: calc(var(--map) / 3 + 26px);
@@ -945,10 +1099,30 @@
   .world .home-arrow {
     display: grid;
   }
+  .world .home-tile:hover .home-card:not(.home-map) .home-pop > img,
+  .world .home-cover:hover .home-pop > img {
+    transform: scale(1.04);
+  }
 }
-/* Halloween's page is dusky, so the words on it are light. */
-.world .halloween.world-home {
+/* Halloween's page is one dusky sky, so the rainbow and the stage lights are out and the words are light. */
+.world .halloween .home-row {
   --text: #fff;
+  background: none;
+  box-shadow: none;
+}
+.world .halloween .home-light,
+.world .halloween .home-night {
+  display: none;
+}
+/* The music button is up there too. */
+@media (max-width: 520px) {
+  .world .halloween.world-home {
+    --head: 78px;
+    --hello: 26px;
+  }
+  .world .halloween .halloween-map-friends {
+    display: none;
+  }
 }
 .world .halloween .home-arrow {
   color: #2b2440;
@@ -991,8 +1165,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .world .home-cover:first-child .home-play,
-  .world .home-new {
-    animation: none;
+  .world .home-new,
+  .world .home-twinkle,
+  .world .home-arrived .home-card img {
+    animation: none !important;
   }
 }
 

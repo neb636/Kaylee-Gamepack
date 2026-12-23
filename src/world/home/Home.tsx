@@ -1,10 +1,12 @@
-// The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
+// The home screen: what the app opens on. One bright card per game, its friend breaking out of the top, on Sparkle's
+// rainbow: a stage lit in the color of the banner in front, then a stripe of the rainbow per row, down to a starry night
+// (the look: shelf/STYLE.md; the colors: world.css, `data-row`).
 // Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
-// wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
-// game loads. No page in between, no map to cross (issues #858 and #864: she
-// opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
+// wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card
+// grows to fill the screen while Sparkle says its name and the game loads. No page in between, no map to cross (issues
+// #858 and #864: she opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { worldLink } from '../../router'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
@@ -102,14 +104,8 @@ export function Home({ halloween }: { halloween: boolean }) {
   return (
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
       <div className="home-scroll" data-testid="home">
-        <div className="home-column">
-          <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
-
-          <Strip className="home-covers" name="Games">
-            {covers.map((c, i) => (
-              <Banner key={c.game.key} cover={c} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
-            ))}
-          </Strip>
+        <div className="home-column" onClick={popStars}>
+          <Stage covers={covers} halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} onPlay={(c, el) => play(c.game, `cover-${c.why}`, el)} />
 
           {again.length >= 3 && (
             <Row kind="again" title="Play again">
@@ -137,13 +133,59 @@ export function Home({ halloween }: { halloween: boolean }) {
   )
 }
 
-/** Sparkle, the hello, and the present. */
-function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNode }) {
+/** A tap on the page itself, beside the cards: stars fly out from under her finger. */
+function popStars(e: MouseEvent) {
+  if ((e.target as Element).closest('button')) return
+  sounds.sparkle()
+  burst(e.clientX / innerWidth, e.clientY / innerHeight)
+}
+
+/** Little lights that twinkle: [across %, down %, size px]. */
+const STAGE_STARS = [[35, 11, 15], [60, 7, 22], [72, 19, 12], [96, 34, 18], [3, 30, 14], [50, 27, 11]]
+const NIGHT_STARS = [[7, 3, 13], [54, 5, 18], [66, 14, 11], [47, 21, 10], [92, 26, 16], [3, 47, 12], [97, 60, 12], [30, 93, 16], [71, 96, 20], [12, 88, 10]]
+const Twinkles = ({ at }: { at: number[][] }) =>
+  at.map(([x, y, size], i) => (
+    <svg key={i} viewBox="-50 -50 100 100" className="home-twinkle" style={{ left: `${x}%`, top: `${y}%`, width: size, animationDelay: `${-i * 0.7}s` }} aria-hidden>
+      <path d="M0-50C5-9 9-5 50 0 9 5 5 9 0 50-5 9-9 5-50 0-9-5-5-9 0-50z" fill="currentColor" />
+    </svg>
+  ))
+
+/** The top of the page: Sparkle on her stage with the banners. The stage is lit in the color of the banner in front, so
+ *  the whole top of the screen changes color as she swipes. */
+function Stage({ covers, halloween, surprise, onPlay }: { covers: Cover[]; halloween: boolean; surprise: ReactNode; onPlay: (c: Cover, el: Element) => void }) {
+  const [front, setFront] = useState(0)
+  return (
+    <div className="home-stage">
+      <div className="home-lights" aria-hidden>
+        {covers.map((c, i) => (
+          <span key={c.game.key} className="home-light" style={{ ...toneOf(c.game.key), opacity: i === front ? 1 : 0 }} />
+        ))}
+        <span className="home-rings" />
+        <Twinkles at={STAGE_STARS} />
+      </div>
+      <Header halloween={halloween} surprise={surprise} front={front} />
+      <Strip className="home-covers" name="Games" onFront={setFront}>
+        {covers.map((c, i) => (
+          <Banner key={c.game.key} cover={c} index={i} onTap={(el) => onPlay(c, el)} />
+        ))}
+      </Strip>
+    </div>
+  )
+}
+
+/** Sparkle standing on the banners (she hops as a new one comes to the front), the hello, and the present. */
+function Header({ halloween, surprise, front }: { halloween: boolean; surprise: ReactNode; front: number }) {
   const sparkle = useRef<PuppetHandle>(null)
   const timers = useTimers()
   useEffect(() => {
     timers.later(() => void sparkle.current?.play('wave'), 600)
   }, [])
+  const was = useRef(front)
+  useEffect(() => {
+    if (was.current === front) return
+    was.current = front
+    void sparkle.current?.play('hop')
+  }, [front])
   return (
     <header className="home-head">
       <button
@@ -157,7 +199,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
       >
         <SparklePuppet ref={sparkle} height="100%" />
       </button>
-      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
+      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: '#fff', textShadow: 'var(--hello-shadow)' }} />
       {halloween && (
         <span className="halloween-map-friends" aria-hidden>
           <span>
@@ -224,6 +266,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
     <motion.button
       className="home-cover"
       data-why={why}
+      data-pressed={pressed}
       aria-label={game.name}
       initial={{ opacity: 0, x: 60 }}
       animate={{ opacity: 1, x: 0, scale: pressed ? 0.97 : 1 }}
@@ -257,8 +300,9 @@ const StarShape = () => (
   </svg>
 )
 
-/** Cards in a line she swipes, running off both edges of the screen so she sees there is more. A mouse gets arrows. */
-function Strip({ className, name, children }: { className: string; name: string; children: ReactNode }) {
+/** Cards in a line she swipes, running off both edges of the screen so she sees there is more. A mouse gets arrows.
+ *  `onFront`: which card is in front, as it changes. */
+function Strip({ className, name, onFront, children }: { className: string; name: string; onFront?: (index: number) => void; children: ReactNode }) {
   const strip = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(strip)
   const [more, setMore] = useState({ left: false, right: false })
@@ -267,6 +311,10 @@ function Strip({ className, name, children }: { className: string; name: string;
     if (!el) return
     const next = { left: el.scrollLeft > 8, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8 }
     setMore((m) => (m.left === next.left && m.right === next.right ? m : next))
+    if (!onFront) return
+    const cards = [...el.children] as HTMLElement[]
+    const off = (card: HTMLElement) => Math.abs(card.offsetLeft - cards[0].offsetLeft - el.scrollLeft)
+    onFront(next.right || !next.left ? cards.reduce((best, card, i) => (off(card) < off(cards[best]) ? i : best), 0) : cards.length - 1)
   }
   useEffect(look, [width, children])
   // A strip about a screen away loads all its pictures, so a flick never runs into blank cards.
@@ -283,13 +331,28 @@ function Strip({ className, name, children }: { className: string; name: string;
     near.observe(el)
     return () => near.disconnect()
   }, [])
+  // The friends jump up out of their cards the first time a row comes into view: as soon as it peeks in, so she never
+  // meets a line of empty cards.
+  const [arrived, setArrived] = useState(false)
+  useEffect(() => {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        seen.disconnect()
+        setArrived(true)
+      },
+      { rootMargin: '0px 0px -3% 0px' },
+    )
+    seen.observe(strip.current!)
+    return () => seen.disconnect()
+  }, [])
   const slide = (way: 1 | -1) => {
     sounds.pop()
     strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.7, behavior: 'smooth' })
   }
   return (
     <div className={`home-strip-box ${className}`}>
-      <div ref={strip} className="home-strip" onScroll={look}>
+      <div ref={strip} className={`home-strip${arrived ? ' home-arrived' : ''}`} onScroll={look}>
         {children}
       </div>
       {more.left && (
@@ -306,10 +369,21 @@ function Strip({ className, name, children }: { className: string; name: string;
   )
 }
 
+/** The end of the rainbow: a night sky behind Adventures. */
+const Night = () => (
+  <div className="home-night" aria-hidden>
+    <Twinkles at={NIGHT_STARS} />
+    <svg viewBox="0 0 100 100" className="home-moon">
+      <path d="M62 6a46 46 0 1 0 32 62A38 38 0 0 1 62 6z" fill="#ffe9a8" />
+    </svg>
+  </div>
+)
+
 /** A kind of play: its picture and name (tap it to hear it), and its games. */
 function Row({ kind, title, children }: { kind: KindId; title: string; children: ReactNode }) {
   return (
     <section className="home-row" data-row={kind}>
+      {kind === 'explore' && <Night />}
       <motion.button
         className="home-title"
         whileTap={{ scale: 0.95 }}
@@ -332,7 +406,7 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
 function Tile({ card, name, stamp, onTap }: { card: CardArt; name: string; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
-    <motion.button className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile" data-pressed={pressed} aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <Card card={card} />
       <span className="home-name">
         <span className="home-name-word">{name}</span>
@@ -353,7 +427,7 @@ const STARS_LEFT: FlagId[] = ['china', 'australia']
 function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
-    <motion.button className="home-tile" aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile" data-pressed={pressed} aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <Card card={placeCard(meta)}>
         <span className="home-map-name">
           {meta.flag && (

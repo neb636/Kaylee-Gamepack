@@ -64,6 +64,14 @@ const CENTRAL = [
     },
   },
   {
+    name: 'home-night',
+    hash: '#/world',
+    act: async (p) => {
+      await p.evaluate(() => document.querySelector('.home-scroll').scrollTo(0, 1e6))
+      await p.waitForTimeout(900)
+    },
+  },
+  {
     name: 'home-opening',
     hash: '#/world',
     act: async (p) => {

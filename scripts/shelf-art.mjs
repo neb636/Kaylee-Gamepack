@@ -1,4 +1,4 @@
-// The home screen's cards: every game's friend cut out on nothing, so the page can stand it on a card of flat color and
+// The home screen's cards: every game's friend cut out on nothing, so the page can stand it on a card of its color and
 // let it break out of the top (src/world/home/Home.tsx, src/world/shelf/STYLE.md). Two kinds:
 //   - 3D games (shelf-art/covers.ts): the game's own cast and props, posed and shot in a small studio (shelf-art/stage.ts)
 //   - 2D games (shelf-art/drawn.mjs): the game's puppet in front of a piece of its hand-drawn icon
@@ -21,6 +21,37 @@ const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand
 /** Long or busy pictures, closer: [how much, which way (px)]. What runs past the sides is cut off by the card. */
 const CLOSER = { 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
 
+/** Swimmers: their shadow lies on the ground below them, not at their feet. */
+const SWIMS = new Set(['canada/whales', 'poles/narwhal', 'australia/reef', 'peru/river'])
+
+/** The friend's own shadow, in the picture so the iPad has none to draw: a soft one on the card behind, down and to the
+ *  right (the light is top left), and, under one who shows down to the feet, one on the ground. */
+async function shadow(shown, { left, top, w, h, ground }) {
+  const soft = async (input, at, blur) => {
+    const flat = await sharp({ create: { width: WIDE, height: TALL, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input, ...at }]).png().toBuffer()
+    return sharp(flat).extractChannel('alpha').blur(blur).raw().toBuffer()
+  }
+  const behind = await soft(shown, { left: left + 9, top: top + 15 }, 15)
+  let under
+  if (ground !== undefined) {
+    // Only what's near the ground throws it: feet, wheels, a box, not the ears above them.
+    const low = Math.round(h * 0.16)
+    const deep = 26
+    const feet = await sharp(shown).extract({ left: 0, top: h - low, width: w, height: low }).png().toBuffer()
+    const squashed = await sharp(feet).resize({ width: w, height: deep, fit: 'fill' }).png().toBuffer()
+    under = await soft(squashed, { left, top: Math.min(TALL - deep, Math.round(top + h - deep * 0.7 + ground)) }, 9)
+  }
+  const out = Buffer.alloc(WIDE * TALL * 4)
+  for (let i = 0; i < WIDE * TALL; i++) {
+    const a = 1 - (1 - (behind[i] / 255) * 0.36) * (1 - ((under?.[i] ?? 0) / 255) * 0.46)
+    out[i * 4] = 44
+    out[i * 4 + 1] = 16
+    out[i * 4 + 2] = 98
+    out[i * 4 + 3] = Math.round(a * 255)
+  }
+  return { input: out, raw: { width: WIDE, height: TALL, channels: 4 }, left: 0, top: 0 }
+}
+
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'
 const wanted = (key) => !only.length || only.some((o) => key === o || key.startsWith(`${o}/`))
@@ -40,9 +71,12 @@ async function save(key, png) {
   const left = Math.round((WIDE - w) / 2 + aside)
   const from = Math.max(0, -left)
   const shown = await sharp(sized).extract({ left: from, top: 0, width: Math.min(w - from, WIDE - Math.max(0, left)), height: Math.min(h, TALL - top) }).png().toBuffer()
+  const at = { left: Math.max(0, left), top }
+  const size = await sharp(shown).metadata()
+  const shade = await shadow(shown, { ...at, w: size.width, h: size.height, ground: whole ? (SWIMS.has(key) ? 46 : 0) : undefined })
   await sharp({ create: { width: WIDE, height: TALL, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: shown, left: Math.max(0, left), top }])
-    .webp({ quality: 84, alphaQuality: 90, effort: 5 })
+    .composite([shade, { input: shown, ...at }])
+    .webp({ quality: 84, alphaQuality: 80, effort: 5 })
     .toFile(file)
 }
 

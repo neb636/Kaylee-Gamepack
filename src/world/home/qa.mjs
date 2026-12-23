@@ -13,35 +13,54 @@ async function home(page, base) {
   await page.waitForTimeout(900)
 }
 
+/** Scrolls something the way a flick settles: `to` is { left } or { top } in px, or { top: '<selector>' }. */
+const glide = (page, selector, to, ms) => page.evaluate(([s, to, ms]) => new Promise((done) => {
+  const el = document.querySelector(s)
+  const key = 'left' in to ? 'scrollLeft' : 'scrollTop'
+  const from = el[key]
+  const aim = to.left ?? (typeof to.top === 'string' ? document.querySelector(to.top).offsetTop : to.top)
+  const by = Math.min(aim, key === 'scrollTop' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth) - from
+  const t0 = performance.now()
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms)
+    el[key] = from + by * (1 - (1 - k) ** 3)
+    if (k < 1) requestAnimationFrame(step)
+    else done()
+  }
+  el.style.scrollSnapType = 'none'
+  requestAnimationFrame(step)
+}), [selector, to, ms])
+
 export const motion = [
   {
-    // Down the rows and along one of them, then back up.
-    name: 'home-rows',
+    // The banners: the stage changes color with each one that comes to the front, and Sparkle hops.
+    name: 'home-stage',
     seconds: 7,
     setup: home,
     act: async (page) => {
-      const glide = (selector, to, ms) => page.evaluate(([s, to, ms]) => new Promise((done) => {
-        const el = document.querySelector(s)
-        const key = 'left' in to ? 'scrollLeft' : 'scrollTop'
-        const from = el[key]
-        const by = (to.left ?? to.top) - from
-        const t0 = performance.now()
-        const step = (t) => {
-          const k = Math.min(1, (t - t0) / ms)
-          el[key] = from + by * (1 - (1 - k) ** 3)
-          if (k < 1) requestAnimationFrame(step)
-          else done()
-        }
-        el.style.scrollSnapType = 'none'
-        requestAnimationFrame(step)
-      }), [selector, to, ms])
+      const lefts = await page.evaluate(() => [...document.querySelectorAll('.home-cover')].map((c, _, all) => c.offsetLeft - all[0].offsetLeft))
+      await page.waitForTimeout(900)
+      for (const left of lefts.slice(1, 5)) {
+        await glide(page, '.home-covers .home-strip', { left }, 650)
+        await page.waitForTimeout(750)
+      }
+    },
+  },
+  {
+    // Down the rainbow to the night, and along two of its rows on the way.
+    name: 'home-rows',
+    seconds: 9,
+    setup: home,
+    act: async (page) => {
       await page.waitForTimeout(500)
-      await glide('.home-scroll', { top: 330 }, 800)
-      await glide('[data-row="places"] .home-strip', { left: 560 }, 1000)
-      await glide('.home-scroll', { top: 1000 }, 900)
-      await glide('[data-row="animals"] .home-strip', { left: 520 }, 1100)
+      await glide(page, '.home-scroll', { top: '[data-row="places"]' }, 900)
+      await glide(page, '[data-row="places"] .home-strip', { left: 560 }, 900)
+      await glide(page, '.home-scroll', { top: '[data-row="play"]' }, 1100)
       await page.waitForTimeout(300)
-      await glide('.home-scroll', { top: 1700 }, 1000)
+      await glide(page, '.home-scroll', { top: '[data-row="yummy"]' }, 1100)
+      await glide(page, '[data-row="yummy"] .home-strip', { left: 520 }, 900)
+      await glide(page, '.home-scroll', { top: 1e6 }, 1500)
+      await page.waitForTimeout(700)
     },
   },
   {
