@@ -1,0 +1,12 @@
+{
+  "title": "Nan Mountain Cup: new race posters",
+  "checkIn": "fix",
+  "kaylee": "The three race posters are now pictures from the races themselves, in the new Nan look: boing off the big mushroom, splash through the rice, lanterns in the cloud.",
+  "questions": ["The posters show the tracks in the new Nan look, but the races still have the old one. Should the three tracks get the new look next?"],
+  "pictures": [
+    { "title": "The race board", "before": "pics/board-before.jpg", "after": "pics/board-after.jpg" },
+    { "title": "The three posters", "after": "pics/posters.jpg", "caption": "Each one has the friend she races there: Moon, Grandma Taeng, Pao" }
+  ],
+  "links": [{ "label": "Open the race board", "hash": "#/world/thailand/nan-trip/cup" }],
+  "scenes": [{ "label": "The race board", "hash": "#/world/thailand/nan-trip/cup" }]
+}
