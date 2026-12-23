@@ -221,7 +221,7 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
+  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
   const { DeckWalk, atDoor } = await load(hill + 'walk')
   const { buildRideSet } = await load(hill + 'set')
   const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
@@ -288,12 +288,19 @@ try {
     const deck = new DeckWalk(end, c)
     assert.ok(!deck.clear({ x: 3, z: 4.9 }, { x: 14, z: 4.9 }), 'walked through the tables')
     assert.ok(!deck.clear({ x: 1, z: 6 }, { x: 1, z: 10 }), 'walked off the deck')
+    // The lane on the deck's left is open, one step down; the way to the door is along it, not off the end of the deck.
+    assert.ok(deck.clear({ x: 3, z: 6 }, { x: 3, z: 2 }), 'cannot step down to the lane')
+    assert.ok(deck.clear({ x: 3, z: 2 }, { x: 24, z: 2 }), 'cannot walk along the lane')
+    assert.ok(!deck.clear({ x: 15, z: 6 }, { x: 24, z: 6 }), 'walked off the end of the deck')
+    assert.ok(!deck.clear({ x: 9.6, z: -1 }, { x: 9.6, z: -7 }), 'walked into the bank')
+    assert.ok(!deck.clear({ x: 30, z: 2 }, { x: 36, z: 2 }), 'walked through the restaurant')
+    assert.ok(floorAt(3, 6) - floorAt(3, 2) < 0.2 && floorAt(3, 12) === null)
     for (const id of ['kaylee', 'ji', 'nick']) {
       const [ds, lat] = ON_DECK[id]
       const p = road.spotAt(stop + ds, lat)
       let from = end.local(p.x, p.z)
       assert.ok(!atDoor(from))
-      for (const goal of [{ x: 0, z: 7 }, { x: 14.5, z: 4.9 }, { x: 5.4, z: 4.9 }, DOOR]) {
+      for (const goal of [{ x: 0, z: 7 }, { x: 14.5, z: 4.9 }, { x: 5.4, z: 4.9 }, { x: 5, z: -2 }, { x: 16.5, z: 7 }, DOOR]) {
         const steps = deck.path(from, goal)
         assert.ok(steps?.length, id + ' cannot reach ' + JSON.stringify(goal))
         for (const step of steps) {

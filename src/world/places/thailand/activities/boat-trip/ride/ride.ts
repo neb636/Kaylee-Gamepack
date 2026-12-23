@@ -9,7 +9,8 @@
 //            inside, looking out of the open back at the road dropping away to the sea, on hard old leaf springs that
 //            throw everyone off the benches; then it pulls up at the top
 //   top      everyone hops down and up onto the planks, the bay on the right
-//   summit   walk the deck together, then step onto the restaurant mat to go to the patio (hill.ts)
+//   summit   walk the deck and the lane on its left together, along to the restaurant past the lane's end. Its mat goes to
+//            the patio (hill.ts)
 //
 // Skipping the film (hold ⏭, FilmOverlay.tsx) also hands her control on the deck. The road and the hill are the
 // real ones (layout.ts).
@@ -21,20 +22,20 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { buildSky } from '../../../../../engine3d/far'
 import { FilmPlayer, type Beat, type FilmHooks } from '../../../../../engine3d/film'
-import type { Point } from '../../../../../engine3d/collisions'
+import { box, WALK, type Point } from '../../../../../engine3d/collisions'
 import { TapMarker } from '../../../../../engine3d/marker'
 import { Particles } from '../../../../../engine3d/particles'
 import type { Avatar } from '../../../characters/avatar'
-import type { Member } from '../../../characters/member'
+import { Member } from '../../../characters/member'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { wearing } from '../../../trip/packing'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
+import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
-import { buildHillTruck, DOORWAY, SEAT, type HillTruck } from './truck'
+import { buildHillTruck, DOORWAY, SEAT, TRUCK, type HillTruck } from './truck'
 import { atDoor, DeckWalk } from './walk'
 
 type Phase = 'lot' | 'board' | 'out' | 'climb' | 'top' | 'summit'
@@ -118,6 +119,9 @@ export class TruckRide extends Stage {
   private told = new Set<string>()
   private counts = { pokes: 0, bumps: 0 }
   private left = false
+  private parked = false
+  /** How high the ground under each of them is, eased over the step. */
+  private footing: Record<Who, number> = { kaylee: 0, ji: 0, nick: 0 }
   private hooks: FilmHooks
   private deck = new DeckWalk(this.top, this.collisions)
   private marker = new TapMarker(this.bag)
@@ -255,13 +259,26 @@ export class TruckRide extends Stage {
       const [ds, lat] = ON_DECK[id]
       const p = this.road.spotAt(this.top.stop + ds, lat)
       this.put(r, p.x, this.top.y + DECK.floor, p.z, 'stand', this.heading / deg)
+      this.footing[id] = this.top.y + DECK.floor
     }
     this.riders.kaylee.pace = 1.3
+    // The truck waits on the lane, and nobody walks through it.
+    if (!this.parked) {
+      this.parked = true
+      const p = this.top.at((TRUCK.front - TRUCK.back) / 2, -STOP_LAT)
+      this.collisions.add(box('parked truck', p.x, p.z, (TRUCK.front + TRUCK.back) / 2, TRUCK.half, this.top.y, this.top.y + TRUCK.top, this.top.face, WALK))
+    }
     this.foot.copy(this.riders.kaylee.position)
     this.cutNow = !landed
     this.go('summit')
     this.lastTouch = this.time
     if (announce) this.events.section('summit')
+  }
+
+  /** How high the ground is under someone on the deck, the lane or the path. */
+  private floor(p: Point) {
+    const q = this.local(p)
+    return this.top.y + (floorAt(q.x, q.z) ?? DECK.floor)
   }
 
   private local(p: Point) {
@@ -280,7 +297,7 @@ export class TruckRide extends Stage {
     if (!path) return
     k.walk(path.map(p => [p.x, p.z]))
     const end = path[path.length - 1]
-    this.marker.show(end.x, this.top.y + DECK.floor, end.z)
+    this.marker.show(end.x, this.floor(end), end.z)
     sounds.pop()
   }
 
@@ -314,6 +331,15 @@ export class TruckRide extends Stage {
         adult.root.rotation.y += wrapAngle(Math.atan2(dx, dz) - adult.root.rotation.y) * (1 - Math.exp(-dt * 10))
       }
       lead = p
+    }
+    // One step down from the deck to the lane, and up again.
+    for (const id of WHO) {
+      const r = this.riders[id]
+      const p = r.root.position
+      const y = (this.footing[id] += (this.floor(p) - this.footing[id]) * (1 - Math.exp(-dt * 14)))
+      // (Mom and Dad's own update() puts them back at their ground height every frame.)
+      if (r instanceof Member) r.setGround(y)
+      p.y = y
     }
     if (this.left || !atDoor(this.local(k.position))) return
     this.left = true
@@ -638,7 +664,7 @@ export class TruckRide extends Stage {
     if (id === 'restaurant') {
       if (this.phase !== 'summit') return null
       const { x, z } = this.entrance
-      return { at: at.set(x, this.top.y + 1.9, z), r: 2, max: 230, prio: 3, glow: !this.riders.kaylee.walking && !this.riders.kaylee.steering && this.time - this.lastTouch > 2 }
+      return { at: at.set(x, this.top.y + 1.2, z), r: 2, max: 230, prio: 3, glow: !this.riders.kaylee.walking && !this.riders.kaylee.steering && this.time - this.lastTouch > 2 }
     }
     if (id === 'truck') return this.phase === 'lot' ? { at: at.set(this.x + 0.2, this.y + 1.5, this.z), r: 1.7, max: 230, glow: this.time - this.since > 2.5, prio: 3 } : null
     if (id === 'mural') return this.phase === 'lot' ? { at: at.copy(this.set.mural), r: 1.1 } : null
@@ -655,7 +681,7 @@ export class TruckRide extends Stage {
   }
 
   protected hintAt() {
-    if (this.phase === 'summit' && !this.riders.kaylee.walking) return v.set(this.entrance.x, this.top.y + 1.8, this.entrance.z)
+    if (this.phase === 'summit' && !this.riders.kaylee.walking) return v.set(this.entrance.x, this.top.y + 1.2, this.entrance.z)
     return this.phase === 'lot' ? v.set(this.x + 0.2, this.y + 1.4, this.z + 1.2) : null
   }
 
@@ -696,7 +722,9 @@ export class TruckRide extends Stage {
     const tall = clamp((1 - this.w / this.h) / 0.4, 0, 1)
     if (this.phase === 'summit') {
       const here = this.local(this.riders.kaylee.position)
-      const p = this.top.at(Math.min(here.x + 1.8, DOOR.x - 1.8), 6.15 + (here.z - 6.15) * 0.58)
+      // (On the deck it stays over the planks; down on the lane it comes along.)
+      const across = here.z > 4.5 ? 6.15 + (here.z - 6.15) * 0.58 : 5.19 - (4.5 - here.z) * 1.05
+      const p = this.top.at(Math.min(here.x + 1.8, DOOR.x - 1.8), across)
       const d = 8.6 + tall * 1.2
       return { center: new Vector3(p.x, this.top.y + 0.9, p.z), half: new Vector3(2.5, 1.8, 2.4),
         yaw: this.unwrap(this.top.face / deg - (99 - tall * 6)), pitch: 24, minDist: d, maxDist: d,
@@ -747,7 +775,7 @@ export class TruckRide extends Stage {
 
   qa() {
     return {
-      walk: this.phase === 'summit' ? { ...this.local(this.riders.kaylee.position), moving: this.riders.kaylee.walking, entering: this.left } : null,
+      walk: this.phase === 'summit' ? { ...this.local(this.riders.kaylee.position), up: WHO.map((id) => this.riders[id].root.position.y - this.floor(this.riders[id].root.position)), moving: this.riders.kaylee.walking, entering: this.left } : null,
       mode: this.phase, s: Math.round(this.s), of: Math.round(this.road.length), speed: Math.round(this.speed * 10) / 10,
       heading: Math.round(this.heading / deg), grade: Math.round(this.grade * 100) / 100, touches: this.touches, ...this.counts,
       film: this.films.now, films: { done: this.films.done, skipped: this.films.skipped },

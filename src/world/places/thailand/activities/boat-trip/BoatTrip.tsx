@@ -54,6 +54,7 @@ import { awardTrophy } from '../../../../../sdk/trophies'
 import { L } from '../../lines'
 import { Anchors } from '../../../../engine3d/Anchors'
 import { flag } from '../../../../engine3d/flags'
+import { FLAGS, useFlag } from '../../../../../flags'
 import { View3D, type RenderMode, type World3D } from '../../../../engine3d/View3D'
 import { ANCHORS as HOUSE_ANCHORS, House } from '../hub/house'
 import { AIRPORT_ANCHORS, Airport } from '../../trip/legs/airport'
@@ -165,7 +166,8 @@ const ANCHORS_OF: Record<TripWorld, typeof BAY_ANCHORS> = {
 export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () => void }) {
   const timers = useTimers()
   const { start, enter } = useSections(BOAT_SECTIONS)
-  const legs = PASS
+  // Khaothong Hill is behind a flag: off, it isn't on the Krabi map or the boarding pass. (Its own links still open it.)
+  const hillOn = useFlag(FLAGS.khaothongHill)
   const [stored, setSaved] = useSaved<Progress>('thailand-boat-trip', { at: null, packed: DEFAULT_PACKED })
   // A trip saved before a leg was cut (Aunty Sri's car ride) starts over.
   const saved = stored.at && !(stored.at in WORLD_OF) ? { ...stored, at: null } : stored
@@ -182,6 +184,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
     return parsePacked(url ?? (first === 'invite' || first === 'pack' ? '' : saved.packed))
   })
   const [section, setSection] = useState<BoatSection>(first)
+  const legs = hillOn || legOf(section) === 'hill' ? PASS : PASS.filter((p) => p.id !== 'hill')
   // A `home` link: the bay builds first (behind the boarding pass) to take her photos, then home.
   const prep = useRef(first === 'home')
   const [mount, setMount] = useState<{ world: TripWorld; section: BoatSection; key: number }>(() => (prep.current ? { world: 'bay', section: 'nail', key: 0 } : { world: WORLD_OF[first], section: first, key: 0 }))
@@ -688,7 +691,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#A8DCFF', overflow: 'clip' }}>
       {mount.world === 'map' ? (
-        <KrabiMap key={mount.key} been={been} sunset={sunset} from={mapFrom} say={say} onGo={fromMap} onMode={setMode} />
+        <KrabiMap key={`${mount.key}-${hillOn}`} hill={hillOn} been={been} sunset={sunset} from={mapFrom} say={say} onGo={fromMap} onMode={setMode} />
       ) : (
       <View3D
         key={mount.key}

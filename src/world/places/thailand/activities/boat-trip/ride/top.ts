@@ -3,7 +3,8 @@
 // the lane, a deck of pale planks: first under a long pavilion with trees growing up through its roof, then in the
 // open, with white tables, a counter along the rail, stools, and a string of bulbs on tall poles. Below the rail, big
 // banana leaves, a lower terrace of white tables, and the bay. At the end, a thatched hut, an umbrella, the cafe's sign and
-// the stone path on.
+// the stone path to the restaurant's door. Where the door is
+// comes from the user (you walk past the deck on its left); how its front looks is a guess.
 //
 // Everything is laid out in the top's own axes (layout.ts, topOf): x on along the lane, z to its right.
 import { BufferAttribute, BufferGeometry, Color, Group } from 'three'
@@ -14,7 +15,7 @@ import { fbm } from '../../../../../engine3d/noise'
 import type { HeightField } from '../../../trip/road/build'
 import type { NanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
-import { DECK, DOOR, HUT, LOWER, PAVILION, topOf } from './layout'
+import { DECK, DOOR, HOUSE_TOP, HUT, LOWER, PAVILION, topOf } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, PLANK } from './parts'
 
 /** The deck's pale planks, and the darker wood along the top of the rail and the counter. */
@@ -174,6 +175,56 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   const mid = (x0 + x1) / 2
   const F = DECK.floor
 
+  // ---- The restaurant past the lane's end: cream walls under a tin roof, wide open, warm inside ----
+  const restaurant = () => {
+    const { x, w, d, gap } = HOUSE_TOP
+    const side = (w - gap) / 2
+    const back = x + d
+    out.push(
+      P.box(d + 1.2, 3, w + 0.4, '#8E7258', { at: [x + d / 2 - 0.4, -1.42, DOOR.z] }),
+      P.box(d, 0.05, w, PALE[1], { at: [x + d / 2, 0.1, DOOR.z] }),
+      P.box(0.16, 3.1, w, '#F0D9AE', { at: [back, 1.6, DOOR.z] }),
+      P.box(0.22, 0.7, gap + 0.2, CREAM, { at: [x, 2.8, DOOR.z] }),
+      P.rbox(0.34, 0.16, gap + 0.5, 0.05, CAP, { at: [x - 0.02, 2.46, DOOR.z] }),
+      // The counter at the back, and what's on it.
+      P.rbox(0.7, 1, 4.6, 0.06, '#A8744E', { at: [back - 1.2, 0.6, DOOR.z] }), P.rbox(0.84, 0.09, 4.8, 0.03, TABLE, { at: [back - 1.2, 1.13, DOOR.z] }),
+      ...[-1.5, -0.9, 1.2].map((k, i) => P.cyl(0.13, 0.1, 0.34, ['#FF8F7E', '#FFD45C', '#6DB25A'][i], { at: [back - 1.2, 1.34, DOOR.z + k] }, 10)),
+    )
+    for (const s of [-1, 1]) {
+      const z = DOOR.z + s * (gap + side) / 2
+      const post = DOOR.z + (s * gap) / 2
+      out.push(
+        P.box(0.2, 3.1, side, CREAM, { at: [x, 1.6, z] }),
+        P.box(d, 3.1, 0.16, CREAM, { at: [x + d / 2, 1.6, DOOR.z + (s * w) / 2] }),
+        P.rbox(0.28, 2.5, 0.2, 0.04, CAP, { at: [x - 0.02, 1.25, post] }),
+        // A window each side, warm behind its frame.
+        P.rbox(0.1, 1.3, 1.7, 0.04, CAP, { at: [x - 0.1, 1.65, z + s * 0.1] }), P.box(0.06, 1.08, 1.48, '#FFE3A0', { at: [x - 0.15, 1.65, z + s * 0.1] }), P.box(0.05, 1.08, 0.07, CAP, { at: [x - 0.18, 1.65, z + s * 0.1] }),
+        P.cyl(0.32, 0.23, 0.56, '#C96F51', { at: [x - 0.7, 0.36, post + s * 0.55] }, 12),
+      )
+      for (let j = 0; j < 7; j++) {
+        const [dz, dx] = [Math.cos(j * 2.4) * 0.23, Math.sin(j * 2.4) * 0.23]
+        out.push(P.sphere(0.17, j % 2 ? '#5EAA57' : '#8AC557', { at: [x - 0.7 + dx, 0.71, post + s * 0.55 + dz], scale: [1, 1.6, 1] }, 8), P.sphere(0.11, j % 2 ? '#FF679C' : '#FFD257', { at: [x - 0.74 + dx, 0.93 + 0.07 * (j % 3), post + s * 0.55 + dz] }, 8))
+      }
+      block('restaurant wall', x, z, 0.14, side / 2, 0, 3.6)
+      block('restaurant side', x + d / 2, DOOR.z + (s * w) / 2, d / 2, 0.1, 0, 3.6)
+      round('flower pot', x - 0.7, post + s * 0.55, 0.32, 0, 1.2)
+    }
+    // The tin roof, front to back, out over the door.
+    const ridges = 18
+    for (let i = 0; i < ridges; i++) out.push(P.box(d + 2.2, i % 2 ? 0.1 : 0.16, (w + 1) / ridges, i % 2 ? '#8D929E' : '#A9AEB8', { at: [x + d / 2 - 0.4, 3.2, DOOR.z - (w + 1) / 2 + ((i + 0.5) * (w + 1)) / ridges] }))
+    block('restaurant roof', x + d / 2 - 0.4, DOOR.z, d / 2 + 1.1, w / 2 + 0.5, 3.1, 3.3)
+    block('restaurant inside', x + d / 2 + 0.6, DOOR.z, d / 2 - 0.6, w / 2, 0, 3.6)
+    out.push(P.rbox(1.7, 0.025, 2.1, 0.01, '#C65559', { at: [DOOR.x, 0.125, DOOR.z] }))
+    for (const dx of [-0.75, -0.67, 0.67, 0.75]) out.push(P.box(0.035, 0.01, 2.08, '#FFDA84', { at: [DOOR.x + dx, 0.142, DOOR.z] }))
+    // The cafe's own round sun over the door.
+    const logo = picture(bag, 1.5, 1.5, 170, cafeSign)
+    logo.position.set(x - 1.62, 3.9, DOOR.z)
+    logo.rotation.y = -Math.PI / 2
+    root.add(logo)
+    out.push(P.box(0.08, 1.64, 1.64, CAP, { at: [x - 1.57, 3.9, DOOR.z] }))
+    block('restaurant sign', x - 1.57, DOOR.z, 0.08, 0.82, 3.08, 4.72)
+  }
+
   // ---- The gravel lane ----
   root.add(solid(merge([P.box(39, 0.1, 8.5, GRAVEL, { at: [2.5, -0.012, -0.55] }), ...[-17, 22].map((x) => P.cyl(4.25, 4.25, 0.1, GRAVEL, { at: [x, -0.013, -0.55] }, 28))]), bag, false))
 
@@ -192,21 +243,18 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
     P.box(len, 0.07, 0.07, CREAM, { at: [mid, F + 0.55, z1 - 0.12] }),
     P.rbox(len, 0.08, 0.16, 0.03, CAP, { at: [mid, F + 1.06, z1 - 0.12] }),
     P.rbox(x1 - open - 2, 0.08, 0.5, 0.03, CAP, { at: [(open + 2 + x1) / 2, F + 1.07, z1 - 0.32] }),
-    // Beyond the mat the planks continue toward the thatched roof.
-    P.box(2.6, 0.2, 2.95, PALE[0], { at: [x1 + 1.3, F - 0.1, DOOR.z] }),
+    // The deck stops here, at a rail: the restaurant is round by the lane.
+    P.rbox(0.16, 0.08, z1 - z0, 0.03, CAP, { at: [x1 - 0.1, F + 1.06, (z0 + z1) / 2] }),
+    P.box(0.07, 0.07, z1 - z0, CREAM, { at: [x1 - 0.1, F + 0.55, (z0 + z1) / 2] }),
+    ...[0, 1, 2].map((k) => P.box(0.1, 1.02, 0.1, CREAM, { at: [x1 - 0.1, F + 0.51, z0 + 0.06 + k * 1.7] })),
   )
   block('deck rail', mid, z1 - 0.2, len / 2, 0.3, 0, 1.4)
-  for (const side of [-1, 1]) {
-    const z = DOOR.z + 1.48 * side
-    out.push(P.rbox(3.7, 0.08, 0.12, 0.03, CAP, { at: [DOOR.x + 1.85, F + 1, z] }))
-    for (let j = 1; j <= 4; j++) out.push(P.box(0.1, 1, 0.1, CREAM, { at: [DOOR.x + j * 0.91, F + 0.5, z] }))
-    block('entry rail', DOOR.x + 1.85, z, 1.85, 0.06, F, F + 1.04)
-  }
+  block('deck end rail', x1 - 0.1, (z0 + z1) / 2, 0.08, (z1 - z0) / 2, 0, 1.4)
   const seat = (x: number, z: number) => {
     out.push(stool(x, F, z))
     round('deck stool', x, z, 0.24, F, F + 0.6)
   }
-  for (let x = open + 5; x < DOOR.x - 1.8; x += 2.1) seat(x, z1 - 1)
+  for (let x = open + 5; x < x1 - 3.3; x += 2.1) seat(x, z1 - 1)
   for (const x of [open + 3.2, 7.3, 14.6]) out.push(P.cyl(0.16, 0.12, 0.2, '#C98A6C', { at: [x, F + 1.2, z1 - 0.34] }, 10), P.sphere(0.17, '#6DB25A', { at: [x, F + 1.38, z1 - 0.34] }, 8))
   // White tables on the lane's side, with leaves between them and the gravel.
   for (const x of [5.4, 8.6, 11.8]) {
@@ -217,41 +265,6 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
     grow('fern', x - 1.6, z0 + 0.35, 0.7, 0, F - 0.1)
     grow('fern', x + 1.5, z0 + 0.3, 0.6, 0, F - 0.1)
   }
-
-  // The restaurant entry beside the hut. A scalloped sunshade, warm bulbs, a pizza sign and a woven mat make the passage readable all the way from the truck.
-  const door = DOOR
-  for (const side of [-1, 1]) {
-    const z = door.z + side * 1.48
-    out.push(P.rbox(0.2, 3, 0.2, 0.04, '#874D35', { at: [door.x, F + 1.5, z] }))
-    block('restaurant post', door.x, z, 0.1, 0.1, F, F + 3)
-    out.push(P.cyl(0.32, 0.23, 0.56, '#C96F51', { at: [door.x - 0.33, F + 0.28, z] }, 12))
-    round('flower pot', door.x - 0.33, z, 0.32, F, F + 1)
-    for (let j = 0; j < 7; j++) {
-      const dz = Math.cos(j * 2.4) * 0.23, dx = Math.sin(j * 2.4) * 0.23
-      out.push(P.sphere(0.17, j % 2 ? '#5EAA57' : '#8AC557', { at: [door.x - 0.33 + dx, F + 0.63, z + dz], scale: [1, 1.6, 1] }, 8),
-        P.sphere(0.11, j % 2 ? '#FF679C' : '#FFD257', { at: [door.x - 0.37 + dx, F + 0.85 + 0.07 * (j % 3), z + dz] }, 8))
-    }
-  }
-  for (let i = -5; i <= 5; i++) {
-    const color = i % 2 ? '#ED575B' : '#FFF0C3', z = door.z + i * 0.34
-    out.push(P.box(1.75, 0.13, 0.34, color, { at: [door.x, F + 2.92, z], rot: [0, 0, 0.21] }),
-      P.cyl(0.17, 0.17, 0.14, color, { at: [door.x - 0.84, F + 2.7, z], rot: [0, 0, Math.PI / 2] }, 12),
-      P.sphere(0.073, '#FFF2A6', { at: [door.x - 0.74, F + 2.47, z] }, 8))
-  }
-  block('restaurant awning', door.x, door.z, 0.92, 1.87, F + 2.39, F + 3.15)
-  out.push(P.rbox(1.8, 0.025, 2.24, 0.01, '#C65559', { at: [door.x - 0.2, F + 0.013, door.z] }))
-  for (const dx of [-0.97, -0.89, 0.48, 0.56]) out.push(P.box(0.035, 0.01, 2.22, '#FFDA84', { at: [door.x + dx, F + 0.027, door.z] }))
-  // Dinner on a little hanging plate: the same cheese pizza she finds on the table.
-  const plate = [
-    P.cyl(0.76, 0.76, 0.12, '#FFF6DA', { rot: [Math.PI / 2, 0, 0] }, 40),
-    P.torus(0.72, 0.045, '#217971', { at: [0, 0, 0.07] }),
-    P.prism([[-0.53, 0.28], [0, -0.56], [0.53, 0.28]], 0.08, '#F35A37', { at: [0, 0, 0.1] }),
-    P.prism([[-0.47, 0.26], [0, -0.51], [0.47, 0.26]], 0.07, '#FFD952', { at: [0, 0, 0.16] }),
-    P.rbox(1.13, 0.22, 0.2, 0.1, '#DA782E', { at: [0, 0.32, 0.18] }),
-    ...[[-0.22, 0.1], [0.18, 0.06], [0, -0.19]].map(([x, y]) => P.sphere(0.1, '#E84B33', { at: [x, y, 0.23], scale: [1, 1, 0.35] }, 10)),
-  ]
-  out.push(place(plate, door.x - 0.96, F + 3.24, door.z, -Math.PI / 2))
-  block('restaurant sign', door.x - 1.05, door.z, 0.18, 0.76, F + 2.48, F + 4)
 
   // ---- The bulbs on their poles ----
   const poles = [open + 0.6, open + 6.6, open + 12.6, open + 18.6, open + 24.6, x1 - 0.2]
@@ -311,7 +324,8 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   block('thatched hut', HUT.x, HUT.z, 4.2, 3.6, HUT.y, 4, -0.12)
   out.push(
     P.cyl(0.05, 0.05, 2.7, '#8A5A3C', { at: [26, 1.35, -5.6] }, 7), P.cone(1.7, 0.62, '#FBF8F0', { at: [26, 2.7, -5.6] }, 8), P.box(1.3, 1.0, 0.7, '#A8744E', { at: [26, 0.5, -5.6] }),
-    ...Array.from({ length: 12 }, (_, i) => P.rbox(0.72, 0.1, 1.5, 0.05, STONE, { at: [21.6 + i * 0.92, 0.05, 0.6 + (i / 11) ** 2 * 1.8], rot: [0, -i * 0.03, 0] })),
+    ...Array.from({ length: 12 }, (_, i) => P.rbox(0.72, 0.1, 1.5, 0.05, STONE, { at: [21.6 + i * 0.92, 0.06, DOOR.z - 1.1 * (1 - i / 11) ** 2] })),
+    P.box(12, 0.1, 3.4, GRAVEL, { at: [27.2, -0.014, DOOR.z] }),
     place([
       ...Array.from({ length: 9 }, (_, i) => P.sphere(0.3 + (i % 3) * 0.07, ['#FF5FA2', '#FF8F7E', '#5FA855'][i % 3], { at: [(i - 4) * 0.26, 0.24 + (i % 2) * 0.2, 0.2 + Math.sin(i * 2) * 0.2], scale: [1, 0.85, 1] }, 8)),
       ...[-1, 1].map((s) => P.box(0.12, 2.6, 0.12, '#8A5A3C', { at: [s * 0.95, 1.3, 0] })),
@@ -324,9 +338,9 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   sign.position.set(SIGN.x + Math.sin(SIGN.yaw) * 0.075, 1.75, SIGN.z + Math.cos(SIGN.yaw) * 0.075)
   sign.rotation.y = SIGN.yaw
   root.add(sign)
-  grow('tall', 28, 3.2, 0.85)
-  grow('tall', 31, -3, 0.95)
-  for (const [x, z, k] of [[29, -7.5, 1], [34, 1.5, 1.1], [35, -6, 1.1]] as const) grow('near', x, z, k)
+  restaurant()
+  grow('tall', 29, -3.6, 0.85)
+  for (const [x, z, k] of [[30, -9, 1], [42, 3, 1.1], [38, -9, 1.1]] as const) grow('near', x, z, k)
 
   // ---- Below the rail: banana leaves, and the lower terrace ----
   for (let i = 0; i < 21; i++) {

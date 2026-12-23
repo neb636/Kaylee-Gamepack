@@ -96,8 +96,20 @@ export const WELCOME = { from: { x: 11, z: 1.6, up: 1.3 }, to: { x: 9.5, z: 2.4,
 
 /** The deck beside the road, in the top's axes (x and z from, to), the pavilion over its first part, the hut past its end. */
 export const DECK = { floor: 0.2, x0: -27, x1: 18, z0: 3.75, z1: 8.9 }
-/** The restaurant's open doorway, facing back down the deck toward the truck. */
-export const DOOR = { x: 16.5, z: 6.3 }
+/** The restaurant's open doorway, past the end of the lane where the stone path goes, facing back toward the truck. */
+export const DOOR = { x: 31.6, z: 2 }
+/** The restaurant itself: its front wall just past the doorway's mat. */
+export const HOUSE_TOP = { x: 33, w: 8.4, d: 5, gap: 2.6 }
+/** Where everyone may walk up there (x and z from, to) and how high it is: the open deck, one step down to the gravel lane
+ *  on its left, and the stone path from the lane's end to the door. The lane is the only way there: the deck ends at a
+ *  rail. The walk starts well past the pavilion, so the camera has room behind the family. */
+export const FLOORS = [
+  { id: 'deck', x0: -5.8, x1: DECK.x1 - 0.6, z0: DECK.z0, z1: DECK.z1 - 0.37, y: DECK.floor },
+  { id: 'lane', x0: -5.8, x1: 24.6, z0: -3.9, z1: DECK.z0, y: 0.04 },
+  { id: 'path', x0: 24.6, x1: DOOR.x + 0.2, z0: DOOR.z - 1.2, z1: DOOR.z + 1.2, y: 0.1 },
+]
+/** The floor under a spot, or null where nobody walks. */
+export const floorAt = (x: number, z: number) => FLOORS.find((f) => x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1)?.y ?? null
 export const PAVILION = { x: -20.5, z: 6.5, w: 13, d: 5 }
 export const HUT = { x: 23, z: 8.4, y: -0.9 }
 /** The lower terrace with its white tables, down the slope among the bananas. */
@@ -170,6 +182,7 @@ export function hillLook(road: Road): RoadLook {
       { x: COAST_X, z: 0, r: 0, across: { tx: 1, tz: 0, w: 7 } },
       ...deck,
       { ...top.at(24, 5), r: 8 },
+      { ...top.at(HOUSE_TOP.x + 1.5, DOOR.z), r: 7.5 },
       { ...top.at(LOWER.x - 4, LOWER.z), r: 4.5 },
       { ...top.at(LOWER.x + 4, LOWER.z), r: 4.5 },
       { ...eye, r: 7 },
