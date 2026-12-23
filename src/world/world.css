@@ -271,23 +271,24 @@
   border: 0;
 }
 
-/* ---- The home screen (home/Home.tsx): a white page, one bright card per game with its friend breaking out of the top.
-   The cards are the only color: ink text, no borders, and a soft shadow in each card's own color. ---- */
+/* ---- The home screen (home/Home.tsx): a stage lit in the color of the game on it, then one band of color per kind of
+   play, each running into the next with a swoop. On the bands, one bright card per game with its friend breaking out of
+   the top. ---- */
 .world .world-home {
   --text: #2b2440;
   --edge: clamp(14px, 2.6vw, 30px);
   --head: clamp(76px, 11vmin, 104px);
   --hello: clamp(30px, 5.4vmin, 52px);
   --tile: clamp(132px, 24vmin, 204px);
-  /* A banner: its card's height, and its width (the next one always peeks in at the edge). */
-  --banner: clamp(172px, 36vmin, 320px);
-  --banner-wide: min(84vw, calc(var(--banner) * 2.25));
-  /* The friend on it: this wide, so a head taller than the card. */
-  --pop: calc(var(--banner) * 1.09);
+  /* The friend on the stage: this wide, and 1.2 times as tall. The next one always peeks in at the edge. */
+  --banner: clamp(178px, 43vmin, 400px);
+  --banner-wide: min(86vw, calc(var(--banner) * 2.05));
+  --swoop: clamp(26px, 5.4vmin, 52px);
   color: var(--text);
 }
+/* Pulled past its ends, the page shows the stage's color above and the last band's below. */
 .world .world-home.decorated {
-  background: #fff;
+  background: linear-gradient(var(--dusk) 50%, #c9b8ff 50%);
 }
 .world .home-scroll {
   position: absolute;
@@ -299,13 +300,12 @@
   scrollbar-width: none;
   --left: max(var(--edge), env(safe-area-inset-left, 0px));
   --right: max(var(--edge), env(safe-area-inset-right, 0px));
-  padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 28px);
 }
 .world .home-scroll::-webkit-scrollbar,
 .world .home-strip::-webkit-scrollbar {
   display: none;
 }
-/* The status bar's clock is white: a band of lilac behind it, and the cards fade into it. */
+/* The status bar's clock is white: the stage's color behind it, and the cards fade into it. */
 .world .home-topfade {
   position: absolute;
   top: 0;
@@ -313,7 +313,51 @@
   right: 0;
   z-index: 30;
   height: calc(var(--safe-top) * 1.35);
-  background: linear-gradient(180deg, #a48fe6 40%, rgba(164, 143, 230, 0));
+  background: linear-gradient(180deg, var(--dusk) 40%, transparent);
+  pointer-events: none;
+}
+/* The stage. */
+.world .home-stage {
+  position: relative;
+  padding-top: calc(var(--safe-top) + 10px);
+}
+.world .home-light,
+.world .home-light-color {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.world .home-light-color {
+  background:
+    radial-gradient(circle at calc(var(--left) + var(--banner) * 0.5) 66%, var(--light), transparent calc(var(--banner) * 1.05)),
+    linear-gradient(170deg, var(--dusk) 8%, var(--deep) 88%);
+  transition: opacity 0.45s ease;
+}
+/* Sun rays from behind the friend at the front. */
+.world .home-rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 6deg at calc(var(--left) + var(--banner) * 0.5) 66%, rgba(255, 255, 255, 0.13) 0 10deg, transparent 10deg 24deg);
+}
+.world .home-bit {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.62);
+  animation: home-bit 4.6s ease-in-out infinite;
+}
+@keyframes home-bit {
+  50% {
+    transform: translateY(-9px) rotate(14deg) scale(1.12);
+  }
+}
+/* The first band's color comes up in front of the friends' feet. */
+.world .home-stage-edge {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  z-index: 2;
+  width: 100%;
+  height: var(--swoop);
+  color: var(--first-band);
   pointer-events: none;
 }
 .world .home-head {
@@ -337,7 +381,8 @@
   min-width: 64px;
   padding: 0;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ffd3e6, #ffb0d2);
+  background: linear-gradient(180deg, #fff, #ffd3e6);
+  box-shadow: 0 8px 18px -6px rgba(43, 20, 80, 0.45);
 }
 .world .home-surprise {
   flex: 0 0 auto;
@@ -355,8 +400,16 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--round);
-  background: linear-gradient(160deg, var(--light), var(--deep));
-  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--deep) 60%, transparent);
+  /* Lit like the stage: a glow behind the friend, rays, a floor at their feet. */
+  background:
+    radial-gradient(ellipse 62% 13% at 50% 100%, color-mix(in srgb, var(--dusk) 75%, transparent), transparent),
+    radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 56%),
+    repeating-conic-gradient(from 6deg at 50% 60%, rgba(255, 255, 255, 0.15) 0 12deg, transparent 12deg 30deg),
+    linear-gradient(165deg, var(--light), var(--deep) 78%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -8px 18px -6px var(--dusk),
+    0 14px 24px -10px color-mix(in srgb, var(--dusk) 75%, transparent);
 }
 /* As tall as the pictures (640 x 768: 128 of it above the card), with the card's own bottom corners. */
 .world .home-pop {
@@ -406,55 +459,43 @@
   padding: calc(var(--tile) * 0.2 + 4px) var(--right) 20px var(--left);
 }
 
-/* The banners. They turn like the App Store's: one per swipe, always landing square. */
+/* The games on the stage. They turn like the App Store's banners: one per swipe, always landing square. */
 .world .home-covers .home-strip {
   scroll-snap-type: x mandatory;
-  gap: clamp(14px, 2.6vmin, 26px);
-  /* (A tall one reaches up beside the hello.) */
-  margin-top: calc(var(--banner) * -0.12);
-  padding-top: calc(var(--banner) * 0.31);
-  padding-bottom: 32px;
+  gap: 0;
+  padding-top: 0;
+  /* Room for the last one to come to the front too. */
+  padding-right: max(var(--right), calc(100vw - var(--left) - var(--banner-wide)));
+  padding-bottom: calc(var(--swoop) * 0.24);
 }
 .world .home-cover {
   flex: 0 0 var(--banner-wide);
+  display: flex;
+  align-items: center;
   width: var(--banner-wide);
   padding: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.world .home-cover .home-card {
-  --round: calc(var(--banner) * 0.14);
-  height: var(--banner);
-  aspect-ratio: auto;
-  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--deep) 65%, transparent);
+.world .home-star {
+  container-type: inline-size;
+  position: relative;
+  flex: 0 0 var(--banner);
+  height: calc(var(--banner) * 1.2);
 }
-/* A soft round light behind the friend. */
-.world .home-cover .home-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 76% 62%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 46%);
-}
-.world .home-cover .home-pop {
-  left: auto;
-  right: 0;
-  width: var(--pop);
-  height: calc(var(--pop) * 1.2);
-  border-radius: 0 0 calc(var(--banner) * 0.14) 0;
+.world .home-star > img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .world .home-cover-side {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--banner) * 0.11);
-  /* Up to the friend. */
-  width: calc(var(--banner-wide) - var(--banner) * 1.12);
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: calc(var(--banner) * 0.055);
+  gap: calc(var(--banner) * 0.05);
+  padding: 0 6px 0 calc(var(--banner) * 0.05);
   color: #fff;
   text-align: left;
 }
@@ -473,12 +514,12 @@
   animation: home-twinkle 1.8s ease-in-out infinite;
 }
 .world .home-cover-name {
-  font-size: calc(var(--banner) * 0.145);
+  font-size: calc(var(--banner) * 0.152);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  text-shadow: 0 0 14px var(--deep);
+  text-shadow: 0 0.06em 0 rgba(40, 10, 80, 0.38), 0 0 16px rgba(40, 10, 80, 0.3);
 }
 .world .home-play {
   display: grid;
@@ -488,7 +529,8 @@
   margin-top: calc(var(--banner) * 0.02);
   border-radius: 50%;
   background: #fff;
-  color: var(--deep);
+  box-shadow: 0 10px 22px -6px rgba(40, 10, 80, 0.5);
+  color: var(--dusk);
 }
 .world .home-play > svg {
   width: 54%;
@@ -512,9 +554,85 @@
   }
 }
 
-/* A kind of play: its title and its cards. */
+/* A kind of play: a band of its own color, with its title and its cards. */
 .world .home-row {
-  margin-bottom: clamp(2px, 0.8vmin, 10px);
+  --band: #ffc4de;
+  --band-deep: #ffabd0;
+  position: relative;
+  padding: clamp(4px, 1.4vmin, 16px) 0 calc(var(--swoop) + clamp(4px, 1.4vmin, 16px));
+  background: linear-gradient(180deg, var(--band), var(--band-deep));
+}
+.world .home-row[data-row='again'] {
+  --band: #ffe08a;
+  --band-deep: #ffd166;
+}
+.world .home-row[data-row='play'] {
+  --band: #a9dcff;
+  --band-deep: #8accfb;
+}
+.world .home-row[data-row='animals'] {
+  --band: #a5ebcf;
+  --band-deep: #84dfbd;
+}
+.world .home-row[data-row='yummy'] {
+  --band: #ffd9a3;
+  --band-deep: #ffc886;
+}
+.world .home-row[data-row='zoom'] {
+  --band: #ffb9bd;
+  --band-deep: #ffa2ab;
+}
+.world .home-row[data-row='make'] {
+  --band: #ffe58f;
+  --band-deep: #ffd96a;
+}
+.world .home-row[data-row='explore'] {
+  --band: #d9ccff;
+  --band-deep: #c9b8ff;
+}
+/* The countries are the night sky between the bright bands. */
+.world .home-row[data-row='places'] {
+  --text: #fff;
+  --band: #232c78;
+  --band-deep: #3a5cc8;
+}
+.world .home-row:last-child {
+  padding-bottom: calc(var(--safe-bottom) + 28px);
+}
+.world .home-column {
+  --first-band: #232c78;
+}
+.world .home-column:has([data-row='again']) {
+  --first-band: #ffe08a;
+}
+.world .home-row-edge {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: var(--swoop);
+  color: var(--band);
+  pointer-events: none;
+}
+.world .home-row:nth-child(even) .home-row-edge {
+  transform: scaleX(-1);
+}
+.world .home-stage + .home-row .home-row-edge {
+  display: none; /* the stage has it, in front of the friends */
+}
+.world .home-row[data-row='places'] .home-row-art {
+  opacity: 0.2;
+}
+/* The kind's picture again, huge and pale, in the corner of its band. */
+.world .home-row-art {
+  position: absolute;
+  top: calc(var(--tile) * -0.02);
+  right: 5%;
+  width: calc(var(--tile) * 0.86);
+  height: calc(var(--tile) * 0.86);
+  rotate: 10deg;
+  opacity: 0.4;
+  pointer-events: none;
 }
 .world .home-title {
   display: inline-flex;
@@ -525,7 +643,7 @@
   min-height: 64px;
   margin: 0 0 -18px var(--left);
   padding: 0 12px 0 0;
-  font-size: clamp(22px, 3.5vmin, 32px);
+  font-size: clamp(26px, 4.4vmin, 42px);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -536,6 +654,7 @@
   height: 1.4em;
   padding: 0.24em;
   border-radius: 50%;
+  box-shadow: 0 0 0 0.09em #fff, 0 0.2em 0.4em rgba(43, 20, 80, 0.28);
 }
 .world .home-tile {
   flex: 0 0 var(--tile);
@@ -568,6 +687,7 @@
 .world .home-map {
   --round: clamp(20px, 3.4vmin, 30px);
   aspect-ratio: 3 / 2;
+  box-shadow: 0 14px 26px -10px rgba(10, 10, 60, 0.7);
 }
 .world .home-map .home-pop {
   height: 100%;
@@ -645,10 +765,11 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 6px 22px rgba(43, 36, 64, 0.2);
-  color: var(--text);
+  color: #2b2440;
 }
 .world .home-covers .home-arrow {
-  --middle: calc(var(--banner) * 0.69);
+  /* Under the play buttons. */
+  --middle: calc(var(--banner) * 1.02);
 }
 .world .home-row[data-row='places'] .home-arrow {
   --middle: calc(var(--map) / 3 + 26px);
@@ -672,8 +793,12 @@
 .world .halloween.world-home {
   --text: #fff;
 }
-.world .halloween .home-arrow {
-  color: #2b2440;
+.world .halloween .home-column {
+  --first-band: #6b5a9e;
+}
+.world .halloween .home-row:nth-child(n) {
+  --band: #6b5a9e;
+  --band-deep: #8a6fb5;
 }
 
 /* The picked card growing to fill the screen while the game loads. */
@@ -713,7 +838,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .world .home-cover:first-child .home-play,
-  .world .home-new {
+  .world .home-new,
+  .world .home-bit {
     animation: none;
   }
 }

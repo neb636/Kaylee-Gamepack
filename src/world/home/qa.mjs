@@ -15,6 +15,22 @@ async function home(page, base) {
 
 export const motion = [
   {
+    // Along the stage: each game's friend comes to the front and the light turns to its color.
+    name: 'home-stage',
+    seconds: 7,
+    setup: home,
+    act: async (page) => {
+      for (let i = 1; i <= 5; i++) {
+        await page.waitForTimeout(500)
+        await page.evaluate((i) => {
+          const strip = document.querySelector('.home-covers .home-strip')
+          strip.scrollTo({ left: strip.children[i].offsetLeft - strip.children[0].offsetLeft, behavior: 'smooth' })
+        }, i)
+        await page.waitForTimeout(600)
+      }
+    },
+  },
+  {
     // Down the rows and along one of them, then back up.
     name: 'home-rows',
     seconds: 7,

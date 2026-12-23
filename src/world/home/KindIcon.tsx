@@ -121,3 +121,12 @@ export function KindIcon({ kind }: { kind: KindId }) {
     </span>
   )
 }
+
+/** The same picture without its circle: big and pale in the corner of the row's band. */
+export function KindArt({ kind, className }: { kind: KindId; className: string }) {
+  return (
+    <svg aria-hidden className={className} viewBox="0 0 100 100">
+      {LOOK[kind].art('var(--band)')}
+    </svg>
+  )
+}
