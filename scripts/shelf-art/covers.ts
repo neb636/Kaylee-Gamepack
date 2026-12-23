@@ -11,6 +11,8 @@ import { Rider } from '../../src/world/places/canada/activities/bike/rider'
 import { chinaFriend } from '../../src/world/places/china/characters/friends'
 import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
+import { Puff } from '../../src/world/places/thailand/activities/boat-trip/hill/puffs'
+import { buildFry, DIP_COLOR } from '../../src/world/places/thailand/activities/boat-trip/hill/terrace'
 import { Elephant } from '../../src/world/places/thailand/activities/boat-trip/chang/elephant'
 import { ELEPHANTS } from '../../src/world/places/thailand/activities/boat-trip/chang/layout'
 import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
@@ -463,6 +465,22 @@ export const COVERS: Record<string, (s: Stage) => void> = {
       P.sphere(0.09, '#FFFFFF', { at: [1.99, 0.83, 0.85] }),
     ]), s.bag))
     s.cam = { yaw: 0, pitch: 10, fov: 27 }
+  },
+  'thailand/hill': (s) => {
+    // Kaylee paints Pui, the little cloud, back to sunset pink with a french fry.
+    const pui = new Puff('pui', s.bag)
+    pui.setColor(new Color('#FFA7B8'))
+    for (let i = 0; i < 60; i++) pui.update(1 / 60, i / 60)
+    s.add(pui.root, { at: [0.55, 1.3, -0.3], yaw: -14, scale: 0.66 })
+    s.kaylee({ wear: ['sunhat'], at: [-0.3, 0, 0.1], yaw: 16, scale: 1.2, gesture: 'cheer' })
+    // The fry in her hand, its painted end up on Pui's side.
+    const grip = new Vector3(0.14, 0.7, 0.12)
+    const fry = buildFry(s.bag)
+    fry.tint(DIP_COLOR.dragon)
+    const [size, lean] = [1.7, (-38 * Math.PI) / 180]
+    // (Held 0.34 up its length from the dipped end, which points up and in.)
+    const along = new Vector3(-Math.sin(lean), Math.cos(lean), 0).multiplyScalar(0.34 * size)
+    s.add(fry.root, { at: grip.clone().add(along).toArray(), tip: [0, 0, 180 - 38], scale: size })
   },
   // ---- Nan
   'thailand/nan': (s) => {

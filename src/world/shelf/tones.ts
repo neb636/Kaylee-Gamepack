@@ -74,6 +74,7 @@ const CARDS: Record<string, Tone> = {
   'china/ice': 'pink',
   'thailand/blocks': 'orange',
   'thailand/pier': 'orange',
+  'thailand/hill': 'sky',
   'egypt/pyramid': 'teal',
   'australia/postcard': 'violet',
   'egypt/scribe': 'coral',

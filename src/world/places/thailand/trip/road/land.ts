@@ -6,10 +6,11 @@ import { WIND } from '../../../../engine3d/foliage'
 import { noiseTexture } from '../../../../engine3d/surface'
 import { toonGradient } from '../../../../engine3d/toon'
 
-/** `road`: u across it (scaled so its edges are at ±4), v along it; `dashed` or `solid` middle line. `verge`: u out from
+/** `road`: u across it (scaled so its edges are at ±4), v along it; `dashed` or `solid` middle line, `plain` with
+ *  no paint at all. `verge`: u out from
  *  the asphalt's edge. `rice`: u across the rows. `concrete`: like a road, unpainted. `dirt`: a verge or a yard in Nan's
  *  red earth (u: 0 bare earth, 1.2 and up grass). `apron`: concrete beside the road, u out from its edge. */
-export const LAND = { ground: 0, dashed: 1, solid: 2, verge: 3, rice: 4, flooded: 5, concrete: 6, dirt: 7, apron: 8 } as const
+export const LAND = { ground: 0, dashed: 1, solid: 2, verge: 3, rice: 4, flooded: 5, concrete: 6, dirt: 7, apron: 8, plain: 9 } as const
 /** Meters between two rows of rice. */
 export const ROW = 0.533
 
@@ -44,7 +45,7 @@ export function landToon() {
           int kind = int( vLand.x + 0.5 );
           float u = vLand.y;
           float v = vLand.z;
-          bool road = kind == 1 || kind == 2;
+          bool road = kind == 1 || kind == 2 || kind == 9;
           bool poured = kind == 6 || kind == 8;
           // (Read outside the branches: a texture's level of detail breaks inside them.)
           vec2 near = road ? vec2( u, v ) * 0.42 : poured ? vOn * 0.55 : vOn * vec2( 0.36, 0.31 );
@@ -71,7 +72,7 @@ export function landToon() {
             // Dust blown in from the shoulder.
             c = mix( c, vec3( 0.40, 0.33, 0.25 ), 0.55 * smoothstep( 3.62, 4.1, lat + ( a.r - 0.5 ) * 0.5 ) );
             // The paint, a little worn: white at the edges, yellow down the middle.
-            float worn = 1.0 - 0.55 * smoothstep( 0.6, 0.82, a.g * 0.6 + b.g * 0.4 );
+            float worn = kind == 9 ? 0.0 : 1.0 - 0.55 * smoothstep( 0.6, 0.82, a.g * 0.6 + b.g * 0.4 );
             float soft = pu * 0.75 + 0.006;
             float side = 1.0 - smoothstep( 0.075 - soft, 0.075 + soft, abs( lat - 3.55 ) );
             float on = kind == 2 ? 1.0 : smoothstep( 0.0, pv * 1.5 + 0.03, 1.5 - abs( mod( v, 6.0 ) - 1.5 ) );

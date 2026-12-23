@@ -13,10 +13,13 @@
 // she pours), the slurp through the straw.
 // Kept synthesized: boings, boinks, pops, boops on toys, giggles and laughs (the characters have voices), the twinkly
 // chimes for stickers and hoops, countdowns, the race's start lights, lap dings, banana slips and splats.
+import { sounds } from '../../../../../sdk'
 import { bed, clip, held, playClip } from '../../../../kit/clips'
 import { cafeSfx } from '../mall-trip/games/cafe/sounds'
 import { sfx } from '../../sfx'
+import hoof from '../samet-trip/sfx/island-step-wood.mp3'
 import { tripClip } from '../../trip/sfx'
+import { nanClip } from '../nan-trip/sfx'
 import { boatClip as c } from './sfx'
 
 /** A splash whose size (`big`, about 0.25..1.4) sets its level and pitch. */
@@ -158,3 +161,66 @@ export const changCafeSfx = {
   squirt: held(c('cafe-squeeze'), cafeSfx.squirt, () => ({ vol: 0.5 }), { linger: 0.5 }),
   slurp: clip(c('cafe-slurp'), cafeSfx.slurp, { vol: 0.6 }),
 }
+
+/** Khaothong Hill: painting plays a little tune (each juice its own sound, higher in the sky a higher note), Pui's
+ *  giggles, sneeze and rain, the cloud animals, the sun going down. */
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const BRUSH: Record<string, string> = { mango: c('hill-wood'), dragon: c('hill-bell'), pea: c('hill-drop'), lime: c('hill-fizz'), coconut: c('hill-fluff'), star: c('hill-star') }
+const ANIMAL = {
+  whale: clip(c('hill-whale'), sfx.blow, { vol: 0.6, jitter: 0.06 }),
+  bunny: clip(c('hill-bunny'), sfx.squeak, { vol: 0.55, jitter: 0.06 }),
+  elephant: clip(c('chang-squeal'), sfx.squeal, { vol: 0.5, jitter: 0.06 }),
+  chick: clip(c('hill-chick'), sfx.peep, { vol: 0.55, jitter: 0.06 }),
+}
+export const hillSfx = {
+  ...sfx,
+  whoosh,
+  shutter,
+  cheer,
+  toot,
+  brush: (dip: string, step: number) => {
+    if (!playClip(BRUSH[dip] ?? '', { vol: 0.5, rate: 2 ** ((PENTA[Math.max(0, Math.min(10, step))] - 12) / 12) })) sounds.note(step)
+  },
+  animal: (kind: keyof typeof ANIMAL) => ANIMAL[kind](),
+  dip: clip(c('hill-dip'), sfx.plop, { vol: 0.6 }),
+  achoo: clip(c('hill-achoo'), sfx.puff, { vol: 0.8 }),
+  splat: clip(c('hill-splat'), sfx.splat, { vol: 0.7 }),
+  /** The storm rolling in. */
+  thunder: clip(c('hill-thunder'), sfx.thunder, { vol: 0.6, jitter: 0.02 }),
+  rain: clip(c('hill-rain'), sfx.swish, { vol: 0.6 }),
+  puff: clip(c('hill-puff'), sfx.puff, { vol: 0.6 }),
+  sundown: clip(c('hill-sundown'), sfx.whoosh, { vol: 0.7 }),
+  stretch: clip(c('hill-cheese'), sfx.boing, { vol: 0.6 }),
+  crunch: clip(c('hill-crunch'), sfx.crunch, { vol: 0.6, jitter: 0.08 }),
+  munch: clip(c('hill-crunch'), sfx.munch, { vol: 0.6, jitter: 0.08 }),
+}
+/** Up on the hill: a breeze, birds in the jungle, the sea far below. */
+export const terraceBed = () => bed(c('hill-air'), 0.3)
+/** The storm's shower, until stop(). (Without its own clip: rain on the car's roof, from the Nan drive.) */
+export const stormRain = () => bed(c('hill-storm') || nanClip('drive-rain-roof'), 0.6, { fadeIn: 0.5, fadeOut: 1.1 })
+
+/** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road, and the hard ride in the back. */
+export const rideSfx = {
+  step: clip(hoof, sfx.thump, { vol: 0.29, jitter: 0.09 }),
+  ...sfx,
+  /** Called every beat: `level` is the speed, `load` how steep it is (0..1): a lower, louder growl. */
+  engine: held(c('ride-engine'), (level: number, _load: number) => sfx.engine(level), (level: number, load: number) => ({ rate: 0.82 + 0.45 * level - 0.14 * load, vol: 0.32 + 0.2 * level + 0.25 * load }), { linger: 0.5 }),
+  hiss: held(nanClip('drive-wet-tyres'), (_k: number) => {}, (k: number) => ({ vol: 0.3 * k, rate: 0.9 + 0.2 * k }), { linger: 0.5 }),
+  toot: clip(tripClip('krabi-horn'), sfx.toot, { vol: 0.6 }),
+  clunk: clip(c('ride-hop'), sfx.thump, { vol: 0.6, jitter: 0.08 }),
+  brake: clip(c('ride-brake'), sfx.puff, { vol: 0.5 }),
+  /** Off up the hill: the old diesel revs. */
+  rev: clip(c('ride-rev'), () => sfx.engine(1), { vol: 0.6 }),
+  /** In the back on a rough road (called every beat): loose metal, creaking wood, squeaking leaf springs. */
+  rattle: held(c('ride-rattle'), () => {}, () => ({ vol: 0.75 }), { linger: 0.4 }),
+  /** A bump: the leaf springs slam (`hard` about 0.3..1.2), one of two takes. */
+  jolt: (hard: number) => {
+    const n = Math.random() < 0.5 ? 'ride-jolt' : 'ride-jolt2'
+    if (!playClip(c(n), { vol: 0.35 + 0.55 * hard, rate: 1.12 - 0.16 * hard + Math.random() * 0.08 })) sfx.thump()
+  },
+  pass: () => void playClip(nanClip('drive-songthaew'), { vol: 0.55 }),
+  cluck: clip(nanClip('drive-cluck'), sfx.peep, { vol: 0.6 }),
+  chatter: clip(nanClip('drive-monkey'), sfx.chatter, { vol: 0.6 }),
+}
+/** After the rain in the jungle: drips, frogs and birds. */
+export const rideBed = () => bed(c('ride-air'), 0.3)

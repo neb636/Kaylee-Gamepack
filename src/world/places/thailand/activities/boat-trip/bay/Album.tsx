@@ -20,7 +20,7 @@ export interface AlbumPhoto {
   src: string
 }
 
-const FACT: Record<PhotoKind, Line | null> = { village: L.bay.facts.football, hong: L.bay.facts.hong, nail: L.bay.facts.nail, selfie: null, race: L.race.trophy, sign: L.facts.chang, chang: L.facts.elephant }
+const FACT: Record<PhotoKind, Line | null> = { village: L.bay.facts.football, hong: L.bay.facts.hong, nail: L.bay.facts.nail, selfie: null, race: L.race.trophy, sign: L.facts.chang, chang: L.facts.elephant, hill: L.hill.facts.pea }
 /** A sticker's fact (Khanom's: the trunk). */
 const stickerFact = (id: StickerId): Line => L.bay.stickers[id] ?? L.chang.facts.trunk
 /** Where the album button's middle is (a flying sticker aims there). */

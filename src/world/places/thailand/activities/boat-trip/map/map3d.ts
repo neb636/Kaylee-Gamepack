@@ -17,14 +17,15 @@
 // little rain), the rock towers (a splash) and the tiny plane (round the circuit).
 //
 // Talk (lines.ts, Dad and Sparkle, all recorded already): the first time, Dad asks "Where to, Captain?"; when she
-// picks, "Pai!". After ~8 s with nothing done Sparkle says what's next: elephants or the boat, the elephants are
-// waiting, tap the boat, or (both done) tap the plane to fly home. At most three times.
-import { Group, IcosahedronGeometry, Mesh, OctahedronGeometry, Vector3, type WebGLRenderer } from 'three'
+// picks, "Pai!". After ~8 s with nothing done Sparkle says what's next: elephants, the boat or the hill, the elephants are
+// waiting, tap the boat, go up the hill, or (all done) tap the plane to fly home. At most three times.
+import { DoubleSide, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, SRGBColorSpace, TextureLoader, Vector3, type WebGLRenderer } from 'three'
 import { bell, clamp, speakingVoice, spendHint, type Line } from '../../../../../../sdk'
 import { DEG } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
-import { blobShadow } from '../../../../../engine3d/geo'
+import type { Bag } from '../../../../../engine3d/dispose'
+import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
@@ -61,7 +62,7 @@ import { mapBed, mapSfx as sfx } from './sounds'
 
 export interface MapEvents extends LegEvents {
   /** She picked a place and the camera has dived in (the airport: the plane has flown off): that part of the trip opens. */
-  go(place: 'chang' | 'pier' | 'airport'): void
+  go(place: 'chang' | 'pier' | 'hill' | 'airport'): void
   /** The camera has been moving behind the loading cover long enough: it can fade (KRABI_CAM.cover). */
   revealed(): void
 }
@@ -158,7 +159,7 @@ export class KrabiMap extends Stage {
   private quietFrom = 3
   private sayN = 0
 
-  constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { been: Stop[]; from?: PlaceId | null }) {
+  constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { been: Stop[]; from?: PlaceId | null; sunset?: string | null }) {
     super(renderer, ev, 'andaman')
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
@@ -173,6 +174,7 @@ export class KrabiMap extends Stage {
     this.f = buildField()
     this.d = buildDiorama(bag)
     scene.add(this.d.root)
+    if (start.sunset) hangSunset(start.sunset, this.d.places.hill, bag)
     this.buildSky()
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 140, bag, 0.6, 1.2)
     this.drops = new Floaters(new IcosahedronGeometry(0.5, 0), ['#A8DCFF', '#D6EEFF'], 80, bag, 2.2, 0.2)
@@ -180,14 +182,14 @@ export class KrabiMap extends Stage {
     scene.add(this.sparkles.mesh, this.drops.mesh, this.foam.mesh)
     // ---- Where it starts: the places done so far (the one she just came back from: its stamp lands) ----
     this.done = new Set(start.been.filter((s) => (STOPS as readonly string[]).includes(s)))
-    const last = start.been[start.been.length - 1]
+    const last = [...this.done].pop()
     const from = start.from ?? (last ? STOP_PLACE[last] : null)
     this.fresh = last && from === STOP_PLACE[last] ? last : null
     for (const s of STOPS) this.d.stamps[s].visible = this.done.has(s) && s !== this.fresh
     if (this.fresh) this.onShow.push([0.7, () => this.landStamp()])
     // (The way home's pin pops up once the cover has gone, after the stamp.)
     if (this.open('airport')) this.onShow.push([this.fresh ? 1.5 : 0.5, () => this.showHome()])
-    // ---- The opening line: Dad the first time; with both places done, Sparkle points at the plane home ----
+    // ---- The opening line: Dad the first time; with every place done, Sparkle points at the plane home ----
     const t0 = this.fresh ? 1.6 : 0.6
     if (this.done.size === 0) this.onShow.push([t0, () => this.say('first', L.bay.whereTo)])
     else if (this.allDone) this.onShow.push([t0 + 0.6, () => this.say('home', L.home.fly)])
@@ -206,7 +208,8 @@ export class KrabiMap extends Stage {
   private nudge(): Line {
     if (this.allDone) return L.home.fly
     if (this.done.size === 0) return L.chang.hint.fork
-    return this.done.has('chang') ? L.chang.hint.boat : L.chang.waiting
+    const next = STOPS.find((s) => !this.done.has(s))
+    return next === 'chang' ? L.chang.waiting : next === 'bay' ? L.chang.hint.boat : L.hill.hint.go
   }
   private stuck() {
     if (this.arrived) return
@@ -224,7 +227,8 @@ export class KrabiMap extends Stage {
   private open(id: PlaceId) {
     if (id === 'town') return false
     if (id === 'airport') return this.done.size >= HOME_AFTER
-    return !this.done.has(id === 'pier' ? 'bay' : 'chang')
+    const stop = STOPS.find((s) => STOP_PLACE[s] === id)
+    return !!stop && !this.done.has(stop)
   }
   private get allDone() {
     return this.done.size >= STOPS.length
@@ -683,11 +687,12 @@ export class KrabiMap extends Stage {
     })
   }
 
-  /** The place the hint points at: a place she hasn't done (the elephants first), or, all done, the airport. */
+  /** The place the hint points at: the first place she hasn't done (STOPS), or, all done, the airport. */
   private hintPlace(): PlaceId | null {
     if (this.arrived) return null
     if (this.allDone) return 'airport'
-    return this.done.has('chang') ? 'pier' : 'chang'
+    const next = STOPS.find((s) => !this.done.has(s))
+    return next ? STOP_PLACE[next] : null
   }
 
   protected hintAt() {
@@ -764,4 +769,18 @@ export class KrabiMap extends Stage {
       stranded: stranded(this.f),
     }
   }
+}
+
+/** Her painted sky, hung over the hill on two little poles like a banner (it bounces with the hill). */
+function hangSunset(src: string, hill: Group, bag: Bag) {
+  const tex = bag.add(new TextureLoader().load(src))
+  tex.colorSpace = SRGBColorSpace
+  const g = new Group()
+  const sky = new Mesh(bag.add(new PlaneGeometry(0.2, 0.1)), bag.add(new MeshBasicMaterial({ map: tex, side: DoubleSide })))
+  sky.position.z = 0.004
+  g.add(sky, solid(merge([P.rbox(0.214, 0.114, 0.006, 0.003, '#FFFFFF'), ...[-0.1, 0.1].map((x) => P.cyl(0.004, 0.004, 0.13, '#A8744E', { at: [x, -0.1, 0] }, 6))]), bag))
+  // (On the summit behind the cafe, facing the camera's side.)
+  g.position.set(0, 0.25, -0.06)
+  g.rotation.set(-0.35, (KRABI_CAM.yaw * Math.PI) / 180, 0, 'YXZ')
+  hill.add(g)
 }

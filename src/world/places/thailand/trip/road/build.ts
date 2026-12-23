@@ -54,6 +54,22 @@ export interface RoadLook {
   garden?: Bed[]
   /** How sharply the road bends away as it runs on past its ends (radians every 26 m; the Nan look). */
   runOn?: number
+  /** A real place (Khaothong Hill): how high its real land is at (x, z), instead of made-up hills. The road stops at its
+   *  own ends, and what's past the land (the sea, the far hills) is the place's own to build. */
+  land?: (x: number, z: number) => number
+  /** The last word on the ground's height (a flat parking lot, a turnaround): given the height so far and the meters to
+   *  the road's middle. */
+  shape?: (x: number, z: number, h: number, d: number) => number
+  /** A one-lane private road (the Nan look): this color all over, no painted lines and no kilometer stones. */
+  oneLane?: string
+  /** Where guard rails may stand (all along, unless this says no): a place with a rail of its own there. */
+  rails?: (s: number) => boolean
+  /** More to keep clear of plants and poles, by place instead of by road. */
+  clears?: Clear[]
+  /** The most meters of ground the plants that cast shadows are drawn by at a time (none: greens.ts's own sizes; smallTiles). */
+  plantTile?: number
+  /** Every leaf grows out of its crown (foliage.ts, `rooted`): for a place whose trees stand against the sky. */
+  rootedLeaves?: boolean
 }
 
 const ASPHALT = '#8E88A3'
@@ -136,13 +152,13 @@ export class HeightField {
     const d = Math.sqrt(best)
     const base = swy / sw
     const amp = look.hills.near + (look.hills.far - look.hills.near) * smooth(road.half + 6, 130, d)
-    let h = base + amp * fbm(x / 55, z / 55, look.seed)
+    let h = look.land ? look.land(x, z) : base + amp * fbm(x / 55, z / 55, look.seed)
     if (look.wall) h += look.wall * smooth(90, 260, d) * (0.65 + 0.35 * fbm(x / 30, z / 30, look.seed + 7))
     if (look.paddies && d < 120) h = base - 0.4 + (h - base) * smooth(70, 120, d)
     if (look.terraces && d < 140) h = Math.round(h / look.terraces) * look.terraces
     // Flat under the road and its verges, easing out into the hills.
     const flat = yNear - 0.25
-    h = flat + (h - flat) * smooth(road.half + 1.6, road.half + 9, d)
+    h = flat + (h - flat) * smooth(road.half + 1.6, road.half + (look.land ? 14 : 9), d)
     // (After the flattening: the river runs right under the bridge.)
     if (look.river) {
       const r = road.spotAt(look.river.s + this.s0)
@@ -151,6 +167,7 @@ export class HeightField {
       const off = Math.abs((x - r.x) * p.tx + (z - r.z) * p.tz)
       h = -3 + (h + 3) * smooth(look.river.width / 2, look.river.width / 2 + 10, off)
     }
+    if (look.shape) h = look.shape(x, z, h, d)
     return { h, d, y: yNear, s: sNear }
   }
 
@@ -172,9 +189,9 @@ export class HeightField {
     const j = Math.round(Math.min(this.nz - 1, Math.max(0, (z - this.z0) / this.cell)))
     return this.rs[j * this.nx + i]
   }
-  /** The Nan look: a cleared field on a far slope (corn, dry grass) instead of forest. */
+  /** The Nan look: a cleared field on a far slope (corn, dry grass) instead of forest (never on a real place's land). */
   open(x: number, z: number) {
-    return this.look.jungle === true && fbm(x / 95, z / 95, this.look.seed + 17) > 0.3
+    return this.look.jungle === true && !this.look.land && fbm(x / 95, z / 95, this.look.seed + 17) > 0.3
   }
   /** The Nan look's paddies: flat fields beside the valley road. */
   paddyAt(d: number) {
@@ -322,7 +339,7 @@ const CAR_REACH = 8
 export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: ClearSpot[] = []): RoadScene {
   const root = new Group()
   // (The Nan look: the road runs on into the hills past both ends, drawn and planted round like the rest of it.)
-  const { drawn, s0 } = look.jungle ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
+  const { drawn, s0 } = look.jungle && !look.land ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
   const field = new HeightField(drawn, look, s0)
   // (From her part of the road, not where it runs on past the ends.)
   const inReach = (x: number, z: number, r: number) => road.locate(x, z).d - r < road.half + CAR_REACH
@@ -342,7 +359,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const out = drawn.spotAt(s, side * (half + 5))
       const drop = drawn.sampleAt(s).y - field.at(out.x, out.z)
       const onBridge = look.river && Math.abs(s - s0 - look.river.s) < look.river.width / 2 + 4
-      if (drop < 1.6 && !onBridge) {
+      if ((drop < 1.6 && !onBridge) || look.rails?.(s - s0) === false) {
         prev = null
         continue
       }
@@ -403,6 +420,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const p = drawn.spotAt(c.s + s0, c.lat)
       return { x: p.x, z: p.z, r: c.r }
     })
+    clears.push(...(look.clears ?? []))
     if (look.river) {
       const r = drawn.spotAt(look.river.s + s0)
       const t = drawn.sampleAt(look.river.s + s0)
@@ -424,9 +442,9 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const lane = buildLane(drawn, field, s0, look.seed, bag)
       root.add(lane.root)
       clears.push(...lane.clears)
-    } else root.add(roadside(drawn, field, railed, s0, clears, bag))
+    } else root.add(roadside(drawn, field, railed, s0, clears, bag, !look.oneLane))
     root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, inReach, lows))
-    root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
+    if (!look.land) root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----
     const trees: BufferGeometry[] = []
@@ -545,7 +563,7 @@ function runOn(road: Road, bend: number): { drawn: Road; s0: number } {
 
 /** Along the road (the Nan look): concrete power poles on one side with three sagging wires, and a white kilometer stone
  *  with a red cap every so often on her side. Kept clear of the rails, the bridge and the clear spots. */
-function roadside(road: Road, field: HeightField, railed: (s: number, side: number) => boolean, s0: number, clears: Clear[], bag: Bag) {
+function roadside(road: Road, field: HeightField, railed: (s: number, side: number) => boolean, s0: number, clears: Clear[], bag: Bag, stones = true) {
   const half = road.half
   const g = new Group()
   const parts: BufferGeometry[] = []
@@ -583,7 +601,7 @@ function roadside(road: Road, field: HeightField, railed: (s: number, side: numb
     last = tops
   }
   // Kilometer stones (a toy's kilometer: one every 120 m) on her side, where there's no rail.
-  for (let s = 40; s < road.length - 20; s += 120) {
+  for (let s = 40; stones && s < road.length - 20; s += 120) {
     if (railed(s - s0, 1)) continue
     const p = road.spotAt(s, half + 1.6)
     const t = road.sampleAt(s)
@@ -600,8 +618,8 @@ function roadside(road: Road, field: HeightField, railed: (s: number, side: numb
 function jungleRoad(road: Road, field: HeightField, look: RoadLook, s0: number, bag: Bag) {
   const h = road.half
   const sheet = new LandSheet()
-  const kind = look.lane ? LAND.concrete : look.middle === 'dashed' ? LAND.dashed : LAND.solid
-  const tone = new Color(look.lane ? '#A39C92' : J_ASPHALT)
+  const kind = look.lane ? LAND.concrete : look.oneLane ? LAND.plain : look.middle === 'dashed' ? LAND.dashed : LAND.solid
+  const tone = new Color(look.lane ? '#A39C92' : (look.oneLane ?? J_ASPHALT))
   const grass = new Color()
   // Out from the road's edge (m), and how far below the road each step of the shoulder lies.
   const OUT: [number, number][] = [[0, -0.02], [0.7, 0.1], [2.2, 0.3], [4.4, 0]]
