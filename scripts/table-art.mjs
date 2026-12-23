@@ -2,7 +2,7 @@
 // screen's studio, so the table and the home screen's cards look like one set. What's in them: table-art/scenes.ts.
 //   npm run dev -- --port 5199
 //   node scripts/table-art.mjs [bb gan ken unicorn candy chutes] [--base=http://localhost:5199/]
-// Saves board-games/art/cousins/<who>-<layer>.webp with where they turn (pivots.json), board-games/art/boxes/<game>.webp,
+// Saves board-games/art/cousins/<who>-<layer>.webp with where they turn (pivots.json), board-games/art/boxes/<game>-<back|front>.webp,
 // and a sheet, qa-output/table-art.png. Run it again after one of the cousins' models changes.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
@@ -44,9 +44,11 @@ for (const who of COUSINS.filter(wanted)) {
 }
 writeFileSync(file, `${JSON.stringify(pivots, null, 2)}\n`)
 for (const id of boxes.filter(wanted)) {
-  const png = await sharp(bytes(await page.evaluate((b) => window.studio.box(b), id))).trim({ threshold: 2 }).resize(640, 700, { fit: 'inside' }).png().toBuffer()
-  await sharp(png).webp(webp).toFile(`${OUT}/boxes/${id}.webp`)
-  sheet.push(png)
+  for (const [layer, url] of Object.entries(await page.evaluate((b) => window.studio.box(b), id))) {
+    const png = await sharp(bytes(url)).resize(840, 840).png().toBuffer()
+    await sharp(png).webp(webp).toFile(`${OUT}/boxes/${id}-${layer}.webp`)
+    sheet.push(png)
+  }
 }
 await browser.close()
 

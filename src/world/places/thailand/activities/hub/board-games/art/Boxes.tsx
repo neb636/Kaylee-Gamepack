@@ -1,26 +1,31 @@
 import { useId } from 'react'
-import trail from './boxes/candy.webp?no-inline'
-import slides from './boxes/chutes.webp?no-inline'
-import dash from './boxes/unicorn.webp?no-inline'
+import trailBack from './boxes/candy-back.webp?no-inline'
+import trailFront from './boxes/candy-front.webp?no-inline'
+import slidesBack from './boxes/chutes-back.webp?no-inline'
+import slidesFront from './boxes/chutes-front.webp?no-inline'
+import dashBack from './boxes/unicorn-back.webp?no-inline'
+import dashFront from './boxes/unicorn-front.webp?no-inline'
 import { Eye } from './Toys'
 
-/** A game's box, like a card on the home screen: one soft color, its friend standing taller than the lid, and the name. */
-function Lid({ name, art, top, bottom, x = 0, y, width, height }: {
-  name: string; art: string; top: string; bottom: string; x?: number; y: number; width: number; height: number
-}) {
+/** A game's box: a little scene from its board (scripts/table-art/scenes.ts) under the evening's light. The place stays
+ *  inside the card; its friend stands out over the top and sides, never under the bottom. */
+function Lid({ name, back, front, sky, foot }: { name: string; back: string; front: string; sky: [string, string]; foot: string }) {
   const id = useId()
+  const square = { x: -60, y: -40, width: 420, height: 420 }
   return <svg viewBox="0 0 300 340" width="100%" height="100%" overflow="visible" aria-hidden="true">
     <defs>
-      <linearGradient id={id} x1=".15" y1="0" x2=".6" y2="1">
-        <stop stopColor={top}/><stop offset="1" stopColor={bottom}/>
-      </linearGradient>
-      <radialGradient id={id + 'glow'}><stop stopColor="white" stopOpacity=".34"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
+      <linearGradient id={id + 'sky'} x2="0" y2="1"><stop stopColor={sky[0]}/><stop offset=".6" stopColor={sky[1]}/></linearGradient>
+      <linearGradient id={id + 'foot'} x2="0" y2="1"><stop stopColor={foot} stopOpacity="0"/><stop offset=".5" stopColor={foot} stopOpacity=".9"/><stop offset="1" stopColor={foot}/></linearGradient>
+      <clipPath id={id + 'card'}><rect width="300" height="340" rx="46"/></clipPath>
+      <clipPath id={id + 'out'}><path d="M-60 -60H360V230H300V294A46 46 0 0 1 254 340H46A46 46 0 0 1 0 294V230H-60Z"/></clipPath>
     </defs>
-    <rect width="300" height="340" rx="46" fill={`url(#${id})`}/>
-    <ellipse cx="150" cy="158" rx="146" ry="140" fill={`url(#${id}glow)`}/>
-    <ellipse cx={150 + x} cy={y + height - 4} rx={width * .36} ry="9" fill="#3b2348" opacity=".16"/>
-    <image href={art} x={150 + x - width / 2} y={y} width={width} height={height}/>
-    <text x="150" y="313" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize="37" fill="#fffaf3">{name}</text>
+    <g clipPath={`url(#${id}card)`}>
+      <rect width="300" height="340" fill={`url(#${id}sky)`}/>
+      <image href={back} {...square}/>
+      <rect y="234" width="300" height="106" fill={`url(#${id}foot)`}/>
+    </g>
+    <image href={front} {...square} clipPath={`url(#${id}out)`}/>
+    <text x="150" y="317" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize="39" fill="#fffaf3">{name}</text>
   </svg>
 }
 
@@ -69,6 +74,6 @@ export function Duck({ glasses = true }) {
   </g>
 }
 
-export const DashBox = () => <Lid name="Unicorn Dash" art={dash} top="#b3a0e2" bottom="#7f69bb" y={-28} width={175} height={298}/>
-export const SundaeBox = () => <Lid name="Sundae Trail" art={trail} top="#f3b79a" bottom="#cf7568" y={-24} width={129} height={292}/>
-export const SlidesBox = () => <Lid name="Splash Slides" art={slides} top="#93cbd8" bottom="#4a8ba8" y={2} width={264} height={255}/>
+export const DashBox = () => <Lid name="Unicorn Dash" back={dashBack} front={dashFront} sky={['#a48be6', '#f3c9e6']} foot="#7558b5"/>
+export const SundaeBox = () => <Lid name="Sundae Trail" back={trailBack} front={trailFront} sky={['#ffb48f', '#ffe6cf']} foot="#c9547c"/>
+export const SlidesBox = () => <Lid name="Splash Slides" back={slidesBack} front={slidesFront} sky={['#5fb6e6', '#c6edf6']} foot="#23749f"/>
