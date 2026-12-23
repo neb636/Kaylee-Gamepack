@@ -79,7 +79,7 @@ export const CATALOG = {
       id: 'thailand', name: 'Thailand', kind: 'country', link: 'thailand', countryTile: './shelf/maps/thailand.webp',
       children: [
         {
-          id: 'bangkok', name: 'Bangkok', kind: 'place', link: 'thailand/hub/bangkok',
+          id: 'bangkok', name: 'Bangkok', kind: 'place', link: 'thailand/hub/bangkok', card: 'thailand/bangkok', tile: './shelf/covers/thailand/bangkok.webp',
           children: [
             {
               id: 'agongs-house', name: "Agong's house", kind: 'place', tags: ['playtime'], link: 'thailand/hub/street', card: 'thailand/street', tile: './shelf/covers/thailand/street.webp',
@@ -89,7 +89,7 @@ export const CATALOG = {
               ],
             },
             {
-              id: 'mall', name: 'Mall', kind: 'place', link: 'thailand/mall-trip/arrive',
+              id: 'mall', name: 'Mall', kind: 'place', link: 'thailand/mall-trip/arrive', card: 'thailand/mall', tile: './shelf/covers/thailand/mall.webp',
               children: [
                 {
                   id: 'harborland', name: 'HarborLand', kind: 'place', tags: ['playtime'], link: 'thailand/mall-trip/hall', card: 'thailand/hall', tile: './shelf/covers/thailand/hall.webp',
@@ -111,10 +111,10 @@ export const CATALOG = {
           ],
         },
         {
-          id: 'krabi', name: 'Krabi', kind: 'place', link: 'thailand/boat-trip/map',
+          id: 'krabi', name: 'Krabi', kind: 'place', link: 'thailand/boat-trip/map', card: 'thailand/krabi', tile: './shelf/covers/thailand/krabi.webp',
           children: [
             {
-              id: 'baan-chang', name: 'Baan Chang (elephants)', kind: 'place', link: 'thailand/boat-trip/chang',
+              id: 'baan-chang', name: 'Baan Chang (elephants)', kind: 'place', link: 'thailand/boat-trip/chang', card: 'thailand/chang', tile: './shelf/covers/thailand/chang.webp',
               children: [
                 { id: 'feed-elephants', name: 'Feed the elephants', kind: 'activity', tags: ['care'], link: 'thailand/boat-trip/feed', card: 'thailand/feed', tile: './shelf/covers/thailand/feed.webp' },
                 { id: 'elephant-cafe', name: 'Elephant cafe', kind: 'activity', tags: ['food'], link: 'thailand/boat-trip/drinks', card: 'thailand/drinks', tile: './shelf/covers/thailand/drinks.webp', note: 'Short: one drink.' },
@@ -125,13 +125,13 @@ export const CATALOG = {
           ],
         },
         {
-          id: 'nan', name: 'Nan', kind: 'place', link: 'thailand/nan-trip/map',
+          id: 'nan', name: 'Nan', kind: 'place', link: 'thailand/nan-trip/map', card: 'thailand/nan', tile: './shelf/covers/thailand/nan.webp',
           children: [
             { id: 'mushroom-farm', name: 'Mushroom farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/mushrooms', card: 'thailand/mushrooms', tile: './shelf/covers/thailand/mushrooms.webp' },
             { id: 'rice-farm', name: 'Rice farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/rice', card: 'thailand/rice', tile: './shelf/covers/thailand/rice.webp' },
             { id: 'salt-wells', name: 'Salt wells', kind: 'activity', tags: ['food'], link: 'thailand/nan-trip/salt', card: 'thailand/salt', tile: './shelf/covers/thailand/salt.webp' },
-            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three' },
-            { id: 'mountain-cup', name: 'Nan Mountain Cup (kart races)', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup?cup=1', status: 'works', note: 'Still a greybox.' },
+            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three', card: 'thailand/three', tile: './shelf/covers/thailand/three.webp' },
+            { id: 'mountain-cup', name: 'Nan Mountain Cup (kart races)', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup?cup=1', card: 'thailand/cup', tile: './shelf/covers/thailand/cup.webp', status: 'works', note: 'Still a greybox.' },
           ],
         },
         { id: 'koh-samet', name: 'Koh Samet', kind: 'story', tags: ['adventure', 'water'], link: 'thailand/samet-trip', card: 'thailand/island', tile: './shelf/covers/thailand/island.webp', featureTile: './shelf/covers/thailand/island.webp', note: 'The Lost Fireflies: one tile, never split up.' },
@@ -156,7 +156,7 @@ export const CATALOG = {
         { id: 'narwhal', name: 'Narwhal Ride', kind: 'ride', tags: ['adventure', 'water', 'snow'], link: 'poles/narwhal', card: 'poles/narwhal', tile: './shelf/covers/poles/narwhal.webp' },
         { id: 'slide', name: 'Penguin Slide', kind: 'ride', tags: ['fast', 'snow'], link: 'poles/slide', card: 'poles/slide', tile: './shelf/covers/poles/slide.webp' },
         { id: 'night', name: 'The Longest Night', kind: 'story', tags: ['adventure', 'night', 'snow'], link: 'poles/night', card: 'poles/night', tile: './shelf/covers/poles/night.webp', note: "The end of the Poles' story, so a tile gives it away." },
-        { id: 'emperor-huddle', name: 'Emperor Huddle', kind: 'game', tags: ['care', 'snow'], link: 'poles/huddle', status: 'works', note: 'The old last chapter, taken off the trail.' },
+        { id: 'emperor-huddle', name: 'Emperor Huddle', kind: 'game', tags: ['care', 'snow'], link: 'poles/huddle', card: 'poles/huddle', tile: './shelf/covers/poles/huddle.webp', status: 'works', note: 'The old last chapter, taken off the trail.' },
       ],
     },
     {
@@ -213,10 +213,10 @@ export const CATALOG = {
     },
   ],
   extras: [
-    { id: 'puzzles', name: 'Puzzles', kind: 'extra', tags: ['playtime'], link: 'puzzles' },
-    { id: 'coloring', name: 'Coloring book', kind: 'extra', tags: ['making'], link: 'coloring' },
-    { id: 'theater', name: "Sparkle's Theater", kind: 'extra', link: 'theater', note: 'Real videos; needs the internet.' },
-    { id: 'passport', name: 'Passport', kind: 'extra', link: 'passport' },
+    { id: 'puzzles', name: 'Puzzles', kind: 'extra', tags: ['playtime'], link: 'puzzles', card: 'extras/puzzles', tile: './shelf/covers/extras/puzzles.webp' },
+    { id: 'coloring', name: 'Coloring book', kind: 'extra', tags: ['making'], link: 'coloring', card: 'extras/coloring', tile: './shelf/covers/extras/coloring.webp' },
+    { id: 'theater', name: "Sparkle's Theater", kind: 'extra', link: 'theater', card: 'extras/theater', tile: './shelf/covers/extras/theater.webp', note: 'Real videos; needs the internet.' },
+    { id: 'passport', name: 'Passport', kind: 'extra', link: 'passport', card: 'extras/passport', tile: './shelf/covers/extras/passport.webp' },
   ],
 } as const satisfies { countries: readonly CatalogItem[]; extras: readonly CatalogItem[] }
 
