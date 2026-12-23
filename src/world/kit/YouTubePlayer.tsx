@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { BigButton, Mascot, say, sounds, stopSpeaking, useTimers } from '../../sdk'
+import { ends } from '../ends'
 import { WORLD_LINES } from '../lines'
 import type { PlaceVideo } from '../types'
 import { FitBox } from './Chrome'
@@ -161,6 +162,7 @@ export function YouTubePlayer({ video, onDone, full, onFull }: { video: PlaceVid
       void say(WORLD_LINES.videoOffline)
       return
     }
+    ends.video()
     setState('loading')
     // Called inside the tap, so the browser counts it as hers and plays with sound.
     if (ready.current) player.current?.playVideo()

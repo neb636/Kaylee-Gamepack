@@ -5,9 +5,9 @@ import type { ActivityInfo, PlaceFact } from '../types'
 
 /** Stamp slam + animal sticker + one spoken fun fact, then back to the country map. `facts` (optional): a row of
  *  tap-to-hear extras about what she just played (never required; keep it to about ten so they fit in one or two rows).
- *  `closeIcon` (optional): what the way-on button shows, when it goes somewhere other than the map. `quiet`: shows the
+ *  `closeIcon`, `closeLabel` (optional): what the way-on button shows and says, when it goes somewhere other than the map. `quiet`: shows the
  *  sticker's line without saying it (an activity still in the works, whose voices aren't recorded yet). */
-export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶', quiet = false }: { activity: ActivityInfo; onClose: () => void; facts?: PlaceFact[]; closeIcon?: string; quiet?: boolean }) {
+export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶', closeLabel = 'Back to the map', quiet = false }: { activity: ActivityInfo; onClose: () => void; facts?: PlaceFact[]; closeIcon?: string; closeLabel?: string; quiet?: boolean }) {
   const timers = useTimers()
   const [tapped, setTapped] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
@@ -93,7 +93,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
       )}
       {ready && (
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-          <BigButton onClick={onClose} ariaLabel="Back to the map">
+          <BigButton onClick={onClose} ariaLabel={closeLabel}>
             {closeIcon}
           </BigButton>
         </motion.div>

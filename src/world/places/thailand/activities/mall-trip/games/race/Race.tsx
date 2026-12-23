@@ -1,5 +1,6 @@
 // The Racing Slide's screen: the 3D slide (track.ts), its tap targets, the countdown's big numbers, the ring that closes
 // on her before each bump (rounds 2 and 3) and the 👆 when she's stuck (or the first time something's new). After three races the way on (bottom right) takes her back to the playground.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -43,7 +44,10 @@ export function Race({ round, onRound, onWon, onPlay }: Props) {
         },
         won: (n) => cb.current.onWon(n),
         count: setCount,
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { round: now.current },
     )

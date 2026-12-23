@@ -18,6 +18,10 @@ import { sounds, stopSpeaking, useSaved, useTimers } from '../../../../../sdk'
 import { HUD_ICONS } from '../../../../kit/Hud'
 import { useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
+import { worldLink } from '../../../../../router'
+import { ends } from '../../../../ends'
+import { useOnCard } from '../../../../home/from-home'
+import { MapIcon } from '../../../../HomeIcons'
 import { TripGuide, type TripGuideHandle } from '../../trip/legs/Guide'
 import { BoardingPass, type PassChoice } from '../../trip/legs/BoardingPass'
 import { justSaidYes, saidYes } from '../../trip/legs/Ask'
@@ -74,6 +78,8 @@ interface Progress {
 }
 
 interface Props {
+  /** She came by a card on the home screen: the way back is there. */
+  home?: boolean
   /** ✋ Not yet on Mom's card. */
   onExit?: () => void
   /** Another trip on Mom's card (🚤 the boat trip): that one instead. */
@@ -82,7 +88,7 @@ interface Props {
   onDone?: () => void
 }
 
-export function MallTrip({ onExit, onTrip, onDone }: Props = {}) {
+export function MallTrip({ home, onExit, onTrip, onDone }: Props = {}) {
   const timers = useTimers()
   const { start, param, enter } = useSections(MALL_SECTIONS)
   // Old links into the first climbing toy (PR #120's play and dragon) land in the Big Frame.
@@ -229,7 +235,10 @@ export function MallTrip({ onExit, onTrip, onDone }: Props = {}) {
     return () => clearTimeout(t)
   }, [])
   // The box is shut at the pizza table: home to Agong.
-  const allShared = () => timers.later(() => state.current.section === 'share' && go('home'), 2200)
+  const allShared = () => {
+    ends.finished({ asks: false })
+    timers.later(() => state.current.section === 'share' && go('home'), 2200)
+  }
   const finishedDay = () => {
     setSaved((p) => ({ at: null, socks: state.current.socks, games: '', hair: '', trips: (p.trips ?? 0) + 1 }))
     onDone?.()
@@ -251,9 +260,12 @@ export function MallTrip({ onExit, onTrip, onDone }: Props = {}) {
   }
 
   // Inside a mini game the top-left button goes back to the hall (one level up), not off the trip: the one back button.
+  // From the rest of the trip it goes to the Bangkok map, where the mall's pin is. By a card on the home screen: straight
+  // home, from the game it opened and from the hall.
   const inGame = !inHall && !pizzaTime && !onLoop
+  const onCard = useOnCard(home, first, inHall)
   useTopLeft(
-    inGame
+    inGame && !onCard
       ? {
           icon: <span style={{ width: '58%', height: '58%' }}>{HUD_ICONS.back}</span>,
           label: 'Back to the hall',
@@ -262,7 +274,17 @@ export function MallTrip({ onExit, onTrip, onDone }: Props = {}) {
             goOut()
           },
         }
-      : null,
+      : !home
+        ? {
+            icon: (
+              <span style={{ width: '58%', height: '58%' }}>
+                <MapIcon color="var(--lavender-dark)" />
+              </span>
+            ),
+            label: 'Back to the Bangkok map',
+            onBack: () => (location.hash = worldLink('thailand', 'hub', 'bangkok')),
+          }
+        : null,
   )
 
   return (

@@ -1,5 +1,6 @@
 // The house owns walking, sitting, leaving and the cut to the tabletop. A game's React
 // component owns its own clock, input and rules. Even a simultaneous game can sit here.
+import { ends } from '../../../../../ends'
 import { Timers, sounds, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { sfx } from '../../../sfx'
@@ -122,11 +123,16 @@ export class TablePlugin implements HousePlugin {
   }
 
   again(params?: TableParams) {
-    if (this.view.open && !this.view.curtain) this.enter(this.view.game, params)
+    if (!this.view.open || this.view.curtain) return
+    ends.again()
+    this.enter(this.view.game, params)
   }
 
   shelf() {
-    if (this.view.open && !this.view.curtain) this.enter('table')
+    if (!this.view.open || this.view.curtain) return
+    // (After a win, another box is another go at the table.)
+    ends.again()
+    this.enter('table')
   }
 
   // Only the active game can write its checkpoint to the address bar.

@@ -7,6 +7,7 @@
 // family's photo with the 3 behind them and the end card offers ✈️🏠 home (from the airport; from the lookout, 🔁 and 🗺️
 // back to the map). Every drive (and every 🔁) rolls its own
 // weather and traffic (roads.ts rollDrive); a link's `weather` holds for the drive it opens.
+import { ends } from '../../../../../ends'
 import { EndCard as HudEnd, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -184,9 +185,18 @@ function EndCard({ road, onRoad, onStop, onMap, onHome }: { road: RoadId; onRoad
   const stops = onStop ? [STOP_AT[road] ?? []].flat() : []
   // One way on, and only it is big and breathes: a stop, else the plane home, else the map.
   const mapIsOn = !stops.length && !onHome
+  useEffect(() => ends.finished(), [])
   return (
     <HudEnd key="end">
-      <HudButton role="again" icon="again" label="Drive it again" onClick={() => onRoad(road)} />
+      <HudButton
+        role="again"
+        icon="again"
+        label="Drive it again"
+        onClick={() => {
+          ends.again()
+          onRoad(road)
+        }}
+      />
       {(onMap ? [] : ROAD_IDS.filter((r) => r !== road)).map((r) => (
         <HudButton key={r} role="open" label={nanRoad(r).name} onClick={() => onRoad(r)}>
           {nanRoad(r).icon}

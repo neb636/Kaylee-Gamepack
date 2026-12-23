@@ -9,6 +9,7 @@ import { updateStickyParam, useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
 import { MapIcon } from '../../../../HomeIcons'
 import { worldLink } from '../../../../../router'
+import { homeCard } from '../../../../home/from-home'
 import type { PlaceProps } from '../../../../types'
 import { flag } from '../../../../engine3d/flags'
 import { L } from '../../lines'
@@ -41,10 +42,13 @@ const WALL_LABELS: Record<string, string> = {
   'samet-trip': 'Our trip to Koh Samet',
 }
 
-export function Hub({ meta, stamps, openActivity }: PlaceProps) {
+export function Hub({ meta, stamps, openActivity, home }: PlaceProps) {
   const { start, param, enter } = useSections(HUB_SECTIONS)
-  // The top-left button goes back out to the Bangkok map (where the house's pin is), not all the way up to Thailand's.
-  useTopLeft({
+  // By a card on the home screen that opened the house (not the Bangkok map's card): the shell's button, straight home.
+  const card = home ? homeCard()?.section : undefined
+  const straightHome = !!card && card !== 'bangkok'
+  // Otherwise the top-left button goes back out to the Bangkok map (where the house's pin is), not all the way up to Thailand's.
+  useTopLeft(straightHome ? null : {
     icon: (
       <span style={{ width: '58%', height: '58%' }}>
         <MapIcon color="var(--lavender-dark)" />
@@ -338,7 +342,7 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
       {/* At the game table Sparkle stays quiet while the move plays, gives her hint when it's Kaylee's turn, and says
           how to play again when tapped. */}
       {!photo && <Guide ref={guide} spot={spot} quiet={arriving || mode === 'lost' || asking || dressing || (playing && !tableView?.progress.hint) || !!looking} dressing={dressing && mode !== 'lost'} talk={playing} hint={hint} />}
-      {tableView?.open && mode !== 'lost' && <TableUI view={tableView} table={table.current!} />}
+      {tableView?.open && mode !== 'lost' && <TableUI view={tableView} table={table.current!} home={straightHome && isTableSection(card)} />}
       <Curtain on={!!tableView?.curtain} />
       {trips.length > 0 && <Ask open={asking && !arriving && mode !== 'lost'} who={asker} trips={trips} onYes={(t) => yes(t)} onNotYet={() => setAsking(false)} />}
       {debug && <Debug houseRef={houseRef} />}

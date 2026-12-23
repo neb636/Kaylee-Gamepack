@@ -41,6 +41,7 @@ export default function Place(props: PlaceProps) {
   // pin. The mall day ends on Agong's wall: the stamp, then back in the house downstairs, by her photo.
   const stamps = useStampFlow(props, {
     closeIcon: '🏠 ▶',
+    closeLabel: (info) => (info.id === 'mall-trip' ? "Back to Agong's house" : 'Back to the map'),
     layer: true,
     facts: (info) => (info.id === 'boat-trip' ? TRIP_FACTS : info.id === 'nan-trip' ? NAN_FACTS : info.id === 'samet-trip' ? SAMET_FACTS : MALL_FACTS),
     after: (info) => {
@@ -63,7 +64,7 @@ export default function Place(props: PlaceProps) {
   if (activity === 'mall-trip' && info) {
     return (
       <>
-        <MallTrip onExit={backToMap} onTrip={otherTrip} onDone={finish} />
+        <MallTrip home={props.home} onExit={props.home ? backToMap : () => (location.hash = worldLink(meta.id, 'hub', 'bangkok'))} onTrip={otherTrip} onDone={finish} />
         {stamp}
       </>
     )
@@ -72,7 +73,7 @@ export default function Place(props: PlaceProps) {
   if (activity === 'nan-trip' && info) {
     return (
       <>
-        <NanTrip onExit={backToMap} onTrip={otherTrip} onDone={finish} />
+        <NanTrip home={props.home} onExit={backToMap} onTrip={otherTrip} onDone={finish} />
         {stamp}
       </>
     )
@@ -91,7 +92,7 @@ export default function Place(props: PlaceProps) {
   if (activity === 'boat-trip' && info) {
     return (
       <>
-        <BoatTrip onExit={backToMap} onDone={finish} />
+        <BoatTrip home={props.home} onExit={backToMap} onDone={finish} />
         {stamp}
       </>
     )

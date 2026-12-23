@@ -4,6 +4,7 @@ import { savedKey } from '../../sdk/hooks'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { allGames, gameAt } from '../cards'
 import { onSection } from '../diary'
+import { ends, type EndEvent } from '../ends'
 
 export interface Played {
   /** Seconds she has played it, older play counting less (half after two weeks), so an old favorite fades. */
@@ -12,6 +13,13 @@ export interface Played {
   last: number
 }
 export type Plays = Record<string, Played>
+
+declare global {
+  interface Window {
+    /** The last few game ends, picks and next games (QA and tests read it; PostHog gets them only on the main site). */
+    __kayleeEnds?: EndEvent[]
+  }
+}
 
 const KEY = savedKey('world:plays')
 const HALF_LIFE = 14 * 24 * 3600 * 1000
@@ -44,7 +52,10 @@ function addPlay(key: string, seconds: number, now = Date.now()) {
 /** How she got to her first game of this launch: a cover, a row, the surprise, or (nothing noted) a map or a link. */
 let via = 'map'
 let counted = false
-export const cameFrom = (from: string) => void (via = from)
+export const cameFrom = (from: string) => {
+  via = from
+  ends.card()
+}
 
 let listening = false
 /** Starts listening to the diary (World.tsx, once). */
@@ -53,8 +64,13 @@ export function rememberPlays() {
   listening = true
   // Every place, not only the listed ones: a hidden place has no card to show, so its plays do no harm.
   const games = allGames()
+  trackEnds()
   onSection((e) => {
     const game = gameAt(games, e.place, e.activity, e.section, e.part)
+    if (e.event === 'world_section_entered') {
+      if (game && game.kind !== 'place') ends.start(game.key, `${e.place}/${e.activity}`)
+      else ends.elsewhere()
+    }
     if (!game) return
     if (e.event === 'world_section_left') {
       if ((e.seconds ?? 0) >= A_PLAY_S) addPlay(game.key, e.seconds!)
@@ -65,4 +81,18 @@ export function rememberPlays() {
     // The number the home screen is judged by: seconds from opening the app to her first game (docs/play-data.md).
     if (isPostHogEnabled) posthog.capture('world_first_play', { game: game.key, via, seconds: Math.round(performance.now() / 1000) })
   })
+}
+
+/** Where her games end and what she picks next (../ends.ts), sent as they happen. */
+function trackEnds() {
+  ends.send = (e) => {
+    const log = (window.__kayleeEnds ??= [])
+    log.push(e)
+    if (log.length > 50) log.shift()
+    if (!isPostHogEnabled) return
+    const { event, ...props } = e
+    posthog.capture(event, props)
+  }
+  addEventListener('hashchange', () => ends.went(location.hash.split('?')[0].replace(/^#\/?(world\/?)?/, '')))
+  addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && ends.putDown())
 }

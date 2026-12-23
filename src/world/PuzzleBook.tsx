@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { go } from '../router'
 import { BigButton, JigsawPuzzle, SayButton, SparklePuppet, say, sounds, useSayOnMount, type PuppetHandle } from '../sdk'
+import { homeCard } from './home/from-home'
 import { DockGlyph, MapIcon, homeBack } from './HomeIcons'
 import { BarPill, TopBar } from './kit/Chrome'
 import { Flag } from './kit/Flag'
@@ -54,7 +55,7 @@ function Puzzle({ picture }: { picture: typeof pictures[number] }) {
   useSayOnMount(L.puzzlePieces)
   const instruction = size === null ? L.puzzlePieces : done ? L.puzzleDone : L.puzzleHow
   return <div className="screen decorated" style={{ padding: 'var(--bar-clear) 16px calc(var(--safe-bottom) + 12px)', overflow: 'hidden' }}>
-    <TopBar icon={<DockGlyph kind="puzzles" size="calc(var(--btn) * 0.62)" />} label="Back to puzzles" onBack={() => { mounted.current = false; go.world('puzzles', picture.place.id) }}>
+    <TopBar icon={<DockGlyph kind="puzzles" size="calc(var(--btn) * 0.62)" />} label="Back to puzzles" onBack={() => { mounted.current = false; if (homeCard()?.place === 'puzzles') go.world('puzzles'); else go.world('puzzles', picture.place.id) }}>
       <BarPill>{size === null ? <DockGlyph kind="puzzles" /> : `${placed}/${counts[size].rows * counts[size].cols}`}<SayButton text={instruction} /></BarPill>
     </TopBar>
     {size === null ? <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)' }}>

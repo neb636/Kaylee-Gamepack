@@ -14,6 +14,7 @@
 // `finishFor` also hands the finish to the test hook (`window.__kayleeWorld.finish`), so robots can skip to the stamp.
 import { useEffect, useState, type ReactNode } from 'react'
 import { hushActivity } from './clips'
+import { ends } from '../ends'
 import type { ActivityInfo, PlaceFact, PlaceProps, PlaceVideo } from '../types'
 import { StampEarned } from './StampEarned'
 import { VideoBreak } from './Theater'
@@ -29,6 +30,8 @@ export interface ActivityProps {
 export interface StampFlowOptions {
   /** The stamp screen's way-on button (default 🗺️ ▶). */
   closeIcon?: string
+  /** Where that button goes, for a screen reader (default "Back to the map"). Home always says "Back to the games". */
+  closeLabel?: (info: ActivityInfo) => string
   /** The video's way-on button (default 🗺️). */
   videoNext?: string
   /** Put the stamp and the video on their own full-screen layer above a 3D scene (z-index 100). */
@@ -47,6 +50,7 @@ export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap
    *  and it offers no video. */
   const finishFor = (info: ActivityInfo, { live = true }: { live?: boolean } = {}) => {
     const finish = () => {
+      ends.finished()
       earnStamp(info.id)
       setEarned({ info, live })
     }
@@ -74,7 +78,7 @@ export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap
 
   const overlay = (
     <>
-      {earned && earned.info.id === activity && layer(<StampEarned activity={earned.info} quiet={!earned.live} closeIcon={home ? '🏠 ▶' : opts.closeIcon} facts={opts.facts?.(earned.info)} onClose={close} />)}
+      {earned && earned.info.id === activity && layer(<StampEarned activity={earned.info} quiet={!earned.live} closeIcon={home ? '🏠 ▶' : opts.closeIcon} closeLabel={home ? 'Back to the games' : opts.closeLabel?.(earned.info)} facts={opts.facts?.(earned.info)} onClose={close} />)}
       {video &&
         layer(
           <VideoBreak

@@ -6,6 +6,7 @@
 // - Banners sweeping across: lap 2, the last lap, 1st!
 // - The podium: the trophy with the trophy title on it (the SDK's own, as in her Trophy Room), then 🔁 race again or 🚤 back to the
 //   bay.
+import { ends } from '../../../../../ends'
 import { EndCard, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -58,6 +59,7 @@ function Podium({ trophy, onAgain, onBay }: { trophy: boolean; onAgain: () => vo
   const timers = useTimers()
   const [big, setBig] = useState(true)
   const [buttons, setButtons] = useState(false)
+  useEffect(() => ends.finished(), [])
   useEffect(() => {
     const b = timers.later(() => setButtons(true), 900)
     return () => clearTimeout(b)

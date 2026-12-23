@@ -10,7 +10,7 @@ export function HomeScreen() {
   const halloween = useHalloween()
 
   useEffect(() => {
-    // Back home: a country opened by a link goes back to its own map again.
+    // Back home: the card she left by is done with.
     leaveHome(null)
     // Once per visit to the app, and only when she comes here from somewhere: on a fresh start nothing can be heard
     // until her first tap, and that tap is a game.

@@ -25,8 +25,9 @@ const BOXES: Record<GameId, Box> = {
   chutes: { Cover: SlidesBox, Game: props => <Race {...props} id="chutes" /> },
 }
 
-export function TableUI({ view, table }: TableProps) {
-  useTopLeft({
+/** `home`: the table's own card on the home screen brought her, so the shell's top-left button takes her back there. */
+export function TableUI({ view, table, home }: TableProps & { home?: boolean }) {
+  useTopLeft(home ? null : {
     icon: <span style={{ width: '58%', height: '58%' }}>{HUD_ICONS.back}</span>,
     label: 'Leave the table', onBack: () => table.leave(),
   })

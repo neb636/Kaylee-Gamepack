@@ -1,5 +1,6 @@
 // The Vet Clinic's screen: the 3D exam room (clinic.ts), its tap targets, the patient's thought bubble (the tool it
 // needs next) and the 👆 after a while with nothing touched. When all three patients are better, the way on (bottom right) takes her back to the playground.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -43,7 +44,10 @@ export function Vet({ patient, onPatient, onHealed, onPlay }: Props) {
         },
         healed: (id) => cb.current.onHealed(id),
         need: setNeed,
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { patient: now.current },
     )

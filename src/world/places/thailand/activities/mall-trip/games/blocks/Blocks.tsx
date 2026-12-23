@@ -1,5 +1,6 @@
 // Little Land's screen: the 3D foam blocks (little.ts), its tap targets and the 👆 after a while with nothing touched.
 // After the third round the way on (bottom right) takes her back to the hall.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -47,7 +48,10 @@ export function Blocks({ round, card, socks, onRound, onCard, onKnocked, onPlay 
           cb.current.onCard(id)
         },
         knocked: () => cb.current.onKnocked(),
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { ...now.current, socks },
     )

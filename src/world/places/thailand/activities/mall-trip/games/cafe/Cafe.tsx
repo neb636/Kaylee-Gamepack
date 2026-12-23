@@ -1,5 +1,6 @@
 // Cafe & Cake's screen: the 3D kitchen (shop.ts), its tap targets, Dad's and Mom's thought bubbles (what they
 // ordered: the fruit and the color it makes) and the 👆 after a while with nothing touched. When all three rounds are done, the way on (bottom right) takes her back to the playground.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -43,7 +44,10 @@ export function Cafe({ round, onRound, onDrink, onPlay }: Props) {
         },
         drink: () => cb.current.onDrink(),
         bubbles: setBubbles,
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { round: now.current },
     )
