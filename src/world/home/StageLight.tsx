@@ -2,12 +2,13 @@
 // swooping edge every band of color ends in.
 import { toneOf } from '../shelf/tones'
 
-/** The light: one layer per game, and the one at the front shows. They cross-fade (opacity only, so a swipe stays smooth). */
+/** The light: one layer per game, and the one at the front shows. They cross-fade (opacity only, so a swipe stays smooth),
+ *  and the ones beside the front are painted ahead of time. */
 export function StageLight({ keys, front }: { keys: string[]; front: number }) {
   return (
     <div className="home-light" aria-hidden>
       {keys.map((key, i) => (
-        <div key={key} className="home-light-color" style={{ ...toneOf(key), opacity: i === front ? 1 : 0 }}>
+        <div key={key} className="home-light-color" style={{ ...toneOf(key), opacity: i === front ? 1 : 0, willChange: Math.abs(i - front) <= 1 ? 'opacity' : undefined }}>
           <i className="home-rays" />
         </div>
       ))}
