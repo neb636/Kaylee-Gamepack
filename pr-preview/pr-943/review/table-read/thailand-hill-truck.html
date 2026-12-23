@@ -30,7 +30,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <p class="sum">8 lines · 0.3 min of talk · her name 0× · 3 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Aunt Joy</b> 2 lines <small>nova voice</small></li><li style="--h:265"><b>Sparkle</b> 2 lines <small>coral voice</small></li><li style="--h:190"><b>Ji</b> 3 lines <small>shimmer voice</small></li><li style="--h:25"><b>Nick</b> 1 lines <small>echo voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="thailand-hill-truck.mp3"></audio></div>
 <main>
 <h2>hill › truck</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Aunt Joy</span>
@@ -82,7 +82,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.48],[4.18,6.32],[6.71,8.5],[10.21,13.15],[13.54,15.64],[16.04,17.12],[17.51,19.71],[20.11,21.6]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}

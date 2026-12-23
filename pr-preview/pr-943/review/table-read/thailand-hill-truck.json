@@ -5,7 +5,7 @@
   "title": "Thailand › Hill › Truck",
   "intro": "`truck`, the ride up from the parking lot.",
   "page": "thailand-hill-truck.html",
-  "audio": null,
+  "audio": "thailand-hill-truck.mp3",
   "lines": 8,
   "seconds": 17,
   "missing": 0,
@@ -48,6 +48,10 @@
       "ms": 2592,
       "flags": [
         "new"
+      ],
+      "span": [
+        0,
+        2.48
       ]
     },
     {
@@ -63,7 +67,11 @@
       "part": "hill › truck › hop",
       "when": "Sparkle, right after (the truck glows).",
       "ms": 2232,
-      "flags": []
+      "flags": [],
+      "span": [
+        4.18,
+        6.32
+      ]
     },
     {
       "path": [
@@ -78,7 +86,11 @@
       "part": "hill › truck › hop",
       "when": "",
       "ms": 1872,
-      "flags": []
+      "flags": [],
+      "span": [
+        6.71,
+        8.5
+      ]
     },
     {
       "path": [
@@ -94,6 +106,10 @@
       "ms": 3072,
       "flags": [
         "long"
+      ],
+      "span": [
+        10.21,
+        13.15
       ]
     },
     {
@@ -108,7 +124,11 @@
       "part": "hill › truck",
       "when": "The film up: zooming up the steep part.",
       "ms": 2208,
-      "flags": []
+      "flags": [],
+      "span": [
+        13.54,
+        15.64
+      ]
     },
     {
       "path": [
@@ -122,7 +142,11 @@
       "part": "hill › truck",
       "when": "Looking out of the back, over the bumps.",
       "ms": 1128,
-      "flags": []
+      "flags": [],
+      "span": [
+        16.04,
+        17.12
+      ]
     },
     {
       "path": [
@@ -138,6 +162,10 @@
       "ms": 2304,
       "flags": [
         "new"
+      ],
+      "span": [
+        17.51,
+        19.71
       ]
     },
     {
@@ -152,7 +180,11 @@
       "part": "hill › truck",
       "when": "Down on the gravel at the top.",
       "ms": 1560,
-      "flags": []
+      "flags": [],
+      "span": [
+        20.11,
+        21.6
+      ]
     }
   ]
 }
