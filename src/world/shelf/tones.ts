@@ -1,5 +1,5 @@
 // The color of each card on the home screen. Each has a highlight, a main color and a shade, bright enough
-// that the friend on it pops, and never the same as the card beside it in its row (cards.ts has the rows). Pick one the
+// that the friend on it pops, and never the same as the card beside it in its row (catalog.ts has the rows). Pick one the
 // friend's own colors stand out on.
 import type { CSSProperties } from 'react'
 
@@ -29,7 +29,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/boardgames': 'yellow',
   'thailand/hall': 'violet',
   'thailand/upstairs': 'teal',
-  'thailand/frame': 'blue',
+  'thailand/frame': 'teal',
   'thailand/skypod': 'pink',
   'thailand/boxing': 'yellow',
   'thailand/mountain': 'violet',
@@ -37,11 +37,11 @@ const CARDS: Record<string, Tone> = {
   // Animals
   'thailand/vet': 'yellow',
   'thailand/feed': 'teal',
-  'australia/forest': 'pink',
+  'australia/forest': 'violet',
   'china/bamboo': 'mint',
   'canada/whales': 'sky',
   'australia/reef': 'blue',
-  'poles/narwhal': 'pink',
+  'poles/narwhal': 'violet',
   'australia/outback': 'teal',
   'peru/river': 'blue',
   'peru/penguins': 'yellow',
@@ -59,7 +59,7 @@ const CARDS: Record<string, Tone> = {
   'egypt/market': 'pink',
   'thailand/rice': 'sky',
   'italy/olives': 'coral',
-  'thailand/salt': 'violet',
+  'thailand/salt': 'coral',
   // Go fast
   'thailand/race': 'blue',
   'poles/slide': 'orange',
@@ -72,7 +72,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/three': 'coral',
   // Make something
   'china/ice': 'pink',
-  'thailand/blocks': 'blue',
+  'thailand/blocks': 'orange',
   'thailand/pier': 'orange',
   'egypt/pyramid': 'teal',
   'australia/postcard': 'violet',

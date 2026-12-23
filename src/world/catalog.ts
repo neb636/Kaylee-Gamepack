@@ -1,7 +1,9 @@
-// What the home screen could feature, as one tree. A draft to edit by hand: the home screen doesn't read it yet (its
-// cards are cards.ts). `kind` says what a thing is for her, never that it has a link: nearly every step of a game has one.
+// Everything the home screen shows (home/Home.tsx, through cards.ts), as one tree to edit by hand: the countries, what's
+// in them, their tiles and the rows. `kind` says what a thing is for her, never that it has a link: nearly every step of a game has one.
 // `tags` say what it's about, as many as fit. LISTS, at the bottom, are the rows: each picks things by tag, by kind or by
 // where they are, so one game can be in several rows, and a new game joins its rows by its tags alone.
+
+import type { WORLD_LINES } from './lines'
 
 export type Kind =
   /** A whole country: opens its map. */
@@ -55,7 +57,10 @@ export interface CatalogItem {
   tags?: readonly Tag[]
   /** Where it opens, after `#/world/`. */
   link: string
-  /** Its key on the home screen today (cards.ts): its spoken name, its color (shelf/tones.ts) and her plays go by it. */
+  /** Other sections of its activity that are this same thing, for her plays. (A link with a `?` counts only by these: its
+   *  own section is shared with things that aren't it.) */
+  sections?: readonly string[]
+  /** Its key: its spoken name (WORLD_LINES.shelf.games), its color (shelf/tones.ts) and her plays (home/plays.ts) go by it. */
   card?: string
   /** The square tile in a row. */
   tile?: TilePath
@@ -70,9 +75,6 @@ export interface CatalogItem {
   children?: readonly CatalogItem[]
 }
 
-/** Cards on the home screen today that you cut: My room, Boat ribbons, Mountain road, The Tea Hill. */
-export const CUT_CARDS = ['thailand/upstairs', 'thailand/pier', 'thailand/drive', 'china/tea']
-
 export const CATALOG = {
   countries: [
     {
@@ -82,10 +84,10 @@ export const CATALOG = {
           id: 'bangkok', name: 'Bangkok', kind: 'place', link: 'thailand/hub/bangkok', card: 'thailand/bangkok', tile: './shelf/covers/thailand/bangkok.webp',
           children: [
             {
-              id: 'agongs-house', name: "Agong's house", kind: 'place', tags: ['playtime'], link: 'thailand/hub/street', card: 'thailand/street', tile: './shelf/covers/thailand/street.webp',
+              id: 'agongs-house', name: "Agong's house", kind: 'place', tags: ['playtime'], link: 'thailand/hub/street', sections: ['arrive', 'downstairs', 'family', 'upstairs'], card: 'thailand/street', tile: './shelf/covers/thailand/street.webp',
               children: [
                 { id: 'wardrobe', name: 'Wardrobe', kind: 'activity', tags: ['dressup'], link: 'thailand/hub/wardrobe', card: 'thailand/wardrobe', tile: './shelf/covers/thailand/wardrobe.webp', featureTile: './shelf/covers/thailand/wardrobe.webp' },
-                { id: 'board-games', name: 'Board games', kind: 'game', tags: ['playtime'], link: 'thailand/hub/table', card: 'thailand/boardgames', tile: './shelf/covers/thailand/boardgames.webp', featureTile: './shelf/covers/thailand/boardgames.webp', note: 'One tile: she picks the game and a cousin at the table.' },
+                { id: 'board-games', name: 'Board games', kind: 'game', tags: ['playtime'], link: 'thailand/hub/table', sections: ['colors', 'unicorn', 'candy', 'chutes'], card: 'thailand/boardgames', tile: './shelf/covers/thailand/boardgames.webp', featureTile: './shelf/covers/thailand/boardgames.webp', note: 'One tile: she picks the game and a cousin at the table.' },
               ],
             },
             {
@@ -105,7 +107,7 @@ export const CATALOG = {
                     { id: 'sky-pod', name: 'Sky pod', kind: 'game', tags: ['playtime'], link: 'thailand/mall-trip/skypod', card: 'thailand/skypod', tile: './shelf/covers/thailand/skypod.webp' },
                   ],
                 },
-                { id: 'pizza', name: 'The Pizza Company', kind: 'activity', tags: ['food'], link: 'thailand/mall-trip/menu', card: 'thailand/pizza', tile: './shelf/covers/thailand/pizza.webp' },
+                { id: 'pizza', name: 'The Pizza Company', kind: 'activity', tags: ['food'], link: 'thailand/mall-trip/menu', sections: ['share'], card: 'thailand/pizza', tile: './shelf/covers/thailand/pizza.webp' },
               ],
             },
           ],
@@ -116,12 +118,12 @@ export const CATALOG = {
             {
               id: 'baan-chang', name: 'Baan Chang (elephants)', kind: 'place', link: 'thailand/boat-trip/chang', card: 'thailand/chang', tile: './shelf/covers/thailand/chang.webp',
               children: [
-                { id: 'feed-elephants', name: 'Feed the elephants', kind: 'activity', tags: ['care'], link: 'thailand/boat-trip/feed', card: 'thailand/feed', tile: './shelf/covers/thailand/feed.webp' },
+                { id: 'feed-elephants', name: 'Feed the elephants', kind: 'activity', tags: ['care'], link: 'thailand/boat-trip/feed', sections: ['favorites', 'lamyai', 'splash'], card: 'thailand/feed', tile: './shelf/covers/thailand/feed.webp' },
                 { id: 'elephant-cafe', name: 'Elephant cafe', kind: 'activity', tags: ['food'], link: 'thailand/boat-trip/drinks', card: 'thailand/drinks', tile: './shelf/covers/thailand/drinks.webp', note: 'Short: one drink.' },
               ],
             },
-            { id: 'boat-trip', name: 'Boat trip', kind: 'ride', tags: ['adventure', 'water'], link: 'thailand/boat-trip/bay', card: 'thailand/bay', tile: './shelf/covers/thailand/bay.webp', note: 'The whole bay: the floating village, the cave, the lagoon, Nail Island.' },
-            { id: 'boat-race', name: 'Boat race', kind: 'game', tags: ['fast', 'race', 'water'], link: 'thailand/boat-trip/race', card: 'thailand/boatrace', tile: './shelf/covers/thailand/boatrace.webp' },
+            { id: 'boat-trip', name: 'Boat trip', kind: 'ride', tags: ['adventure', 'water'], link: 'thailand/boat-trip/bay', sections: ['pier', 'village', 'cave', 'hong', 'nail', 'sunset'], card: 'thailand/bay', tile: './shelf/covers/thailand/bay.webp', note: 'The whole bay: the floating village, the cave, the lagoon, Nail Island.' },
+            { id: 'boat-race', name: 'Boat race', kind: 'game', tags: ['fast', 'race', 'water'], link: 'thailand/boat-trip/race', sections: ['podium'], card: 'thailand/boatrace', tile: './shelf/covers/thailand/boatrace.webp' },
           ],
         },
         {
@@ -130,7 +132,7 @@ export const CATALOG = {
             { id: 'mushroom-farm', name: 'Mushroom farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/mushrooms', card: 'thailand/mushrooms', tile: './shelf/covers/thailand/mushrooms.webp' },
             { id: 'rice-farm', name: 'Rice farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/rice', card: 'thailand/rice', tile: './shelf/covers/thailand/rice.webp' },
             { id: 'salt-wells', name: 'Salt wells', kind: 'activity', tags: ['food'], link: 'thailand/nan-trip/salt', card: 'thailand/salt', tile: './shelf/covers/thailand/salt.webp' },
-            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three', card: 'thailand/three', tile: './shelf/covers/thailand/three.webp' },
+            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three', sections: ['three'], card: 'thailand/three', tile: './shelf/covers/thailand/three.webp' },
             { id: 'mountain-cup', name: 'Nan Mountain Cup (kart races)', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup?cup=1', card: 'thailand/cup', tile: './shelf/covers/thailand/cup.webp', status: 'works', note: 'Still a greybox.' },
           ],
         },
@@ -224,9 +226,14 @@ type IdIn<T> = T extends { id: infer I extends string } ? I | (T extends { child
 /** Every id in the catalog, so a typo in a list is a type error. */
 export type CatalogId = IdIn<(typeof CATALOG)['countries'][number] | (typeof CATALOG)['extras'][number]>
 
+export type KindId = keyof typeof WORLD_LINES.shelf.kinds
+/** The home screen makes `again` and `places` itself. */
+export type RowId = Exclude<KindId, 'again' | 'places'>
+
 /** A row of tiles. What it asks for must all be true (any one of its `tags`, any one of its `kinds`, inside `in`). */
 export interface CatalogList {
-  id: string
+  /** Its spoken title (WORLD_LINES.shelf.kinds) and its icon (home/KindIcon.tsx) go by it. */
+  id: RowId
   title: string
   tags?: readonly Tag[]
   kinds?: readonly Kind[]
@@ -236,17 +243,16 @@ export interface CatalogList {
   first?: readonly CatalogId[]
 }
 
+/** The rows, top to bottom. */
 export const LISTS: readonly CatalogList[] = [
-  // On the home screen today, led by the same games as today.
   { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'barber', 'bath', 'alpaca'] },
   { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'harborland', 'big-frame'] },
   { id: 'yummy', title: 'Yummy things', tags: ['food'], first: ['pizzeria', 'cafe', 'dumplings', 'elephant-cafe'] },
   { id: 'zoom', title: 'Go fast', tags: ['fast'], first: ['racing-slide', 'slide', 'bike', 'boat-race'] },
   { id: 'make', title: 'Make something', tags: ['making'], first: ['ice', 'giant-blocks', 'pyramid', 'postcard'] },
   { id: 'explore', title: 'Adventures', tags: ['adventure'], first: ['koh-samet', 'campfire', 'boat-trip', 'night'] },
-  // New: each needs its title recorded and an icon.
   { id: 'care', title: 'Take care of them', tags: ['care'], first: ['vet', 'bath', 'forest'] },
-  { id: 'harborland-games', title: 'HarborLand', kinds: ['game', 'activity'], in: 'harborland' },
+  { id: 'harborland', title: 'HarborLand', kinds: ['game', 'activity'], in: 'harborland' },
 ]
 
 /** The things in a list, in order. Only what's finished and has a square tile to show. */
@@ -260,10 +266,4 @@ export function itemsIn(list: CatalogList): CatalogItem[] {
   for (const item of [...CATALOG.countries, ...CATALOG.extras]) walk(item, !list.in)
   const lead = (list.first ?? []).map((id) => found.find((i) => i.id === id)).filter((i) => !!i)
   return [...lead, ...found.filter((i) => !lead.includes(i))]
-}
-
-/** Everything that can be a big tile at the top, in catalog order (whatever she played last can go first as well). */
-export function featured(): CatalogItem[] {
-  const all = (items: readonly CatalogItem[]): CatalogItem[] => items.flatMap((i) => [i, ...all(i.children ?? [])])
-  return all([...CATALOG.countries, ...CATALOG.extras]).filter((i) => i.featureTile && !i.status)
 }

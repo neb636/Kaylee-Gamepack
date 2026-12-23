@@ -1,6 +1,6 @@
 # The games' pictures
 
-The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
+The home screen (`src/world/home/Home.tsx`, tiles and rows in `src/world/catalog.ts`) is a white page with one bright card per game.
 A card is **one color, softly lit and shaded, and the game's own friend cut out on it, taller than the card**, so a head,
 a horn or a hat breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
 (User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
