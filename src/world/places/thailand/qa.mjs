@@ -2512,3 +2512,21 @@ motion.push({
     await page.mouse.up()
   },
 })
+
+// The boat trip's pier: ribbons and the garland tied on the longtail's prow, everyone aboard.
+motion.push({
+  name: 'boat-pier',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/boat-trip/pier`)
+    await page.waitForFunction(() => window.__thaiBoatQA?.().section === 'pier', null, { timeout: 20000 })
+    await page.waitForTimeout(1500)
+  },
+  act: async (page) => {
+    for (const c of ['ribbon:pink', 'ribbon:sky', 'ribbon:butter', 'garland']) {
+      await tapAnchor(page, c)
+      await page.waitForTimeout(1100)
+    }
+    await page.waitForTimeout(5000)
+  },
+})
