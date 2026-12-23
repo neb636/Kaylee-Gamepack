@@ -682,6 +682,7 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     rig.armR.rotation.set(-0.35, 0, 2.3)
     rig.armR.scale.y = 1.2
     rig.head.rotation.set(0, 0, 0.2)
+    s.cast.push(rig)
     s.add(bao.root, { yaw: -8 })
   },
   // ---- Outside the countries

@@ -15,6 +15,20 @@ async function home(page, base) {
 
 export const motion = [
   {
+    // Nobody touches anything: now and then a friend on a card blinks, waves, looks round. (Dress up: the wardrobe, the
+    // take-care row: the vet and Koko.)
+    name: 'home-alive',
+    seconds: 34,
+    setup: home,
+    act: async (page) => {
+      await page.waitForTimeout(11000)
+      for (const link of ['australia/forest', 'canada/campfire']) {
+        await page.locator(`.home-tile[href="#/world/${link}"]`).first().evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }))
+        await page.waitForTimeout(11000)
+      }
+    },
+  },
+  {
     name: 'home-shuffle',
     seconds: 7,
     setup: home,

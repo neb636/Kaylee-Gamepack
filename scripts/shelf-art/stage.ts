@@ -54,6 +54,8 @@ export class Stage {
   readonly bag = new Bag()
   readonly scene = new Scene()
   readonly root = new Group()
+  /** Who is in the picture, in the order they were added (alive.ts moves them). */
+  readonly cast: Rig[] = []
   /** The camera: turned round them and looking down (degrees), its lens. */
   cam = { yaw: 0, pitch: 7, fov: 24 }
 
@@ -137,6 +139,7 @@ export class Stage {
     if (a.head) rig.head.rotation.set(a.head[0] * deg, a.head[1] * deg, a.head[2] * deg)
     if (a.lean) rig.body.rotation.set(a.lean[0] * deg, a.lean[1] * deg, a.lean[2] * deg)
     a.rig?.(rig)
+    this.cast.push(rig)
     this.add(c.root, a)
   }
 }

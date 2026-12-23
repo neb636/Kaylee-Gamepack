@@ -63,15 +63,23 @@ function pieces({ icon, from, to, skip }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1440" viewBox="-12 -12 144 144">${keep.join('')}</svg>`
 }
 
-/** One card's cutout, clear behind. */
-export async function draw(key) {
+/** One card's cutout, clear behind. `dress(what, svg)` draws a version of it on the same spot, for its moving layers: it
+ *  gives back each piece's SVG with some of it left out or changed, or null for none of that piece. */
+export async function draw(key, dress) {
   const K = 1.2
   const M = 300
   const layers = []
   for (const [what, x, bottom, height] of DRAWN[key]) {
     const src = what.icon ? Buffer.from(pieces(what)) : what.file
     const big = what.icon ? sharp(src) : sharp(src, src.endsWith('.svg') ? { density: 300 } : {})
-    const { data, info } = await sharp(await big.png().toBuffer()).trim({ threshold: 2 }).resize({ width: 1150 * K, height: Math.round(height * K), fit: 'inside' }).png().toBuffer({ resolveWithObject: true })
+    const { data: raw, info: cut } = await sharp(await big.png().toBuffer()).trim({ threshold: 2 }).png().toBuffer({ resolveWithObject: true })
+    let png = raw
+    if (dress) {
+      const svg = dress(what, String(what.icon ? src : readFileSync(src)))
+      if (!svg) continue
+      png = await sharp(Buffer.from(svg), what.icon ? {} : { density: 300 }).extract({ left: -cut.trimOffsetLeft, top: -cut.trimOffsetTop, width: cut.width, height: cut.height }).png().toBuffer()
+    }
+    const { data, info } = await sharp(png).resize({ width: 1150 * K, height: Math.round(height * K), fit: 'inside' }).png().toBuffer({ resolveWithObject: true })
     layers.push({ input: data, left: Math.round(x * K + M - info.width / 2), top: Math.round(bottom * K + M - info.height) })
   }
   const size = 1000 * K + M * 2

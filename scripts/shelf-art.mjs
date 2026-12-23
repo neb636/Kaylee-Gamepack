@@ -7,49 +7,16 @@
 //   node scripts/shelf-art.mjs [thailand/vet china ...] [--base=http://localhost:5199/]
 // Saves src/world/shelf/covers/<place>/<card>.webp and a contact sheet, qa-output/shelf/covers.jpg. About 20 s for all.
 import { mkdirSync, readdirSync } from 'node:fs'
-import { dirname } from 'node:path'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 import { draw, DRAWN } from './shelf-art/drawn.mjs'
-
-const OUT = 'src/world/shelf/covers'
-/** Every picture is this big: its card is the bottom 640 x 640, and the 128 above is where a tall friend breaks out. */
-const [WIDE, TALL, CARD] = [640, 768, 640]
-/** Taller than wide, but all of it shows (a bike has wheels, a tower has a bottom). The others stand a little below the
- *  card's edge, so their faces come out bigger. */
-const WHOLE = new Set(['australia/forest', 'canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/cafe', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'poles/slide', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot', 'thailand/bangkok', 'thailand/mall', 'thailand/mushrooms', 'thailand/pizza', 'thailand/nan', 'thailand/cup', 'poles/huddle', 'extras/puzzles', 'extras/coloring', 'extras/theater', 'extras/passport', 'thailand/three'])
-
-/** Long or busy pictures, closer (and a square box, a little further): [how much, which way (px)]. What runs past the sides is cut off by the card. */
-const CLOSER = { 'thailand/pizza': [0.9, 0], 'thailand/bangkok': [1.05, 0], 'thailand/nan': [1.08, 0], 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
-
-/** Pictures with a ground of their own (a splash): as wide as the card, standing on its bottom edge. [how much wider]. */
-const GROUND = { 'poles/narwhal': 1.12, 'thailand/krabi': 1.22 }
+import { framed, framing, OUT, saveCover, TALL, WIDE } from './shelf-art/frame.mjs'
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'
 const wanted = (key) => !only.length || only.some((o) => key === o || key.startsWith(`${o}/`))
 
-async function save(key, png) {
-  const file = `${OUT}/${key}.webp`
-  mkdirSync(dirname(file), { recursive: true })
-  const cut = await sharp(png).trim({ threshold: 2 }).png().toBuffer({ resolveWithObject: true })
-  const shape = cut.info.height / cut.info.width
-  const whole = shape < 1.08 || WHOLE.has(key)
-  // Whole: inside the card's sides, up to the top of the picture. Standing: 9% of it below the edge.
-  const [closer, aside] = CLOSER[key] ?? [1, 0]
-  const ground = GROUND[key]
-  const k = ground ? (WIDE * ground) / cut.info.width : Math.min(600 / cut.info.width, (whole ? 716 : 830) / cut.info.height) * closer
-  const [w, h] = [Math.round(cut.info.width * k), Math.round(cut.info.height * k)]
-  const top = ground ? Math.max(0, TALL - Math.round(h * 0.95)) : whole ? TALL - h - Math.max(26, Math.round((CARD - h) * 0.42)) : TALL - Math.round(h * 0.91)
-  const sized = await sharp(cut.data).resize({ width: w, height: h, fit: 'fill' }).png().toBuffer()
-  const left = Math.round((WIDE - w) / 2 + aside)
-  const from = Math.max(0, -left)
-  const shown = await sharp(sized).extract({ left: from, top: 0, width: Math.min(w - from, WIDE - Math.max(0, left)), height: Math.min(h, TALL - top) }).png().toBuffer()
-  await sharp({ create: { width: WIDE, height: TALL, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: shown, left: Math.max(0, left), top }])
-    .webp({ quality: 84, alphaQuality: 90, effort: 5 })
-    .toFile(file)
-}
+const save = async (key, png) => saveCover(key, await framed(png, await framing(key, png)))
 
 const jobs = Object.keys(DRAWN).filter(wanted).map(async (key) => save(key, await draw(key)))
 

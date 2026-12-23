@@ -479,6 +479,28 @@
   mix-blend-mode: overlay;
   background: linear-gradient(155deg, #fff9, #fff6 60%, #fff0 95%);
 }
+/* A friend who moves now and then (home/Alive.tsx): the same picture in layers, each turning on its own joint. */
+.world .home-layers,
+.world .home-layers span,
+.world .home-layers img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.world .home-layers .home-layer-shadow {
+  filter: drop-shadow(1px 2px 1.5px #370b6833) drop-shadow(5px 8px 7px #370b6838);
+}
+.world .home-cover .home-layers .home-layer-shadow {
+  filter: drop-shadow(1px 3px 2px #4511593b) drop-shadow(9px 13px 11px #45115947);
+}
+.world .home-layers .home-layer {
+  isolation: isolate;
+}
+.world .home-layers .home-look {
+  opacity: 0;
+}
 .world .home-emoji {
   position: absolute;
   inset: 16.7% 0 0;

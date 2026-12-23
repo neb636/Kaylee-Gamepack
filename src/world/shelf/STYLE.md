@@ -29,6 +29,12 @@ transparent shape. Don't paint a rim or a drop shadow into a cover.
    then at the home screen on a phone and an iPad.
 3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
 
+**Some friends move now and then** (a blink, a wave, a tipped head, then still again; five cards so far, a trial the user
+asked for, 2026-12-23): the cover shot again in layers, one per joint, by `node scripts/shelf-alive.mjs <place>/<card>`.
+What moves on a card is in `scripts/shelf-art/alive.ts` (Koko's in `koko-alive.mjs`), what they do in
+`src/world/home/moves.ts`, who takes a turn when in `Alive.tsx`. Small and slow, one card at a time. Reshooting one of
+these covers with `shelf-art.mjs` means running `shelf-alive.mjs` for it too.
+
 A **country** is a wide 3:2 tile of its own map (user's pick, 2026-12-22), shot from the game: `node scripts/map-shots.mjs
 [place]`, again whenever its map changes. A new country gets a line in `MAPS` there and a color in `tones.ts`.
 

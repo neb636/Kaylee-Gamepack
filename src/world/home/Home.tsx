@@ -17,6 +17,7 @@ import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
 import { toneOf } from '../shelf/tones'
 import { usePassport } from '../stamps'
+import { Alive, useStirring } from './Alive'
 import { noteArrivals, rankFeed, type Arrivals, type FeedRow } from './feed'
 import { Refresh, ShuffleButton } from './Refresh'
 import { leaveHome } from './from-home'
@@ -99,6 +100,8 @@ export function Home({ halloween }: { halloween: boolean }) {
     feedElement.current?.querySelectorAll('.home-strip').forEach((strip) => strip.scrollTo(0, 0))
     setMix({ seed: roll(), previous: feed })
   }
+  // Now and then somebody on a card moves.
+  useStirring(!opening)
   const gone = useRef(false)
   const leave = (o: Opening) => {
     if (gone.current) return
@@ -205,12 +208,13 @@ type CardArt = Pick<Game, 'key' | 'art' | 'emoji'> & { map?: boolean }
 /** A whole country's card: its own map. */
 const placeCard = (meta: PlaceEntry['meta']): CardArt => ({ key: `places/${meta.id}`, art: mapShot(meta.id), emoji: '🌍', map: true })
 
-/** A card's color with the friend standing on it, taller than the card. `now`: the banners load before the rows. */
-function Card({ card: { key, art, emoji, map }, now, children }: { card: CardArt; now?: boolean; children?: ReactNode }) {
+/** A card's color with the friend standing on it, taller than the card. `now`: the banners load before the rows. `alive`:
+ *  its friend may move now and then (Alive.tsx). */
+function Card({ card: { key, art, emoji, map }, now, alive, children }: { card: CardArt; now?: boolean; alive?: boolean; children?: ReactNode }) {
   return (
     <span className={`home-card${map ? ' home-map' : ''}`} style={toneOf(key)}>
       <span className="home-pop">
-        {art ? <Drawing key={art} art={art} now={now} lit={!map} /> : <span className="home-emoji">{emoji}</span>}
+        {art ? <Alive name={alive ? key : ''} still={art}><Drawing key={art} art={art} now={now} lit={!map} /></Alive> : <span className="home-emoji">{emoji}</span>}
       </span>
       {children}
     </span>
@@ -280,7 +284,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
       {...press}
       {...cardLink(gameLink(game), onTap)}
     >
-      <Card card={game.feature ? { ...game, art: game.feature } : game} now={index < 2}>
+      <Card card={game.feature ? { ...game, art: game.feature } : game} now={index < 2} alive>
         <span className="home-cover-side">
           <span className="home-cover-tags">
             {flag && <Flag id={flag} width="100%" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none' }} />}
@@ -382,7 +386,7 @@ function Tile({ href, card, name, stamp, fresh, onTap }: { href: string; card: C
   const { pressed, press } = usePressed()
   return (
     <motion.a className="home-tile" aria-label={fresh ? `New: ${name}` : name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(href, (el) => onTap(el.firstElementChild ?? el))}>
-      <Card card={card}>
+      <Card card={card} alive>
         {fresh && <span className="home-fresh" aria-hidden>✦ New</span>}
       </Card>
       <span className="home-name">

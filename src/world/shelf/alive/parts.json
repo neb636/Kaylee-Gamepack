@@ -1,0 +1,175 @@
+{
+  "australia/forest": [
+    {
+      "id": "earL",
+      "on": "head",
+      "joint": [
+        23.51,
+        35.75
+      ]
+    },
+    {
+      "id": "earR",
+      "on": "head",
+      "joint": [
+        74.29,
+        35.75
+      ]
+    },
+    {
+      "id": "head",
+      "joint": [
+        48.9,
+        58.3
+      ],
+      "looks": [
+        "half",
+        "shut",
+        "aside"
+      ]
+    }
+  ],
+  "canada/campfire": [
+    {
+      "id": "tail",
+      "joint": [
+        18.68,
+        72.85
+      ],
+      "back": true
+    },
+    {
+      "id": "flame",
+      "joint": [
+        77.75,
+        80.48
+      ],
+      "behind": true
+    },
+    {
+      "id": "head",
+      "joint": [
+        19.9,
+        58.98
+      ],
+      "behind": true,
+      "looks": [
+        "half",
+        "shut",
+        "aside",
+        "happy"
+      ]
+    },
+    {
+      "id": "stick",
+      "joint": [
+        28.91,
+        60.97
+      ],
+      "behind": true
+    }
+  ],
+  "china/bamboo": [
+    {
+      "id": "arm",
+      "joint": [
+        73.85,
+        63.24
+      ],
+      "behind": true
+    },
+    {
+      "id": "head",
+      "joint": [
+        51.44,
+        55.93
+      ],
+      "behind": true,
+      "looks": [
+        "half",
+        "shut",
+        "happy",
+        "aside"
+      ]
+    }
+  ],
+  "thailand/vet": [
+    {
+      "id": "head",
+      "joint": [
+        30.35,
+        61.6
+      ],
+      "behind": true,
+      "looks": [
+        "half",
+        "shut",
+        "aside"
+      ]
+    },
+    {
+      "id": "arm",
+      "joint": [
+        38.24,
+        63.73
+      ],
+      "behind": true
+    },
+    {
+      "id": "pup",
+      "joint": [
+        75.45,
+        67.89
+      ],
+      "behind": true,
+      "looks": [
+        "half",
+        "shut",
+        "aside",
+        "happy"
+      ]
+    }
+  ],
+  "thailand/wardrobe": [
+    {
+      "id": "tail",
+      "joint": [
+        45.32,
+        81.18
+      ],
+      "back": true
+    },
+    {
+      "id": "head",
+      "joint": [
+        40.3,
+        63.17
+      ],
+      "behind": true,
+      "looks": [
+        "half",
+        "shut",
+        "aside",
+        "happy"
+      ]
+    },
+    {
+      "id": "earL",
+      "on": "head",
+      "joint": [
+        59.85,
+        29.56
+      ],
+      "behind": true
+    },
+    {
+      "id": "earR",
+      "on": "head",
+      "joint": [
+        20.07,
+        30.52
+      ],
+      "behind": true
+    }
+  ]
+}
