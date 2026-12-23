@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Game Night: a calmer table</title>
+<title>Game Night: pop-up game cards</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,26 +37,28 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Game Night: a calmer table</h1>
-<p class="kaylee">The game table looks like it belongs with your new home screen: the real BB, Gan and Ken, simple boxes and a warm quiet evening. The games play the same.</p>
+<h1>Game Night: pop-up game cards</h1>
+<p class="kaylee">Each game card is now a little pop-up scene of its own game: a dash to the castle, a sundae on the candy trail, a duck off the big slide. The games play the same.</p>
 
 <h2>Watch</h2><figure><video src="reel/game-night.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Game night · 15 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/ipad-before.jpg" alt="Before: On the iPad" loading="lazy"><span>Before</span></div><div><img src="pics/ipad-after.jpg" alt="After: On the iPad" loading="lazy"><span>After</span></div>
-<figcaption><b>On the iPad</b>: New cards, cousins, lettering and evening sky</figcaption></figure>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/cards-before.jpg" alt="Before: The new cards" loading="lazy"><span>Before</span></div><div><img src="pics/cards-after.jpg" alt="After: The new cards" loading="lazy"><span>After</span></div>
+<figcaption><b>The new cards</b>: Before is the first version of this PR</figcaption></figure>
+<figure class="pair"><div><img src="pics/ipad-before.jpg" alt="Before: On the iPad" loading="lazy"><span>Before</span></div><div><img src="pics/ipad-after.jpg" alt="After: On the iPad" loading="lazy"><span>After</span></div>
+<figcaption><b>On the iPad</b>: Against the live app: cards, cousins, lettering and evening sky</figcaption></figure>
 <figure class="pair"><div><img src="pics/phone-before.jpg" alt="Before: On the phone" loading="lazy"><span>Before</span></div><div><img src="pics/phone-after.jpg" alt="After: On the phone" loading="lazy"><span>After</span></div>
 <figcaption><b>On the phone</b>: The same, one box at a time</figcaption></figure>
 <figure class="pair"><div><img src="pics/colors-before.jpg" alt="Before: Pick your unicorn" loading="lazy"><span>Before</span></div><div><img src="pics/colors-after.jpg" alt="After: Pick your unicorn" loading="lazy"><span>After</span></div>
 <figcaption><b>Pick your unicorn</b>: The unicorns are the same drawings; all four now fit the screen</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Unicorn Dash now shows the lilac unicorn on the big die. Keep her, or the pink game unicorn?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<h2>Your call</h2><ol><li><p>Unicorn Dash now shows the lilac unicorn dashing from the castle. Keep her, or the pink game unicorn?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Should the three game boards get the same calmer look next?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/930">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/table">Open the table</a></p>
 </main>
 <script>
-const qs=["Unicorn Dash now shows the lilac unicorn on the big die. Keep her, or the pink game unicorn?","Should the three game boards get the same calmer look next?"],titles=[]
+const qs=["Unicorn Dash now shows the lilac unicorn dashing from the castle. Keep her, or the pink game unicorn?","Should the three game boards get the same calmer look next?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
