@@ -1,4 +1,5 @@
-// The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
+// The home screen: what the app opens on. One bright card per game, its friend breaking out of the top. The banners stand on
+// a stage that turns to the color of the one she's on, and each kind of play below is its own band of color.
 // Wide banners first (where she left off, what she plays most, something new: picks.ts), then the countries (each a
 // wide tile of its own map), then a row of games per kind of play. She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
@@ -11,14 +12,15 @@ import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, use
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
-import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game, type KindId } from '../cards'
+import { allGames, kindOf, kindRows, mapShot, nameLine, SURPRISE_ART, type Game, type KindId } from '../cards'
 import { Flag, type FlagId } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
-import { toneOf } from '../shelf/tones'
+import { stageOf, toneOf } from '../shelf/tones'
 import { usePassport } from '../stamps'
 import { leaveHome } from './from-home'
-import { KindIcon } from './KindIcon'
+import { bandOf, KindIcon } from './KindIcon'
+import { motifOf } from './motifs'
 import { pickCovers, type Cover } from './picks'
 import { cameFrom, readPlays } from './plays'
 
@@ -64,6 +66,9 @@ export function Home({ halloween }: { halloween: boolean }) {
   const onCover = new Set(covers.map((c) => c.game.key))
   const freshFirst = (list: Game[]) => [...list.filter((g) => !onCover.has(g.key)), ...list.filter((g) => onCover.has(g.key))]
 
+  const [turned, setTurned] = useState(0)
+  const onStage = Math.min(turned, covers.length - 1)
+
   const timers = useTimers()
   const [opening, setOpening] = useState<Opening | null>(null)
   const gone = useRef(false)
@@ -103,9 +108,10 @@ export function Home({ halloween }: { halloween: boolean }) {
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
       <div className="home-scroll" data-testid="home">
         <div className="home-column">
+          {!halloween && <Stage covers={covers} shown={onStage} />}
           <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
 
-          <Strip className="home-covers" name="Games">
+          <Strip className="home-covers" name="Games" onTurn={setTurned}>
             {covers.map((c, i) => (
               <Banner key={c.game.key} cover={c} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
             ))}
@@ -130,9 +136,36 @@ export function Home({ halloween }: { halloween: boolean }) {
         </div>
       </div>
 
-      <div className="home-topfade" />
+      <div className="home-topfade" style={halloween || !covers[onStage] ? undefined : stageOf(covers[onStage].game.key)} />
       <TesterBadge />
       <AnimatePresence>{opening && <Grow key="open" {...opening} onSkip={() => leave(opening)} />}</AnimatePresence>
+    </div>
+  )
+}
+
+/** Where the stage's lights twinkle: across and down (%), size (px), and when (s). */
+const LIGHTS = [
+  [7, 47, 20, 0],
+  [29, 9, 14, 1.1],
+  [46, 30, 22, 2.2],
+  [63, 13, 26, 0.6],
+  [79, 34, 15, 1.7],
+  [94, 52, 24, 2.7],
+]
+
+/** Behind the hello and the banners: a sky in the colors of the banner she's on, fading into the next one's as she swipes. */
+function Stage({ covers, shown }: { covers: Cover[]; shown: number }) {
+  return (
+    <div className="home-stage" aria-hidden>
+      {covers.map((c, i) => (
+        <span key={c.game.key} className="home-stage-sky" style={{ ...stageOf(c.game.key), opacity: i === shown ? 1 : 0 }} />
+      ))}
+      <span className="home-stage-rings" />
+      {LIGHTS.map(([x, y, size, delay]) => (
+        <svg key={x} viewBox="0 0 24 24" className="home-stage-light" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${-delay}s` }}>
+          <path d="M12 0c1 9 3 11 12 12-9 1-11 3-12 12-1-9-3-11-12-12 9-1 11-3 12-12z" fill="#fff" />
+        </svg>
+      ))}
     </div>
   )
 }
@@ -157,7 +190,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
       >
         <SparklePuppet ref={sparkle} height="100%" />
       </button>
-      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
+      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: '#fff', textShadow: '0 2px 14px rgba(60, 20, 110, 0.35)' }} />
       {halloween && (
         <span className="halloween-map-friends" aria-hidden>
           <span>
@@ -179,7 +212,7 @@ const placeCard = (meta: PlaceEntry['meta']): CardArt => ({ key: `places/${meta.
 /** A card's color with the friend standing on it, taller than the card. `now`: the banners load before the rows. */
 function Card({ card: { key, art, emoji, map }, now, children }: { card: CardArt; now?: boolean; children?: ReactNode }) {
   return (
-    <span className={`home-card${map ? ' home-map' : ''}`} style={toneOf(key)}>
+    <span className={`home-card${map ? ' home-map' : ''}`} style={{ ...toneOf(key), ...(map ? undefined : motifOf(kindOf(key))) }}>
       <span className="home-pop">
         {art ? <img src={art} alt="" draggable={false} decoding="async" {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /> : <span className="home-emoji">{emoji}</span>}
       </span>
@@ -258,7 +291,7 @@ const StarShape = () => (
 )
 
 /** Cards in a line she swipes, running off both edges of the screen so she sees there is more. A mouse gets arrows. */
-function Strip({ className, name, children }: { className: string; name: string; children: ReactNode }) {
+function Strip({ className, name, onTurn, children }: { className: string; name: string; /** Told which card is first in view (the last one at the end). */ onTurn?: (index: number) => void; children: ReactNode }) {
   const strip = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(strip)
   const [more, setMore] = useState({ left: false, right: false })
@@ -267,6 +300,10 @@ function Strip({ className, name, children }: { className: string; name: string;
     if (!el) return
     const next = { left: el.scrollLeft > 8, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8 }
     setMore((m) => (m.left === next.left && m.right === next.right ? m : next))
+    if (onTurn && el.children.length > 1) {
+      const [first, second] = el.children as unknown as HTMLElement[]
+      onTurn(next.left && !next.right ? el.children.length - 1 : Math.round(el.scrollLeft / (second.offsetLeft - first.offsetLeft)))
+    }
   }
   useEffect(look, [width, children])
   // A strip about a screen away loads all its pictures, so a flick never runs into blank cards.
@@ -309,7 +346,7 @@ function Strip({ className, name, children }: { className: string; name: string;
 /** A kind of play: its picture and name (tap it to hear it), and its games. */
 function Row({ kind, title, children }: { kind: KindId; title: string; children: ReactNode }) {
   return (
-    <section className="home-row" data-row={kind}>
+    <section className="home-row" data-row={kind} style={bandOf(kind)}>
       <motion.button
         className="home-title"
         whileTap={{ scale: 0.95 }}

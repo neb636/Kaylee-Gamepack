@@ -100,8 +100,29 @@ const CARDS: Record<string, Tone> = {
   surprise: 'yellow',
 }
 
+/** The stage behind a banner of each color: a dusk of the colors next to it, so the card stands out from what's behind it.
+ *  The top is deep enough for the white hello. */
+const STAGES: Record<Tone, [string, string]> = {
+  pink: ['#a63bd2', '#ff9cc6'],
+  coral: ['#d33a92', '#ffb596'],
+  orange: ['#dd4488', '#ffc27a'],
+  yellow: ['#e8567a', '#ffc65c'],
+  mint: ['#1689b4', '#8fe8cd'],
+  teal: ['#3a68dc', '#7fe0e2'],
+  sky: ['#5a4fe0', '#8fd2ff'],
+  blue: ['#7a3fd4', '#a3b4ff'],
+  violet: ['#6440d8', '#ff9fd6'],
+}
+
+const toneName = (key: string): Tone => CARDS[key] ?? 'violet'
+
+export const stageOf = (key: string): CSSProperties => {
+  const [high, low] = STAGES[toneName(key)]
+  return { '--high': high, '--low': low } as CSSProperties
+}
+
 /** A card's color, as the two variables `.home-card` paints with. A card nobody has colored yet is violet. */
 export const toneOf = (key: string): CSSProperties => {
-  const [light, deep] = TONES[CARDS[key] ?? 'violet']
+  const [light, deep] = TONES[toneName(key)]
   return { '--light': light, '--deep': deep } as CSSProperties
 }

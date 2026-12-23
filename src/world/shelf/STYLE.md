@@ -1,10 +1,17 @@
 # The games' pictures
 
-The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
-A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
-breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
-(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
-and an app-store page of characters bursting out of flat cards was the reference.)
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is one bright card per game: **one color and the
+game's own friend cut out on it, taller than the card**, so a head, a horn or a hat breaks out of the top. No white frames, no
+press lips, no scenery behind the friend. (User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of
+the games were tried and taken back, and an app-store page of characters bursting out of flat cards was the reference. Then,
+the same day: on a plain white page it was "too flat, basic, too white".) So the depth and the color come from around the friend:
+
+- **The stage** behind the hello and the banners: a dusk in the colors next to the banner's own (`STAGES` in `tones.ts`), fading
+  to the next one's as she swipes, with rings of light behind the friend. The top stays deep enough for the white hello.
+- **A band per row**, in a soft tint of its kind's color (`tint` in `home/KindIcon.tsx`), with a wave over the band above. Not
+  the same tint as its neighbor.
+- **Light on the card**: its kind's shapes, quiet, behind the friend (`home/motifs.ts`), a glow, a lit top edge, and the friend's
+  own soft shadow, which `scripts/shelf-art.mjs` puts in the picture (live shadows on sixty cards would be slow).
 
 ```
 src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key

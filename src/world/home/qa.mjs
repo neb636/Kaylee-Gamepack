@@ -15,9 +15,9 @@ async function home(page, base) {
 
 export const motion = [
   {
-    // Down the rows and along one of them, then back up.
+    // Along the banners (the stage behind them takes each one's color), then down the rows and along two of them.
     name: 'home-rows',
-    seconds: 7,
+    seconds: 10,
     setup: home,
     act: async (page) => {
       const glide = (selector, to, ms) => page.evaluate(([s, to, ms]) => new Promise((done) => {
@@ -36,6 +36,11 @@ export const motion = [
         requestAnimationFrame(step)
       }), [selector, to, ms])
       await page.waitForTimeout(500)
+      for (const turn of [1, 2]) {
+        const left = await page.locator('.home-cover').nth(turn).evaluate((el) => el.offsetLeft - el.parentElement.firstElementChild.offsetLeft)
+        await glide('.home-covers .home-strip', { left }, 600)
+        await page.waitForTimeout(600)
+      }
       await glide('.home-scroll', { top: 330 }, 800)
       await glide('[data-row="places"] .home-strip', { left: 560 }, 1000)
       await glide('.home-scroll', { top: 1000 }, 900)

@@ -25,6 +25,22 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'
 const wanted = (key) => !only.length || only.some((o) => key === o || key.startsWith(`${o}/`))
 
+/** The friend's shadow on the card behind them, down and to the right (the light is top left). In the picture itself, because
+ *  sixty live CSS shadows would slow the page down. */
+async function shadowOf(picture) {
+  const [right, down] = [16, 14]
+  // The friend in one flat color, blurred with room to spare, then moved and thinned out.
+  const flat = await sharp(picture).ensureAlpha().raw().toBuffer()
+  for (let i = 0; i < flat.length; i += 4) {
+    flat.set([0x2c, 0x1a, 0x6b], i)
+    flat[i + 3] *= 0.4
+  }
+  const soft = await sharp(flat, { raw: { width: WIDE, height: TALL, channels: 4 } }).blur(14).raw().toBuffer()
+  const out = Buffer.alloc(flat.length)
+  for (let y = down; y < TALL; y++) soft.copy(out, (y * WIDE + right) * 4, (y - down) * WIDE * 4, ((y - down) * WIDE + WIDE - right) * 4)
+  return sharp(out, { raw: { width: WIDE, height: TALL, channels: 4 } }).png().toBuffer()
+}
+
 async function save(key, png) {
   const file = `${OUT}/${key}.webp`
   mkdirSync(dirname(file), { recursive: true })
@@ -40,8 +56,12 @@ async function save(key, png) {
   const left = Math.round((WIDE - w) / 2 + aside)
   const from = Math.max(0, -left)
   const shown = await sharp(sized).extract({ left: from, top: 0, width: Math.min(w - from, WIDE - Math.max(0, left)), height: Math.min(h, TALL - top) }).png().toBuffer()
-  await sharp({ create: { width: WIDE, height: TALL, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+  const picture = await sharp({ create: { width: WIDE, height: TALL, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: shown, left: Math.max(0, left), top }])
+    .png()
+    .toBuffer()
+  await sharp(await shadowOf(picture))
+    .composite([{ input: picture }])
     .webp({ quality: 84, alphaQuality: 90, effort: 5 })
     .toFile(file)
 }

@@ -1,12 +1,13 @@
 // The picture beside each row's title on the home screen: flat white shapes (details in the tile's
 // darker shade) on a small colored tile, so a row says what it is without a word.
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { KindId } from '../cards'
 
-const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) => ReactNode }> = {
+const LOOK: Record<KindId, { color: string; shade: string; /** Its row's band of the page */ tint: string; art: (shade: string) => ReactNode }> = {
   again: {
     color: '#ff6fa8',
     shade: '#e2508c',
+    tint: '#ffc6de',
     art: () => (
       <g fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
         <path d="M76 50a26 26 0 1 1-8.5-19.300" />
@@ -17,6 +18,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   dressup: {
     color: '#b18cf5',
     shade: '#8b64d8',
+    tint: '#dccbff',
     art: (shade) => (
       <>
         <path d="M37 12c1 9 5 13 13 13s12-4 13-13l9 5-6 26 18 37c-10 7-58 7-68 0l18-37-6-26z" fill="#fff" strokeLinejoin="round" />
@@ -28,8 +30,9 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
     ),
   },
   play: {
-    color: '#5ab4f0',
-    shade: '#3893d6',
+    color: '#ff6fa8',
+    shade: '#e2508c',
+    tint: '#ffcbe0',
     art: (shade) => (
       <>
         <circle cx="50" cy="50" r="36" fill="#fff" />
@@ -40,6 +43,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   animals: {
     color: '#ffab4c',
     shade: '#e88c2a',
+    tint: '#ffdcae',
     art: () => (
       <g fill="#fff">
         <ellipse cx="22" cy="46" rx="9" ry="12" transform="rotate(-18 22 46)" />
@@ -53,6 +57,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   yummy: {
     color: '#ff7f8e',
     shade: '#de5a70',
+    tint: '#ffc9c6',
     art: (shade) => (
       <>
         <path d="M26 58h48l-6 26a6 6 0 0 1-6 5H38a6 6 0 0 1-6-5z" fill="#fff" opacity="0.8" />
@@ -65,6 +70,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   zoom: {
     color: '#3fc6a4',
     shade: '#25a686',
+    tint: '#aeeed8',
     art: (shade) => (
       <g transform="rotate(42 50 50)">
         <path d="M34 58 22 72v14l15-8zM66 58l12 14v14l-15-8z" fill="#fff" opacity="0.8" />
@@ -77,6 +83,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   make: {
     color: '#f2b51f',
     shade: '#cf9106',
+    tint: '#ffe894',
     art: (shade) => (
       <>
         <rect x="14" y="52" width="34" height="34" rx="6" fill="#fff" />
@@ -90,6 +97,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   explore: {
     color: '#8b78e6',
     shade: '#6a57c7',
+    tint: '#cbc6ff',
     art: (shade) => (
       <>
         <circle cx="50" cy="50" r="37" fill="#fff" />
@@ -101,6 +109,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
   places: {
     color: '#5ab4f0',
     shade: '#3893d6',
+    tint: '#b9e0ff',
     art: (shade) => (
       <>
         <path d="M23 90V14" stroke="#fff" strokeWidth="9" strokeLinecap="round" />
@@ -110,6 +119,9 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
     ),
   },
 }
+
+/** The color of a row's band, as the variable `.home-row` paints with. */
+export const bandOf = (kind: KindId) => ({ '--tint': LOOK[kind].tint }) as CSSProperties
 
 export function KindIcon({ kind }: { kind: KindId }) {
   const { color, shade, art } = LOOK[kind]

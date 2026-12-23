@@ -94,7 +94,7 @@ export const gameAt = (games: Game[], place: string, activity: string, section: 
   games.find((g) => g.place === place && g.activity === activity && (!g.section || g.section === section || g.also?.includes(section)))
 
 export type KindId = keyof typeof WORLD_LINES.shelf.kinds
-type RowId = Exclude<KindId, 'again' | 'places'>
+export type RowId = Exclude<KindId, 'again' | 'places'>
 
 /** The rows under the covers, by kind of play, best first. A new game's key goes in one of them. */
 const KINDS: { id: RowId; title: string; keys: string[] }[] = [
@@ -106,6 +106,10 @@ const KINDS: { id: RowId; title: string; keys: string[] }[] = [
   { id: 'make', title: 'Make something', keys: ['china/ice', 'thailand/blocks', 'thailand/pier', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
   { id: 'explore', title: 'Adventures', keys: ['thailand/island', 'canada/campfire', 'thailand/bay', 'poles/night', 'egypt/passage', 'australia/stars', 'canada/canoe', 'egypt/sphinx', 'egypt/nile', 'italy/venice', 'italy/trevi', 'italy/colosseum'] },
 ]
+
+const KIND_OF = new Map(KINDS.flatMap((k) => k.keys.map((key) => [key, k.id] as const)))
+/** The kind of play a card is: it has that kind's shapes behind its friend (home/motifs.ts). */
+export const kindOf = (key: string): RowId => KIND_OF.get(key) ?? 'explore'
 
 export interface KindRow {
   id: RowId
