@@ -124,7 +124,7 @@ export const CATALOG = {
             },
             { id: 'boat-trip', name: 'Boat trip', kind: 'ride', tags: ['adventure', 'water'], link: 'thailand/boat-trip/bay', sections: ['pier', 'village', 'cave', 'hong', 'nail', 'sunset'], card: 'thailand/bay', tile: './shelf/covers/thailand/bay.webp', note: 'The whole bay: the floating village, the cave, the lagoon, Nail Island.' },
             { id: 'boat-race', name: 'Boat race', kind: 'game', tags: ['fast', 'race', 'water'], link: 'thailand/boat-trip/race', sections: ['podium'], card: 'thailand/boatrace', tile: './shelf/covers/thailand/boatrace.webp' },
-            { id: 'khaothong-hill', name: 'Paint the sunset (Khaothong Hill)', kind: 'activity', tags: ['making'], link: 'thailand/boat-trip/hill', sections: ['truck', 'juices', 'clouds', 'stars'], card: 'thailand/hill', status: 'works', note: 'No tile picture yet.' },
+            { id: 'khaothong-hill', name: 'Paint the sunset', kind: 'activity', tags: ['making'], link: 'thailand/boat-trip/hill', sections: ['truck', 'juices', 'clouds', 'stars'], card: 'thailand/hill', tile: './shelf/covers/thailand/hill.webp' },
           ],
         },
         {
