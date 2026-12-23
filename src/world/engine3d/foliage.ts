@@ -142,12 +142,24 @@ const UNDER = new Color(0.42, 0.56, 0.5)
 const MIDDLE = new Color(0.86, 0.94, 0.84)
 const SUNNY = new Color(1.16, 1.16, 1.06)
 
+/** How a crown's leaves look. Triangles per lobe are about 75 × cover / size² (100 × when `fine`): small leaves cost most. */
+export interface LeafLook {
+  /** A leaf's length as a share of the plant's average lobe radius. */
+  size: number
+  /** How thick they lie (1 = just covers). */
+  cover: number
+  /** The rings and segments of the dark ball inside. */
+  core: readonly [number, number]
+  /** Rounder leaves: four triangles, not three. */
+  fine: boolean
+}
+
 /**
- * The game's leaves: few and big, the look picked on the Nan roads (docs/3d.md, Leaves). `size`: a leaf's length as a share
- * of the plant's average lobe radius; `cover`: how thick they lie (1 = just covers); `core`: the rings and segments of the
- * dark ball inside; `fine`: rounder leaves (four triangles, not three). Tune a style here, for every plant at once, never for one plant.
+ * Leaf looks that are known to be cheap enough: a starting point, not the look of every place (docs/3d.md, Leaves).
+ * A place that wants its own passes a `LeafLook` to `crown`, e.g. `{ ...LEAF_STYLES.bush, size: 0.6 }`, and keeps it
+ * with its plants. Changing one here changes every place that uses it.
  */
-const LEAF_STYLES = {
+export const LEAF_STYLES = {
   /** A tree she passes close by. */
   tree: { size: 0.4046, cover: 0.83, core: [5, 7], fine: false },
   /** A bush, a hedge, a pot plant beside the way. */
@@ -158,14 +170,14 @@ const LEAF_STYLES = {
   far: { size: 0.6265, cover: 0.54, core: [4, 5], fine: false },
   /** A blossom: each lobe is one flower, its leaves the petals. */
   flower: { size: 2, cover: 1.09, core: [2, 3], fine: false },
-} as const
+} as const satisfies Record<string, LeafLook>
 
 /**
- * A crown of leaves over a few round lobes, in one of the game's leaf styles. `inset`: tuck leaf bases into the
+ * A crown of leaves over a few round lobes, in a shared leaf style or the place's own look. `inset`: tuck leaf bases into the
  * core by this fraction of the radius, for open silhouettes seen from below.
  */
-export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES, o: { seed: number; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
-  const { size, cover, core, fine } = LEAF_STYLES[style]
+export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook, o: { seed: number; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
+  const { size, cover, core, fine } = typeof style === 'string' ? LEAF_STYLES[style] : style
   const leaf = (size * lobes.reduce((sum, l) => sum + l.r, 0)) / lobes.length
   const rand = rng(o.seed)
   const s = new Sheet()
@@ -267,7 +279,7 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES, o: { seed:
 }
 
 /** A tuft of grass about 1 m tall (scaled down): blades fanning out, each bending over, dark at its foot.
- *  Six wide blades is the game's grass (docs/3d.md, Leaves). */
+ *  Six wide blades by default; more blades cost more (docs/3d.md, Leaves). */
 export function tuft(seed: number, n = 6): BufferGeometry {
   const rand = rng(seed)
   const s = new Sheet()
