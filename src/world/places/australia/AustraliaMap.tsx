@@ -10,6 +10,7 @@ import { art } from './art'
 import { L } from './lines'
 import { EAST_SIDE, MAINLAND, MAP_H, MAP_W, NORTH_SIDE, REEF, REEF_REACH, SURPRISES, TASMANIA, type Pt } from './mapLand'
 import { msfx } from './map/sfx'
+import { KokoHead } from './puppets/Koko'
 
 /** The map's width over its height. */
 export const MAP_RATIO = MAP_W / MAP_H
@@ -88,17 +89,8 @@ export function AustraliaMap() {
           <g transform={at(SURPRISES.peek)}>
             {/* a koala's head pops up over the tree tops and ducks down again */}
             <motion.g key={seen.forest} initial={{ y: 26, scale: 0.4, opacity: 0 }} animate={{ y: [26, -18, -18, 26], scale: [0.4, 1, 1, 0.4], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.6, times: [0, 0.25, 0.75, 1], ease: 'easeInOut' }}>
-              <g transform="scale(0.8)">
-                <circle cx="-30" cy="-22" r="18" fill="#A9A7C4" />
-                <circle cx="30" cy="-22" r="18" fill="#A9A7C4" />
-                <circle cx="-30" cy="-22" r="10" fill="#FFB7CF" />
-                <circle cx="30" cy="-22" r="10" fill="#FFB7CF" />
-                <ellipse cy="0" rx="32" ry="28" fill="#BDBBD4" />
-                <ellipse cy="6" rx="9" ry="12" fill="#3A2A33" />
-                <circle cx="-14" cy="-4" r="4.5" fill="#3A2A33" />
-                <circle cx="14" cy="-4" r="4.5" fill="#3A2A33" />
-                <circle cx="-15.500" cy="-5.500" r="1.6" fill="#fff" />
-                <circle cx="12.500" cy="-5.500" r="1.6" fill="#fff" />
+              <g transform="scale(.18) translate(-250 -181)">
+                <KokoHead />
               </g>
             </motion.g>
           </g>
