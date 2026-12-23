@@ -1,0 +1,9 @@
+{
+  "title": "Thailand map: no more badges",
+  "checkIn": "fix",
+  "kaylee": "The round sticker badges are gone from all four places on the Thailand map. The passport at the top still counts her stamps.",
+  "questions": ["The Bangkok map has one too, beside ICONSIAM. Remove it as well?"],
+  "links": [{ "label": "The Thailand map", "hash": "#/world/thailand/hub/map" }],
+  "scenes": false,
+  "pictures": [{ "title": "All four trips done", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Before and after, at iPhone size" }]
+}
