@@ -138,7 +138,7 @@
 }
 .hu-pop svg { position: absolute; inset: 0; margin: auto }
 .hu-pop b { -webkit-text-stroke: .96cqw #a7387c; paint-order: stroke fill }
-@keyframes hu-pop { from { transform: scale(.5) } 30% { transform: translateY(-44%) scale(1.12) } to { transform: translateY(-160%); opacity: 0 } }
+@keyframes hu-pop { from { transform: scale(.5) } 30% { transform: translateY(-44%) scale(1.12) } to { transform: translateY(-86%); opacity: 0 } }
 .hu-prize {
   position: absolute;
   left: 50%;

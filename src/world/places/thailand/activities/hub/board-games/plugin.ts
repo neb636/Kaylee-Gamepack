@@ -136,7 +136,10 @@ export class TablePlugin implements HousePlugin {
 
   // Only the active game can write its checkpoint to the address bar.
   report(round: number, progress: Progress) {
-    if (this.view.open && round === this.view.round && !this.view.curtain) this.publish({ progress })
+    if (!this.view.open || round !== this.view.round || this.view.curtain) return
+    // A quick final bite can finish while the opening prompt is still up.
+    if (progress.phase === 'finished' && this.view.progress.hint) this.events.clear()
+    this.publish({ progress })
   }
 
   say(line: Line, once?: string) {

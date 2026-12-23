@@ -37,6 +37,7 @@ export function Hungry({ table, view: { params, local, round, vs, portrait } }: 
   const friend = useRef<PuppetHandle>(null)
   const pieces = useRef<(HTMLDivElement | null)[]>([])
   const heads = useRef<(HTMLDivElement | null)[]>([])
+  const necks = useRef<(SVGPathElement | null)[]>([])
   const hands = useRef<(number | undefined)[]>([])
   const timers = useTimers()
   const done = phase === 'finished'
@@ -66,7 +67,9 @@ export function Hungry({ table, view: { params, local, round, vs, portrait } }: 
       return
     }
     hungryFx.pour()
-    const id = timers.later(() => table.say(cue, local ? 'hungry-pair' : 'hungry'), 330)
+    const id = timers.later(() => {
+      if (game.phase === 'awaiting') table.say(cue, local ? 'hungry-pair' : 'hungry')
+    }, 330)
     return () => timers.cancel(id)
   }, [done])
 
@@ -75,13 +78,13 @@ export function Hungry({ table, view: { params, local, round, vs, portrait } }: 
       hungryFx.lunge()
       if (e.who) void friend.current?.play('roll')
     } else if (e.kind === 'catch') {
-      const { x, y, star } = e.sweet
+      const { star } = e.sweet
       hungryFx.munch()
       if (star) hungryFx.star()
       const score = game.score[e.who]
       setPop(prev => {
         const next = prev.slice()
-        next[e.who] = { x, y, points: star ? 2 : 1, key: score }
+        next[e.who] = { x: e.who ? 820 : 180, y: 105, points: star ? 2 : 1, key: score }
         return next
       })
     } else if (e.kind === 'pour') {
@@ -106,7 +109,7 @@ export function Hungry({ table, view: { params, local, round, vs, portrait } }: 
       head.classList.toggle('hu-reaching', p.progress < 1)
       const reach = Math.sin(Math.PI * p.progress)
       const jaw = p.caught ? 0 : Math.sin(Math.PI * Math.min(1, p.progress * 1.65))
-      head.previousElementSibling?.querySelector('path')?.setAttribute('d', neckline(p.x, p.y))
+      necks.current[who]?.setAttribute('d', neckline(p.x, p.y))
       head.style.left = p.x / 10 + '%'
       head.style.top = p.y / 6 + '%'
       head.style.transform = 'rotate(' + (p.aim * .08 * reach - 7 * jaw) + 'deg)'
@@ -152,7 +155,7 @@ export function Hungry({ table, view: { params, local, round, vs, portrait } }: 
         </div>)}
       </div>
       {sides.map(who => <div key={who} className={'hu-side' + (who ? ' hu-right' : '')}>
-        <Neck purple={!!who}/>
+        <Neck purple={!!who} ref={el => { necks.current[who] = el }}/>
         <div className="hu-head" ref={el => { heads.current[who] = el }} style={place(lip,300)}>
           <svg viewBox="-250 -208 260 260" overflow="visible" aria-hidden="true">
             <Unicorn purple={!!who}/>

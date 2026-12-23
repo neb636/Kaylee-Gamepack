@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 import { lip } from './feast'
 import { Heart, Shine, Star } from '../art/Toys'
 
@@ -92,11 +92,11 @@ export function Hooves({ purple }: { purple: boolean }) {
 export function neckline(x: number, y: number) {
   return `M90 371 Q86 ${y + 34} ${x - 101} ${y - 27}`
 }
-export function Neck({ purple }: { purple: boolean }) {
+export function Neck({ purple, ref }: { purple: boolean; ref: Ref<SVGPathElement> }) {
   const id = useId()
   const path = '#' + id
   return <svg viewBox="0 0 1000 600" preserveAspectRatio="none" className="hu-neck" aria-hidden="true">
-    <defs><path id={id} d={neckline(lip, 300)}/></defs>
+    <defs><path ref={ref} id={id} d={neckline(lip, 300)}/></defs>
     <g strokeLinecap="round" fill="none">
       <use href={path} stroke={purple ? '#614399' : '#ad437b'} strokeWidth="112"/>
       <use href={path} stroke={purple ? '#c2a1fa' : '#ffbad9'} strokeWidth="104"/>
