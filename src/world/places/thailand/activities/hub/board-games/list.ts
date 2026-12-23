@@ -50,6 +50,18 @@ export const GAMES = [
       { label: 'Midgame with Gan', params: { vs: 'gan', me: '13', them: '17' } },
     ],
   },
+  {
+    id: 'hungry',
+    name: 'Hungry Unicorns',
+    setup: null,
+    params: ['vs', 'players', 'me', 'them', 'feast', 'left', 'stars'],
+    links: [
+      { label: 'Hungry Unicorns with BB', also: [{ label: 'Gan', params: { vs: 'gan' } }, { label: 'Ken', params: { vs: 'ken' } }, { label: 'Tune the chomp', flags: { feel: '1' } }] },
+      { label: 'Two players chomp together', params: { players: '2' } },
+      { label: 'Second serving with Gan', params: { vs: 'gan', feast: '2', me: '5', them: '3' } },
+      { label: 'One last gold star with Ken, worth two points', params: { vs: 'ken', feast: '3', me: '15', them: '16', left: '1', stars: '1' } },
+    ],
+  },
 ] as const
 export type GameInfo = (typeof GAMES)[number]
 export type GameId = GameInfo['id']
@@ -70,11 +82,14 @@ export function cousinUnicorn(vs: CousinId, mine: UnicornColor): UnicornColor {
 
 export const TABLE_PARAMS = {
   vs: { default: 'bb', values: COUSINS, doc: 'The cousin at the table, BB first.' },
-  players: { default: '1', values: ['1', '2'], doc: 'One plays against a cousin. Two take turns on the same screen.' },
+  players: { default: '1', values: ['1', '2'], doc: 'One plays against a cousin. Two share the same screen.' },
   game: { default: 'unicorn', values: GAME_IDS, doc: 'The box lifted off the shelf.' },
   piece: { default: 'pink', values: UNICORNS, doc: 'Your unicorn. The cousin takes another colour.' },
-  me: { default: '0', doc: 'Your space, starting before space 1.' },
-  them: { default: '0', doc: "The cousin's space." },
+  me: { default: '0', doc: 'Your space in a race or score in Hungry Unicorns.' },
+  them: { default: '0', doc: "The other player's space or score." },
+  feast: { default: '1', values: ['1', '2', '3'], doc: 'Which serving of sweets is on the board.' },
+  left: { default: '', doc: 'Sweets left in this serving. Omit for a full serving.' },
+  stars: { default: '', doc: 'How many of the remaining sweets are gold stars.' },
   turn: { default: 'kaylee', values: ['kaylee', 'cousin'], doc: 'Who goes first from here.' },
   rolls: { default: '', doc: 'The next die or spinner results, e.g. 4,3,2, then random.' },
   deck: { default: '', doc: 'Deal these cards in order, then shuffle the discards. Use a colour, blue2 or a picture like icecream.' },

@@ -97,7 +97,21 @@ try {
     }
     assert.ok(Math.abs(reflect(.45,.36)-.27) < 1e-8)
     for (let x = -8; x <= 8; x += .01) assert.ok(Math.abs(reflect(x,.36)) <= .360001)
-    console.log('Game table: three tracks, shared spots, flicks, rides and die rebounds')
+    // The unicorns reach over the bowl. Only the mouths catch sweets.
+    const { Feast, rim, radius } = await load(table + 'hungry/feast')
+    const bowl = new Feast({}, true, { speed: 250, width: 63, stroke: .36, wait: 1 }, () => .22)
+    bowl.press(0, true)
+    bowl.press(1, true)
+    let caught = 0
+    for (let i = 0; i < 1200 && bowl.phase !== 'finished'; i++) {
+      bowl.step(.05, e => { if (e.kind === 'catch') caught++ })
+      for (const sweet of bowl.sweets) {
+        assert.ok(Math.hypot((sweet.x - 500)/(rim.x - radius), (sweet.y - 300)/(rim.y - radius)) <= 1.00001)
+      }
+    }
+    assert.equal(caught, 30)
+    assert.equal(bowl.phase, 'finished')
+    console.log('Game table: three tracks, shared spots, flicks, rides, die rebounds and the candy bowl')
   }
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')

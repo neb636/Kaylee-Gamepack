@@ -177,6 +177,14 @@
 @keyframes gn-nod { from { transform:rotate(-4deg) } to { transform:rotate(3deg) } }
 .gn-curtain { background:radial-gradient(ellipse,#ffe3ba,#ffc9ef,#ba95f7); display:grid; place-items:center; z-index:var(--z-sheet) }
 .gn-curtain svg { width:20vmin }
+/* Four boxes share the shelf on tablets. Centre the title in the extra sky
+   above their shorter lids, especially with the iPad held upright. */
+@media (min-width:560px) and (min-height:561px) {
+  .gn-picker:not(.gn-colors) .gn-sign {
+    top: calc(var(--safe-top) + clamp(5%, 25% - 9vw, 20%));
+    font-size: min(7.6vmin, 76px);
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .gn-picker { --friend:min(20vw,16vh); --shelf:56% }
   .gn-sign { top: calc(var(--safe-top) + 9%) }

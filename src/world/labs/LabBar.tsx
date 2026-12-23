@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { go, worldLink } from '../../router'
 import { isFeelParam } from '../kit/knobs'
+import { isTableSection } from '../places/thailand/activities/hub/board-games/list'
 import { firstScene, sceneHere } from './ScenePicker'
 import { useLabHost } from './bridge/host'
 import { LAB_TABS, isSolo } from './bridge/protocol'
@@ -94,7 +95,7 @@ const SCRIPTS: Record<string, (section?: string) => string> = {
                   ? 'bay'
                   : 'trip',
   'thailand/hub': (s = '') =>
-    ['table', 'colors', 'unicorn', 'candy', 'chutes'].includes(s) ? 'games' : ['map', 'bangkok', 'wardrobe', 'family'].includes(s) ? s : 'house',
+    isTableSection(s) ? 'games' : ['map', 'bangkok', 'wardrobe', 'family'].includes(s) ? s : 'house',
 }
 
 /** The scene's block in lines.ts: the table above, else a guess (`mall-trip` / `barber` → `mall.barber`; the dialogue

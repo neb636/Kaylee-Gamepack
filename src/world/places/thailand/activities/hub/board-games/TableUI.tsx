@@ -12,6 +12,8 @@ import { Friend, TINT } from './art/Friends'
 import { Marquee, Night, Seal } from './art/Night'
 import { COATS, Pony, Star } from './art/Toys'
 import { Race } from './Race'
+import { Hungry } from './hungry/Hungry'
+import { HungryBox } from './hungry/HungryBox'
 import './table.css'
 
 export interface TableProps { view: TableView; table: TablePlugin }
@@ -23,6 +25,7 @@ const BOXES: Record<GameId, Box> = {
   unicorn: { Cover: DashBox, Game: props => <Race {...props} id="unicorn" /> },
   candy: { Cover: SundaeBox, Game: props => <Race {...props} id="candy" /> },
   chutes: { Cover: SlidesBox, Game: props => <Race {...props} id="chutes" /> },
+  hungry: { Cover: HungryBox, Game: Hungry },
 }
 
 /** `home`: the table's own card on the home screen brought her, so the shell's top-left button takes her back there. */
@@ -89,7 +92,7 @@ function Shelf({ view, table }: TableProps) {
   const chosen = games.findIndex(g => g.id === view.game)
   // A small phone sees one large box with the neighbours peeking in. More boxes
   // extend the same snap rail on any screen. A mouse can always use the two arrows.
-  const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, 3)
+  const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, 4)
   const size = Math.min(width / (count === 1 ? 1.74 : count * 1.22), height * .7)
   const shift = (d: number) => {
     const index = (chosen + d + games.length) % games.length

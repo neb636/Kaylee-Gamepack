@@ -59,6 +59,8 @@ export const screens = [
     'colors?vs=gan&piece=lavender', 'unicorn', 'unicorn?vs=gan&me=12&them=14', 'unicorn?vs=ken&me=9&them=9',
     'unicorn?me=1&play=0.5', 'candy', 'candy?vs=ken&me=14&them=17', 'chutes', 'chutes?vs=gan&me=13&them=17',
     'chutes?me=2&play=0.2', 'chutes?me=33&play=31.2'].map(s => screen(s)),
+  screen('table?game=hungry'), screen('hungry'), screen('hungry?players=2&vs=gan&feast=2'),
+  screen('hungry?feast=3&me=18&them=15&left=0'),
   screen(deal, async page => { await roll(page); await wait(page,'placing'); await page.waitForTimeout(500) }),
   screen('unicorn?me=22&them=20&rolls=6',finish),
   screen('unicorn?me=20&them=23&turn=cousin&rolls=2',page => wait(page,'finished')),
@@ -67,7 +69,7 @@ export const screens = [
 ]
 
 // These are free-play games inside the hub. They don't end with a stamp.
-export const pacing = ['table','unicorn','candy','chutes'].map(id => ({
+export const pacing = ['table','unicorn','candy','chutes','hungry'].map(id => ({
   name:'Game night, ' + id, id:'game-' + id, hash:hub + id, reset:true, play:false,
 }))
 
@@ -107,6 +109,23 @@ async function ride(page) {
 }
 
 export const motion = [
+  moment('hungry-chomp', 6, 'hungry?vs=gan&feast=2&me=5&them=3', async page => {
+    const pink = button(page, 'Pink unicorn')
+    for (let i = 0; i < 6; i++) {
+      await pink.click()
+      await page.waitForTimeout(580)
+    }
+    await page.waitForFunction(() => window.__thaiHouseQA().table.me > 5)
+  }),
+  moment('hungry-star', 5, 'hungry?feast=3&me=15&them=16&left=1&stars=1&vs=ken', async page => {
+    await button(page, 'Pink unicorn').hover()
+    await page.mouse.down()
+    await wait(page, 'finished')
+    await page.mouse.up()
+    await page.waitForTimeout(1400)
+    await button(page, 'Play again').click({ force: true })
+    await wait(page, 'awaiting')
+  }),
   moment('table-sit',12,'upstairs?at=couch',async page => {
     await page.locator('[data-anchor="game-table"]').click({force:true})
     await unbox(page)

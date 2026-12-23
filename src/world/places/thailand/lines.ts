@@ -91,6 +91,14 @@ export const L = {
       candy: onDevice('Tap the cards.', 'Click the cards.'),
       chutes: onDevice('Tap to spin.', 'Click to spin.'),
     },
+    hungry: {
+      // Sparkle points out her piece while the first sweets roll around.
+      solo: onDevice('Tap the pink unicorn to chomp.', 'Click the pink unicorn to chomp.'),
+      // Both unicorns are ready at the same time.
+      pair: onDevice('Tap your unicorns to chomp.', 'Click your unicorns to chomp.'),
+      // The first gold star tumbles in with the second serving.
+      star: 'Gold stars count for two.',
+    },
     // The first time she has a turn to move. Say it again if she asks Sparkle.
     dots: onDevice('Follow the dots with your finger.', 'Click and drag along the dots.'),
     // A pair of cards comes up. A check marks the one that will move her.

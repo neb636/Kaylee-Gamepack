@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { Feast, radius, rim, roll, type Event } from '../src/world/places/thailand/activities/hub/board-games/hungry/feast'
 import { advance, begin, checkpoint, land, moveTo, otherCard, rematch, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
@@ -297,5 +298,74 @@ test.describe('Playing a turn by hand', () => {
     const next = advance(throwTurn(other))
     expect(stops(next)).toEqual([6])
     expect(next.deck).toEqual(drawn.deck)
+  })
+})
+
+test.describe('Hungry Unicorns', () => {
+  const feel = { stroke: 0.5, speed: 156, width: 63, wait: 1 }
+
+  test('the cousin waits for the first bite and stops when the player takes a break', () => {
+    const game = new Feast({}, false, feel, () => 0)
+    const bites: number[] = []
+    const listen = (e: Event) => { if (e.kind === 'chomp') bites.push(e.who) }
+    game.step(5, listen)
+    expect(bites).toEqual([])
+    game.press(0)
+    game.step(3, listen)
+    expect(bites).toContain(1)
+    bites.length = 0
+    game.step(5, listen)
+    expect(bites).toEqual([])
+    game.press(0)
+    game.step(2, listen)
+    expect(bites).toContain(1)
+  })
+
+  test('two players can bite at once, and a contested star scores twice for only one side', () => {
+    const game = new Feast({ feast: '3', left: '1', stars: '1' }, true, { ...feel, speed: 0 })
+    game.press(0)
+    game.press(1)
+    const events: Event[] = []
+    game.step(2, e => events.push(e))
+    expect(events.filter(e => e.kind === 'chomp')).toHaveLength(2)
+    expect(events.filter(e => e.kind === 'catch')).toHaveLength(1)
+    expect(game.score).toEqual([2, 0])
+    expect(new Feast(game.checkpoint, true, feel).phase).toBe('finished')
+  })
+
+  test('a link keeps the points and remaining stars, and the second player gets no automatic turns', () => {
+    const game = new Feast({ feast: '3', left: '2', stars: '1', me: '9', them: '8' }, true, { ...feel, speed: 0 }, () => 0)
+    game.press(0)
+    game.step(3, () => {})
+    expect(game.checkpoint).toEqual({ feast: '3', left: '1', stars: '1', me: '10', them: '8' })
+    const resumed = new Feast(game.checkpoint, true, { ...feel, speed: 0 })
+    resumed.press(1)
+    resumed.step(2, () => {})
+    expect(resumed.score).toEqual([10, 10])
+  })
+
+  test('holding through three servings counts each sweet once and finishes only once', () => {
+    const game = new Feast({}, false, feel, () => 0.25)
+    const events: string[] = []
+    game.press(0, true)
+    game.step(120, e => events.push(e.kind))
+    game.press(0)
+    game.step(2, e => events.push(e.kind))
+    expect(events.filter(k => k === 'catch')).toHaveLength(30)
+    expect(events.filter(k => k === 'pour' || k === 'finish')).toEqual(['pour', 'pour', 'finish'])
+    expect(game.score[0] + game.score[1]).toBe(33)
+    expect(game.phase).toBe('finished')
+  })
+
+  test('sweets bounce off one another and stay inside the rim', () => {
+    const a = { id: 0, x: 500 - radius, y: 300, vx: 1, vy: 0, star: false }
+    const b = { ...a, id: 1, x: 500 + radius, vx: -1 }
+    roll([a, b], 1)
+    expect([a.vx, b.vx]).toEqual([-1, 1])
+    expect(b.x - a.x).toBe(2 * radius)
+    b.x = 500 + rim.x - radius
+    roll([b], 1)
+    expect(b.x).toBeCloseTo(500 + rim.x - radius)
+    expect(b.vx).toBeCloseTo(-1)
   })
 })
