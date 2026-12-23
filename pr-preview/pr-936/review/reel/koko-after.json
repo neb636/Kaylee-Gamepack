@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "koko-after",
+  "title": "Koko after",
+  "video": "koko-after.mp4",
+  "gif": "koko-after.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "forest-feed",
+      "where": "forest-feed",
+      "seconds": 3,
+      "fps": 31.4,
+      "status": "ok"
+    },
+    {
+      "name": "forest-lullaby",
+      "where": "forest-lullaby",
+      "seconds": 9,
+      "fps": 16.7,
+      "status": "ok"
+    }
+  ]
+}
