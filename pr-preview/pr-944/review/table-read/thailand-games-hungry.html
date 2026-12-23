@@ -27,44 +27,44 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: Thailand › Games › Hungry</h1>
 
-<p class="sum">5 lines · 0.2 min of talk · her name 0× · 5 flagged</p>
+<p class="sum">5 lines · 0.2 min of talk · her name 0× · 0 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Sparkle</b> 5 lines <small>coral voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="thailand-games-hungry.mp3"></audio></div>
 <main>
 <h2>games › hungry › solo</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Tap the pink unicorn to chomp.</span>
   <span class="when">Sparkle points out her piece while the first sweets roll around.</span>
-  <span class="meta">2.5 s<b class="flag new">new</b></span>
+  <span class="meta">2.5 s</span>
 </button>
 <button class="line" data-i="1" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Click the pink unicorn to chomp.</span>
   
-  <span class="meta">2.7 s<b class="flag new">new</b></span>
+  <span class="meta">2.7 s</span>
 </button>
 <h2>games › hungry › pair</h2><button class="line" data-i="2" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Tap your unicorns to chomp.</span>
   <span class="when">Both unicorns are ready at the same time.</span>
-  <span class="meta">1.9 s<b class="flag new">new</b></span>
+  <span class="meta">1.9 s</span>
 </button>
 <button class="line" data-i="3" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Click your unicorns to chomp.</span>
   
-  <span class="meta">2.6 s<b class="flag new">new</b></span>
+  <span class="meta">2.6 s</span>
 </button>
 <h2>games › hungry</h2><button class="line" data-i="4" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Gold stars count for two.</span>
   <span class="when">The first gold star tumbles in with the second serving.</span>
-  <span class="meta">2.2 s<b class="flag new">new</b></span>
+  <span class="meta">2.2 s</span>
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.46],[2.85,5.54],[7.24,9.1],[9.49,12.05],[13.75,15.88]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
