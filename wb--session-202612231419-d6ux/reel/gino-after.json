@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "gino-after",
+  "title": "Gino after",
+  "video": "gino-after.mp4",
+  "gif": "gino-after.gif",
+  "seconds": 23,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "venice-drive",
+      "where": "venice-drive",
+      "seconds": 3.2,
+      "fps": 13.6,
+      "status": "ok"
+    },
+    {
+      "name": "Puppets gino oar",
+      "where": "#/world/puppets/gino-oar",
+      "seconds": 4,
+      "fps": 54.1,
+      "status": "ok"
+    },
+    {
+      "name": "Puppets gino",
+      "where": "#/world/puppets/gino",
+      "seconds": 5,
+      "fps": 57.5,
+      "status": "ok"
+    },
+    {
+      "name": "Puppets gino accordion",
+      "where": "#/world/puppets/gino-accordion",
+      "seconds": 4,
+      "fps": 62.7,
+      "status": "ok"
+    }
+  ]
+}
