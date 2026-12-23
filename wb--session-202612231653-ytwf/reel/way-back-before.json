@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "way-back-before",
+  "title": "Way back before",
+  "video": "way-back-before.mp4",
+  "gif": "way-back-before.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-way-back",
+      "where": "home-way-back",
+      "seconds": 14,
+      "fps": 29.3,
+      "status": "ok"
+    }
+  ]
+}

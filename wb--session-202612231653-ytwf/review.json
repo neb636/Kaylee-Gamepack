@@ -1,0 +1,10 @@
+{
+  "title": "The way back undoes her last choice",
+  "checkIn": "fix",
+  "kaylee": "She opens a game from its card, and one press of the house brings her home. Before, HarborLand took two, with a nine-game card in the way. A game she picks on a country's map now ends on that map, not at home.",
+  "reels": [
+    { "name": "way-back-before", "moments": ["home-way-back"] },
+    { "name": "way-back-after", "moments": ["home-way-back"] }
+  ],
+  "scenes": false
+}

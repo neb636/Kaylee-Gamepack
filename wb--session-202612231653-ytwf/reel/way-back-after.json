@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "way-back-after",
+  "title": "Way back after",
+  "video": "way-back-after.mp4",
+  "gif": "way-back-after.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-way-back",
+      "where": "home-way-back",
+      "seconds": 14,
+      "fps": 23.8,
+      "status": "ok"
+    }
+  ]
+}
