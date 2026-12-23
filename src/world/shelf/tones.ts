@@ -87,6 +87,10 @@ const CARDS: Record<string, Tone> = {
   'italy/venice': 'yellow',
   'italy/trevi': 'blue',
   'italy/colosseum': 'teal',
+  // Whole places in Thailand
+  'thailand/bangkok': 'teal',
+  'thailand/mall': 'mint',
+  'thailand/nan': 'sky',
   // Whole countries
   'places/thailand': 'pink',
   'places/australia': 'teal',

@@ -1,6 +1,6 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry } from 'three'
+import { Box3, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
@@ -24,6 +24,7 @@ import { lungNgob, sheaf } from '../../src/world/places/thailand/activities/nan-
 import { beachBall, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
 import { buildItem as packed } from '../../src/world/places/thailand/trip/props'
 import { buildLongtail } from '../../src/world/places/thailand/trip/vehicles/longtail'
+import { buildTuktuk } from '../../src/world/places/thailand/trip/vehicles/locals'
 import { buildPajero } from '../../src/world/places/thailand/trip/vehicles/pajero'
 import { ready, shoot, type Stage } from './stage'
 
@@ -60,6 +61,31 @@ const splash = (r: number, h: number, n: number, turn: number): BufferGeometry =
   return merge([side(false), side(true)])
 }
 
+/** Takes a small part off a game's model, for the picture only: its corners inside the box fold into one point. */
+const without = (o: Object3D, min: [number, number, number], max: [number, number, number]) => {
+  const box = new Box3(new Vector3(...min), new Vector3(...max))
+  const v = new Vector3()
+  o.traverse((m) => {
+    if (!(m instanceof Mesh)) return
+    const p = m.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) if (box.containsPoint(v.fromBufferAttribute(p, i))) p.setXYZ(i, ...box.getCenter(new Vector3()).toArray())
+  })
+}
+
+/** A paper shopping bag `w` wide, standing on its bottom, with a heart on the front, and a rope handle. With no
+ *  `tissue` on top there's room for a toy to look out, in front of the handle. */
+const shoppingBag = (s: Stage, w: number, h: number, color: string, side: string, tissue?: string) => {
+  const d = w * 0.5
+  const heart = sculpt('#FFFFFF', 32, (p) => { p.set(p.x * 0.9, p.y * 0.8 + 0.55 * Math.abs(p.x) ** 0.8 - 0.22, p.z) }, { at: [0, h * 0.46, d / 2], scale: [w * 0.27, w * 0.27, 0.03] })
+  return solid(merge([
+    P.rbox(w, h, d, 0.018, color, { at: [0, h / 2, 0] }),
+    P.rbox(w + 0.012, h * 0.13, d + 0.012, 0.015, side, { at: [0, h * 0.95, 0] }),
+    heart,
+    ...(tissue ? [-0.3, 0, 0.3] : []).map((x, i) => P.cone(w * 0.2, w * 0.36, tissue!, { at: [x * w, h + w * 0.08, (i % 2) * 0.03 - 0.03], rot: [0.2, i, -x * 0.9] }, 5)),
+    P.torus(w * 0.27, 0.016, '#FFFFFF', { at: [0, h, d * (tissue ? 0.42 : -0.42)], scale: [1, 1.5, 1] }, Math.PI),
+  ]), s.bag)
+}
+
 export const COVERS: Record<string, (s: Stage) => void> = {
   // ---- Thailand: the house
   'thailand/street': (s) => {
@@ -82,7 +108,25 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     pawn('bb', [0.0, 0, -0.05], -40)
     s.cam.pitch = 12
   },
+  'thailand/bangkok': (s) => {
+    const { root, body } = buildTuktuk(1, s.bag)
+    // The family rides in it, not its own driver and passenger; nothing crosses the driver's face.
+    body.children.slice(6).forEach((o) => (o.visible = false))
+    without(body, [-0.46, 1.83, 1.03], [0.46, 1.89, 1.09])
+    s.add(root)
+    s.who('joy', { pose: 'sit', at: [-0.05, 0.98, 0.5], gesture: 'tiller', mouth: 0.6, scale: 0.86, yaw: 16 })
+    s.who('ken', { at: [1.0, 0.94, 0.1], gesture: 'cheer', yaw: 14, scale: 1.4 })
+    // (A wide step for him, in the tuk-tuk's own pink and butter.)
+    s.add(solid(merge([P.rbox(0.8, 0.44, 0.72, 0.14, '#FF4F9A', { at: [0.98, 0.7, 0.06] }), P.rbox(0.82, 0.08, 0.74, 0.03, '#FBEA9A', { at: [0.98, 0.72, 0.06] })]), s.bag))
+    s.cam = { yaw: 22, pitch: 7, fov: 28 }
+  },
   // ---- The mall
+  'thailand/mall': (s) => {
+    s.who('ji', { mouth: 0.6, arms: [-0.35, -1.75, -0.35, 1.75] })
+    s.add(shoppingBag(s, 0.48, 0.5, '#FFC83D', '#FF9C57'), { at: [-0.56, 0.12, 0.36], yaw: 12, tip: [0, 0, -5] })
+    s.add(packed('teddy', s.bag), { at: [-0.585, 0.44, 0.29], yaw: 6, scale: 1.12 })
+    s.add(shoppingBag(s, 0.48, 0.5, '#5A8CFF', '#8FD3FF', '#FFB3D3'), { at: [0.56, 0.12, 0.36], yaw: -12, tip: [0, 0, 5] })
+  },
   'thailand/hall': (s) => {
     s.kaylee({ look: 'overalls', at: [0, 0.18, 0], gesture: 'cheer', yaw: -6 })
     ;[[-0.62, 0.1, 0.1, 0.17], [-0.36, 0.12, 0.34, 0.16], [-0.06, 0.1, 0.44, 0.17], [0.27, 0.12, 0.36, 0.17], [0.56, 0.1, 0.14, 0.16], [0.42, 0.34, 0.2, 0.14], [-0.5, 0.36, 0.14, 0.14], [0.72, 0.8, 0.05, 0.12], [-0.7, 0.95, 0, 0.12]].forEach(([x, y, z, r], i) => ball(s, r, BALLS[i % 6], [x, y, z]))
@@ -228,6 +272,30 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.cam = { yaw: 0, pitch: 10, fov: 27 }
   },
   // ---- Nan
+  'thailand/nan': (s) => {
+    const car = buildPajero(s.bag)
+    // (No maker's badge.)
+    without(car.root, [-0.3, 0.9, 2.4], [0.3, 1.3, 2.6])
+    s.add(car.root)
+    s.who('ji', { pose: 'sit', at: [-0.45, 0.72, 0.38], mouth: 0.4, scale: 0.9 })
+    s.who('nick', { pose: 'sit', at: [0.45, 0.72, 0.38], scale: 0.86 })
+    s.kaylee({ at: [0, 1.84, -0.1], gesture: 'cheer', scale: 2.25, rig: ({ legL, legR, tail }) => [legL, legR, tail].forEach((o) => o && (o.visible = false)) })
+    // Nan's green mountains, and the sea of cloud the road climbs out of.
+    const peak = (x: number, z: number, r: number, h: number, c: string, cap: string) => {
+      const hill = sculpt(c, 64, (p) => {
+        const [k, w, a] = [(p.y + 1) / 2, Math.hypot(p.x, p.z) || 1, Math.atan2(p.x, p.z)]
+        const out = w < 1e-4 ? 0 : Math.cos((k * Math.PI) / 2) ** 0.65 * (1 + 0.05 * Math.sin(a * 5))
+        p.set((p.x / w) * out, k, (p.z / w) * out)
+      }, { at: [x, -0.5, z], scale: [r, h, r] })
+      tint(hill, (hx, y) => new Color(y > h * 0.62 ? cap : c).lerp(new Color('#2B5F7A'), 0.28 * Math.max(0, (hx - x) / r)))
+      // (Painted, not lit: the car's shadow would fall on it like a stain.)
+      s.add(new Mesh(s.bag.add(hill), s.bag.add(new MeshBasicMaterial({ vertexColors: true }))))
+    }
+    peak(-1.35, -3, 1.3, 3.9, '#48A96C', '#8FDD94')
+    peak(1.4, -3, 1.3, 3.3, '#3E9E78', '#73CF9E')
+    s.add(solid(merge([[-1.75, 0.35, 1.8, 0.5], [-1.15, 0.2, 2.5, 0.55], [-0.45, 0.1, 2.8, 0.42], [0.2, 0.1, 2.8, 0.5], [0.85, 0.2, 2.6, 0.48], [1.4, 0.25, 2.3, 0.55], [1.95, 0.3, 1.8, 0.45]].map(([x, y, z, r]) => P.sphere(r, '#FFFFFF', { at: [x, y, z], scale: [1.15, 0.9, 0.7] }, 32))), s.bag))
+    s.cam = { yaw: 0, pitch: 7, fov: 26 }
+  },
   'thailand/drive': (s) => {
     const car = buildPajero(s.bag)
     s.add(car.root)
