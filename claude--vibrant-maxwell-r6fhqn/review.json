@@ -1,0 +1,12 @@
+{
+  "title": "Home screen: Agong's house and Board games, redrawn",
+  "checkIn": "fix",
+  "kaylee": "She can spot Agong's house by his real shop front, with Agong waving at the door. Board games shows her unicorn racing up the board to the castle.",
+  "questions": [],
+  "scenes": false,
+  "links": [{ "label": "See them on the home screen", "hash": "#/world" }],
+  "pictures": [
+    { "title": "Agong's house", "before": "pics/house-old.jpg", "after": "pics/house-new.jpg", "caption": "From the house in the game: the sign, folding gates, blue balcony doors, turquoise step, scooter and sleepy cat" },
+    { "title": "Board games", "before": "pics/board-old.jpg", "after": "pics/board-new.jpg", "caption": "The Unicorn Dash board with the game's own ponies, castle and pink die" }
+  ]
+}
