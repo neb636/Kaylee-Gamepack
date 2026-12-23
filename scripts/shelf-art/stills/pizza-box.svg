@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000">
+  <title>A closed green pizza box</title>
+  <defs>
+    <linearGradient id="lid" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#1a8c58"/>
+      <stop offset="1" stop-color="#0a623c"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d6a43"/>
+      <stop offset="1" stop-color="#074a31"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fff4d8"/>
+      <stop offset="1" stop-color="#f3dcae"/>
+    </linearGradient>
+    <clipPath id="top"><path d="M108 88H892Q906 88 908 102L964 818Q965 834 949 834H51Q35 834 36 818L92 102Q94 88 108 88Z"/></clipPath>
+    <!-- One tree of the skyline, standing on 0,0 -->
+    <g id="tree">
+      <path d="M-5 0V-34M7 0V-34"/>
+      <path d="M-10 -34C-36 -32 -42 -58 -26 -68C-28 -94 4 -104 14 -86C38 -88 44 -58 30 -48C28 -36 16 -32 7 -34Z"/>
+    </g>
+    <g id="gondola">
+      <path d="M-76 -40C-66 -8 -40 6 0 6C40 6 62 -10 70 -56C76 -60 82 -58 86 -52M-76 -40C-56 -22 -30 -18 0 -18C28 -18 50 -26 70 -56"/>
+      <path d="M-34 -20L-28 -62Q-16 -74 -4 -62L-2 -19M-16 -70A12 12 0 1 1 -15.9 -70ZM-36 -90H4M-4 -56L22 -48M34 -92L8 20"/>
+      <path d="M-70 26Q-52 16 -34 26T2 26T38 26T74 26"/>
+    </g>
+    <path id="cloud" d="M-44 14C-64 12 -60 -14 -40 -12C-36 -36 -4 -38 4 -20C22 -32 40 -18 36 -6C58 -6 56 14 40 14Z"/>
+  </defs>
+
+  <!-- The two tabs at the back -->
+  <g>
+    <path d="M262 92L270 62Q272 54 282 54H400Q410 54 411 62L415 92Z" fill="#137a4d"/>
+    <path d="M585 92L589 62Q590 54 600 54H718Q728 54 730 62L738 92Z" fill="#137a4d"/>
+    <path d="M270 62Q272 54 282 54H400Q410 54 411 62Z" fill="#3fb37c"/>
+    <path d="M589 62Q590 54 600 54H718Q728 54 730 62Z" fill="#3fb37c"/>
+  </g>
+
+  <!-- The front side, under the lid -->
+  <g>
+    <path d="M40 822H960L948 922Q946 938 930 938H70Q54 938 52 922Z" fill="url(#front)"/>
+    <path d="M40 822H960L957 850H43Z" fill="#053d28"/>
+  </g>
+
+  <!-- The lid -->
+  <g>
+    <path d="M36 812L964 812L965 826Q966 846 948 846H52Q34 846 35 826Z" fill="#2aa36c"/>
+    <path d="M108 88H892Q906 88 908 102L964 818Q965 834 949 834H51Q35 834 36 818L92 102Q94 88 108 88Z" fill="url(#lid)"/>
+    <path d="M108 88H892Q906 88 908 102L909 108Q907 97 893 97H109Q100 97 99 107L45 826Q35 826 36 818L92 102Q94 88 108 88Z" fill="#4fc08b"/>
+  </g>
+
+  <!-- The skyline, drawn in one cream line along the arc -->
+  <g clip-path="url(#top)" fill="none" stroke="#f0dcae" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="500" cy="802" r="502"/>
+    <circle cx="500" cy="802" r="488" stroke-width="4"/>
+    <use xlink:href="#cloud" transform="translate(196 150)"/>
+    <use xlink:href="#cloud" transform="translate(474 146) scale(.9)"/>
+    <use xlink:href="#cloud" transform="translate(676 154) scale(-.85 .85)"/>
+    <use xlink:href="#cloud" transform="translate(870 236) scale(.7)"/>
+    <!-- House -->
+    <g transform="rotate(-50 500 802) translate(500 300)">
+      <path d="M-46 0V-66H46V0M-58 -64L0 -106L58 -64Z"/>
+      <path d="M-28 0V-26A12 12 0 0 1 -4 -26V0M10 0V-26A12 12 0 0 1 34 -26V0"/>
+    </g>
+    <use xlink:href="#tree" transform="rotate(-40.5 500 802) translate(500 300)"/>
+    <!-- Hill and farmhouse -->
+    <g transform="rotate(-30.5 500 802) translate(500 300)">
+      <path d="M-58 -46L-10 -146Q0 -160 12 -146L62 -42"/>
+      <path d="M-36 0V-46H38V0M-48 -46L-32 -78H34L50 -46Z"/>
+      <path d="M-20 -14V-30H-4V-14ZM12 0V-30H26V0"/>
+    </g>
+    <!-- The leaning tower -->
+    <g transform="rotate(-19 500 802) translate(500 300) rotate(9)">
+      <path d="M-34 0L-31 -156H31L34 0M-38 -40H38M-37 -80H37M-36 -120H36M-38 -156H38M-24 -156V-186H24V-156M-30 -186H30M0 -186V-218L22 -209L0 -201"/>
+      <path d="M-20 -4V-22A7 7 0 0 1 -6 -22V-4M6 -4V-22A7 7 0 0 1 20 -22V-4M-20 -46V-62A7 7 0 0 1 -6 -62V-46M6 -46V-62A7 7 0 0 1 20 -62V-46M-20 -86V-102A7 7 0 0 1 -6 -102V-86M6 -86V-102A7 7 0 0 1 20 -102V-86M-20 -126V-140A7 7 0 0 1 -6 -140V-126M6 -126V-140A7 7 0 0 1 20 -140V-126"/>
+    </g>
+    <!-- Street lamp -->
+    <g transform="rotate(-10.5 500 802) translate(500 300)">
+      <path d="M0 0V-116M-23 -84Q-22 -62 0 -62Q22 -62 23 -84M-9 0H9"/>
+      <path fill="#f0dcae" d="M-23 -84A11 11 0 1 1 -22.9 -84ZM23 -84A11 11 0 1 1 23.1 -84ZM0 -116A11 11 0 1 1 .1 -116Z"/>
+    </g>
+    <!-- Villa -->
+    <g transform="rotate(-2 500 802) translate(500 300)">
+      <path d="M-42 0V-62H42V0M-52 -60L-36 -92H36L52 -60ZM16 -92V-108H30V-92"/>
+      <path d="M-28 -22V-42H-12V-22ZM12 -22V-42H28V-22ZM-7 0V-24H7V0"/>
+    </g>
+    <!-- Colosseum -->
+    <g transform="rotate(12.5 500 802) translate(500 300)">
+      <path d="M-74 0V-82Q-30 -98 6 -96V-66Q44 -66 74 -52V0M-74 -42Q0 -58 74 -36"/>
+      <path d="M-60 0V-20A9 9 0 0 1 -42 -20V0M-26 0V-22A9 9 0 0 1 -8 -22V0M8 0V-22A9 9 0 0 1 26 -22V0M42 0V-20A9 9 0 0 1 60 -20V0M-58 -52V-68A7 7 0 0 1 -44 -68V-52M-24 -56V-74A7 7 0 0 1 -10 -74V-56"/>
+    </g>
+    <!-- Bell tower -->
+    <g transform="rotate(26.5 500 802) translate(500 300)">
+      <path d="M-28 0V-128H28V0M-34 -128H34M-24 -128V-166H24V-128M-32 -166L0 -204L32 -166Z"/>
+      <path d="M-10 -130V-144A10 10 0 0 1 10 -144V-130M-28 -86H28M-28 -44H28M-8 -56V-70H8V-56M-9 0V-20A9 9 0 0 1 9 -20V0"/>
+    </g>
+    <use xlink:href="#tree" transform="rotate(34.5 500 802) translate(500 300)"/>
+    <!-- Bridge house -->
+    <g transform="rotate(44.5 500 802) translate(500 300)">
+      <path d="M-54 0V-58H54V0M-64 -56L-46 -88H46L64 -56Z"/>
+      <path d="M-40 0V-24A11 11 0 0 1 -18 -24V0M-11 0V-24A11 11 0 0 1 11 -24V0M18 0V-24A11 11 0 0 1 40 -24V0"/>
+    </g>
+    <use xlink:href="#tree" transform="rotate(55 500 802) translate(500 300)"/>
+    <!-- Two gondolas on the canal -->
+    <use xlink:href="#gondola" transform="translate(142 756) scale(.84)"/>
+    <use xlink:href="#gondola" transform="translate(858 756) scale(-.84 .84)"/>
+  </g>
+
+  <!-- The logo -->
+  <g transform="translate(500 562) scale(1.06)">
+    <ellipse cx="7" cy="10" rx="312" ry="203" fill="#085537"/>
+    <ellipse rx="312" ry="203" fill="url(#cream)"/>
+    <ellipse rx="293" ry="184" fill="none" stroke="#23a95b" stroke-width="16"/>
+    <ellipse rx="273" ry="164" fill="none" stroke="#e0263b" stroke-width="9"/>
+    <g transform="scale(.93)">
+      <!-- Red swoosh -->
+      <path d="M-222 4C-262 6 -276 22 -262 44C-226 104 -120 140 0 140C120 140 226 104 262 44C276 22 262 6 222 4C250 12 254 24 242 34C200 58 110 64 0 64C-110 64 -200 58 -242 34C-254 24 -250 12 -222 4Z" fill="#e0263b"/>
+      <!-- PIZZA -->
+      <g transform="translate(-31 0)" fill="#2b2426" fill-rule="evenodd">
+        <path d="M-204 -84H-135C-100 -84 -82 -70 -82 -44C-82 -14 -106 4 -138 4H-158V20C-158 28 -154 32 -146 36H-204C-196 32 -192 28 -192 18V-64C-192 -74 -196 -80 -204 -84ZM-158 -64V-14H-142C-126 -14 -118 -26 -118 -42C-118 -56 -126 -64 -142 -64Z"/>
+        <path d="M-76 -72H-26C-32 -68 -35 -64 -35 -56V20C-35 28 -32 32 -26 36H-76C-70 32 -67 28 -67 20V-56C-67 -64 -70 -68 -76 -72Z"/>
+        <path id="z" d="M-12 -72H70V-62L22 12H54C62 12 68 8 74 0L70 36H-18V24L30 -48H2C-6 -48 -10 -46 -16 -38Z"/>
+        <use xlink:href="#z" x="93"/>
+        <path transform="translate(8 0)" d="M192 -72H216L246 22C248 30 252 33 258 36H206C213 32 214 28 212 22L208 8H182L178 20C176 28 178 32 184 36H148C156 32 160 28 163 20ZM195 -38L187 -12H203Z"/>
+      </g>
+      <!-- The -->
+      <path transform="translate(-60 -92) skewX(-10)" d="M0 -58H46M23 -58V0M60 -62V0M60 -20C64 -42 90 -44 90 -20V0M108 -19H138C138 -46 106 -46 106 -19C106 4 126 6 138 -5" fill="none" stroke="#2b2426" stroke-width="12"/>
+      <!-- Company -->
+      <path transform="translate(-143 110) scale(.93) skewX(-10)" d="M36 -39C14 -50 0 -36 0 -21C0 -4 16 4 36 -5M62 -30A15 15 0 1 0 62 0A15 15 0 1 0 62 -30M92 2V-32M92 -18C96 -34 112 -34 112 -18V2M112 -18C116 -34 132 -34 132 -18V2M148 -32V16M163 -30A15 15 0 1 0 163 0A15 15 0 1 0 163 -30M207 -30A15 15 0 1 0 207 0A15 15 0 1 0 207 -30M222 -32V2M240 2V-32M240 -18C244 -35 264 -35 264 -16V2M280 -32L293 -2M307 -32L291 8C289 13 284 14 278 12" fill="none" stroke="#fff4d8" stroke-width="9"/>
+    </g>
+  </g>
+
+  <!-- The tab that closes it, hanging over the front -->
+  <g>
+    <path d="M428 834H588Q588 898 540 902H480Q432 898 428 834Z" fill="#053d28"/>
+    <path d="M420 826H580Q578 884 532 890H468Q422 884 420 826Z" fill="#1c8d5b"/>
+    <path d="M420 834H580L579 844H421Z" fill="#0a623c"/>
+  </g>
+</svg>
