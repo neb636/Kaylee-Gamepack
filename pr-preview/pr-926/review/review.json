@@ -1,0 +1,13 @@
+{
+  "title": "Home screen: friends with depth",
+  "checkIn": "fix",
+  "kaylee": "The friends on the home screen look rounder and stand off their cards: light from the top left, a soft shadow behind. Your tester note now fades after 3 seconds.",
+  "questions": ["Is the depth right, or would you like a touch more or less?"],
+  "reels": [{ "name": "home-depth-before", "moments": ["home-rows"] }, { "name": "home-depth-after", "moments": ["home-rows"] }],
+  "pictures": [
+    { "title": "The big banner", "before": "pics/banner-old.jpg", "after": "pics/banner-new.jpg", "caption": "A lit edge up and left, a deeper shadow behind" },
+    { "title": "The tiles", "before": "pics/tiles-old.jpg", "after": "pics/tiles-new.jpg", "caption": "The same light on every friend" }
+  ],
+  "links": [{ "label": "Open the home screen", "hash": "#/world" }],
+  "scenes": false
+}
