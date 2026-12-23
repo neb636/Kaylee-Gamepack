@@ -329,13 +329,6 @@
     "file": "bae2748c11d6.mp3"
   },
   {
-    "text": "Animals.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 912,
-    "file": "d156bfdc9edd.mp3"
-  },
-  {
     "text": "Yummy things.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -362,6 +355,20 @@
     "sig": "3c12c62125",
     "ms": 1128,
     "file": "12d28912b680.mp3"
+  },
+  {
+    "text": "Take care of them.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1080,
+    "file": "0300acfc6ed2.mp3"
+  },
+  {
+    "text": "HarborLand.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1122,
+    "file": "dd95fc7507c0.mp3"
   },
   {
     "text": "Visit a country.",
@@ -434,13 +441,6 @@
     "file": "b081d9e484e7.mp3"
   },
   {
-    "text": "Your room.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 986,
-    "file": "6066c3d617a4.mp3"
-  },
-  {
     "text": "Your wardrobe.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -453,13 +453,6 @@
     "sig": "3c12c62125",
     "ms": 1272,
     "file": "a7914a629ce7.mp3"
-  },
-  {
-    "text": "HarborLand.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1122,
-    "file": "dd95fc7507c0.mp3"
   },
   {
     "text": "The vet.",
@@ -546,18 +539,11 @@
     "file": "fc1c322e6ac4.mp3"
   },
   {
-    "text": "Ribbons on the boat.",
+    "text": "The boat trip.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1678,
-    "file": "87fb9f2a794b.mp3"
-  },
-  {
-    "text": "The boat ride.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1453,
-    "file": "6eca9645e8c1.mp3"
+    "ms": 1056,
+    "file": "71a54b887237.mp3"
   },
   {
     "text": "The boat race.",
@@ -567,11 +553,11 @@
     "file": "a3b2119aaf6a.mp3"
   },
   {
-    "text": "The mountain road.",
+    "text": "The number three road.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1358,
-    "file": "2b2e08fb184d.mp3"
+    "ms": 1776,
+    "file": "eca1c187f4d4.mp3"
   },
   {
     "text": "The mushroom farm.",
@@ -677,13 +663,6 @@
     "sig": "3c12c62125",
     "ms": 1926,
     "file": "49f712965590.mp3"
-  },
-  {
-    "text": "The tea hill.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1327,
-    "file": "97c51a88de1b.mp3"
   },
   {
     "text": "Build a pyramid.",
@@ -873,5 +852,19 @@
     "sig": "3c12c62125",
     "ms": 2016,
     "file": "196fd5d5014d.mp3"
+  },
+  {
+    "text": "Puzzles.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 744,
+    "file": "897d3ffd2eb9.mp3"
+  },
+  {
+    "text": "The coloring book.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1224,
+    "file": "f05151395fd7.mp3"
   }
 ]
