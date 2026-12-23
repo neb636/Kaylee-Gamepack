@@ -62,6 +62,8 @@ export interface CatalogItem {
   sections?: readonly string[]
   /** Its key: its spoken name (WORLD_LINES.shelf.games), its color (shelf/tones.ts) and her plays (home/plays.ts) go by it. */
   card?: string
+  /** Relative chance in the home feed, e.g. 2 for an extra favorite. Defaults to 1. */
+  weight?: number
   /** The square tile in a row. */
   tile?: TilePath
   /** The big tile at the top; it can have a square one too. Only things with one go up there, except the first spot: that
@@ -116,13 +118,14 @@ export const CATALOG = {
           id: 'krabi', name: 'Krabi', kind: 'place', link: 'thailand/boat-trip/map', card: 'thailand/krabi', tile: './shelf/covers/thailand/krabi.webp',
           children: [
             {
-              id: 'baan-chang', name: 'Baan Chang (elephants)', kind: 'place', link: 'thailand/boat-trip/chang', card: 'thailand/chang', tile: './shelf/covers/thailand/chang.webp',
+              id: 'baan-chang', name: 'Baan Chang', kind: 'place', link: 'thailand/boat-trip/chang', sections: ['sign', 'boardwalk'], card: 'thailand/chang', tile: './shelf/covers/thailand/chang.webp',
               children: [
                 { id: 'feed-elephants', name: 'Feed the elephants', kind: 'activity', tags: ['care'], link: 'thailand/boat-trip/feed', sections: ['favorites', 'lamyai', 'splash'], card: 'thailand/feed', tile: './shelf/covers/thailand/feed.webp' },
                 { id: 'elephant-cafe', name: 'Elephant cafe', kind: 'activity', tags: ['food'], link: 'thailand/boat-trip/drinks', card: 'thailand/drinks', tile: './shelf/covers/thailand/drinks.webp', note: 'Short: one drink.' },
               ],
             },
-            { id: 'boat-trip', name: 'Boat trip', kind: 'ride', tags: ['adventure', 'water'], link: 'thailand/boat-trip/bay', sections: ['pier', 'village', 'cave', 'hong', 'nail', 'sunset'], card: 'thailand/bay', tile: './shelf/covers/thailand/bay.webp', note: 'The whole bay: the floating village, the cave, the lagoon, Nail Island.' },
+            { id: 'pier', name: 'The pier', kind: 'place', link: 'thailand/boat-trip/pier', card: 'thailand/pier', tile: './shelf/covers/thailand/pier.webp' },
+            { id: 'boat-trip', name: 'Boat trip', kind: 'ride', tags: ['adventure', 'water'], link: 'thailand/boat-trip/bay', sections: ['village', 'cave', 'hong', 'nail', 'sunset'], card: 'thailand/bay', tile: './shelf/covers/thailand/bay.webp', note: 'The whole bay: the floating village, the cave, the lagoon, Nail Island.' },
             { id: 'boat-race', name: 'Boat race', kind: 'game', tags: ['fast', 'race', 'water'], link: 'thailand/boat-trip/race', sections: ['podium'], card: 'thailand/boatrace', tile: './shelf/covers/thailand/boatrace.webp' },
           ],
         },
@@ -132,8 +135,8 @@ export const CATALOG = {
             { id: 'mushroom-farm', name: 'Mushroom farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/mushrooms', card: 'thailand/mushrooms', tile: './shelf/covers/thailand/mushrooms.webp' },
             { id: 'rice-farm', name: 'Rice farm', kind: 'activity', tags: ['food', 'growing'], link: 'thailand/nan-trip/rice', card: 'thailand/rice', tile: './shelf/covers/thailand/rice.webp' },
             { id: 'salt-wells', name: 'Salt wells', kind: 'activity', tags: ['food'], link: 'thailand/nan-trip/salt', card: 'thailand/salt', tile: './shelf/covers/thailand/salt.webp' },
-            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three', sections: ['three'], card: 'thailand/three', tile: './shelf/covers/thailand/three.webp' },
-            { id: 'mountain-cup', name: 'Nan Mountain Cup (kart races)', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup?cup=1', card: 'thailand/cup', tile: './shelf/covers/thailand/cup.webp', status: 'works', note: 'Still a greybox.' },
+            { id: 'number-3-road', name: 'The number 3 road', kind: 'ride', tags: ['fast'], link: 'thailand/nan-trip/drive?road=three&to=lookout', sections: ['drive?road=three', 'three'], card: 'thailand/three', tile: './shelf/covers/thailand/three.webp' },
+            { id: 'mountain-cup', name: 'Nan Mountain Cup', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup', sections: ['race', 'podium', 'cup-win'], card: 'thailand/cup', tile: './shelf/covers/thailand/cup.webp' },
           ],
         },
         { id: 'koh-samet', name: 'Koh Samet', kind: 'story', tags: ['adventure', 'water'], link: 'thailand/samet-trip', card: 'thailand/island', tile: './shelf/covers/thailand/island.webp', featureTile: './shelf/covers/thailand/island.webp', note: 'The Lost Fireflies: one tile, never split up.' },
@@ -239,11 +242,13 @@ export interface CatalogList {
   kinds?: readonly Kind[]
   /** Only things inside this country or place. */
   in?: CatalogId
+  /** Playable map pins only. An airport that ends the trip isn't a game. */
+  pins?: readonly CatalogId[]
   /** These lead the row, in this order; the rest follow in catalog order. */
   first?: readonly CatalogId[]
 }
 
-/** The rows, top to bottom. */
+/** Starting order before the home feed mixes the rows. */
 export const LISTS: readonly CatalogList[] = [
   { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'barber', 'bath', 'alpaca'] },
   { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'harborland', 'big-frame'] },
@@ -252,6 +257,9 @@ export const LISTS: readonly CatalogList[] = [
   { id: 'make', title: 'Make something', tags: ['making'], first: ['ice', 'giant-blocks', 'pyramid', 'postcard'] },
   { id: 'explore', title: 'Adventures', tags: ['adventure'], first: ['koh-samet', 'campfire', 'boat-trip', 'night'] },
   { id: 'care', title: 'Take care of them', tags: ['care'], first: ['vet', 'bath', 'forest'] },
+  { id: 'krabi', title: 'Krabi', in: 'krabi', pins: ['baan-chang', 'pier'] },
+  { id: 'nan', title: 'Nan', in: 'nan', pins: ['mushroom-farm', 'rice-farm', 'salt-wells', 'number-3-road', 'mountain-cup'] },
+  { id: 'bangkok', title: 'Bangkok', in: 'bangkok', pins: ['agongs-house', 'mall'] },
   { id: 'harborland', title: 'HarborLand', kinds: ['game', 'activity'], in: 'harborland' },
 ]
 
@@ -259,7 +267,7 @@ export const LISTS: readonly CatalogList[] = [
 export function itemsIn(list: CatalogList): CatalogItem[] {
   const found: CatalogItem[] = []
   const walk = (item: CatalogItem, inside: boolean) => {
-    const fits = inside && (!list.tags || list.tags.some((t) => item.tags?.includes(t))) && (!list.kinds || list.kinds.includes(item.kind))
+    const fits = inside && (!list.pins || list.pins.some((id) => id === item.id)) && (!list.tags || list.tags.some((t) => item.tags?.includes(t))) && (!list.kinds || list.kinds.includes(item.kind))
     if (fits && item.tile && !item.status) found.push(item)
     for (const child of item.children ?? []) walk(child, inside || item.id === list.in)
   }

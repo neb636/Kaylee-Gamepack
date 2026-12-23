@@ -15,6 +15,35 @@ async function home(page, base) {
 
 export const motion = [
   {
+    name: 'home-shuffle',
+    seconds: 7,
+    setup: home,
+    act: async (page) => {
+      await page.waitForTimeout(500)
+      await page.evaluate(async () => {
+        const el = document.querySelector('.home-scroll')
+        const send = (type, y) => {
+          const touches = y ? [new Touch({ identifier: 1, target: el, clientX: 155, clientY: y })] : []
+          el.dispatchEvent(new TouchEvent(type, { touches, cancelable: true, bubbles: true }))
+        }
+        send('touchstart', 180)
+        for (let i = 1; i <= 16; i++) {
+          send('touchmove', 180 + i * 7)
+          await new Promise((done) => setTimeout(done, 30))
+        }
+        await new Promise((done) => setTimeout(done, 350))
+        send('touchend')
+      })
+      await page.waitForTimeout(900)
+      await page.locator('.home-feed').evaluate((el) => el.scrollIntoView({ behavior: 'smooth' }))
+      await page.waitForTimeout(950)
+      await page.getByRole('button', { name: 'Shuffle games' }).click()
+      await page.waitForTimeout(900)
+      await page.locator('[data-row="nan"]').evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+      await page.waitForTimeout(1100)
+    },
+  },
+  {
     // Down the rows and along one of them, then back up.
     name: 'home-rows',
     seconds: 7,
