@@ -110,7 +110,7 @@ Pitfalls:
 
 ```
 src/world/places/<id>/
-  meta.ts          # PlaceMeta: name, emoji, flag, globe pin, friend, activities[], inTheWorks[], facts[], videos
+  meta.ts          # PlaceMeta: name, emoji, flag, friend, activities[], inTheWorks[], facts[], videos
   Place.tsx        # the hub, its activities and the finale; useStampFlow handles stamp → video → map
   lines.ts         # every phrase that can be spoken, tagged by speaker (docs/voices.md)
   cast.json        # the friends' voices
@@ -137,8 +137,7 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
 6. A QA motion scenario for its core verb (`docs/qa.md`).
 7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
-**Adding a country:** the same, plus its pin on the globe (`globe` in `meta.ts`, its picture in `WINDOWS` in
-`src/world/globe/Medallion.tsx`), a banner, its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
+**Adding a country:** the same, plus its map card (`node scripts/map-shots.mjs`), its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
 
 ## Screens, scenes and deep links
 

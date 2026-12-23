@@ -1,5 +1,5 @@
 // What she has played, remembered on this device: the home screen's covers come from it (picks.ts). It listens to her
-// play diary (diary.ts), so a game counts however she got there: a cover, the globe, or walking to it in Agong's house.
+// play diary (diary.ts), so a game counts however she got there: a cover, a link, or walking to it in Agong's house.
 import { savedKey } from '../../sdk/hooks'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { allGames, gameAt } from '../cards'

@@ -17,7 +17,6 @@ const meta: PlaceMeta = {
   name: 'Italy',
   emoji: '🍕',
   flag: 'italy',
-  globe: { lon: 10, lat: 45 },
   friend: { name: 'Lupa the wolf cub', img: art.lupa },
   trophyTitle: 'Italy Explorer',
   activities: [

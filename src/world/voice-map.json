@@ -7,83 +7,6 @@
     "file": "7dd02bfd7a35.mp3"
   },
   {
-    "text": "Let's fly around the world. Tap the sparkly pin.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 4011,
-    "file": "f7697e4888ee.mp3"
-  },
-  {
-    "text": "Let's fly around the world. Click the sparkly pin.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3613,
-    "file": "761de0325c93.mp3"
-  },
-  {
-    "text": "Where should we fly?",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1429,
-    "file": "23378671c3a5.mp3"
-  },
-  {
-    "text": "Up, up and away.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1876,
-    "file": "018ebfc0ca26.mp3"
-  },
-  {
-    "text": "That's North America.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2093,
-    "file": "779c10cc85b1.mp3"
-  },
-  {
-    "text": "That's South America.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1405,
-    "file": "3743848077f9.mp3"
-  },
-  {
-    "text": "That's Europe.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1082,
-    "file": "fc6713326566.mp3"
-  },
-  {
-    "text": "That's Africa.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1490,
-    "file": "a911e3f6295b.mp3"
-  },
-  {
-    "text": "That's Asia. It's the biggest continent.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3574,
-    "file": "03757251cf60.mp3"
-  },
-  {
-    "text": "That's Australia. It's a country and a continent.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 4665,
-    "file": "8637ec6759ab.mp3"
-  },
-  {
-    "text": "That's Antarctica. Brrr, it's icy.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3699,
-    "file": "163431e2321b.mp3"
-  },
-  {
     "text": "We'll fly to Egypt soon. It has pyramids.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -369,20 +292,6 @@
     "sig": "3c12c62125",
     "ms": 2054,
     "file": "ce68f9895005.mp3"
-  },
-  {
-    "text": "The world map.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1370,
-    "file": "a11d89fdf780.mp3"
-  },
-  {
-    "text": "All the games.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1423,
-    "file": "bd5fac7b8f03.mp3"
   },
   {
     "text": "Pick any game.",

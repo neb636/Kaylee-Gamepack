@@ -39,7 +39,7 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big banners), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |
-| `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for the globe, a country's map or a link); once per launch | `src/world/home/plays.ts` |
+| `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for a country's map or a link); once per launch | `src/world/home/plays.ts` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
@@ -126,7 +126,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   the work it's for. Only the main deploy has PostHog.
 - **On for testers.** Each flag is released to the person property `tester = true`. Testers send no play, so a
   `?tester=1` browser sends `tester: true` with its flags request instead (`posthog.ts`, `setPersonPropertiesForFlags`).
-- **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the globe and the home screen until the
+- **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the home screen until the
   flag is on. Its links still work, and `?all=1` shows it anywhere.
 - **Adding one:** create it in PostHog (key in kebab case, one release condition: person `tester` exactly `true`,
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
