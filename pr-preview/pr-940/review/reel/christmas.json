@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "christmas",
+  "title": "Christmas",
+  "video": "christmas.mp4",
+  "gif": "christmas.gif",
+  "seconds": 11,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-christmas",
+      "where": "home-christmas",
+      "seconds": 9,
+      "fps": 17.2,
+      "status": "ok"
+    }
+  ]
+}
