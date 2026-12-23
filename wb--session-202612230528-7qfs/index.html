@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Home screen: the 12 missing pictures</title>
+<title>Home screen: your rows and the new pictures</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,23 +37,25 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Home screen: the 12 missing pictures</h1>
-<p class="kaylee">Every place, game and extra on your list now has its own picture. The home screen doesn't use the list yet, so nothing changes on her iPad.</p>
+<h1>Home screen: your rows and the new pictures</h1>
+<p class="kaylee">The home screen now shows your rows: Animals is gone, Take care of them and HarborLand are new. Puzzles, the coloring book and the number 3 road have tiles.</p>
 
 
-<h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/new.jpg" alt="The 12 new ones" loading="lazy">
+<h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/home.jpg" alt="The home screen now" loading="lazy">
+<figcaption><b>The home screen now</b>: A new device's page on a wide screen: every row, top to bottom</figcaption></figure>
+<figure class="solo"><img src="pics/new.jpg" alt="The 12 new ones" loading="lazy">
 <figcaption><b>The 12 new ones</b>: Bangkok, mall, Nan / Krabi, elephant camp, number 3 road / Mountain Cup, Emperor Huddle, puzzles / coloring, theater, passport</figcaption></figure>
 <figure class="solo"><img src="pics/all.jpg" alt="Beside all the others, small" loading="lazy">
 <figcaption><b>Beside all the others, small</b>: All 77 at phone size</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Aunt Joy drives the Bangkok tuk-tuk with Ken riding along. Right people?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Any of the 12 you want redrawn?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/925">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Adventures has 17 tiles. Leave it, or move the water games to their own row?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Aunt Joy drives the Bangkok tuk-tuk with Ken riding along. Right people?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 
 </main>
 <script>
-const qs=["Aunt Joy drives the Bangkok tuk-tuk with Ken riding along. Right people?","Any of the 12 you want redrawn?"],titles=[]
+const qs=["Adventures has 17 tiles. Leave it, or move the water games to their own row?","Aunt Joy drives the Bangkok tuk-tuk with Ken riding along. Right people?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
