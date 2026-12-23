@@ -1,0 +1,10 @@
+{
+  "title": "Better-looking longtail boats",
+  "checkIn": "fix",
+  "kaylee": "Her longtail now has a real wooden hull and a tall prow for her ribbons. The village kids' race boat and the ones resting by the pier match. Everything else in the bay is as it was.",
+  "questions": [],
+  "reels": [{ "name": "boats-before", "moments": ["boat-pier", "#/world/thailand/boat-trip/bay~5", "#/world/thailand/boat-trip/race~7"] }, { "name": "boats-after", "moments": ["boat-pier", "#/world/thailand/boat-trip/bay~5", "#/world/thailand/boat-trip/race~7"] }],
+  "pictures": [{ "title": "The pier", "before": "pics/pier-old.jpg", "after": "pics/pier-new.jpg", "caption": "Wooden longtails with tall prows; the bay itself is unchanged" }],
+  "links": [{ "label": "The pier", "hash": "#/world/thailand/boat-trip/pier" }, { "label": "The boat race", "hash": "#/world/thailand/boat-trip/race" }],
+  "scenes": [{ "label": "The pier", "hash": "#/world/thailand/boat-trip/pier" }, { "label": "The boat race", "hash": "#/world/thailand/boat-trip/race" }]
+}
