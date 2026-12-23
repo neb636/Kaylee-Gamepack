@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>One leaf look for every plant</title>
+<title>Review</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,33 +36,38 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
-<span class="chip">Check-in fix</span>
-<h1>One leaf look for every plant</h1>
-<p class="kaylee">The leaves you liked on the Nan roads are now the standard for every leafy plant. The rice farm changes most: its bushes and trees have slightly bigger leaves. Everywhere else should look the same.</p>
+
+<h1>Review</h1>
 
 
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/rice-before.jpg" alt="Before: The rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/rice-after.jpg" alt="After: The rice farm" loading="lazy"><span>After</span></div>
-<figcaption><b>The rice farm</b>: The front bushes, the trees behind and the grass</figcaption></figure>
-<figure class="pair"><div><img src="pics/three-before.jpg" alt="Before: The 3 road" loading="lazy"><span>Before</span></div><div><img src="pics/three-after.jpg" alt="After: The 3 road" loading="lazy"><span>After</span></div>
-<figcaption><b>The 3 road</b>: Should look the same</figcaption></figure>
-<figure class="pair"><div><img src="pics/shore-before.jpg" alt="Before: Krabi's shore" loading="lazy"><span>Before</span></div><div><img src="pics/shore-after.jpg" alt="After: Krabi's shore" loading="lazy"><span>After</span></div>
-<figcaption><b>Krabi's shore</b>: The tree line behind the beach: should look the same</figcaption></figure>
-<figure class="pair"><div><img src="pics/bush-before.jpg" alt="Before: A flower bush on Koh Samet" loading="lazy"><span>Before</span></div><div><img src="pics/bush-after.jpg" alt="After: A flower bush on Koh Samet" loading="lazy"><span>After</span></div>
-<figcaption><b>A flower bush on Koh Samet</b>: Should look the same (the bushes behind it switch detail by themselves in this test shot)</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Are the big bushes at the front of the rice farm good?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/917">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
+
+
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
-<div class="card scene" data-hash="#/world/thailand/nan-trip/rice?round=plant"><h3>The rice farm</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/nan-trip/rice?round=plant">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="card scene" data-hash="#/world/thailand"><h3>Thailand: the map</h3>
+<div class="two"><a class="pill" href="../#/world/thailand">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/nan-trip/drive?road=three&amp;to=lookout"><h3>The 3 road</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=three&amp;to=lookout">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/nan-trip/drive?road=three&amp;to=lookout">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="card scene" data-hash="#/world/thailand/boat-trip/invite"><h3>The Captain's Boat Trip: Mom asks</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/boat-trip/invite">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/boat-trip/invite">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/boat-trip/favorites"><h3>The Captain's Boat Trip: Baan Chang</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/boat-trip/favorites">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/boat-trip/favorites">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/nan-trip/invite"><h3>Road Trip to Nan: Mom asks</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/invite">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/nan-trip/invite">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/nan-trip/mushrooms"><h3>Road Trip to Nan: Baan Huanam Mushroom Farm</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/mushrooms">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/nan-trip/mushrooms">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/samet-trip/pack"><h3>Koh Samet Island: Pack for the island</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/samet-trip/pack">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=917#/world/thailand/samet-trip/pack">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div><p><a href="https://us.posthog.com/project/627364/activity/explore#q=%7B%22kind%22%3A%22DataTableNode%22%2C%22full%22%3Atrue%2C%22source%22%3A%7B%22kind%22%3A%22EventsQuery%22%2C%22event%22%3A%22perf_report%22%2C%22select%22%3A%5B%22timestamp%22%2C%22properties.build%22%2C%22properties.verdict%22%2C%22properties.fps%22%2C%22properties.slow_pct%22%2C%22properties.gpu_ms%22%2C%22properties.touch_ms%22%2C%22properties.touch_worst_ms%22%2C%22properties.quality_drops%22%2C%22properties.place%22%2C%22properties.activity%22%2C%22properties.section%22%2C%22properties.device%22%2C%22properties.run%22%2C%22properties.link%22%5D%2C%22where%22%3A%5B%22properties.build%20%3D%20'pr-917'%20or%20toString(properties.review)%20%3D%20'917'%22%5D%2C%22orderBy%22%3A%5B%22timestamp%20DESC%22%5D%2C%22after%22%3A%22-30d%22%7D%7D">More in PostHog</a></p>
 
 </main>
 <script>
-const qs=["Are the big bushes at the front of the rice farm good?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
