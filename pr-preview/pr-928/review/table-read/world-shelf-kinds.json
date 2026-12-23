@@ -1,0 +1,226 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "shelf.kinds",
+  "title": "World › Shelf › Kinds",
+  "intro": "Tapping a row's title.",
+  "page": "world-shelf-kinds.html",
+  "audio": null,
+  "lines": 13,
+  "seconds": 16,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "shelf.kinds.krabi",
+      "text": "Krabi.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.nan",
+      "text": "Nan.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "shelf.kinds.bangkok",
+      "text": "Bangkok.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "again"
+      ],
+      "text": "Play again.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.again",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1704,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "dressup"
+      ],
+      "text": "Dress up.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.dressup",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1152,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "play"
+      ],
+      "text": "Playtime.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.play",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 960,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "yummy"
+      ],
+      "text": "Yummy things.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.yummy",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1560,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "zoom"
+      ],
+      "text": "Go fast.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.zoom",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1392,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "make"
+      ],
+      "text": "Make something.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.make",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1392,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "explore"
+      ],
+      "text": "Adventures.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.explore",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1128,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "care"
+      ],
+      "text": "Take care of them.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.care",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1080,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "krabi"
+      ],
+      "text": "Krabi.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.krabi",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 816,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "nan"
+      ],
+      "text": "Nan.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.nan",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 888,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "bangkok"
+      ],
+      "text": "Bangkok.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.bangkok",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 984,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "harborland"
+      ],
+      "text": "HarborLand.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.harborland",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1122,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "kinds",
+        "places"
+      ],
+      "text": "Visit a country.",
+      "voice": "sparkle",
+      "key": "shelf.kinds.places",
+      "part": "shelf › kinds",
+      "when": "",
+      "ms": 1536,
+      "flags": []
+    }
+  ]
+}

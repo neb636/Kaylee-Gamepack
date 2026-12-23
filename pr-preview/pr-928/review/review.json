@@ -1,0 +1,8 @@
+{
+  "title": "A fresh mix on Home",
+  "checkIn": "Play it",
+  "kaylee": "Pull down or tap the purple arrows to mix the games. The banners and countries stay in place. Find the elephants in Krabi, race in Nan or visit Agong in Bangkok.",
+  "links": [{"label":"Try Home","hash":"#/world"}],
+  "reels": [{"name":"home","moments":["home-shuffle"]}],
+  "scenes": false
+}
