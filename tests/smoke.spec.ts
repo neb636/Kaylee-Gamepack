@@ -31,11 +31,24 @@ test('the app opens on the games, one tap plays, and back comes home to it', asy
   await expect(page).toHaveURL(/#\/world\/[^/]+\/[^/]+/)
   // Every game has a picture, so no tile falls back to an emoji.
   await page.evaluate(() => (location.hash = '#/world'))
-  await expect(page.getByRole('button', { name: name! }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: name! }).first()).toBeVisible()
   await expect(page.locator('.home-emoji')).toHaveCount(0)
   // The countries are right above the kinds of play.
   await expect(page.locator('[data-row="places"] + [data-row="dressup"]')).toHaveCount(1)
   expect(errors).toEqual([])
+})
+
+test('every card on the home screen is a link that opens in a new tab', async ({ page, context }) => {
+  await page.goto('./')
+  const cards = page.locator('.home-cover, .home-tile')
+  await expect(cards.first()).toBeVisible()
+  const links = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''))
+  expect(links.filter((href) => !/^#\/world\/[^/]+/.test(href))).toEqual([])
+  const opened = context.waitForEvent('page')
+  await cards.first().click({ modifiers: ['ControlOrMeta'] })
+  const tab = await opened
+  await expect(tab).toHaveURL((url) => url.hash === links[0])
+  await expect(page.getByTestId('home')).toBeVisible()
 })
 
 test('a game opened from the home screen goes back to it, and she finds it there again', async ({ page }) => {

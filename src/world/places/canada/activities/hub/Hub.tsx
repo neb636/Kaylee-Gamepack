@@ -209,6 +209,7 @@ export function Hub({ meta, openActivity, stamps }: PlaceProps) {
       <View3D
         key={engine}
         name="The map of Canada"
+        edgesLast
         qaKey="__canadaMapQA"
         worldRef={worldRef}
         onMode={setMode}

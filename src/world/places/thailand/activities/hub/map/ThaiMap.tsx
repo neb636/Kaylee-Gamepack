@@ -147,6 +147,7 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
       <View3D
         key={engine}
         name="The Thailand map"
+        edgesLast
         qaKey="__thaiMapQA"
         worldRef={worldRef}
         onMode={setMode}

@@ -77,7 +77,6 @@ export const WORLD_LINES = {
       'thailand/drinks': 'The elephant cafe.',
       'thailand/pier': 'Ribbons on the boat.',
       'thailand/bay': 'The boat ride.',
-      'thailand/village': 'Floating football.',
       'thailand/boatrace': 'The boat race.',
       'thailand/drive': 'The mountain road.',
       'thailand/mushrooms': 'The mushroom farm.',

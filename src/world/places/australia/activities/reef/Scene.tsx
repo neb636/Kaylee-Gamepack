@@ -85,7 +85,7 @@ const scaled = (pts: Pt[], { W, H }: Box): Pt[] => pts.map(([x, y]) => [x * W, y
 
 // --- Corals: each is drawn standing on (0, 0), about as tall as its name says, and placed with <At> ----------------
 
-function At({ x, y, s = 1, flip, children }: { x: number; y: number; s?: number; flip?: boolean; children: ReactNode }) {
+export function At({ x, y, s = 1, flip, children }: { x: number; y: number; s?: number; flip?: boolean; children: ReactNode }) {
   return <g transform={`translate(${f(x)} ${f(y)}) scale(${flip ? -s : s} ${s})`}>{children}</g>
 }
 
@@ -93,7 +93,7 @@ const BRANCH = 'M0 4C-2 -40 -10 -70 -34 -112C-44 -130 -46 -150 -40 -170M-6 -52C1
 const BRANCH_LIGHT = 'M-8 -30C-10 -60 -18 -84 -38 -116M-44 -136C-46 -148 -45 -158 -42 -166M2 -66C16 -84 30 -100 34 -128M-46 -100C-54 -100 -62 -96 -68 -88M-34 -134C-26 -148 -18 -162 -16 -178'
 const BRANCH_TIPS: Pt[] = [[-40, -170], [30, -172], [-70, -84], [70, -108], [-12, -184], [60, -168]]
 /** A branching coral, 190 tall. `flat` draws it in one tone (for the far reef). */
-function Branch({ tone, flat }: { tone: Tone; flat?: string }) {
+export function Branch({ tone, flat }: { tone: Tone; flat?: string }) {
   if (flat) return <path d={BRANCH} fill="none" stroke={flat} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -108,7 +108,7 @@ function Branch({ tone, flat }: { tone: Tone; flat?: string }) {
 }
 
 /** A sea fan, 200 tall. */
-function Fan({ tone }: { tone: Tone }) {
+export function Fan({ tone }: { tone: Tone }) {
   return (
     <g>
       <path d="M-8 0L-4 -30C-70 -44 -104 -112 -62 -164C-22 -208 52 -200 84 -150C112 -104 76 -42 6 -30L10 0Z" fill={tone.base} />
@@ -121,7 +121,7 @@ function Fan({ tone }: { tone: Tone }) {
 }
 
 /** A brain coral: a dome 2r wide. */
-function Brain({ r, tone }: { r: number; tone: Tone }) {
+export function Brain({ r, tone }: { r: number; tone: Tone }) {
   const w = (y: number, from: number, to: number) => {
     let d = `M${f(from * r)} ${f(y * r)}`
     const n = Math.round(((to - from) * r) / 26)
@@ -142,7 +142,7 @@ function Brain({ r, tone }: { r: number; tone: Tone }) {
 }
 
 /** Tube sponges: three chimneys, the tallest 150. */
-function Tubes({ tone }: { tone: Tone }) {
+export function Tubes({ tone }: { tone: Tone }) {
   const tube = (x: number, h: number, w: number, lean: number) => (
     <g key={x} transform={`translate(${x} 0) rotate(${lean})`}>
       <path d={`M${-w / 2} 6V${-h}A${w / 2} ${w / 5} 0 0 1 ${w / 2} ${-h}V6Z`} fill={tone.base} />
@@ -162,7 +162,7 @@ function Tubes({ tone }: { tone: Tone }) {
 }
 
 /** Finger coral: a clump of round fingers, 120 tall. */
-function Fingers({ tone }: { tone: Tone }) {
+export function Fingers({ tone }: { tone: Tone }) {
   const tips: [number, number, number][] = [[-52, -56, 9], [52, -66, -8], [-24, -98, 4], [26, -108, -3], [0, -120, 0]]
   return (
     <g strokeLinecap="round">
@@ -230,7 +230,7 @@ function Ledge({ x, y, w }: { x: number; y: number; w: number }) {
   )
 }
 /** A patch of tiny polyps, like flowers on the rock. */
-function Polyps({ x, y, tone }: { x: number; y: number; tone: Tone }) {
+export function Polyps({ x, y, tone }: { x: number; y: number; tone: Tone }) {
   return (
     <g transform={`translate(${f(x)} ${f(y)}) scale(1.5)`}>
       {[[0, 0, 10], [20, -8, 8], [14, 12, 7], [-16, 10, 8], [-10, -14, 6]].map(([cx, cy, r], i) => (
