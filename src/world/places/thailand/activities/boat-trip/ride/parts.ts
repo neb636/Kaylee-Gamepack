@@ -50,8 +50,9 @@ export function pavilion(w: number, d: number, seed: number, { fringe = true, de
     }
     out.push(P.box(0.14, 0.18, d, CREAM, { at: [x, H + 0.05, 0] }))
   }
-  for (const z of [d / 2 - 0.2, -d / 2 + 0.2]) out.push(P.box(w, 0.2, 0.15, CREAM, { at: [0, H + 0.14, z] }))
-  out.push(P.box(w + 0.5, 0.06, d + 0.6, OSB, { at: [0, H + 0.28, 0] }))
+  // (The front beam is taller: it reaches the ceiling, which slopes with the roof so the tin never cuts through it.)
+  out.push(P.box(w, 0.34, 0.15, CREAM, { at: [0, H + 0.21, d / 2 - 0.2] }), P.box(w, 0.2, 0.15, CREAM, { at: [0, H + 0.14, -d / 2 + 0.2] }))
+  out.push(P.box(w + 0.5, 0.06, d + 0.6, OSB, { at: [0, H + 0.25, 0], rot: [-0.05, 0, 0] }))
   // The roof: ridges of tin running front to back, a little higher in front.
   const m = Math.round(w / 0.55)
   for (let i = 0; i < m; i++) out.push(P.box((w + 1) / m, i % 2 ? 0.1 : 0.16, d + 1.3, i % 2 ? TIN_DARK : TIN, { at: [-(w + 1) / 2 + ((i + 0.5) * (w + 1)) / m, H + 0.4, 0.1], rot: [-0.05, 0, 0] }))

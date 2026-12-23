@@ -210,6 +210,7 @@ export function hillLook(road: Road): RoadLook {
     jungle: true,
     signs: false,
     oneLane: '#8D8A94',
+    rootedLeaves: true,
     // (Up at the cafe the deck, the bed and the landing are the edge.)
     rails: (s) => s < top.stop - 30,
     land,

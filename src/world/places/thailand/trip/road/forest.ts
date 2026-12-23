@@ -53,7 +53,9 @@ const TILE = 160
  *  here? Only those plants are solid. */
 export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
-  const K: Record<KindId, PlantKind> = nanKinds()
+  const K: Record<KindId, PlantKind> = nanKinds({ rooted: look.rootedLeaves })
+  // (A rooted crown is a little slimmer. Plants are still fitted in by the ordinary one, so each stands where it always has.)
+  const fit: Record<KindId, PlantKind> = look.rootedLeaves ? nanKinds() : K
   const half = road.half
   const placed = new Map<KindId, Placed[]>()
   const q = new Quaternion()
@@ -78,15 +80,16 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     const sink = id === 'far' ? 3 : id === 'canopy' ? 2 : 0.15
     // Every plant near the road must fit beside it, with room to spare: its whole width, from the ground or its crown up.
     if (id !== 'fern' && field.dist(x, z) < half + 18) {
-      if (!kind.geo.boundingBox) kind.geo.computeBoundingBox()
-      const { min, max } = kind.geo.boundingBox!
+      const { geo } = fit[id]
+      if (!geo.boundingBox) geo.computeBoundingBox()
+      const { min, max } = geo.boundingBox!
       const radius = k * Math.hypot(Math.max(-min.x, max.x), Math.max(-min.z, max.z))
       const base = y - sink * k
       const crown = disc(id, x, z, radius, base + Math.max(min.y, id === 'near' || id === 'near2' || id === 'mid' ? 2.5 : id === 'tall' ? 8 : 0) * sy, base + max.y * sy)
       const trunk = disc('stem', x, z, 0.45 * k, base, base + max.y * sy)
       if (!bag.collisions.fits(crown) || !bag.collisions.fits(trunk)) return false
       // What she bumps into is what's drawn at a car's height: stems and bushes. Leaves brush past, on purpose.
-      const low = k * reachBelow(kind.geo, (BONNET + sink * k) / sy)
+      const low = k * reachBelow(geo, (BONNET + sink * k) / sy)
       if (low > 0 && inReach(x, z, low)) bag.collisions.add(disc(id, x, z, low, base, Math.min(y + ROOF, base + max.y * sy)))
     }
     list.push({ m: new Matrix4().compose(new Vector3(x, y - sink * k, z), q, new Vector3(k, sy, k)), c })

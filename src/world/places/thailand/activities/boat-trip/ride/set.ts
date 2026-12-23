@@ -17,6 +17,7 @@ import type { HeightField } from '../../../trip/road/build'
 import { nanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
+import { parkedCar, type CarKind } from './cars'
 import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, ROWS, SHELTER, SOLAR } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
 import { buildTop, taro } from './top'
@@ -27,7 +28,7 @@ const STONE = '#E2DDD2'
 
 /** The road's plants, and the elephant ears that only grow at the cafe. */
 const rideKinds = () => {
-  const K = nanKinds()
+  const K = nanKinds({ rooted: true })
   return { ...K, taro: { ...K.fern, geo: taro(), h: 1.9, colors: ['#8CC24C', '#7DB548', '#9BCB58'] } }
 }
 export type RideKinds = ReturnType<typeof rideKinds>
@@ -64,27 +65,6 @@ function mural(g: CanvasRenderingContext2D, W: number, H: number) {
   g.font = `600 ${H * 0.115}px "Avenir Next", "Helvetica Neue", sans-serif`
   g.fillText('I find my happiness', cx, H * 0.5)
   g.fillText('where the sun shines.', cx, H * 0.65)
-}
-
-/** A parked car facing -z: an SUV, or the bright blue pickup. */
-function parked(x: number, z: number, color: string, pickup: boolean): BufferGeometry {
-  const glass = '#5B6474'
-  const parts = [
-    P.rbox(1.72, 0.66, 4.2, 0.2, color, { at: [0, 0.74, 0] }),
-    P.box(1.6, 0.2, 4.0, '#3E3A46', { at: [0, 0.42, 0] }),
-    P.rbox(1.52, 0.72, pickup ? 1.6 : 2.7, 0.24, color, { at: [0, 1.32, pickup ? -0.35 : 0.4] }),
-    P.rbox(1.55, 0.42, pickup ? 1.3 : 2.4, 0.12, glass, { at: [0, 1.32, pickup ? -0.35 : 0.4] }),
-    P.rbox(1.3, 0.44, pickup ? 1.66 : 2.76, 0.12, glass, { at: [0, 1.32, pickup ? -0.35 : 0.4] }),
-    P.box(1.5, 0.1, 0.06, '#E6E8EE', { at: [0, 0.8, -2.1] }),
-    ...[-1, 1].flatMap((s) => [
-      P.rbox(0.34, 0.18, 0.08, 0.04, '#FFF6D8', { at: [s * 0.62, 0.88, -2.08] }),
-      P.rbox(0.18, 0.26, 0.08, 0.04, '#E8483F', { at: [s * 0.72, 0.9, 2.08] }),
-      ...[-1.3, 1.3].map((dz) => P.cyl(0.34, 0.34, 0.24, '#39343F', { at: [s * 0.78, 0.34, dz], rot: [0, 0, Math.PI / 2] }, 14)),
-      ...[-1.3, 1.3].map((dz) => P.cyl(0.19, 0.19, 0.26, '#DDE1EA', { at: [s * 0.78, 0.34, dz], rot: [0, 0, Math.PI / 2] }, 10)),
-    ]),
-  ]
-  if (pickup) parts.push(P.box(1.36, 0.06, 1.5, '#4A4656', { at: [0, 1.08, 1.25] }))
-  return place(parts, x, LOT_Y, z)
 }
 
 /** The rainy season's deep green, the same as the forest's round it (trip/road/forest.ts). */
@@ -124,12 +104,14 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   root.add(solid(merge(flat), bag, false))
 
   const cars: BufferGeometry[] = []
-  const paint = ['#F4F4F8', '#D9DCE4', '#FBFAFD', '#2F86E0', '#C9CDD8', '#FBFAFD', '#8E94A3', '#F4F4F8', '#E9E4DA']
+  const models: [CarKind, string][] = [
+    ['suv', '#F4F4F8'], ['hatch', '#D9DCE4'], ['suv', '#FBFAFD'], ['pickup', '#2F86E0'], ['suv', '#C9CDD8'],
+    ['hatch', '#FBFAFD'], ['suv', '#8E94A3'], ['pickup', '#F4F4F8'], ['hatch', '#E9E4DA'],
+  ]
   let n = 0
   for (const row of ROWS) for (const x of row.x) {
-    const c = paint[n++ % paint.length]
-    cars.push(parked(x, row.z, c, c === '#2F86E0'))
-    solids.add(box('parked car', x, row.z, 0.9, 2.15, Y, Y + 1.7))
+    cars.push(parkedCar(...models[n++ % models.length]).translate(x, Y, row.z))
+    solids.add(box('parked car', x, row.z, 0.96, 2.2, Y, Y + 1.8))
   }
   root.add(solid(merge(cars), bag))
 
@@ -156,7 +138,8 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
     P.box(12.4, 3.1, 0.2, '#FBF8F2', { at: [4.9, 1.75, -S.d / 2 + 0.35] }),
     ...[-6.2, -8.6].flatMap((x) => [P.box(2.2, 2.3, 0.1, '#8A5A3C', { at: [x + 0.4, 1.5, -S.d / 2 + 0.35] }), P.box(0.92, 2.0, 0.12, '#CFE4EA', { at: [x - 0.1, 1.5, -S.d / 2 + 0.37] }), P.box(0.92, 2.0, 0.12, '#CFE4EA', { at: [x + 0.9, 1.5, -S.d / 2 + 0.37] })]),
     ...Array.from({ length: 9 }, (_, i) => P.box(0.14, 2.9, 0.1, SLAT, { at: [-4.6 + i * 0.32, 1.65, -S.d / 2 + 0.35] })),
-    P.box(S.w - 0.4, 0.3, 0.24, CREAM, { at: [0, 3.2, -S.d / 2 + 0.33] }),
+    // (Proud of the wall and of the painting on it: flush with either, the two flicker.)
+    P.box(S.w - 0.4, 0.3, 0.36, CREAM, { at: [0, 3.17, -S.d / 2 + 0.33] }),
   ], S.x, Y, S.z))
   solids.add(box('waiting shelter', S.x, S.z, S.w / 2, S.d / 2, Y, Y + 3.8))
   const wall = picture(bag, 7.4, 2.75, 128, mural)

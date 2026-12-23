@@ -66,6 +66,8 @@ export interface RoadLook {
   rails?: (s: number) => boolean
   /** More to keep clear of plants and poles, by place instead of by road. */
   clears?: Clear[]
+  /** Every leaf grows out of its crown (foliage.ts, `rooted`): for a place whose trees stand against the sky. */
+  rootedLeaves?: boolean
 }
 
 const ASPHALT = '#8E88A3'
