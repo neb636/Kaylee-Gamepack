@@ -86,7 +86,10 @@ export function Home({ halloween }: { halloween: boolean }) {
   const [saved, save] = useSaved<Arrivals | null>('world:arrivals', null)
   // Track the catalog, independent of which countries are currently listed. A game behind a flag arrives once it's on, so
   // it's still new to her the day it's released.
-  const [arrivals] = useState(() => noteArrivals(saved, released(allGames(), on), opened.now))
+  const out = released(allGames(), on)
+  const [arrivals, setArrivals] = useState(() => noteArrivals(saved, out, opened.now))
+  // (Flags can load after Home opens: a game they let in arrives then, on this same visit.)
+  if (out.some((g) => !(g.key in arrivals))) setArrivals(noteArrivals(arrivals, out, opened.now))
   useEffect(() => save(arrivals), [arrivals, save])
   const [mix, setMix] = useState(() => ({ seed: roll(), previous: [] as FeedRow[] }))
   const { feed, fresh } = rankFeed({ rows, again, stamped, arrivals, ...opened, ...mix })

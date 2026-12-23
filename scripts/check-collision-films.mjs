@@ -67,6 +67,9 @@ try {
             lane ||= world.qa().walk.z < 3.75
           }
           if (!lane) throw Error('Missed the lane on the way to the restaurant')
+          // Everyone is down on the path by now, not floating at the deck's height.
+          const up = world.qa().walk.up
+          if (up.some(y => Math.abs(y) > 0.06)) throw Error('Off the ground at the restaurant: ' + up)
           if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
           world.collisions.assertClear()
         }

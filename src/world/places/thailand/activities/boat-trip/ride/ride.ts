@@ -26,7 +26,7 @@ import { box, WALK, type Point } from '../../../../../engine3d/collisions'
 import { TapMarker } from '../../../../../engine3d/marker'
 import { Particles } from '../../../../../engine3d/particles'
 import type { Avatar } from '../../../characters/avatar'
-import type { Member } from '../../../characters/member'
+import { Member } from '../../../characters/member'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { wearing } from '../../../trip/packing'
@@ -120,6 +120,8 @@ export class TruckRide extends Stage {
   private counts = { pokes: 0, bumps: 0 }
   private left = false
   private parked = false
+  /** How high the ground under each of them is, eased over the step. */
+  private footing: Record<Who, number> = { kaylee: 0, ji: 0, nick: 0 }
   private hooks: FilmHooks
   private deck = new DeckWalk(this.top, this.collisions)
   private marker = new TapMarker(this.bag)
@@ -257,6 +259,7 @@ export class TruckRide extends Stage {
       const [ds, lat] = ON_DECK[id]
       const p = this.road.spotAt(this.top.stop + ds, lat)
       this.put(r, p.x, this.top.y + DECK.floor, p.z, 'stand', this.heading / deg)
+      this.footing[id] = this.top.y + DECK.floor
     }
     this.riders.kaylee.pace = 1.3
     // The truck waits on the lane, and nobody walks through it.
@@ -331,8 +334,12 @@ export class TruckRide extends Stage {
     }
     // One step down from the deck to the lane, and up again.
     for (const id of WHO) {
-      const p = this.riders[id].root.position
-      p.y += (this.floor(p) - p.y) * (1 - Math.exp(-dt * 14))
+      const r = this.riders[id]
+      const p = r.root.position
+      const y = (this.footing[id] += (this.floor(p) - this.footing[id]) * (1 - Math.exp(-dt * 14)))
+      // (Mom and Dad's own update() puts them back at their ground height every frame.)
+      if (r instanceof Member) r.setGround(y)
+      p.y = y
     }
     if (this.left || !atDoor(this.local(k.position))) return
     this.left = true
@@ -768,7 +775,7 @@ export class TruckRide extends Stage {
 
   qa() {
     return {
-      walk: this.phase === 'summit' ? { ...this.local(this.riders.kaylee.position), moving: this.riders.kaylee.walking, entering: this.left } : null,
+      walk: this.phase === 'summit' ? { ...this.local(this.riders.kaylee.position), up: WHO.map((id) => this.riders[id].root.position.y - this.floor(this.riders[id].root.position)), moving: this.riders.kaylee.walking, entering: this.left } : null,
       mode: this.phase, s: Math.round(this.s), of: Math.round(this.road.length), speed: Math.round(this.speed * 10) / 10,
       heading: Math.round(this.heading / deg), grade: Math.round(this.grade * 100) / 100, touches: this.touches, ...this.counts,
       film: this.films.now, films: { done: this.films.done, skipped: this.films.skipped },
