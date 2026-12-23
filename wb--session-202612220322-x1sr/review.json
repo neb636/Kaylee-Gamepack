@@ -1,8 +1,10 @@
 {
   "title": "Khaothong Hill",
   "checkIn": "Ship",
-  "kaylee": "The truck drops her at the top. She can explore the deck, follow the pizza sign to lunch, then dip a fry in juice and paint the sunset. The pictures show this build. The two videos show an earlier version.",
-  "questions": [],
+  "kaylee": "The hilltop now matches your photos. She walks from the truck past the view deck, along the stone slabs to the sign, then turns right and goes down the stairs between the thatched roofs to the terrace. The truck video is new. The painting video is from an earlier build.",
+  "questions": [
+    "Is the waiting pavilion before the view deck in the right place? Your new photos don't show it."
+  ],
   "tableReads": [
     [
       "thailand",
@@ -28,7 +30,7 @@
   ],
   "links": [
     {
-      "label": "Walk the deck",
+      "label": "Walk to the restaurant",
       "hash": "#/world/thailand/boat-trip/summit"
     },
     {
@@ -176,9 +178,20 @@
   ],
   "pictures": [
     {
-      "title": "Walk to lunch",
-      "after": "pics/entrance.jpg",
-      "caption": "Tap the pizza sign or walk onto the red mat. Mom and Dad follow along."
+      "title": "Where the truck drops you",
+      "before": "pics/walk-before.jpg",
+      "after": "pics/walk-after.jpg",
+      "caption": "The white house at the end is gone. The deck is just for the view, and the sign shows the way."
+    },
+    {
+      "title": "Down to the restaurant",
+      "after": "pics/stairs.jpg",
+      "caption": "The round hut on the left, the long hall on the right, the terrace and the bay ahead."
+    },
+    {
+      "title": "From the air",
+      "after": "pics/air.jpg",
+      "caption": "Laid out like your sky photo, with the orange bean bag patio below."
     },
     {
       "title": "Make cloud animals",

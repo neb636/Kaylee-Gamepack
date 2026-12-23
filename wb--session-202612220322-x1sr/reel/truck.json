@@ -4,15 +4,15 @@
   "title": "Truck",
   "video": "truck.mp4",
   "gif": "truck.gif",
-  "seconds": 47,
+  "seconds": 44,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
       "name": "hill-truck",
       "where": "hill-truck",
-      "seconds": 46,
-      "fps": 16.1,
+      "seconds": 42,
+      "fps": 21.6,
       "status": "ok"
     }
   ]
