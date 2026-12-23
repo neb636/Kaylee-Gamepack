@@ -17,7 +17,6 @@ export const DRAWN = {
   'australia/forest': [[icon('australia/forest', 11, 25), 500, 960, 400], [place('australia', 'sticker-koko.svg'), 500, 860, 800]],
   'australia/outback': [[icon('australia/outback', 6, 6), 500, 920, 480], [place('australia', 'sticker-pip.svg'), 500, 960, 900]],
   'australia/postcard': [[icon('australia/postcard', 5, 5), 500, 920, 780]],
-  'australia/reef': [[icon('australia/reef', 7, 13), 500, 960, 420], [place('australia', 'sticker-shelly.svg'), 500, 820, 720]],
   'australia/stars': [[icon('australia/stars', 5, 8), 500, 560, 520], [place('australia', 'sticker-kooky.svg'), 500, 960, 820]],
   'china/dumplings': [[place('china', 'cheffu.webp'), 500, 800, 780], [icon('china/dumplings', 5, 12), 500, 980, 470]],
   'china/hotpot': [[place('china', 'nainai.webp'), 500, 780, 760], [icon('china/hotpot', 5, 32), 520, 980, 520]],

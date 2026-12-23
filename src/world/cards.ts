@@ -69,8 +69,7 @@ const THAILAND: Game[] = [
   th('feed', 'Elephants', 'boat-trip', 'feed', '🐘', ['favorites', 'lamyai', 'splash']),
   th('drinks', 'Elephant cafe', 'boat-trip', 'drinks', '🥤'),
   th('pier', 'Boat ribbons', 'boat-trip', 'pier', '🎀'),
-  th('bay', 'Boat ride', 'boat-trip', 'bay', '🚤', ['cave', 'hong', 'nail']),
-  th('village', 'Floating football', 'boat-trip', 'village', '⚽'),
+  th('bay', 'Boat ride', 'boat-trip', 'bay', '🚤', ['village', 'cave', 'hong', 'nail']),
   th('boatrace', 'Boat race', 'boat-trip', 'race', '🏆', ['podium']),
   th('drive', 'Mountain road', 'nan-trip', 'drive', '🚙'),
   th('mushrooms', 'Mushrooms', 'nan-trip', 'mushrooms', '🍄'),
@@ -99,7 +98,7 @@ type RowId = Exclude<KindId, 'again' | 'places'>
 /** The rows under the covers, by kind of play, best first. A new game's key goes in one of them. */
 const KINDS: { id: RowId; title: string; keys: string[] }[] = [
   { id: 'dressup', title: 'Dress up', keys: ['thailand/wardrobe', 'thailand/barber', 'canada/bath', 'peru/alpaca', 'canada/snowman', 'poles/coats'] },
-  { id: 'play', title: 'Playtime', keys: ['thailand/street', 'thailand/boardgames', 'thailand/hall', 'thailand/upstairs', 'thailand/frame', 'thailand/village', 'thailand/skypod', 'thailand/boxing', 'thailand/mountain'] },
+  { id: 'play', title: 'Playtime', keys: ['thailand/street', 'thailand/boardgames', 'thailand/hall', 'thailand/upstairs', 'thailand/frame', 'thailand/skypod', 'thailand/boxing', 'thailand/mountain'] },
   { id: 'animals', title: 'Animals', keys: ['thailand/vet', 'thailand/feed', 'australia/forest', 'china/bamboo', 'canada/whales', 'australia/reef', 'poles/narwhal', 'australia/outback', 'peru/river', 'peru/penguins', 'australia/croc', 'poles/floe'] },
   { id: 'yummy', title: 'Yummy things', keys: ['italy/pizzeria', 'thailand/cafe', 'china/dumplings', 'thailand/drinks', 'thailand/pizza', 'china/hotpot', 'thailand/mushrooms', 'china/tea', 'egypt/market', 'thailand/rice', 'italy/olives', 'thailand/salt'] },
   { id: 'zoom', title: 'Go fast', keys: ['thailand/race', 'poles/slide', 'canada/bike', 'thailand/boatrace', 'china/wall', 'thailand/drive', 'italy/etna'] },
