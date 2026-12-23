@@ -3,7 +3,7 @@
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
 import { bell, clamp, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
 import { inkStyle } from '../../../kit/ink'
-import { ARM, BIB, BLOSSOM, BODY, EAR, FOOT, HEAD, INNER_EAR, NOSE } from './kokoShapes'
+import { ARM, BIB, BODY, EAR, FOOT, HEAD, INNER_EAR, NOSE } from './kokoShapes'
 
 export interface KokoProps {
   height: string
@@ -21,31 +21,11 @@ const DOWN = '#FFFAF6'
 const { line } = inkStyle(INK, 4)
 const outline = { stroke: INK, strokeWidth: 4.5, strokeLinejoin: 'round' as const }
 
-// Two gum leaves tucked behind a little pink flower.
-function Blossom() {
-  return (
-    <g transform="translate(347 78) rotate(12)" {...outline}>
-      <path d="M0 2Q-25-15 0-57Q27-26 0 2Z" fill="#8ADCB3" />
-      <path d="M0 3Q14-32 59-29Q47 6 0 3Z" fill="#53BD99" />
-      <path d="M0-12L2-34M17-4L41-20" {...line(3, '#D7F6C7')} />
-      <path d={BLOSSOM} fill="#FF85AF" />
-      <path d="M-32 4Q-27 10-17 6Q-21 26-9 27Q-1 28 0 16Q18 36 21 14Q27 26 16 31Q7 36 0 21Q-8 36-18 29Q-27 24-20 10Q-27 10-32 4Z" stroke="none" fill="#F25B97" />
-      <path d="M-11-18Q-9-29 2-27M-27 2Q-32-5-25-9M22-10Q29-10 30-4" {...line(4, '#FFD1DA')} />
-      <circle r="12" fill="#FFBB4F" />
-      <circle cx="-2" cy="-3" r="7" fill="#FFE583" stroke="none" />
-    </g>
-  )
-}
-
 function Ear({ flip }: { flip: boolean }) {
   return (
     <g transform={flip ? 'translate(500 0) scale(-1 1)' : undefined}>
-      <path d={EAR} fill={flip ? '#A8A2D1' : FUR} {...outline} />
-      <path d="M26 112Q36 141 53 148L51 139Q76 160 125 143L132 167C108 190 69 195 44 161L45 174Q22 154 26 112Z" fill={SHADE} />
-      <path d="M31 90Q39 61 77 53L68 48Q99 33 132 56Q98 42 84 56L91 58Q55 60 31 90Z" fill="#E2DFFF" />
+      <path d={EAR} fill={FUR} {...outline} />
       <path d={INNER_EAR} fill={DOWN} />
-      <path d="M140 104C121 65 76 78 71 108Q74 104 81 105Q69 121 84 136L87 129Q105 146 132 134Z" fill="#FFAFBE" />
-      <path d="M140 104C127 76 91 75 77 99Q106 81 128 118Z" fill="#E782A3" />
     </g>
   )
 }
@@ -100,7 +80,7 @@ function OpenPaw() {
 type Side = 'L' | 'R'
 type Part =
   | 'root' | 'above' | 'arms' | 'paws' | 'head' | 'belly' | 'body'
-  | `paw${Side}` | `ear${Side}` | `arm${Side}` | `blush${Side}`
+  | `paw${Side}` | `ear${Side}` | `arm${Side}`
   | 'mouth' | 'mouthClip' | 'tongue' | 'smile' | 'tongueOut' | 'zzz'
   | `eye${Side}${'Open' | 'Pupil' | 'Lid' | 'LidLine' | 'Happy' | 'Sleep' | 'Squeeze'}`
 
@@ -110,11 +90,8 @@ function eyelid(closed: number) {
   const top = lerp(-41, 25, closed)
   const a = `M-28 ${y}C-28 ${top} 28 ${top} 28 ${y}`
   const lower = lerp(38, 25, closed)
-  // Lash roots on the same cubic at t = 1/8 and just under 1/4.
-  const outer = lerp(y, top, 0.33)
-  const inner = lerp(y, top, 0.53)
-  const lashes = `M-25 ${outer}q-7-1-10-8M-20 ${inner}q-6-2-7-8`
-  return { line: a + lashes, opening: `${a}C28 ${lower} -28 ${lower} -28 ${y}Z` }
+  const lash = `M-25 ${lerp(y, top, 0.33)}q-6-1-9-7`
+  return { line: a + lash, opening: `${a}C28 ${lower} -28 ${lower} -28 ${y}Z` }
 }
 const WIDE = eyelid(0)
 
@@ -133,7 +110,7 @@ const GRIN = mouthPaths(0)
 export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElement | null) => void }) {
   const id = useId().replace(/:/g, '')
   const eye = (side: Side, x: number) => (
-    <g transform={`translate(${x} 181)`}>
+    <g transform={`translate(${x} 181) scale(.85)`}>
       <clipPath id={`${id}-eye${side}`}>
         <path ref={part?.(`eye${side}Lid`)} d={WIDE.opening} />
       </clipPath>
@@ -142,11 +119,9 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
           <rect x="-30" y="-33" width="60" height="66" fill={DOWN} />
           <g ref={part?.(`eye${side}Pupil`)}>
             <ellipse cy="-3" rx="25" ry="29" fill={INK} />
-            <ellipse cy="-2" rx="22" ry="25" fill={`url(#${id}-iris)`} />
-            <circle cy="-5" r="19" fill="#271C34" />
-            <circle cx="-9" cy="-14" r="8" fill="white" />
-            <circle cx="11" cy="0" r="3.8" fill="white" />
-            <path d="M-9 15Q-6 17-2 17" {...line(2.5, '#FFCA94')} />
+            <ellipse cy="-2" rx="22" ry="25" fill="#795364" />
+            <circle cy="-5" r="19" fill="#302338" />
+            <circle cx="-8" cy="-13" r="6.5" fill="white" />
           </g>
         </g>
         <path ref={part?.(`eye${side}LidLine`)} d={WIDE.line} {...line(5)} transform={side === 'R' ? 'scale(-1 1)' : undefined} />
@@ -160,10 +135,6 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
   return (
     <g ref={part?.('head')}>
       <defs>
-        <linearGradient id={`${id}-iris`} x2="0" y2="1">
-          <stop stopColor="#4B2A45" />
-          <stop offset="1" stopColor="#C3774A" />
-        </linearGradient>
         <radialGradient id={`${id}-fur`} cx=".33" cy=".24" r=".75">
           <stop stopColor="#DCD9F4" />
           <stop offset="1" stopColor={FUR} />
@@ -182,12 +153,6 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
       <path d={HEAD} fill="none" {...outline} />
       <path d="M142 109Q161 73 206 61L200 70Q224 55 245 58Q215 65 188 88L192 80Q166 89 142 109Z" fill="#F4F2FF" />
       <path d="M154 133Q165 122 178 126M322 126Q335 122 346 133" {...line(5, '#66557F')} />
-      {(['L', 'R'] as const).map((s) => (
-        <g key={s} ref={part?.(`blush${s}`)} transform={`translate(${s === 'L' ? 144 : 356} 216)`}>
-          <ellipse rx="27" ry="15" fill="#FFA5BA" />
-          <path d="M-11 3L-7-4M0 3L4-4M11 3L15-4" {...line(3.2, '#EB759C')} />
-        </g>
-      ))}
       {eye('L', 179)}
       {eye('R', 321)}
       <path ref={part?.('mouth')} d={GRIN.opening} fill="#852D4D" {...outline} strokeWidth="4" />
@@ -198,7 +163,6 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
       <path d="M220 201C220 178 231 158 250 158C268 158 280 178 280 200C265 211 235 211 220 201Z" fill="#50405B" />
       <path d="M229 183Q234 168 246 168C254 168 252 176 244 180Q227 196 229 183Z" fill="#9F91AB" />
       <path d="M223 212Q224 202 237 212Q227 219 223 212ZM277 212Q276 202 263 212Q273 219 277 212Z" fill="#211927" />
-      <Blossom />
     </g>
   )
 }
@@ -233,7 +197,6 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
       let closure = Math.max(1 - f.blink, sl < 0.97 ? sl * 0.82 : 1)
       let eye: 'open' | 'happy' | 'squeeze' | 'sleep' = sl > 0.95 ? 'sleep' : 'open'
       let mouth = f.mouth * 0.8
-      let blush = 1
       let tongueOut = 0
       let pupil = 1
       let stretch = 0
@@ -258,7 +221,6 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
         armR = -armL
         mouth = Math.max(mouth, 0.43 * c)
         eye = 'happy'
-        blush = 1 + 0.15 * env
         headY += c * 4
         sy *= 1 - 0.02 * c
       } else if (act === 'yuck') {
@@ -336,8 +298,6 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
         setT(p.armL, `translate(${158 - 6 * reach} ${y}) rotate(${armL})`)
         setT(p.armR, `translate(${342 + 6 * reach} ${y}) rotate(${armR}) scale(-1 1)`)
       }
-      setT(p.blushL, `translate(144 216) scale(${blush})`)
-      setT(p.blushR, `translate(356 216) scale(${blush})`)
 
       const lid = closure === st.lid ? null : closure ? eyelid(closure) : WIDE
       st.lid = closure

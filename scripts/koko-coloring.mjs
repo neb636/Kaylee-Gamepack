@@ -4,10 +4,9 @@ import sharp from 'sharp'
 import { ARM, BIB, BLOSSOM, BODY, EAR, FOOT, HEAD, INNER_EAR, NOSE } from '../src/world/places/australia/puppets/kokoShapes.ts'
 
 const pair = (drawing) => `${drawing}<g transform="translate(500 0) scale(-1 1)">${drawing}</g>`
-const eye = (x) => `<g transform="translate(${x} 177)">
+const eye = (x) => `<g transform="translate(${x} 181) scale(.85)">
   <ellipse rx="26" ry="28" fill="#251e2e"/>
-  <circle cx="-8" cy="-10" r="9" stroke="none"/>
-  <circle cx="10" cy="5" r="4" stroke="none"/>
+  <circle cx="-8" cy="-10" r="7" stroke="none"/>
 </g>`
 
 const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 768 512">
@@ -43,16 +42,11 @@ const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="10
       </g>
       <path d="${EAR}"/><path d="${INNER_EAR}"/>`)}
       <path d="${HEAD}"/>
-      ${pair(`<path d="M154 133Q165 122 178 126M154 165L143 158M159 156L151 145" fill="none"/>
-        <ellipse cx="141" cy="217" rx="25" ry="14"/>`)}
+      ${pair(`<path d="M154 133Q165 122 178 126M157 168L150 163" fill="none"/>`)}
       ${eye(179)}${eye(321)}
       <path d="${NOSE}"/>
       <path d="M229 184Q233 169 246 168" fill="none"/>
       <path d="M226 241Q250 249 274 241C270 274 230 274 226 241Z"/>
-      <g transform="translate(347 78) rotate(12)">
-        <path d="M0 2Q-25-15 0-57Q27-26 0 2ZM0 3Q14-32 59-29Q47 6 0 3Z"/>
-        <path d="${BLOSSOM}"/><circle r="12"/>
-      </g>
     </g>
 
     <!-- Blossom in the foreground -->
