@@ -103,16 +103,6 @@ function lumps(list: { r: number; at: V3; s: V3; seg: [number, number] }[], seed
   return g
 }
 
-/** A tree or bush only ever seen from far off: the same wood and lobes as the leafy one, its leaves only drawn on. */
-function plain(wood: BufferGeometry[], lobes: Lobe[], seed: number) {
-  for (const g of wood) g.deleteAttribute('sway')
-  const leaves = lumps(lobes.map((l) => ({ r: l.r * 1.06, at: l.at, s: l.s ?? [1, 1, 1], seg: [7, 5] })), seed)
-  // (As deep a green as real leaves, with the shade between them.)
-  const c = leaves.attributes.color
-  for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 0.76, c.getY(i) * 0.8, c.getZ(i) * 0.8)
-  return joinParts([...wood, leaves])
-}
-
 /** A trunk of a few limbs, one on top of the other, wandering a little on its way up; flared at its foot. */
 function trunk(points: V3[], r0: number, r1: number, color: string, seg = 7) {
   const n = points.length - 1
@@ -313,7 +303,6 @@ export const riceKind = (): PlantKind => ({ geo: rice(), h: 1, colors: [], mat: 
 export function nanKinds({ rooted = false } = {}) {
   const leafy = { mat: leafToon, tile: 60 }
   const tree = { mat: leafyToon, tile: 60 }
-  const plainly = { mat: canopyToon, tile: 60, shade: false }
   return {
     near: { ...tree, geo: broadleaf(1, ROUND, 0.2, 'tree', rooted), h: 8.6, colors: LEAVES },
     near2: { ...tree, geo: broadleaf(2, TALLER, -0.3, 'tree', rooted), h: 8.9, colors: LEAVES },
@@ -338,10 +327,6 @@ export function nanKinds({ rooted = false } = {}) {
     tuft: { ...leafy, tile: 50, geo: tuft(5), h: 1, colors: ['#FFFFFF'], shade: false },
     canopy: { geo: lumps([{ r: 2.8, at: [0, 6.6, 0], s: [1.2, 0.85, 1.15], seg: [7, 5] }, { r: 2.3, at: [2.1, 5.5, 0.6], s: [1, 0.85, 1], seg: [6, 4] }, { r: 2.3, at: [-1.8, 5.6, -0.9], s: [1, 0.85, 1], seg: [6, 4] }], 40), h: 8.6, colors: LEAVES, mat: canopyToon, tile: 100, shade: false },
     far: { geo: lumps([{ r: 4.2, at: [0, 6.4, 0], s: [1.25, 0.8, 1.2], seg: [7, 5] }, { r: 3.2, at: [3.4, 5.2, 1], s: [1, 0.8, 1], seg: [6, 4] }], 50), h: 9.5, colors: LEAVES, mat: canopyToon, shade: false },
-    // (`look.farOff`: the mid tree, the tall one and the shrub without their leaves.)
-    plainMid: { ...plainly, geo: plain(trunk([[0, -0.4, 0], [0.04, 1.5, 0.05], [0.1, 4.4, 0]], 0.36, 0.2, BARK, 5), ROUND.slice(0, 3), 60), h: 8.6, colors: LEAVES },
-    plainTall: { ...plainly, geo: plain(trunk([[0, -0.4, 0], [0.2, 4, 0.1], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 5), TALL, 61), h: 14.5, colors: LEAVES },
-    plainShrub: { ...plainly, geo: plain([], BUSH, 62), h: 1.8, colors: LEAVES },
   } satisfies Record<string, PlantKind>
 }
 export type NanKinds = ReturnType<typeof nanKinds>

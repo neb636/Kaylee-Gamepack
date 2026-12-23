@@ -215,11 +215,6 @@ export function hillLook(road: Road): RoadLook {
     oneLane: '#8D8A94',
     plantTile: PLANT_TILE,
     rootedLeaves: true,
-    // (The slope below the patio, seen over the restaurant's roofs. The first row past the patio keeps its leaves.)
-    farOff: (x, z) => {
-      const p = top.local(x, z)
-      return p.z > 36 && p.z < 170 && p.x > -45 && p.x < 130
-    },
     // (Up at the cafe the deck, the bed and the landing are the edge.)
     rails: (s) => s < top.stop - 30,
     land,
