@@ -1,0 +1,68 @@
+{
+ "title": "Hungry Unicorns",
+ "checkIn": "Play it",
+ "kaylee": "Tap the pink unicorn to gobble swirly sweets. Gold stars are worth two. Play against a cousin or chomp together on one screen.",
+ "questions": [],
+ "scenes": false,
+ "tableReads": [
+  [
+   "thailand",
+   "games.hungry"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "hungry-unicorns",
+   "moments": [
+    "hungry-chomp",
+    "hungry-star"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play against BB",
+   "hash": "#/world/thailand/hub/hungry"
+  },
+  {
+   "label": "Two players",
+   "hash": "#/world/thailand/hub/hungry?players=2"
+  },
+  {
+   "label": "Try the last star",
+   "hash": "#/world/thailand/hub/hungry?vs=ken&feast=3&me=15&them=16&left=1&stars=1"
+  },
+  {
+   "label": "Tune the chomp",
+   "hash": "#/world/thailand/hub/hungry?feel=1"
+  }
+ ],
+ "listens": [
+  {
+   "title": "Hungry Unicorns",
+   "audio": "sfx/hungry.mp3",
+   "items": [
+    {
+     "text": "A handful tumbles onto the board",
+     "at": 0,
+     "end": 0.94
+    },
+    {
+     "text": "The unicorn reaches out",
+     "at": 1.64,
+     "end": 2.12
+    },
+    {
+     "text": "Pop and crunch",
+     "at": 2.82,
+     "end": 3.82
+    },
+    {
+     "text": "A golden star",
+     "at": 4.52,
+     "end": 5.72
+    }
+   ]
+  }
+ ]
+}
