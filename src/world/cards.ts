@@ -3,8 +3,10 @@
 // activity, or one section of it, skipping the flight and the country map. A card has one color family (shelf/tones.ts)
 // with the game's own friend cut out on it, breaking out of the top: shelf/covers/<place>/<card>.webp, made by
 // scripts/shelf-art.mjs (style: shelf/STYLE.md).
+import type { Line } from '../sdk'
 import { CATALOG, itemsIn, LISTS, type CatalogItem, type Kind, type RowId, type TilePath } from './catalog'
 import { WORLD_LINES } from './lines'
+import { L as Italy } from './places/italy/lines'
 import type { PlaceEntry } from './registry'
 
 export interface Game {
@@ -31,8 +33,9 @@ export interface Game {
   plays?: readonly string[]
 }
 
-/** A card's spoken name (a new activity's line goes in lines.ts with its card). */
-export const nameLine = (key: string): string | undefined => (WORLD_LINES.shelf.games as Record<string, string>)[key]
+/** Santa greets her with Bruno's recorded “Ho ho ho!” as the card opens. */
+export const nameLine = (key: string): Line | undefined =>
+  key === 'canada/gingerbread' ? Italy.tickle.bruno[0] : (WORLD_LINES.shelf.games as Record<string, string>)[key]
 
 // The pictures, found by name. Their URLs, never inlined: inlined they would all ride in the startup bundle; as files
 // they load when the home screen shows them and the offline cache keeps them.

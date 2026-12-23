@@ -602,6 +602,9 @@
   text-wrap: balance;
   text-shadow: 0 0.065em 0 #46127150, 0 0.08em 0.2em #470c7366;
 }
+@media (max-width: 365px) {
+  .world .home-cover[href="#/world/canada/gingerbread"] .home-cover-name { font-size: 5.7vw; }
+}
 .world .home-play {
   display: grid;
   place-items: center;

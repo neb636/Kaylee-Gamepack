@@ -30,6 +30,8 @@ const ACTIVITIES: Record<string, { C: Game; bg: string }> = {
   whales: { C: lazyOf(() => import('./activities/whales/WhaleWatch').then((m) => m.WhaleWatch)), bg: '#CFEAF7' },
   bath: { C: lazyOf(() => import('./activities/bath/BubbleBath').then((m) => m.BubbleBath)), bg: '#CFEDE6' },
   snowman: { C: lazyOf(() => import('./activities/snowman/CarnivalSnowballs').then((m) => m.CarnivalSnowballs)), bg: '#DCE6F6' },
+  // A seasonal home card, separate from Maple’s six chapters and their stamps.
+  gingerbread: { C: lazyOf(() => import('./activities/gingerbread/Gingerbread').then((m) => m.Gingerbread)), bg: '#302463' },
   // The Team Cabin: a toy on the map (no stamp, no end): its way out is back to the map.
   cabin: { C: lazyOf(() => import('./activities/cabin/TeamCabin').then((m) => m.TeamCabin)), bg: '#F6E3CF' },
   party: { C: lazyOf(() => import('./activities/party/Finale').then((m) => m.Finale)), bg: '#DDEBFA' },

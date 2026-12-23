@@ -6,7 +6,7 @@ import { scoreAt, type Plays } from './plays'
 export type Why = 'last' | 'loved' | 'new'
 export interface Cover {
   game: Game
-  why: Why
+  why: Why | 'christmas'
 }
 
 /** What each cover is for, first (the big one) to last. */
@@ -22,7 +22,7 @@ const DAY = 24 * 3600 * 1000
 /** The list, starting somewhere else every day. */
 const turned = <T,>(list: T[], day: number): T[] => (list.length ? [...list.slice(day % list.length), ...list.slice(0, day % list.length)] : list)
 
-export function pickCovers({ games, plays, stamped, count, now }: { games: Game[]; plays: Plays; /** Has she earned this game's stamp? */ stamped: (g: Game) => boolean; count: number; now: number }): { covers: Cover[]; again: Game[] } {
+export function pickCovers({ games, plays, stamped, count, now, christmas = false }: { games: Game[]; plays: Plays; /** Has she earned this game's stamp? */ stamped: (g: Game) => boolean; count: number; now: number; christmas?: boolean }): { covers: Cover[]; again: Game[] } {
   const byKey = new Map(games.map((g) => [g.key, g]))
   const find = (keys: string[]) => keys.map((k) => byKey.get(k)).filter((g): g is Game => !!g)
   // Her local day, so the new games change overnight and not at breakfast.
@@ -40,7 +40,13 @@ export function pickCovers({ games, plays, stamped, count, now }: { games: Game[
 
   const used = new Set<string>()
   const covers: Cover[] = []
-  for (const slot of SLOTS.slice(0, count)) {
+  // Keep her last game immediately beside Santa. He can also be that game, so mark the card used first.
+  const santa = christmas && byKey.get('canada/gingerbread')
+  if (santa && count > 0) {
+    covers.push({ game: santa, why: 'christmas' })
+    used.add(santa.key)
+  }
+  for (const slot of SLOTS.slice(0, count - covers.length)) {
     // A kind with nothing left (everything tried, nothing played) falls back to the next one that has something.
     for (const why of [slot, 'loved', 'new'] as Why[]) {
       const game = pool[why].find((g) => !used.has(g.key))

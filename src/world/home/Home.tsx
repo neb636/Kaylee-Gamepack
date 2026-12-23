@@ -6,8 +6,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
-import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
+import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type Line, type PuppetHandle, type SparkleAction } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
+import type { Season } from '../../shell/seasonal/season'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
 import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game } from '../cards'
@@ -71,7 +72,8 @@ interface Opening {
 
 const roll = () => Math.floor(Math.random() * 2 ** 32)
 
-export function Home({ halloween }: { halloween: boolean }) {
+export function Home({ season }: { season: Season }) {
+  const halloween = season === 'halloween'
   const passport = usePassport()
   const listed = useListed()
   const rows = useMemo(() => kindRows(listed), [listed])
@@ -80,7 +82,7 @@ export function Home({ halloween }: { halloween: boolean }) {
   const stamped = (g: Game) => !!g.activity && !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
   const [opened] = useState(() => ({ plays: readPlays(), now: Date.now() }))
-  const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, ...opened }), [games, passport, opened])
+  const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, christmas: season === 'christmas', ...opened }), [games, passport, opened, season])
 
   const [saved, save] = useSaved<Arrivals | null>('world:arrivals', null)
   // Track the catalog, independent of which countries are currently listed.
@@ -107,7 +109,7 @@ export function Home({ halloween }: { halloween: boolean }) {
     location.hash = o.hash
   }
 
-  const open = (o: Omit<Opening, 'from'>, line: string | undefined, el: Element) => {
+  const open = (o: Omit<Opening, 'from'>, line: Line | undefined, el: Element) => {
     if (opening) return
     sounds.whoosh()
     const next = { ...o, from: el.getBoundingClientRect() }
@@ -284,6 +286,13 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
         <span className="home-cover-side">
           <span className="home-cover-tags">
             {flag && <Flag id={flag} width="100%" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none' }} />}
+            {why === 'christmas' && (
+              <svg viewBox="0 0 24 24" aria-hidden className="home-new" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                {[0, 60, 120, 180, 240, 300].map((angle) => (
+                  <path key={angle} transform={`rotate(${angle} 12 12)`} d="M12 12V1.5M9.5 4 12 6.5 14.5 4" />
+                ))}
+              </svg>
+            )}
             {why === 'new' && (
               <svg viewBox="0 0 24 24" aria-hidden className="home-new">
                 <path d="M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="currentColor" />

@@ -91,7 +91,7 @@ export const motion = [
     setup: home,
     act: async (page) => {
       await page.waitForTimeout(500)
-      await page.locator('.home-cover').first().click()
+      await page.locator('.home-cover[data-why="last"]').click()
       await page.waitForFunction(() => location.hash.includes('/vet'))
       await page.waitForTimeout(3500)
       for (let i = 0; i < 5 && !(await page.getByTestId('home').isVisible()); i++) {

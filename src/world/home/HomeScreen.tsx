@@ -1,13 +1,13 @@
 // The app's home: every game as a big picture (Home.tsx), with Sparkle's hello.
 import { useEffect } from 'react'
 import { firstTime, lineText, say } from '../../sdk'
-import { useHalloween } from '../../shell/seasonal/season'
+import { useSeason } from '../../shell/seasonal/season'
 import { WORLD_LINES } from '../lines'
 import { leaveHome } from './from-home'
 import { Home } from './Home'
 
 export function HomeScreen() {
-  const halloween = useHalloween()
+  const season = useSeason()
 
   useEffect(() => {
     // Back home: the card she left by is done with.
@@ -19,5 +19,5 @@ export function HomeScreen() {
     if (firstTime(`world:${lineText(hello)}`)) void say(hello, { interrupt: false })
   }, [])
 
-  return <Home halloween={halloween} />
+  return <Home season={season} />
 }

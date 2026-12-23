@@ -1,0 +1,136 @@
+.gb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --tin: clamp(84px, 17vh, 144px);
+  --foot: calc(var(--tin) + var(--safe-bottom) + 12px);
+  --house: min(66vw, (100vh - var(--foot) - var(--safe-top) - 4vh) * 1.11);
+}
+.gb-house, .gb-santa {
+  position: absolute;
+  transform: translateX(-50%);
+  transition: left .55s ease, bottom .55s ease, width .55s ease;
+  cursor: pointer;
+}
+.gb-house { width: var(--house); aspect-ratio: 10 / 9; left: 52%; bottom: var(--foot); }
+.gb-house svg, .gb-santa svg { display: block; overflow: visible; }
+.gb-santa { left: max(14.7vw, 51% - var(--house) * .61); bottom: var(--foot); width: min(27vw,46vh); padding: 0; background: none; border: none; }
+.gb-santa svg { width: 100%; }
+.gb-dress .gb-house { width: min(48vw,53vh); left: 71%; bottom: calc(var(--foot) + 9vh); }
+.gb-dress .gb-santa { width: min(51vw,56vh); left: 29%; }
+.gb-tools { display:flex; gap: 16px; position:absolute; top: calc(var(--safe-top) + 12px); right: calc(var(--safe-right,0px) + 16px); }
+.gb-tray {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 14px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 0 1.2vh;
+  height: var(--tin);
+  width: min(71vw, max(96vh, 418px), 814px);
+  background: linear-gradient(#ff627d,#df184d);
+  border-radius: clamp(28px,5vh,54px);
+  border: 4px solid #fff4c6;
+  box-shadow: 0 6px 0 #98274f, 0 11px 0 #7778be59, inset 0 4px #ffabb4;
+}
+.gb-tray button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: grab;
+}
+.gb-tray button:active { z-index: 2; cursor: grabbing; }
+.gb-tray span {
+  display: grid;
+  place-items: center;
+  width: min(90%,var(--tin) * .72);
+  aspect-ratio: 1;
+  border-radius: 36%;
+  background: #ffeed7;
+  box-shadow: inset 0 4px 0 #eeaf92, 0 -3px 0 #ba264e, 0 3px 0 #ff99a1;
+  pointer-events: none;
+}
+.gb-tray button[aria-pressed=true] span { background: #fff; box-shadow: 0 0 0 5px #ffd33e, 0 6px 0 4px #bf3733; }
+.gb-tray span svg { width: 85%; height: 85%; }
+.gb-pop { animation: gb-pop .36s ease-out; transform-origin: 50px 50px; }
+@keyframes gb-pop { 0% { transform:scale(.35); } 50% { transform:scale(1.32); } }
+.gb-sparks { position:absolute; inset:0; pointer-events:none; }
+.gb-sparks i { position:absolute; width: 6%; aspect-ratio: 1; background:#fffcd5; clip-path: polygon(50% 0,61% 36%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 36%); animation:gb-shine 2s infinite; }
+.gb-magic i { width: 11%; opacity: 0; animation: gb-magic .64s ease-out; }
+@keyframes gb-magic { 0% { transform: scale(0); } 34% { opacity:1; } 100% { transform: translateY(-100%) scale(1.5) rotate(90deg); } }
+@keyframes gb-shine { 0%,70%,100% { transform: scale(0); } 35% { transform:scale(1) rotate(90deg); } }
+/* Keep the prompt above the sweets, leaving the entire tray playable. */
+.gb-guide { pointer-events:none; }
+.gb-guide > div > div { margin-bottom: calc(var(--tin) - min(56px, 7vh) + 12px); }
+.gb-present {
+  position:absolute;
+  width:min(15vw,25vh);
+  left:min(90%, 55% + var(--house) * .61);
+  bottom:var(--foot);
+  background:none;
+  padding:0;
+  border:0;
+  transform:translateX(-50%);
+  cursor:pointer;
+}
+.gb-present svg { width:100%; display:block; }
+.gb-blink { transform-origin: 98px 65px; animation: gb-blink 3.3s infinite; }
+@keyframes gb-blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.08); } }
+.gb-tray button[aria-pressed=true] svg { animation:gb-pop .3s ease-out; }
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .gb-dress .gb-santa { width: min(35vw, 47vh); left:35%; }
+  .gb-dress .gb-house { left:73%; bottom:var(--foot); }
+  .gb-tray { width: min(71vw, max(96vh, 410px)); }
+}
+@media (max-aspect-ratio: 11/10) {
+  .gb { --house: min(89vw,64vh); --tin: min(15vw,13vh); --foot: calc(var(--safe-bottom) + var(--tin) + 13vh); }
+  .gb-house { left:55%; }
+  .gb-santa { width:29vw; left:16%; bottom:calc(var(--foot) - 11vh); }
+  .gb-dress .gb-santa { width:min(56vw,50vh); left:32%; bottom:var(--foot); }
+  .gb-dress .gb-house { width:51vw; left:72%; }
+  .gb-tray { width:calc(100vw - 224px); padding:0 .5vw; }
+  .gb-present { left:85%; bottom:calc(var(--foot) - 10vh); width:min(24vw,18vh); }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .gb { --tin: 86px; --foot: calc(var(--safe-bottom) + var(--tin) + 23vh); --house:min(98vw, 54vh); }
+  .gb-house { left:50%; }
+  .gb-tray { width: min(100vw, 600px); border-width: 3px; padding:0; }
+  .gb-santa { left:43%; bottom:calc(var(--foot) - 19vh); width:min(43vw,26vh); }
+  .gb-dress .gb-santa { left:39%; bottom:calc(var(--foot) - 9vh); width:min(73vw,47vh); }
+  .gb-dress .gb-house { bottom:calc(var(--foot) + 11vh); }
+  .gb-guide { position:absolute; inset:0 0 calc(var(--tin) + 24px); }
+  .gb-guide > div > div { position:fixed; top:calc(var(--safe-top) + 96px); left:12px; margin:0; max-width:calc(100vw - 24px); }
+  .gb .hud-bottom-right { bottom:calc(var(--safe-bottom) + 114px); }
+  .gb-tools { gap:8px; right:9px; }
+  .gb-tools .hud-btn { --hud-size:56px; }
+  .gb-tools .hud-btn::after { inset:-4px; }
+  .gb-lights .gb-guide { bottom:0; }
+  .gb .hud-end { justify-content:flex-end; }
+  .gb-present { left:74%; width:min(22vw,14vh); bottom:calc(var(--foot) - 12vh); }
+}
+@media (max-width: 389px) and (orientation: portrait) {
+  .gb-dress { --tin:134px; }
+  .gb-dress .gb-tray { display:grid; grid-template-columns:repeat(3,1fr); width:80vw; }
+  .gb-dress .gb-tray span { width:52px; }
+  .gb-dress .gb-santa { width:min(72vw,40vh); }
+  .gb-dress .hud-bottom-right { bottom:calc(var(--safe-bottom) + 156px); }
+  .gb-dress .gb-guide > div > div { top:auto; bottom:calc(var(--safe-bottom) + 164px - min(64px, 8vh)); left:49%; translate:-50% 0; max-width:calc(100vw - 200px); }
+  .gb-decorate .gb-tray { width:max(326px,100vw); }
+}
+@media (max-width: 370px) {
+  .gb { --btn:58px; }
+  .gb-decorate { --house:min(98vw,45vh); }
+  .gb-guide > div > div { top:calc(var(--safe-top) + 88px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-santa, .gb-house { transition:none; }
+  .gb-sparks i, .gb-pop { animation:none; }
+}

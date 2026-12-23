@@ -146,6 +146,7 @@ export const CATALOG = {
     {
       id: 'canada', name: 'Canada', kind: 'country', link: 'canada', countryTile: './shelf/maps/canada.webp',
       children: [
+        { id: 'gingerbread', name: "Santa's Workshop", kind: 'activity', tags: ['dressup', 'making', 'food', 'snow', 'night'], link: 'canada/gingerbread', card: 'canada/gingerbread', tile: './shelf/covers/canada/gingerbread.webp', featureTile: './shelf/covers/canada/gingerbread.webp' },
         { id: 'snowman', name: 'Carnival Snowballs', kind: 'activity', tags: ['dressup', 'making', 'snow'], link: 'canada/snowman', card: 'canada/snowman', tile: './shelf/covers/canada/snowman.webp', featureTile: './shelf/covers/canada/snowman.webp' },
         { id: 'bath', name: "Misty's Bubble Bath", kind: 'activity', tags: ['dressup', 'care'], link: 'canada/bath', card: 'canada/bath', tile: './shelf/covers/canada/bath.webp', featureTile: './shelf/covers/canada/bath.webp' },
         { id: 'whales', name: 'Whale Peek-a-Boo', kind: 'activity', tags: ['adventure', 'water'], link: 'canada/whales', card: 'canada/whales', tile: './shelf/covers/canada/whales.webp' },

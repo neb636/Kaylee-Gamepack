@@ -38,6 +38,7 @@ const meta: PlaceMeta = {
     { id: 'bath', name: "Misty's Bubble Bath", icon: '🛁', pos: { x: 12, y: 55 }, sticker: { name: 'Spirit bear', img: spirit, fact: L.stickers.spirit } },
     { id: 'whales', name: 'Whale Peek-a-Boo', icon: '🐋', pos: { x: 10, y: 62 }, sticker: { name: 'Sea otter', img: otter, fact: L.stickers.otter } },
   ],
+  bonus: [{ id: 'gingerbread', name: "Santa's Workshop", icon: '🎄' }],
   facts: [
     { icon: '🍁', label: 'The flag', say: L.facts.flag },
     { icon: '👋', label: 'Bonjour!', say: L.facts.bonjour },

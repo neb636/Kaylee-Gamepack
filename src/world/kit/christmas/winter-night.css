@@ -1,0 +1,15 @@
+.winter-night-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 200%;
+  animation: winter-night-fall linear infinite;
+  will-change: transform;
+}
+@keyframes winter-night-fall {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-night-snow { animation: none; }
+}

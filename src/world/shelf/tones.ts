@@ -21,6 +21,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/wardrobe': 'violet',
   'thailand/barber': 'sky',
   'canada/bath': 'pink',
+  'canada/gingerbread': 'teal',
   'peru/alpaca': 'mint',
   'canada/snowman': 'blue',
   'poles/coats': 'coral',

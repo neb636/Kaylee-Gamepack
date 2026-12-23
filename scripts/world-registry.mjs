@@ -39,6 +39,7 @@ export async function loadWorld() {
       const activities = [
         ...(find(HUB) ? [{ id: HUB, name: 'Home base', icon: '🏠', kind: 'hub' }] : []),
         ...meta.activities.map((a) => ({ ...a, kind: 'live' })),
+        ...(meta.bonus ?? []).map((a) => ({ ...a, kind: 'live' })),
         ...(meta.inTheWorks ?? []).map((a) => ({ ...a, kind: 'works' })),
         { id: FINALE, name: 'Finale', icon: '🎉', kind: 'finale' },
       ].map((a) => ({ id: a.id, name: a.name, icon: a.icon, kind: a.kind, sections: find(a.id) }))
