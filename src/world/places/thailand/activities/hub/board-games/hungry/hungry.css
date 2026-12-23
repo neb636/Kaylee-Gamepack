@@ -103,6 +103,17 @@
   background: linear-gradient(#ff94bd, #fa4489 60%, #e02774);
   cursor: pointer;
 }
+/* Keep the badge art small on phones, but give it a full touch target.
+   In short landscape, grow down from the top edge of the screen. */
+.hu-score::after {
+  content: '';
+  position: absolute;
+  width: max(100%, var(--target));
+  height: max(100%, var(--target));
+  left: 50%;
+  translate: -50% 0;
+  top: clamp(-3vh, (100% - var(--target)) / 2, 0px);
+}
 .hu-purple { order: 1; flex-direction: row-reverse; background: linear-gradient(#c5a1ff,#9566f7 60%,#7441cb); box-shadow: 0 .6vmin #543595, 0 1.2vmin 1.4vmin #59266a44 }
 .hu-score span {
   display: block;
