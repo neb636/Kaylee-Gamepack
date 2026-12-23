@@ -36,6 +36,8 @@ const svg = await page.evaluate((sel) => {
   const copy = el.cloneNode(true)
   // drop the ground shadow, keep what the drawing needs (its clip paths and gradients)
   for (const c of [...copy.children]) if (!['g', 'defs', 'clipPath', 'linearGradient', 'radialGradient', 'mask'].includes(c.tagName)) c.remove()
+  // and what isn't showing (another pose's oar, closed eyes)
+  for (const c of [...copy.querySelectorAll('[style*="display: none"]')]) c.remove()
   copy.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`)
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   copy.removeAttribute('style')
