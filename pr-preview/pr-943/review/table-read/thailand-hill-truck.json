@@ -1,0 +1,158 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "hill.truck",
+  "title": "Thailand › Hill › Truck",
+  "intro": "`truck`, the ride up from the parking lot.",
+  "page": "thailand-hill-truck.html",
+  "audio": null,
+  "lines": 8,
+  "seconds": 17,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hill.truck.surprise",
+      "text": "Surprise! Aunt Joy is coming too!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.start",
+      "text": "The rain stopped! Up we go!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hill.truck.again",
+      "text": "Wheee! Again, again!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hill",
+        "truck",
+        "surprise"
+      ],
+      "text": "Surprise! Aunt Joy is coming too!",
+      "voice": "joy",
+      "key": "hill.truck.surprise",
+      "part": "hill › truck",
+      "when": "As it opens, Aunt Joy jumps out by the shelter (she isn't on the rest of the trip: she came for the sunset).",
+      "ms": 2592,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "hop",
+        "touch"
+      ],
+      "text": "Tap the truck to hop in.",
+      "voice": "sparkle",
+      "key": "hill.truck.hop.touch",
+      "part": "hill › truck › hop",
+      "when": "Sparkle, right after (the truck glows).",
+      "ms": 2232,
+      "flags": []
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "hop",
+        "mouse"
+      ],
+      "text": "Click the truck to hop in.",
+      "voice": "sparkle",
+      "key": "hill.truck.hop.mouse",
+      "part": "hill › truck › hop",
+      "when": "",
+      "ms": 1872,
+      "flags": []
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "start"
+      ],
+      "text": "The rain stopped! Up we go!",
+      "voice": "ji",
+      "key": "hill.truck.start",
+      "part": "hill › truck",
+      "when": "As they all hop in the back.",
+      "ms": 3072,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "steep"
+      ],
+      "text": "Whoa, so steep!",
+      "voice": "ji",
+      "key": "hill.truck.steep",
+      "part": "hill › truck",
+      "when": "The film up: zooming up the steep part.",
+      "ms": 2208,
+      "flags": []
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "turn"
+      ],
+      "text": "Hold on tight!",
+      "voice": "nick",
+      "key": "hill.truck.turn",
+      "part": "hill › truck",
+      "when": "Looking out of the back, over the bumps.",
+      "ms": 1128,
+      "flags": []
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "again"
+      ],
+      "text": "Wheee! Again, again!",
+      "voice": "joy",
+      "key": "hill.truck.again",
+      "part": "hill › truck",
+      "when": "The truck pulls up at the top, the bumps over.",
+      "ms": 2304,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "top"
+      ],
+      "text": "We made it to the top!",
+      "voice": "ji",
+      "key": "hill.truck.top",
+      "part": "hill › truck",
+      "when": "Down on the gravel at the top.",
+      "ms": 1560,
+      "flags": []
+    }
+  ]
+}
