@@ -5,7 +5,7 @@
   "title": "Thailand › Hill",
   "intro": "Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she paints the sunset with a french fry dipped in juice. Pui is a little cloud who loses her color when a storm rolls in.",
   "page": "thailand-hill.html",
-  "audio": null,
+  "audio": "thailand-hill.mp3",
   "lines": 32,
   "seconds": 71,
   "missing": 0,
@@ -16,13 +16,6 @@
       "text": "The rain stopped! Up we go!",
       "flags": [
         "long"
-      ]
-    },
-    {
-      "key": "hill.storm",
-      "text": "Uh oh! A rain storm!",
-      "flags": [
-        "new"
       ]
     }
   ],
@@ -41,6 +34,10 @@
       "ms": 3072,
       "flags": [
         "long"
+      ],
+      "span": [
+        0,
+        2.93
       ]
     },
     {
@@ -56,7 +53,11 @@
       "part": "hill › truck › hop",
       "when": "Sparkle, right after (the truck glows).",
       "ms": 2232,
-      "flags": []
+      "flags": [],
+      "span": [
+        4.63,
+        6.76
+      ]
     },
     {
       "path": [
@@ -71,7 +72,11 @@
       "part": "hill › truck › hop",
       "when": "",
       "ms": 1872,
-      "flags": []
+      "flags": [],
+      "span": [
+        7.15,
+        8.94
+      ]
     },
     {
       "path": [
@@ -85,7 +90,11 @@
       "part": "hill › truck",
       "when": "The film up: zooming up the steep part.",
       "ms": 2208,
-      "flags": []
+      "flags": [],
+      "span": [
+        10.64,
+        12.74
+      ]
     },
     {
       "path": [
@@ -99,7 +108,11 @@
       "part": "hill › truck",
       "when": "Looking out of the back, over the bumps.",
       "ms": 1128,
-      "flags": []
+      "flags": [],
+      "span": [
+        13.13,
+        14.21
+      ]
     },
     {
       "path": [
@@ -113,7 +126,11 @@
       "part": "hill › truck",
       "when": "Down on the gravel at the top.",
       "ms": 1560,
-      "flags": []
+      "flags": [],
+      "span": [
+        14.6,
+        16.09
+      ]
     },
     {
       "path": [
@@ -126,7 +143,11 @@
       "part": "hill",
       "when": "`hill`, as it opens, still sunny: Dad at the table.",
       "ms": 1527,
-      "flags": []
+      "flags": [],
+      "span": [
+        17.78,
+        19.3
+      ]
     },
     {
       "path": [
@@ -139,8 +160,10 @@
       "part": "hill",
       "when": "Then thunder, and dark clouds roll over the sky.",
       "ms": 2280,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        19.69,
+        21.87
       ]
     },
     {
@@ -154,7 +177,11 @@
       "part": "hill",
       "when": "The shower has washed Pui from pink to grey.",
       "ms": 2565,
-      "flags": []
+      "flags": [],
+      "span": [
+        22.25,
+        24.75
+      ]
     },
     {
       "path": [
@@ -167,7 +194,11 @@
       "part": "hill",
       "when": "Sparkle, if she hasn't started yet (and again when she's stuck).",
       "ms": 1943,
-      "flags": []
+      "flags": [],
+      "span": [
+        25.14,
+        27.05
+      ]
     },
     {
       "path": [
@@ -180,7 +211,11 @@
       "part": "hill",
       "when": "The fry on Pui.",
       "ms": 2402,
-      "flags": []
+      "flags": [],
+      "span": [
+        27.44,
+        29.8
+      ]
     },
     {
       "path": [
@@ -193,7 +228,11 @@
       "part": "hill",
       "when": "All painted, she sneezes juice all over Dad.",
       "ms": 2162,
-      "flags": []
+      "flags": [],
+      "span": [
+        30.19,
+        32.32
+      ]
     },
     {
       "path": [
@@ -206,7 +245,11 @@
       "part": "hill",
       "when": "",
       "ms": 2186,
-      "flags": []
+      "flags": [],
+      "span": [
+        32.71,
+        34.86
+      ]
     },
     {
       "path": [
@@ -219,7 +262,11 @@
       "part": "hill",
       "when": "Then the sky (and again when she's stuck).",
       "ms": 2203,
-      "flags": []
+      "flags": [],
+      "span": [
+        35.25,
+        37.41
+      ]
     },
     {
       "path": [
@@ -232,7 +279,11 @@
       "part": "hill",
       "when": "`juices`: the pink and the blue come out.",
       "ms": 2575,
-      "flags": []
+      "flags": [],
+      "span": [
+        37.8,
+        40.32
+      ]
     },
     {
       "path": [
@@ -245,7 +296,11 @@
       "part": "hill",
       "when": "Two juices meet in the sky.",
       "ms": 2234,
-      "flags": []
+      "flags": [],
+      "span": [
+        40.7,
+        42.91
+      ]
     },
     {
       "path": [
@@ -258,7 +313,11 @@
       "part": "hill",
       "when": "The blue is on, the lime not yet.",
       "ms": 2472,
-      "flags": []
+      "flags": [],
+      "span": [
+        43.3,
+        45.71
+      ]
     },
     {
       "path": [
@@ -271,7 +330,11 @@
       "part": "hill",
       "when": "Lime on the blue pea flower.",
       "ms": 2622,
-      "flags": []
+      "flags": [],
+      "span": [
+        46.09,
+        48.66
+      ]
     },
     {
       "path": [
@@ -284,7 +347,11 @@
       "part": "hill",
       "when": "Dad eats her paintbrush (in turn).",
       "ms": 2542,
-      "flags": []
+      "flags": [],
+      "span": [
+        49.05,
+        51.52
+      ]
     },
     {
       "path": [
@@ -297,7 +364,11 @@
       "part": "hill",
       "when": "",
       "ms": 1746,
-      "flags": []
+      "flags": [],
+      "span": [
+        51.91,
+        53.63
+      ]
     },
     {
       "path": [
@@ -310,7 +381,11 @@
       "part": "hill",
       "when": "",
       "ms": 2118,
-      "flags": []
+      "flags": [],
+      "span": [
+        54.02,
+        56.11
+      ]
     },
     {
       "path": [
@@ -323,7 +398,11 @@
       "part": "hill",
       "when": "`clouds` (and again when she's stuck).",
       "ms": 2549,
-      "flags": []
+      "flags": [],
+      "span": [
+        56.5,
+        59
+      ]
     },
     {
       "path": [
@@ -336,7 +415,11 @@
       "part": "hill",
       "when": "Her first cloud puffs up into an animal.",
       "ms": 1741,
-      "flags": []
+      "flags": [],
+      "span": [
+        59.38,
+        61.1
+      ]
     },
     {
       "path": [
@@ -349,7 +432,11 @@
       "part": "hill",
       "when": "The second one is hungry.",
       "ms": 1684,
-      "flags": []
+      "flags": [],
+      "span": [
+        61.49,
+        63.16
+      ]
     },
     {
       "path": [
@@ -362,7 +449,11 @@
       "part": "hill",
       "when": "`stars`: the sun waits over the sea (and again when she's stuck).",
       "ms": 2629,
-      "flags": []
+      "flags": [],
+      "span": [
+        63.55,
+        66.12
+      ]
     },
     {
       "path": [
@@ -375,7 +466,11 @@
       "part": "hill",
       "when": "Night (and again when she's stuck).",
       "ms": 2411,
-      "flags": []
+      "flags": [],
+      "span": [
+        66.51,
+        68.87
+      ]
     },
     {
       "path": [
@@ -388,7 +483,11 @@
       "part": "hill",
       "when": "The payoff, and the photo.",
       "ms": 2369,
-      "flags": []
+      "flags": [],
+      "span": [
+        69.27,
+        71.58
+      ]
     },
     {
       "path": [
@@ -401,7 +500,11 @@
       "part": "hill",
       "when": "",
       "ms": 2303,
-      "flags": []
+      "flags": [],
+      "span": [
+        71.97,
+        74.21
+      ]
     },
     {
       "path": [
@@ -415,7 +518,11 @@
       "part": "hill › hint",
       "when": "Sparkle, after a while with nothing done.",
       "ms": 2254,
-      "flags": []
+      "flags": [],
+      "span": [
+        75.91,
+        78.11
+      ]
     },
     {
       "path": [
@@ -430,7 +537,11 @@
       "part": "hill › hint › go",
       "when": "Sparkle, after a while with nothing done.",
       "ms": 2526,
-      "flags": []
+      "flags": [],
+      "span": [
+        79.81,
+        82.28
+      ]
     },
     {
       "path": [
@@ -445,7 +556,11 @@
       "part": "hill › hint › go",
       "when": "",
       "ms": 2799,
-      "flags": []
+      "flags": [],
+      "span": [
+        82.67,
+        85.39
+      ]
     },
     {
       "path": [
@@ -459,7 +574,11 @@
       "part": "hill › facts",
       "when": "The tap-to-hear facts: the photo in the album.",
       "ms": 2575,
-      "flags": []
+      "flags": [],
+      "span": [
+        87.09,
+        89.62
+      ]
     }
   ]
 }
