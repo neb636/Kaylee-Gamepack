@@ -4,7 +4,7 @@
   "title": "Game night",
   "video": "game-night.mp4",
   "gif": "game-night.gif",
-  "seconds": 9,
+  "seconds": 15,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
@@ -12,14 +12,14 @@
       "name": "table-unbox",
       "where": "table-unbox",
       "seconds": 5,
-      "fps": 3.3,
-      "status": "too slow to film here (3.3 fps, no GPU?): film it on the Mac"
+      "fps": 8.9,
+      "status": "ok"
     },
     {
       "name": "table-together",
       "where": "table-together",
       "seconds": 7,
-      "fps": 3.4,
+      "fps": 5.7,
       "status": "ok"
     }
   ]
