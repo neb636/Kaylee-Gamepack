@@ -55,6 +55,36 @@ test('shuffle keeps covers and countries fixed, including when Play again is ava
   expect(after.sort()).toEqual(before.sort())
 })
 
+test('only a completed pull from the top refreshes Home', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Uses Chromium touch input to exercise native scrolling and cancellation')
+  await page.goto('./')
+  const home = page.getByTestId('home')
+  await expect(home).toBeVisible()
+  const touch = await page.context().newCDPSession(page)
+  const pull = async (distance: number, cancel = false) => {
+    // Start on a real banner. Dragging it must never open its game.
+    const point = (dy: number) => [{ x: 150, y: 210 + dy }]
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) })
+    for (let i = 1; i <= 5; i++) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(distance * i / 5) })
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] })
+  }
+  const order = () => home.locator('.home-feed a').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  const before = await order()
+  await pull(35)
+  expect(await order()).toEqual(before)
+  await pull(120, true)
+  expect(await order()).toEqual(before)
+  await home.evaluate((el) => el.scrollTop = 380)
+  await pull(120)
+  expect(await order()).toEqual(before)
+  await home.evaluate((el) => el.scrollTop = 0)
+  await pull(120)
+  await expect.poll(order).not.toEqual(before)
+  await expect(page.locator('.home-grow')).toHaveCount(0)
+})
+
 test('every card on the home screen is a link that opens in a new tab', async ({ page, context }) => {
   await page.goto('./')
   const cards = page.locator('.home-cover, .home-tile')
