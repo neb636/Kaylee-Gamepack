@@ -1,6 +1,6 @@
 // How sharp a 3D scene is drawn on this device, and what each scene settled on last time.
 //
-// A scene that can't keep up steps down while it plays (View3D): cheaper edges first, then a lower pixel ratio. How many
+// A scene that can't keep up steps down while it plays (View3D): a lower pixel ratio, then cheaper edges. How many
 // steps it took is kept per scene, so a heavy ride opens at the level it can hold and never costs a light game its
 // picture. The way back up is only ever between visits: after a smooth visit the next one tries one step sharper. If
 // that try isn't smooth, the scene goes back and leaves it alone for a good while, longer each time.
@@ -28,13 +28,15 @@ export interface Quality {
   dpr: number
 }
 
-/** `full` after `down` steps: 4x multisampling to FXAA, then the pixel ratio a step at a time, to 1 at the lowest. */
-export function stepped(full: Quality, down: number): Quality {
-  const lower = Math.max(0, down - (full.msaa ? 1 : 0))
-  return { msaa: full.msaa && down < 1, dpr: lower ? Math.min(full.dpr, Math.max(1, full.dpr - lower * STEP)) : full.dpr }
-}
+const pixelSteps = (full: Quality) => Math.ceil(Math.max(0, full.dpr - 1) / STEP)
+const mostSteps = (full: Quality) => pixelSteps(full) + (full.msaa ? 1 : 0)
 
-const mostSteps = (full: Quality) => (full.msaa ? 1 : 0) + Math.ceil(Math.max(0, full.dpr - 1) / STEP)
+/** `full` after `down` steps: the pixel ratio a step at a time, to 1 at the lowest, and only then 4x multisampling to
+ *  FXAA. A softer picture bothers the eye less than jagged edges. */
+export function stepped(full: Quality, down: number): Quality {
+  const lower = Math.min(down, pixelSteps(full))
+  return { msaa: full.msaa && down < mostSteps(full), dpr: lower ? Math.max(1, full.dpr - lower * STEP) : full.dpr }
+}
 
 interface Kept {
   /** Steps below full quality. */

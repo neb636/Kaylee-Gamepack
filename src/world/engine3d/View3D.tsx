@@ -224,13 +224,13 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     window.addEventListener('orientationchange', onOrient)
     window.visualViewport?.addEventListener('resize', onOrient)
 
-    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges, then a gentle pixel-ratio drop ----
+    // ---- Frame loop, frame-time stats, and on a slow device: a gentle pixel-ratio drop, then cheaper edges ----
     const times: number[] = []
     const sorted: number[] = []
     let nTimes = 0
     let slow = 0
     let stop = () => {}
-    /** First the cheaper way to smooth edges (about a third less to draw, every pixel still there), then fewer pixels. */
+    /** Fewer pixels first; the cheaper way to smooth edges last (quality.ts). */
     const stepDown = () => {
       while (quality.drop()) {
         const next = quality.now

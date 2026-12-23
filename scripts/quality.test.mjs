@@ -28,8 +28,8 @@ test('each kind of screen has its own finest pixel ratio', () => {
   assert.equal(finestDpr(true, 393), 2.5)
 })
 
-test('steps down edges first, then pixels, never below 1', () => {
-  assert.deepEqual([0, 1, 2, 7, 20].map((n) => stepped(PHONE, n)), [PHONE, { msaa: false, dpr: 2.5 }, { msaa: false, dpr: 2.25 }, { msaa: false, dpr: 1 }, { msaa: false, dpr: 1 }])
+test('steps down pixels first, never below 1, and edges last', () => {
+  assert.deepEqual([0, 1, 5, 6, 7, 20].map((n) => stepped(PHONE, n)), [PHONE, { msaa: true, dpr: 2.25 }, { msaa: true, dpr: 1.25 }, { msaa: true, dpr: 1 }, { msaa: false, dpr: 1 }, { msaa: false, dpr: 1 }])
   assert.deepEqual(stepped({ msaa: false, dpr: 1.5 }, 1), { msaa: false, dpr: 1.25 })
   assert.deepEqual(stepped({ msaa: true, dpr: 0.9 }, 9), { msaa: false, dpr: 0.9 }, 'a browser zoomed out')
 })

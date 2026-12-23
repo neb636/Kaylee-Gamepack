@@ -3,8 +3,8 @@
 //
 // Smooth edges, two ways. The frame is drawn 4x multisampled: the only way that keeps small things (a map's trees, a
 // board's long straight rim) steady while they move, which shows most on a phone. It costs about a third of a frame on a
-// big screen (scripts/gpu-perf.mjs), so a device that can't keep up drops to one sample and the last step smooths the
-// edges instead (FXAA), before it draws fewer pixels (View3D's slow-device steps). `?aa=msaa` or `?aa=fxaa` holds one.
+// big screen (scripts/gpu-perf.mjs), so a device that still can't keep up at the lowest pixel ratio (quality.ts) drops
+// to one sample and the last step smooths the edges instead (FXAA). `?aa=msaa` or `?aa=fxaa` holds one.
 import {
   DepthTexture,
   FloatType,

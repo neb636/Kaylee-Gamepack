@@ -11,7 +11,7 @@
 //
 // Only for frames drawn to the screen with a perspective camera; anything a world draws into its own texture is left
 // alone. It stands in for the daylight look's pass (softPass.ts), which it follows in how it draws into its texture and
-// smooths edges: 4x multisampled first, FXAA in the last pass once a device can't keep up (View3D's slow-device steps).
+// smooths edges: 4x multisampled first, FXAA in the last pass once a device can't keep up at the lowest pixel ratio (View3D's slow-device steps).
 import {
   DepthTexture,
   FloatType,
