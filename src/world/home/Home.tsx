@@ -193,10 +193,28 @@ function Card({ card: { key, art, emoji, map }, now, children }: { card: CardArt
   return (
     <span className={`home-card${map ? ' home-map' : ''}`} style={toneOf(key)}>
       <span className="home-pop">
-        {art ? <img src={art} alt="" draggable={false} decoding="async" {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /> : <span className="home-emoji">{emoji}</span>}
+        {art ? <Drawing key={art} art={art} now={now} lit={!map} /> : <span className="home-emoji">{emoji}</span>}
       </span>
       {children}
     </span>
+  )
+}
+
+/** A card's picture. A friend is `lit`: light along the edges facing up and left, shade toward the feet, both cut to the
+ *  drawing's own shape (`.home-lit`, `.home-shade`). They wait for the picture, so a lazy one isn't fetched early. */
+function Drawing({ art, now, lit }: { art: string; now?: boolean; lit: boolean }) {
+  const [loaded, setLoaded] = useState(false)
+  const shape = `url("${art}")`
+  return (
+    <>
+      <img src={art} alt="" draggable={false} decoding="async" onLoad={() => setLoaded(true)} {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />
+      {lit && loaded && (
+        <>
+          <span className="home-shade" style={{ maskImage: shape }} />
+          <span className="home-lit" style={{ maskImage: `${shape}, ${shape}` }} />
+        </>
+      )}
+    </>
   )
 }
 
