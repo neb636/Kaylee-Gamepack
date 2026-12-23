@@ -16,8 +16,8 @@ import { merge, P, solid } from './geo'
 import { knobs, type KnobScope } from '../kit/knobs'
 
 /** The sky behind the board: blue to pink, or a map's own `colors` (top, middle, bottom) with a glow through the upper
- *  clouds. */
-export function skyTexture(bag: Bag, colors?: [string, string, string]) {
+ *  clouds (`glowing` false: just the colors). */
+export function skyTexture(bag: Bag, colors?: [string, string, string], glowing = true) {
   const c = document.createElement('canvas')
   c.width = colors ? 256 : 4
   c.height = 256
@@ -28,7 +28,7 @@ export function skyTexture(bag: Bag, colors?: [string, string, string]) {
   grad.addColorStop(1, colors?.[2] ?? '#FFD9EC')
   g.fillStyle = grad
   g.fillRect(0, 0, c.width, c.height)
-  if (colors) {
+  if (colors && glowing) {
     const glow = g.createRadialGradient(193, 34, 0, 193, 34, 123)
     glow.addColorStop(0, 'rgba(255,247,212,.85)')
     glow.addColorStop(1, 'rgba(255,247,212,0)')
