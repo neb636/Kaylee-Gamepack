@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Khaothong Hill: the truck up, then paint the sunset</title>
+<title>Khaothong Hill</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,18 +36,21 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
-<span class="chip">Check-in Hear</span>
-<h1>Khaothong Hill: the truck up, then paint the sunset</h1>
-<p class="kaylee">The top of the hill now looks like your photos: the deck, the pavilion and the bay are on the right, the jungle's red bank on the left. She parks at the bottom, steers truck number 4 up, and everyone hops up onto the deck. Then she paints the sunset with a french fry, on the same pale deck.</p>
+<span class="chip">Check-in Ship</span>
+<h1>Khaothong Hill</h1>
+<p class="kaylee">The truck drops her at the top. She can explore the deck, follow the pizza sign to lunch, then dip a fry in juice and paint the sunset. The pictures show this build. The two videos show an earlier version.</p>
 
 <h2>Watch</h2><figure><video src="reel/hill.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Hill · 60 s</figcaption></figure>
 <figure><video src="reel/truck.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Truck · 47 s</figcaption></figure>
-
+<h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/entrance.jpg" alt="Walk to lunch" loading="lazy">
+<figcaption><b>Walk to lunch</b>: Tap the pizza sign or walk onto the red mat. Mom and Dad follow along.</figcaption></figure>
+<figure class="solo"><img src="pics/clouds.jpg" alt="Make cloud animals" loading="lazy">
+<figcaption><b>Make cloud animals</b>: Try a long swipe for a whale and a tall one for a bunny. Tap an animal to feed it.</figcaption></figure></div>
 <h2>Hear the script</h2><div class="card"><h3>Thailand › Hill</h3>
-<p class="meta">31 lines (30 new) · 69 s of talk · her name 0× · 1 flagged</p>
-
+<p class="meta">31 lines · 69 s of talk · her name 0× · 1 flagged</p>
+<audio controls preload="metadata" src="table-read/thailand-hill.mp3"></audio>
 <p><a href="table-read/thailand-hill.html">Read along: who says what, and when</a></p></div>
 <div class="card"><h3>World › Shelf › Games</h3>
 <p class="meta">64 lines (1 new) · 97 s of talk · her name 0×</p>
@@ -63,14 +66,12 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <div class="card listen"><h3>The truck ride</h3>
 <audio controls preload="metadata" src="sfx/truck.mp3"></audio>
 <ol class="meta"><li><button class="cue" data-at="0" data-end="4"><span class="t">0:00–0:04</span> the jungle after the rain (loop)</button></li><li><button class="cue" data-at="4.7" data-end="8.7"><span class="t">0:04–0:08</span> the truck's engine (loop)</button></li><li><button class="cue" data-at="9.4" data-end="10.2"><span class="t">0:09–0:10</span> hopping into the truck</button></li><li><button class="cue" data-at="10.9" data-end="11.7"><span class="t">0:10–0:11</span> brushing the wet leaves</button></li><li><button class="cue" data-at="12.4" data-end="13.76"><span class="t">0:12–0:13</span> the truck stops</button></li></ol></div>
-<h2>Your call</h2><ol><li><p>Pui's voice: keep it, or try another?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Dad keeps eating her french fry brush: funny, or too much?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should anyone else be up on the hill with you three?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/891">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/boat-trip/truck">The truck up the hill</a> <a class="pill" href="../#/world/thailand/boat-trip/truck?feel=1">The truck's steering, with sliders</a> <a class="pill" href="../#/world/thailand/boat-trip/hill">Paint the sunset</a> <a class="pill" href="../#/world/thailand/boat-trip/map">The Krabi map</a></p>
+
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/boat-trip/summit">Walk the deck</a> <a class="pill" href="../#/world/thailand/boat-trip/hill">Paint the sky</a> <a class="pill" href="../#/world/thailand/boat-trip/truck">Start at the truck</a> <a class="pill" href="../#/world/thailand/boat-trip/hill?feel=1">Try the brush settings</a></p>
 </main>
 <script>
-const qs=["Pui's voice: keep it, or try another?","Dad keeps eating her french fry brush: funny, or too much?","Should anyone else be up on the hill with you three?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
