@@ -1,0 +1,17 @@
+{
+  "title": "Game Night: a calmer table",
+  "checkIn": "fix",
+  "kaylee": "The game table looks like it belongs with your new home screen: the real BB, Gan and Ken, simple boxes and a warm quiet evening. The games play the same.",
+  "questions": [
+    "Unicorn Dash now shows the lilac unicorn on the big die. Keep her, or the pink game unicorn?",
+    "Should the three game boards get the same calmer look next?"
+  ],
+  "reels": [{ "name": "game-night", "moments": ["table-unbox", "table-together"] }],
+  "scenes": false,
+  "links": [{ "label": "Open the table", "hash": "#/world/thailand/hub/table" }],
+  "pictures": [
+    { "title": "On the iPad", "before": "pics/ipad-before.jpg", "after": "pics/ipad-after.jpg", "caption": "New cards, cousins, lettering and evening sky" },
+    { "title": "On the phone", "before": "pics/phone-before.jpg", "after": "pics/phone-after.jpg", "caption": "The same, one box at a time" },
+    { "title": "Pick your unicorn", "before": "pics/colors-before.jpg", "after": "pics/colors-after.jpg", "caption": "The unicorns are the same drawings; all four now fit the screen" }
+  ]
+}

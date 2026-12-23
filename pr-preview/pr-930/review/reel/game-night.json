@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "game-night",
+  "title": "Game night",
+  "video": "game-night.mp4",
+  "gif": "game-night.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "table-unbox",
+      "where": "table-unbox",
+      "seconds": 5,
+      "fps": 9.2,
+      "status": "ok"
+    },
+    {
+      "name": "table-together",
+      "where": "table-together",
+      "seconds": 7,
+      "fps": 5.8,
+      "status": "ok"
+    }
+  ]
+}
