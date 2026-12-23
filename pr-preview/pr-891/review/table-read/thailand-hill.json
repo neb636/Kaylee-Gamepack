@@ -6,16 +6,15 @@
   "intro": "Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she paints the sunset with a french fry dipped in juice. Pui is a little cloud who loses her color when a storm rolls in.",
   "page": "thailand-hill.html",
   "audio": null,
-  "lines": 32,
-  "seconds": 71,
+  "lines": 36,
+  "seconds": 80,
   "missing": 0,
   "names": 0,
   "flags": [
     {
-      "key": "hill.truck.start",
-      "text": "The rain stopped! Up we go!",
+      "key": "hill.truck.surprise",
+      "text": "Surprise! Aunt Joy is coming too!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -34,6 +33,14 @@
       ]
     },
     {
+      "key": "hill.truck.start",
+      "text": "The rain stopped! Up we go!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
       "key": "hill.truck.steep",
       "text": "Whoa, so steep!",
       "flags": [
@@ -43,6 +50,13 @@
     {
       "key": "hill.truck.turn",
       "text": "Hold on tight!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.again",
+      "text": "Wheee! Again, again!",
       "flags": [
         "new"
       ]
@@ -160,6 +174,13 @@
       ]
     },
     {
+      "key": "hill.treat",
+      "text": "I brought coconut milk!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
       "key": "hill.coconut",
       "text": "Paint a cloud with the coconut milk.",
       "flags": [
@@ -209,6 +230,13 @@
       ]
     },
     {
+      "key": "hill.glad",
+      "text": "I'm so glad I came!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
       "key": "hill.hint.glass",
       "text": "Dip your fry in a new color.",
       "flags": [
@@ -242,16 +270,15 @@
       "path": [
         "hill",
         "truck",
-        "start"
+        "surprise"
       ],
-      "text": "The rain stopped! Up we go!",
-      "voice": "ji",
-      "key": "hill.truck.start",
+      "text": "Surprise! Aunt Joy is coming too!",
+      "voice": "joy",
+      "key": "hill.truck.surprise",
       "part": "hill › truck",
-      "when": "As it opens, all three behind the truck.",
-      "ms": 3072,
+      "when": "As it opens, Aunt Joy jumps out by the shelter (she isn't on the rest of the trip: she came for the sunset).",
+      "ms": 2592,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -293,6 +320,23 @@
       "path": [
         "hill",
         "truck",
+        "start"
+      ],
+      "text": "The rain stopped! Up we go!",
+      "voice": "ji",
+      "key": "hill.truck.start",
+      "part": "hill › truck",
+      "when": "As they all hop in the back.",
+      "ms": 3072,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
         "steep"
       ],
       "text": "Whoa, so steep!",
@@ -317,6 +361,22 @@
       "part": "hill › truck",
       "when": "Looking out of the back, over the bumps.",
       "ms": 1128,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "again"
+      ],
+      "text": "Wheee! Again, again!",
+      "voice": "joy",
+      "key": "hill.truck.again",
+      "part": "hill › truck",
+      "when": "The truck pulls up at the top, the bumps over.",
+      "ms": 2304,
       "flags": [
         "new"
       ]
@@ -565,13 +625,28 @@
     {
       "path": [
         "hill",
+        "treat"
+      ],
+      "text": "I brought coconut milk!",
+      "voice": "joy",
+      "key": "hill.treat",
+      "part": "hill",
+      "when": "`clouds`: a new glass on the table.",
+      "ms": 1512,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
         "coconut"
       ],
       "text": "Paint a cloud with the coconut milk.",
       "voice": "sparkle",
       "key": "hill.coconut",
       "part": "hill",
-      "when": "`clouds` (and again when she's stuck).",
+      "when": "Sparkle, right after (and again when she's stuck).",
       "ms": 2549,
       "flags": [
         "new"
@@ -663,6 +738,21 @@
       "part": "hill",
       "when": "",
       "ms": 2303,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "glad"
+      ],
+      "text": "I'm so glad I came!",
+      "voice": "joy",
+      "key": "hill.glad",
+      "part": "hill",
+      "when": "Right after the photo.",
+      "ms": 1920,
       "flags": [
         "new"
       ]
