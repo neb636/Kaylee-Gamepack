@@ -61,7 +61,12 @@ try {
           world.tap(0, 0, 'restaurant')
           step(1)
           if (!world.qa().walk.moving || world.qa().walk.entering) throw Error('Missed the walk to the restaurant')
-          step(200)
+          let lane = false
+          for (let i = 0; i < 500 && !world.qa().walk.entering; i++) {
+            step(1)
+            lane ||= world.qa().walk.z < 3.75
+          }
+          if (!lane) throw Error('Missed the lane on the way to the restaurant')
           if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
           world.collisions.assertClear()
         }
