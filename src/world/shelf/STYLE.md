@@ -2,9 +2,10 @@
 
 The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
 A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
-breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
+breaks out of the top. The cards are the only color on the page: no white frames, no scenery behind the friend. Each card is a slightly raised
+tile (a lit top edge, a thin side and a soft shadow, all in its own color: `.home-card` in `world.css`).
 (User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
-and an app-store page of characters bursting out of flat cards was the reference.)
+and an app-store page of characters bursting out of flat cards was the reference. 2026-12-23: fully flat cards looked too flat, so they got a little depth.)
 
 ```
 src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
