@@ -2,6 +2,7 @@
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
 import { Box3, CatmullRomCurve3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
+import { setLids } from '../../src/world/engine3d/characters/blink'
 import { toonGradient } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
