@@ -1,0 +1,167 @@
+{
+  "title": "Game night upstairs",
+  "checkIn": "Play it",
+  "kaylee": "Pick a cousin, pull down a box and play. Use the little person in the corner to take turns together. After a solo loss, you get a head start or the first ladder.",
+  "questions": [
+    "Which would you play again first — Unicorn Dash, Sundae Trail or Splash Slides?"
+  ],
+  "tableReads": [
+    [
+      "thailand",
+      "games"
+    ]
+  ],
+  "reels": [
+    {
+      "name": "game-night",
+      "moments": [
+        "table-unbox",
+        "table-roll",
+        "table-rest",
+        "table-swap",
+        "table-ladder",
+        "table-slide",
+        "table-together",
+        "table-castle"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Pick a game",
+      "hash": "#/world/thailand/hub/table"
+    },
+    {
+      "label": "Play together",
+      "hash": "#/world/thailand/hub/table?players=2&game=chutes&vs=ken"
+    },
+    {
+      "label": "Pick a unicorn",
+      "hash": "#/world/thailand/hub/colors"
+    },
+    {
+      "label": "Count the hops",
+      "hash": "#/world/thailand/hub/unicorn?rolls=5,3,4,2&vs=gan"
+    },
+    {
+      "label": "Choose a card",
+      "hash": "#/world/thailand/hub/candy?me=7&them=4&pack=mix~blue2,icecream,green~orange"
+    },
+    {
+      "label": "Try a slide",
+      "hash": "#/world/thailand/hub/chutes?me=31&them=25&rolls=2,1&vs=ken"
+    },
+    {
+      "label": "Try a rematch",
+      "hash": "#/world/thailand/hub/chutes?me=24&them=36&vs=ken"
+    },
+    {
+      "label": "Tune the feel",
+      "hash": "#/world/thailand/hub/unicorn?feel=1"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The game shelf",
+      "hash": "#/world/thailand/hub/table"
+    },
+    {
+      "label": "Unicorn Dash",
+      "hash": "#/world/thailand/hub/unicorn"
+    },
+    {
+      "label": "Sundae Trail",
+      "hash": "#/world/thailand/hub/candy"
+    },
+    {
+      "label": "Splash Slides",
+      "hash": "#/world/thailand/hub/chutes"
+    }
+  ],
+  "listens": [
+    {
+      "title": "At the table",
+      "audio": "sfx/table.mp3",
+      "items": [
+        {
+          "text": "An evening by the window",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "Slide a box off the shelf",
+          "at": 6.7,
+          "end": 7.5
+        },
+        {
+          "text": "Lift a magnetic piece",
+          "at": 8.2,
+          "end": 8.68
+        },
+        {
+          "text": "Hop a piece",
+          "at": 9.38,
+          "end": 9.86
+        },
+        {
+          "text": "Sprinkle of confetti",
+          "at": 10.56,
+          "end": 11.92
+        }
+      ]
+    },
+    {
+      "title": "Unicorn Dash",
+      "audio": "sfx/dash.mp3",
+      "items": [
+        {
+          "text": "Toss the die",
+          "at": 0,
+          "end": 0.88
+        },
+        {
+          "text": "A tiny snore",
+          "at": 1.58,
+          "end": 2.78
+        }
+      ]
+    },
+    {
+      "title": "Sundae Trail",
+      "audio": "sfx/sundae.mp3",
+      "items": [
+        {
+          "text": "Turn a card",
+          "at": 0,
+          "end": 0.46
+        },
+        {
+          "text": "Scoop of ice cream",
+          "at": 1.16,
+          "end": 1.76
+        }
+      ]
+    },
+    {
+      "title": "Splash Slides",
+      "audio": "sfx/slides.mp3",
+      "items": [
+        {
+          "text": "Wheel peg",
+          "at": 0,
+          "end": 0.48
+        },
+        {
+          "text": "Down the water slide",
+          "at": 1.18,
+          "end": 2.26
+        },
+        {
+          "text": "Paddle in the pool",
+          "at": 2.96,
+          "end": 3.64
+        }
+      ]
+    }
+  ]
+}
