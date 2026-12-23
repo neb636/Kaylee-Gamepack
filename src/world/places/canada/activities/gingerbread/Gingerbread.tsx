@@ -59,7 +59,9 @@ export function Gingerbread({ setProgress }: CanadaActivityProps) {
 
   useEffect(() => bed(url('snowman-bed'), .24), [])
   useEffect(() => {
-    enter(stage, mine ? { mine: '1' } : { hat, coat, icing })
+    enter(stage, mine ? { mine: '1' } : { hat: example.hat, coat: example.coat, icing: example.icing })
+  }, [enter, stage, mine, example.hat, example.coat, example.icing])
+  useEffect(() => {
     if (stage === 'lights') {
       ends.finished()
       light()
@@ -71,6 +73,10 @@ export function Gingerbread({ setProgress }: CanadaActivityProps) {
       void santa.current?.play('wave')
     }
   }, [stage])
+  useEffect(() => {
+    // The check starts pulsing. Explain it once, even if she never pauses for a hint.
+    if (!lit && ready) guide.current?.once('gingerbread:check', Italy.pizza.doneButton, true)
+  }, [lit, ready])
   useEffect(() => setProgress(lit ? 3 : dressing ? changes ? 2 : 1 : +decorated, 3), [lit, dressing, changes, decorated, setProgress])
 
   const edit = (change: Partial<Design>) => {
@@ -115,7 +121,7 @@ export function Gingerbread({ setProgress }: CanadaActivityProps) {
         </span>}
       </button>
       {!dressing && <Present count={count} lit={lit}/>}
-      <div className="gb-guide"><Guide key={stage} ref={guide} voice={false} hint={lit ? L.campfire.lights : ready ? Italy.pizza.doneButton : hint} stuckS={8} quiet={lit}/></div>
+      <div className="gb-guide"><Guide key={stage} ref={guide} hint={lit ? L.campfire.lights : (decorated || dressing) ? Italy.pizza.doneButton : hint} stuckS={8} quiet={lit}/></div>
       {stage === 'decorate' && (history.length || decorated) ? (
         <div className="gb-tools">
           {history.length > 0 && <HudButton size="sm" role="leave" icon="back" label="Undo" pop={false} onClick={undo}/>}

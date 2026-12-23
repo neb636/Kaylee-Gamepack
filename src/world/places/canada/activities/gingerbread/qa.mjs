@@ -48,6 +48,7 @@ async function decorate(page) {
   await tap(page, tray(page, 2))
   await tap(page, tray(page, 3))
   await tap(page, tray(page, 4))
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('icing'), 'mint', 'The link follows the icing color')
   // Pipe a scalloped ribbon under the roof.
   await move(0.25, 0.51)
   await page.mouse.down()
@@ -62,6 +63,9 @@ async function dress(page) {
   await tap(page, tray(page, 1), 550)
   await tap(page, tray(page, 4), 550)
   await tap(page, tray(page, 2), 700)
+  const choice = new URLSearchParams(new URL(page.url()).hash.split('?')[1])
+  assert.equal(choice.get('hat'), 'crown', 'The dress link should already include her crown')
+  assert.equal(choice.get('coat'), 'pink', 'The dress link should already include the coat')
   await tap(page, button(page, 'Light up the house'))
   await section(page, 'lights')
   const outfit = new URLSearchParams(new URL(page.url()).hash.split('?')[1])
