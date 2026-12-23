@@ -1,11 +1,11 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three'
-import { merge, P, sculpt, solid } from '../../src/world/engine3d/geo'
+import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry } from 'three'
+import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
-import { floeGeo, iceSlab } from '../../src/world/places/poles/story/props'
+import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
 import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
 import { buildBananaBoat, buildMonkeyCrew } from '../../src/world/places/thailand/activities/boat-trip/race/boats'
@@ -31,18 +31,34 @@ import { ready, shoot, type Stage } from './stage'
 const BALLS = ['#FF5FA2', '#FFC83D', '#5DB8F5', '#8FE3C8', '#B79BF2', '#FF8A5C']
 const ball = (s: Stage, r: number, color: string, at: [number, number, number]) => s.add(solid(P.sphere(r, color, {}, 28), s.bag), { at })
 
-const football = (s: Stage, at: [number, number, number], r = 0.26) => {
-  const spots = [[0, 0, 1], [0.86, 0.3, 0.42], [-0.8, 0.45, 0.42], [0.42, -0.8, 0.45], [-0.5, -0.72, 0.5], [0.1, 0.92, 0.4]] as const
-  const parts = [P.sphere(r, '#FFFFFF', {}, 32)]
-  for (const [x, y, z] of spots) {
-    const v = new Vector3(x, y, z).normalize()
-    parts.push(P.sphere(r * 0.34, '#2B2330', { at: [v.x * r * 0.8, v.y * r * 0.8, v.z * r * 0.8] }, 16))
-  }
-  s.add(solid(merge(parts), s.bag), { at })
-}
-
 const flame = (s: Stage, at: [number, number, number], k = 1) =>
   s.add(solid(merge([P.sphere(0.1 * k, '#FF7A2E', { scale: [1, 1.05, 1] }, 20), P.cone(0.092 * k, 0.26 * k, '#FF7A2E', { at: [0, 0.14 * k, 0] }, 20), P.sphere(0.066 * k, '#FFD84A', { at: [0, -0.01 * k, 0.055 * k] }, 18), P.cone(0.058 * k, 0.15 * k, '#FFD84A', { at: [0, 0.07 * k, 0.055 * k] }, 18)]), s.bag), { at })
+
+/** A crown of water, `r` wide at its foot and `h` tall, its `n` tongues curling outward: deep blue at the foot, foam on top. */
+const splash = (r: number, h: number, n: number, turn: number): BufferGeometry => {
+  const [AROUND, UP] = [n * 24, 28]
+  const side = (inner: boolean) => {
+    const g = new PlaneGeometry(1, 1, AROUND, UP)
+    const { position: p } = g.attributes
+    for (let i = 0; i < p.count; i++) {
+      const a = (inner ? -1 : 1) * (p.getX(i) + 0.5) * Math.PI * 2
+      const v = p.getY(i) + 0.5
+      const tongue = 0.5 + 0.5 * Math.cos(a * n + turn)
+      const tall = h * (0.42 + 0.58 * tongue ** 1.4) * (0.86 + 0.14 * Math.sin(a * 3 + turn))
+      const out = r + h * (0.5 * v * v + 0.12 * tongue * v) - (inner ? 0.05 * (1 - v ** 6) : 0)
+      // The lip rolls over at the very top.
+      p.setXYZ(i, Math.sin(a) * out * 1.08, tall * Math.sin(v * 1.85) / Math.sin(1.57), Math.cos(a) * out * 0.72)
+    }
+    g.computeVertexNormals()
+    const [deep, mid, foam] = ['#2F9FE0', '#7FD6F8', '#FFFFFF'].map((c) => new Color(c))
+    const c = new Color()
+    return tint(bake(g, '#FFFFFF', {}, true), (_x, _y, _z, i) => {
+      const v = 1 - Math.floor(i / (AROUND + 1)) / UP
+      return v > 0.74 ? foam : c.copy(deep).lerp(mid, v / 0.74)
+    })
+  }
+  return merge([side(false), side(true)])
+}
 
 export const COVERS: Record<string, (s: Stage) => void> = {
   // ---- Thailand: the house
@@ -178,10 +194,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.who('ji', { pose: 'sit', at: [0, 0.5, 0.2], mouth: 0.5, scale: 1.6, yaw: 18 })
     s.cam = { yaw: 40, pitch: 10, fov: 44 }
   },
-  'thailand/village': (s) => {
-    s.kaylee({ yaw: 14, run: 1.7, mouth: 0.8, at: [-0.16, 0, 0], look: 'sneakers', gesture: 'wave' })
-    football(s, [0.36, 0.22, 0.42], 0.25)
-  },
   'thailand/boatrace': (s) => {
     const b = buildBananaBoat(s.bag)
     const { monkey } = buildMonkeyCrew(b, s.bag)
@@ -289,7 +301,25 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.who('pola', { yaw: -8, gesture: 'wave', scale: 1.75 })
     s.cam.pitch = 12
   },
-  'poles/narwhal': (s) => void s.toy('nari', { yaw: 34, tip: [-26, 0, 0], secs: 1.2 }),
+  'poles/narwhal': (s) => {
+    // Nari leaps out of the sea with Pola and Pebble on her back.
+    const nari = new Narwhal(s.bag, 1, 3)
+    nari.speed = 1
+    nari.update(1 / 60, 1.2)
+    s.add(nari.root, { at: [0.05, 1.2, 0], yaw: 36, tip: [-33, 0, -4] })
+    const ride = (who: string, at: [number, number, number], scale: number) =>
+      nari.saddle.add(s.who(who, { at, scale, gesture: 'cheer', express: 'delighted', yaw: -10, tip: [24, 0, 0] }).root.parent!)
+    ride('pola', [0, -0.04, 0.3], 1.85)
+    ride('pebble', [-0.12, -0.08, -0.7], 1.8)
+    // The splash she comes out of: rings of water, each a little lower and nearer, and drops flying off the tips.
+    s.add(solid(merge([splash(1.15, 0.95, 9, 0.2), splash(1.42, 0.62, 11, 1.1), splash(1.7, 0.36, 13, 2.3), P.sphere(1.72, '#4DB6EC', { scale: [1.08, 0.12, 0.72] }, 48)]), s.bag), { at: [-0.1, -0.1, 0] })
+    const drops: BufferGeometry[] = []
+    ;[[-1.72, 1.12, 0.1], [-1.5, 1.46, 0.08], [-1.2, 1.2, 0.07], [1.62, 1.02, 0.11], [1.36, 1.36, 0.07], [1.86, 1.4, 0.07], [0.78, 0.84, 0.08]].forEach(([x, y, r], i) => drops.push(P.sphere(r, i % 2 ? '#FFFFFF' : '#9FE4FF', { at: [x, y, 0.7], scale: [1, 1.2, 1] }, 24)))
+    s.add(solid(merge(drops), s.bag))
+    // A fish she scoops up on the way.
+    s.add(solid(merge([P.sphere(0.2, '#FFC83D', { scale: [0.6, 0.85, 1.4] }, 32), P.cone(0.2, 0.28, '#FF9C57', { at: [0, 0, -0.34], rot: [Math.PI / 2, 0, 0], scale: [0.35, 1, 1] }, 24), P.sphere(0.045, '#2B2330', { at: [0.1, 0.05, 0.16] }, 16), P.sphere(0.045, '#2B2330', { at: [-0.1, 0.05, 0.16] }, 16)]), s.bag), { at: [1.2, 0.98, 1.0], yaw: 66, tip: [-38, 0, 0], scale: 1.25 })
+    s.cam = { yaw: 0, pitch: 8, fov: 26 }
+  },
   'poles/slide': (s) => {
     // Papa lies on the same incline as the ice, with his chin up and flippers out.
     s.who('papa', {

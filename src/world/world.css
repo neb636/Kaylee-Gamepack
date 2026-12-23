@@ -406,6 +406,17 @@
   padding: calc(var(--tile) * 0.2 + 4px) var(--right) 20px var(--left);
 }
 
+/* The cards are links (a right click opens one in a new tab), looking and swiping like the buttons around them. */
+.world a.home-cover,
+.world a.home-tile {
+  display: block;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-user-drag: none;
+}
+
 /* The banners. They turn like the App Store's: one per swipe, always landing square. */
 .world .home-covers .home-strip {
   scroll-snap-type: x mandatory;
