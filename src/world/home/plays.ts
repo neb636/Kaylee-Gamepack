@@ -54,7 +54,7 @@ export function rememberPlays() {
   // Every place, not only the listed ones: a hidden place has no card to show, so its plays do no harm.
   const games = allGames()
   onSection((e) => {
-    const game = gameAt(games, e.place, e.activity, e.section)
+    const game = gameAt(games, e.place, e.activity, e.section, e.part)
     if (!game) return
     if (e.event === 'world_section_left') {
       if ((e.seconds ?? 0) >= A_PLAY_S) addPlay(game.key, e.seconds!)

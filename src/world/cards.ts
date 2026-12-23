@@ -24,7 +24,7 @@ export interface Game {
   place: string
   activity?: string
   section?: string
-  /** The sections that count as playing it. None: all of its activity's. */
+  /** The sections that count as playing it (`drive?road=three`: only that part of it). None: all of its activity's. */
   plays?: readonly string[]
 }
 
@@ -47,7 +47,7 @@ export const SURPRISE_ART = picture('./shelf/covers/surprise.webp')
 function toGame({ card, id, name, link, sections, tile, featureTile }: CatalogItem): Game {
   const [path, query] = link.split('?')
   const [place, activity, section] = path.split('/')
-  const plays = section ? [...(query ? [] : [section]), ...(sections ?? [])] : undefined
+  const plays = section ? [query ? `${section}?${query}` : section, ...(sections ?? [])] : undefined
   return { key: card ?? id, name, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays }
 }
 
@@ -70,5 +70,5 @@ export const kindRows = (listed: PlaceEntry[]): KindRow[] => {
 export const allGames = (rows: KindRow[] = ROWS): Game[] => [...new Map(rows.flatMap((r) => r.games).map((g) => [g.key, g])).values()]
 
 /** The game a moment of play belongs to (a section of an activity), if it has a card. */
-export const gameAt = (games: Game[], place: string, activity: string, section: string): Game | undefined =>
-  games.find((g) => g.place === place && g.activity === activity && (!g.plays || g.plays.includes(section)))
+export const gameAt = (games: Game[], place: string, activity: string, section: string, part?: string): Game | undefined =>
+  games.find((g) => g.place === place && g.activity === activity && (!g.plays || g.plays.includes(section) || (!!part && g.plays.includes(`${section}?${part}`))))

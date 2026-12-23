@@ -35,7 +35,7 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 
 | Event | Properties | From |
 |---|---|---|
-| `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
+| `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; `part` where a section holds several things to play (the Nan drive: `road=three`); on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big banners), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |

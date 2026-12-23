@@ -57,8 +57,8 @@ export interface CatalogItem {
   tags?: readonly Tag[]
   /** Where it opens, after `#/world/`. */
   link: string
-  /** Other sections of its activity that are this same thing, for her plays. (A link with a `?` counts only by these: its
-   *  own section is shared with things that aren't it.) */
+  /** Other sections of its activity that are this same thing, for her plays. (A link with a `?` counts
+   *  only that part of its own section, which is shared with things that aren't it: kit/sections.ts `part`.) */
   sections?: readonly string[]
   /** Its key: its spoken name (WORLD_LINES.shelf.games), its color (shelf/tones.ts) and her plays (home/plays.ts) go by it. */
   card?: string
