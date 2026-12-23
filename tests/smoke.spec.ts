@@ -13,18 +13,87 @@ function trackErrors(page: Page) {
   return errors
 }
 
-async function start(page: Page, hash = '') {
+/** Opens a link into a country, a game or a book: those start at the splash. */
+async function start(page: Page, hash: string) {
   await page.goto(`./${hash}`)
   await page.getByRole('button', { name: /let's play/i }).click()
 }
 
-test("Let's play lands on the world map, with the dock and country pins", async ({ page }) => {
+test('the app opens on the games, one tap plays, and back comes home to it', async ({ page }) => {
   const errors = trackErrors(page)
-  await start(page)
+  await page.goto('./')
+  // No splash in the way: the first tap is already a game.
+  await expect(page.getByRole('button', { name: /let's play/i })).toHaveCount(0)
+  const cover = page.locator('.home-cover').first()
+  await expect(cover).toBeVisible()
+  const name = await cover.getAttribute('aria-label')
+  await cover.click()
+  await expect(page).toHaveURL(/#\/world\/[^/]+\/[^/]+/)
+  // Every game has a picture, so no tile falls back to an emoji.
+  await page.evaluate(() => (location.hash = '#/world'))
+  await expect(page.getByRole('button', { name: name! }).first()).toBeVisible()
+  await expect(page.locator('.home-emoji')).toHaveCount(0)
+  // The countries are right above the kinds of play.
+  await expect(page.locator('[data-row="places"] + [data-row="dressup"]')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
+test('a game opened from the home screen goes back to it, and she finds it there again', async ({ page }) => {
+  // One she played a while ago, so a cover offers it.
+  await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'italy/pizzeria': { score: 300, last: Date.now() - 1000 } })))
+  await page.goto('./')
+  await expect(page.locator('.home-cover').first()).toHaveAttribute('aria-label', 'Pizzeria in Naples')
+  await page.locator('.home-cover').first().click()
+  await expect(page).toHaveURL(/#\/world\/italy\/pizzeria/)
+  await page.getByRole('button', { name: 'Back to the games' }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
+  // From the globe the same country keeps its own map.
+  await page.evaluate(() => (location.hash = '#/world?view=map'))
+  // The globe swings round as it appears (about 1.3 s): click once the pin is under the pointer and has stopped, or the
+  // click lands on the sea or on another pin.
+  await page.waitForFunction(() => {
+    const pin = document.querySelector('.globe button[aria-label="Italy"]')
+    if (!pin) return false
+    const { x, y, width, height } = pin.getBoundingClientRect()
+    const w = window as unknown as { __pinAt?: { x: number; y: number } }
+    const still = !!w.__pinAt && Math.hypot(w.__pinAt.x - x, w.__pinAt.y - y) < 1
+    w.__pinAt = { x, y }
+    return still && pin.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  }, null, { polling: 200 })
+  await page.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
+  // (Then the balloon flies there: about 2 s, longer on CI's slow drawing.)
+  await expect(page.getByRole('button', { name: 'World map' })).toBeVisible({ timeout: 20_000 })
+})
+
+test('a Thailand trip opened from the home screen ends there too, stamp and all', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'thailand/barber': { score: 300, last: Date.now() - 1000 } })))
+  await page.goto('./')
+  await page.locator('.home-cover').first().click()
+  await expect(page).toHaveURL(/#\/world\/thailand\/mall-trip\/barber/)
+  // (A stamp earned while the 3D scene is still loading is lost with it: finish again until the stamp shows.)
+  const onward = page.getByRole('button', { name: 'Back to the map' })
+  await expect(async () => {
+    await page.evaluate(() => window.__kayleeWorld?.finish?.())
+    await expect(onward).toBeVisible({ timeout: 5000 })
+  }).toPass({ timeout: 40_000 })
+  await onward.click({ force: true })
+  await expect(page.getByTestId('home')).toBeVisible()
+})
+
+test('the home screen has no dock; the globe has it, with country pins and the way back to the games', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('./')
+  await expect(page.getByTestId('home')).toBeVisible()
+  await expect(page.locator('.home-dock')).toHaveCount(0)
+  await page.evaluate(() => (location.hash = '#/world?view=map'))
+  await expect(page.getByRole('button', { name: 'All the games' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Coloring book' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Australia', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /tea party/i })).toHaveCount(0)
+  await page.getByRole('button', { name: 'All the games' }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -40,7 +109,8 @@ test('first tap plays a generated Sparkle voice clip', async ({ page }) => {
       return original.apply(this, args)
     }
   })
-  await start(page)
+  await page.goto('./')
+  await page.locator('.home-cover').first().click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { __voiceStarts: number }).__voiceStarts)).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
@@ -52,7 +122,7 @@ const placeIds = readdirSync('src/world/places', { withFileTypes: true })
 
 test('Around the World: map, passport and coloring book open', async ({ page }) => {
   const errors = trackErrors(page)
-  await start(page)
+  await page.goto('./#/world?view=map')
   await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
   await page.getByRole('button', { name: 'africa' }).click({ force: true })
   await page.getByRole('button', { name: 'My passport' }).click({ force: true })
@@ -140,7 +210,7 @@ const saved = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.get
 test('a broken link opens the home screen instead of stopping the app', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('./#/world/%')
-  await expect(page.getByRole('button', { name: /let's play/i })).toBeVisible()
+  await expect(page.getByTestId('home')).toBeVisible()
   expect(errors).toEqual([])
 })
 

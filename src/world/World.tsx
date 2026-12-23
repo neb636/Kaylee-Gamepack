@@ -1,4 +1,4 @@
-// Around the World: the shell section with the world map, the passport, the coloring book, the theater and every country
+// Around the World: the shell section with the home screen, the globe, the passport, the coloring book, the theater and every country
 // (and the labs: 2D puppets, 3D characters, the camera lab, the feel lab, the dialogue lab, under one lab bar).
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { go } from '../router'
@@ -8,13 +8,16 @@ import { Theater } from './kit/Theater'
 import { Passport } from './Passport'
 import { PlaceFrame } from './PlaceFrame'
 import { PuppetLab } from './PuppetLab'
-import { DockGlyph, worldBack } from './HomeIcons'
+import { DockGlyph, homeBack } from './HomeIcons'
+import { HomeScreen } from './home/HomeScreen'
+import { rememberPlays } from './home/plays'
 import { SectionIndex } from './SectionIndex'
 import { isFeelParam } from './kit/knobs'
 import type { LabTab } from './labs/LabBar'
 import { places } from './registry'
-import { WorldMap } from './WorldMap'
 import './world.css'
+
+rememberPlays()
 
 // The 3D character lab (#/world/characters/<id>): loaded on demand, so only it downloads three.js.
 const CharacterLab = lazy(() => import('./places/thailand/lab/CharacterLab'))
@@ -69,7 +72,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
   } else if (place === 'sections') screen = <SectionIndex />
   else if (place === 'puzzles') screen = <PuzzleBook page={activity} />
   else if (place === 'coloring') screen = <ColoringBook page={activity} />
-  else if (place === 'theater') screen = <Theater places={places.map((p) => p.meta).filter((m) => m.videos?.length)} onExit={() => go.world()} exitIcon={worldBack.icon} exitTile={worldBack.tile} exitLabel="World map" title={<><DockGlyph kind="theater" /> Theater</>} />
+  else if (place === 'theater') screen = <Theater places={places.map((p) => p.meta).filter((m) => m.videos?.length)} onExit={() => go.world()} exitIcon={homeBack.icon} exitTile={homeBack.tile} exitLabel="All the games" title={<><DockGlyph kind="theater" /> Theater</>} />
   else if (place) {
     screen = <PlaceFrame id={place} activity={activity} section={section} params={gameParams} />
     lab = params.cam !== undefined
@@ -84,7 +87,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
     )
   } else {
     // The home screen. Its globe has feel knobs too (#/world?view=map&feel=1).
-    screen = <WorldMap view={params.view} />
+    screen = <HomeScreen view={params.view} />
     feel = params.feel !== undefined
     tab = feel ? 'feel' : undefined
   }

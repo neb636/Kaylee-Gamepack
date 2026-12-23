@@ -399,53 +399,74 @@
     "file": "02c99056da18.mp3"
   },
   {
-    "text": "Yay, a favorite.",
+    "text": "Play again.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1822,
-    "file": "97191a82aa85.mp3"
+    "ms": 1704,
+    "file": "10bb238cee98.mp3"
   },
   {
-    "text": "Your favorites.",
+    "text": "Dress up.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1192,
-    "file": "ed00dc9079cc.mp3"
+    "ms": 1152,
+    "file": "14bb8d8893a5.mp3"
   },
   {
-    "text": "Agong's house.",
+    "text": "Playtime.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1426,
-    "file": "b081d9e484e7.mp3"
+    "ms": 960,
+    "file": "bae2748c11d6.mp3"
   },
   {
-    "text": "Mall day.",
+    "text": "Animals.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1013,
-    "file": "3bd0090e088c.mp3"
+    "ms": 912,
+    "file": "d156bfdc9edd.mp3"
   },
   {
-    "text": "Krabi.",
+    "text": "Yummy things.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 774,
-    "file": "cc408d361a2f.mp3"
+    "ms": 1560,
+    "file": "b1000591843d.mp3"
   },
   {
-    "text": "Nan.",
+    "text": "Go fast.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 609,
-    "file": "6ad0c2109680.mp3"
+    "ms": 1392,
+    "file": "6ee7253a9086.mp3"
   },
   {
-    "text": "Koh Samet.",
+    "text": "Make something.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 1535,
-    "file": "c8b7a8948e1f.mp3"
+    "ms": 1392,
+    "file": "eb1f6db2a156.mp3"
+  },
+  {
+    "text": "Adventures.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1128,
+    "file": "12d28912b680.mp3"
+  },
+  {
+    "text": "Visit a country.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1536,
+    "file": "990aeeee1b93.mp3"
+  },
+  {
+    "text": "Thailand.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 816,
+    "file": "e229e47ac8fa.mp3"
   },
   {
     "text": "Australia.",
@@ -490,6 +511,20 @@
     "file": "a2ed1d8b54d2.mp3"
   },
   {
+    "text": "The Poles.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1080,
+    "file": "3f0e0a5dea00.mp3"
+  },
+  {
+    "text": "Agong's house.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1426,
+    "file": "b081d9e484e7.mp3"
+  },
+  {
     "text": "Your room.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -502,6 +537,13 @@
     "sig": "3c12c62125",
     "ms": 1005,
     "file": "e3cdaff89f16.mp3"
+  },
+  {
+    "text": "Board games.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1272,
+    "file": "a7914a629ce7.mp3"
   },
   {
     "text": "HarborLand.",
@@ -663,41 +705,6 @@
     "sig": "3c12c62125",
     "ms": 1352,
     "file": "d7045cb88f83.mp3"
-  },
-  {
-    "text": "The jet ski.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1519,
-    "file": "5c6561173046.mp3"
-  },
-  {
-    "text": "The sandcastle.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1386,
-    "file": "0f4931fb1199.mp3"
-  },
-  {
-    "text": "Snorkeling.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 954,
-    "file": "ade78aca9204.mp3"
-  },
-  {
-    "text": "Hide and seek.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1619,
-    "file": "ef347f34c75a.mp3"
-  },
-  {
-    "text": "The fire show.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1499,
-    "file": "bcd953f9257f.mp3"
   },
   {
     "text": "The Red Outback.",
@@ -936,5 +943,40 @@
     "sig": "3c12c62125",
     "ms": 1457,
     "file": "fe49eff23ec2.mp3"
+  },
+  {
+    "text": "The ice floes.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2136,
+    "file": "a0e02352505a.mp3"
+  },
+  {
+    "text": "The narwhal ride.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1752,
+    "file": "96875aab7997.mp3"
+  },
+  {
+    "text": "Snow coats.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1440,
+    "file": "f09f36e72622.mp3"
+  },
+  {
+    "text": "The penguin slide.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1728,
+    "file": "922769105da8.mp3"
+  },
+  {
+    "text": "The longest night.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2016,
+    "file": "196fd5d5014d.mp3"
   }
 ]
