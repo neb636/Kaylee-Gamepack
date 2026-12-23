@@ -1,0 +1,16 @@
+{
+  "title": "Khaothong Hill: the storm rolls in",
+  "checkIn": "fix",
+  "kaylee": "It's sunny all the way up the hill. Once everyone sits down, a storm rolls in and washes the sky and Pui grey, so she paints the color back.",
+  "questions": [],
+  "tableReads": [["thailand", "hill"]],
+  "links": [
+    { "label": "Sit down and watch the storm", "hash": "#/world/thailand/boat-trip/hill" },
+    { "label": "The sunny walk", "hash": "#/world/thailand/boat-trip/summit" }
+  ],
+  "scenes": false,
+  "pictures": [
+    { "title": "At the table: sunny, the storm, grey, painted", "after": "pics/story.jpg", "caption": "In play order, left to right, top to bottom" },
+    { "title": "The walk to the restaurant", "before": "pics/walk-before.jpg", "after": "pics/walk-after.jpg", "caption": "Blue sky and sea on the way up" }
+  ]
+}
