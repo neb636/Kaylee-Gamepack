@@ -1,0 +1,12 @@
+{
+  "title": "Khaothong Hill: walk the lane to the restaurant",
+  "checkIn": "fix",
+  "kaylee": "The pizza stand is gone. She steps off the patio on its left, walks up the lane with you and Mom, and follows the stone path to the restaurant's door.",
+  "questions": ["Is the door in the right spot, at the end of the lane?", "What does the real entrance look like? A photo would let me match it."],
+  "links": [{ "label": "Walk to the restaurant", "hash": "#/world/thailand/boat-trip/summit" }],
+  "scenes": false,
+  "pictures": [
+    { "title": "The way to the restaurant", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Before: a pizza stand on the patio. After: the lane is open, and the door is past its end" },
+    { "title": "At the door", "after": "pics/door.jpg", "caption": "The building's look is my guess until you say otherwise" }
+  ]
+}
