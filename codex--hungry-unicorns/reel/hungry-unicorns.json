@@ -12,14 +12,14 @@
       "name": "hungry-chomp",
       "where": "hungry-chomp",
       "seconds": 6,
-      "fps": 13.4,
+      "fps": 11.6,
       "status": "ok"
     },
     {
       "name": "hungry-star",
       "where": "hungry-star",
       "seconds": 5,
-      "fps": 13.8,
+      "fps": 12.2,
       "status": "ok"
     }
   ]
