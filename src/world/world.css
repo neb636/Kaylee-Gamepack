@@ -553,7 +553,7 @@
   bottom: 0;
   left: calc(var(--banner) * 0.11);
   /* Up to the friend. */
-  width: calc(var(--banner-wide) - var(--banner) * 1.12);
+  width: calc(var(--banner-wide) - var(--banner) * 1.21);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
