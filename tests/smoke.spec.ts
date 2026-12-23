@@ -90,7 +90,7 @@ const placeIds = readdirSync('src/world/places', { withFileTypes: true })
 
 test('Around the World: passport, coloring book and theater open', async ({ page }) => {
   const errors = trackErrors(page)
-  await page.goto('./#/world/passport')
+  await start(page, '#/world/passport')
   await expect(page.getByText('My Passport')).toBeVisible()
   await page.goto('./#/world/coloring')
   await page.locator('button[aria-label^="color page"]').first().click()
