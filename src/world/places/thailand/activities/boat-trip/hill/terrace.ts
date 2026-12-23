@@ -13,7 +13,7 @@ import { nanKinds, type NanKinds } from '../../../trip/road/greens'
 import { glass as glassMat } from '../../mall-trip/games/cafe/props'
 import { buildSlice, panHome, panTurn, type Slice } from '../../mall-trip/pizza/share'
 import { foamRing, tower } from '../bay/scenery'
-import { DECK, GLASSES, ISLES, RAIL, SEA_Y, SEATS, TABLE } from './layout'
+import { DECK, GLASSES, ISLES, RAIL, SEA_Y, SEATS, SITTERS, TABLE } from './layout'
 import type { Dip } from './paint'
 
 // (The same pale planks, cream posts and wooden counter as the deck she arrives on: ride/top.ts.)
@@ -138,7 +138,7 @@ export function buildTerrace(bag: Bag): Terrace {
   root.add(boat)
 
   // ---- Bean bags ----
-  const bags = (['ji', 'kaylee', 'nick'] as const).map((id) => {
+  const bags = SITTERS.map((id) => {
     const g = new Group()
     const s = id === 'kaylee' ? 0.82 : 1
     g.add(solid(merge([
@@ -199,7 +199,7 @@ export function buildTerrace(bag: Bag): Terrace {
     return [d, g]
   })) as Record<Dip, Group>
   bag.collisions.add(box('hill table', 0, TABLE.z, 1.65, TABLE.d / 2, 0, TABLE.top))
-  for (const id of ['ji', 'kaylee', 'nick'] as const) bag.collisions.add(disc(`hill bean bag ${id}`, SEATS[id].x * 2, SEATS[id].z, 0.6, 0, 0.8))
+  for (const id of SITTERS) bag.collisions.add(disc(`hill bean bag ${id}`, SEATS[id].x * 2, SEATS[id].z, 0.6, 0, 0.8))
   // A bright saucer follows the selected juice, even while the fry is in the sky.
   const saucer = new Group()
   const rim = new Mesh(bag.add(new RingGeometry(0.18, 0.245, 32)), bag.add(new MeshBasicMaterial({ color: '#FF3887' })))

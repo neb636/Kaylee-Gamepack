@@ -9,6 +9,7 @@ import { FaceLife } from '../../../../../engine3d/characters/face'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { FOLK } from '../../../trip/vehicles/locals'
+import type { Who } from './layout'
 
 const WHITE = '#FBFAFD'
 const CREAM = '#F3E6C6'
@@ -36,9 +37,9 @@ export interface HillTruck {
   root: Group
   /** Rocks on its springs (everyone sits in it). */
   body: Group
-  seats: { kaylee: Group; ji: Group; nick: Group }
+  seats: Record<Who, Group>
   /** Which way each faces on their bench (degrees). */
-  face: { kaylee: number; ji: number; nick: number }
+  face: Record<Who, number>
   wheels: Group[]
   driver: { wave: number }
   update(dt: number, t: number): void
@@ -151,9 +152,9 @@ export function buildHillTruck(bag: Bag, number: '3' | '4' = '4', driver = 2): H
   const self = { wave: 0 }
   return {
     root, body, wheels, driver: self,
-    seats: { kaylee: seat(1, -1.75), nick: seat(-1, -1.5), ji: seat(1, -0.55) },
+    seats: { kaylee: seat(1, -1.75), nick: seat(-1, -1.5), ji: seat(1, -0.55), joy: seat(-1, -0.4) },
     // (Turned toward the open back, where the camera is.)
-    face: { kaylee: -145, nick: 140, ji: -140 },
+    face: { kaylee: -145, nick: 140, ji: -140, joy: 135 },
     update(dt, t) {
       life.update(dt)
       self.wave = Math.max(0, self.wave - dt)

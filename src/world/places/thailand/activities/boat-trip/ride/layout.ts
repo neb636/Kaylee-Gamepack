@@ -42,18 +42,23 @@ export const SHELTER = { x: 14, z: -38.6, w: 23, d: 6 }
 export const HOUSE = { x: 26.5, z: -21, w: 7.5, d: 15 }
 /** Where the truck waits, facing west along the shelter. */
 export const PARKED: [number, number] = [9.4, -31.4]
-export type Who = 'kaylee' | 'ji' | 'nick'
+/** Who rides up. (Aunt Joy isn't on the rest of the trip: she surprises them in the lot and comes to see the sunset.) */
+export const WHO = ['kaylee', 'ji', 'nick', 'joy'] as const
+export type Who = (typeof WHO)[number]
 /** Where everyone waits in the lot, behind the truck (x, z, facing). */
 export const WAIT: Record<Who, [number, number, number]> = {
   kaylee: [PARKED[0] + 4.1, PARKED[1] + 1.0, -35],
   ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
   nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
+  joy: [PARKED[0] + 7.8, PARKED[1] + 1.1, -40],
 }
+/** Where Aunt Joy jumps out from: just outside the shelter, off to the right. */
+export const JOY_FROM: [number, number] = [PARKED[0] + 12, PARKED[1] - 2]
 /** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
-export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7] }
-/** Then up onto the deck (the same way round): Kaylee leading, Mom and Dad either side behind her. */
-export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-1.6, -7.2], ji: [-4.4, -8.1], nick: [-4.1, -6.1] }
+export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7], joy: [-5.8, 0.4] }
+/** Then up onto the deck (the same way round): Kaylee leading, Aunt Joy beside her, Mom and Dad either side behind. */
+export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-1.6, -7.2], ji: [-4.4, -8.1], nick: [-4.1, -6.1], joy: [-2.2, -8.7] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },

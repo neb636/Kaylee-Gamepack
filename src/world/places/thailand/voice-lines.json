@@ -1086,11 +1086,15 @@
   "Elephants eat almost all day long.",
   "In Thailand, everyone has a fun nickname.",
   {
-    "text": "The rain stopped! Up we go!",
-    "voice": "ji"
+    "text": "Surprise! Aunt Joy is coming too!",
+    "voice": "joy"
   },
   "Tap the truck to hop in.",
   "Click the truck to hop in.",
+  {
+    "text": "The rain stopped! Up we go!",
+    "voice": "ji"
+  },
   {
     "text": "Whoa, so steep!",
     "voice": "ji"
@@ -1098,6 +1102,10 @@
   {
     "text": "Hold on tight!",
     "voice": "nick"
+  },
+  {
+    "text": "Wheee! Again, again!",
+    "voice": "joy"
   },
   {
     "text": "We made it to the top!",
@@ -1151,6 +1159,10 @@
     "text": "Mmm! Crunchy colors!",
     "voice": "nick"
   },
+  {
+    "text": "I brought coconut milk!",
+    "voice": "joy"
+  },
   "Paint a cloud with the coconut milk.",
   {
     "text": "Look! A new friend!",
@@ -1169,6 +1181,10 @@
   {
     "text": "Pui, say cheese!",
     "voice": "ji"
+  },
+  {
+    "text": "I'm so glad I came!",
+    "voice": "joy"
   },
   "Dip your fry in a new color.",
   "Tap the hill to paint the sky.",

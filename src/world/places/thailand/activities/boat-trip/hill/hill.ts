@@ -29,7 +29,7 @@ import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage
 import { wearing } from '../../../trip/packing'
 import { hillSfx as sfx, stormRain, terraceBed } from '../sounds'
 import { HILL } from './feel'
-import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, spreadFor, STORM, SUN, TABLE, type HillSection } from './layout'
+import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, SITTERS as WHO, spreadFor, STORM, SUN, TABLE, type HillSection, type Sitter as Who } from './layout'
 import { cloudOf, JUICES, Painting, trailDots, type CloudKind, type Dip, type Juice, type Spot } from './paint'
 import { Puff } from './puffs'
 import { dirOf, HillSky, juiceColor, spotOf } from './sky'
@@ -46,8 +46,6 @@ export interface HillEvents extends LegEvents {
   painted(src: string): void
 }
 
-type Who = 'ji' | 'kaylee' | 'nick'
-const WHO: Who[] = ['ji', 'kaylee', 'nick']
 const CLOUDS = 8
 const KINDS: CloudKind[] = ['whale', 'bunny', 'elephant', 'chick']
 export const HILL_ANCHORS: AnchorInfo[] = [
@@ -65,6 +63,7 @@ export const HILL_ANCHORS: AnchorInfo[] = [
   ...Array.from({ length: CLOUDS }, (_, i): AnchorInfo => ({ id: `cloud:${i}`, label: 'Cloud animal', kind: 'thing' })),
   { id: 'family:ji', label: 'Mom', kind: 'family' },
   { id: 'family:nick', label: 'Dad', kind: 'family' },
+  { id: 'family:joy', label: 'Aunt Joy', kind: 'family' },
   { id: 'family:kaylee', label: 'You', kind: 'family' },
 ]
 
@@ -129,7 +128,7 @@ export class HillTerrace extends Stage {
   private sky: HillSky
   private water: Water
   private t3: Terrace
-  private riders: { kaylee: Avatar; ji: Member; nick: Member }
+  private riders: { kaylee: Avatar; ji: Member; nick: Member; joy: Member }
   private pui: Puff
   private puiPos = new Vector3(...PUI.rail)
   /** How much of her grey is painted over (0..1), and with what. */
@@ -203,9 +202,9 @@ export class HillTerrace extends Stage {
     scene.add(this.sky.root)
     this.t3 = buildTerrace(bag)
     scene.add(this.t3.root)
-    const { kaylee, members } = this.makeFamily(['ji', 'nick'])
+    const { kaylee, members } = this.makeFamily(['ji', 'nick', 'joy'])
     kaylee.wear(wearing(packed))
-    this.riders = { kaylee, ji: members.get('ji')!, nick: members.get('nick')! }
+    this.riders = { kaylee, ji: members.get('ji')!, nick: members.get('nick')!, joy: members.get('joy')! }
     for (const id of WHO) {
       this.riders[id].root.userData.pick = `family:${id}`
       scene.add(this.riders[id].root)
@@ -311,7 +310,12 @@ export class HillTerrace extends Stage {
       this.later(500, () => this.events.say(L.hill.pink))
     } else if (s === 'clouds') {
       this.choose('coconut', false)
-      this.later(500, () => this.events.say(L.hill.coconut))
+      // (Aunt Joy's treat. Sparkle says what to do with it, unless she's already painting.)
+      this.later(500, () => {
+        this.events.say(L.hill.treat)
+        this.riders.joy.react('wave')
+      })
+      this.later(2900, () => this.at === 'clouds' && !this.cloudN && !this.finger && this.events.say(L.hill.coconut))
     } else {
       this.fry.root.visible = false
       this.t3.glasses.star.visible = false
@@ -663,6 +667,7 @@ export class HillTerrace extends Stage {
       this.splatUntil = this.time + 11
       this.riders.nick.react('wiggle')
       this.riders.kaylee.react('hop')
+      this.riders.joy.react('hop')
       sfx.giggle()
     })
     this.later(2300, () => this.at === 'hill' && this.events.say(L.hill.splat))
@@ -763,7 +768,8 @@ export class HillTerrace extends Stage {
       this.events.flash()
       this.shots++
     })
-    this.later(8600, () => this.offer())
+    this.later(7600, () => this.events.say(L.hill.glad))
+    this.later(9800, () => this.offer())
   }
 
   render() {
@@ -851,7 +857,7 @@ export class HillTerrace extends Stage {
     if (id.startsWith('family:')) {
       const who = id.slice(7) as Who
       this.riders[who].react(who === 'nick' ? 'wiggle' : 'hop')
-      if (who === 'kaylee') sfx.giggle()
+      if (who === 'kaylee' || who === 'joy') sfx.giggle()
       else sfx.pop()
     }
   }
