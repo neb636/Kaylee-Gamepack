@@ -1,0 +1,71 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "hub.welcome",
+  "title": "Poles › Hub › Welcome",
+  "intro": "Her first look at the globe after the way-in film (no stamps yet), once: Sparkle sends her to the first snow globe.",
+  "page": "poles-hub-welcome.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 0,
+  "missing": 2,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hub.welcome.touch",
+      "text": "Let's take Pebble home. Tap the glowing snow globe.",
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Let's take Pebble home. Tap the first picture."
+    },
+    {
+      "key": "hub.welcome.mouse",
+      "text": "Let's take Pebble home. Click the glowing snow globe.",
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Let's take Pebble home. Click the first picture."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hub",
+        "welcome",
+        "touch"
+      ],
+      "text": "Let's take Pebble home. Tap the glowing snow globe.",
+      "voice": "sparkle",
+      "key": "hub.welcome.touch",
+      "part": "hub › welcome",
+      "when": "Her first look at the globe after the way-in film (no stamps yet), once: Sparkle sends her to the first snow globe.",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Let's take Pebble home. Tap the first picture."
+    },
+    {
+      "path": [
+        "hub",
+        "welcome",
+        "mouse"
+      ],
+      "text": "Let's take Pebble home. Click the glowing snow globe.",
+      "voice": "sparkle",
+      "key": "hub.welcome.mouse",
+      "part": "hub › welcome",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Let's take Pebble home. Click the first picture."
+    }
+  ]
+}

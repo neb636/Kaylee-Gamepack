@@ -1,0 +1,71 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "hub.spots",
+  "title": "Poles › Hub › Spots",
+  "intro": "Left alone a while: shown in Sparkle's bubble only, never said by itself (a hub doesn't nag). She says one if tapped.",
+  "page": "poles-hub-spots.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 0,
+  "missing": 2,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hub.spots.touch",
+      "text": "Tap the glowing snow globe.",
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Tap a picture to play."
+    },
+    {
+      "key": "hub.spots.mouse",
+      "text": "Click the glowing snow globe.",
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Click a picture to play."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hub",
+        "spots",
+        "touch"
+      ],
+      "text": "Tap the glowing snow globe.",
+      "voice": "sparkle",
+      "key": "hub.spots.touch",
+      "part": "hub › spots",
+      "when": "Left alone a while: shown in Sparkle's bubble only, never said by itself (a hub doesn't nag). She says one if tapped.",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Tap a picture to play."
+    },
+    {
+      "path": [
+        "hub",
+        "spots",
+        "mouse"
+      ],
+      "text": "Click the glowing snow globe.",
+      "voice": "sparkle",
+      "key": "hub.spots.mouse",
+      "part": "hub › spots",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "changed"
+      ],
+      "was": "Click a picture to play."
+    }
+  ]
+}

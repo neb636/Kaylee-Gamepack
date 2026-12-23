@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "poles-map",
+  "title": "Poles map",
+  "video": "poles-map.mp4",
+  "gif": "poles-map.gif",
+  "seconds": 21,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "poles-arrive",
+      "where": "poles-arrive",
+      "seconds": 10,
+      "fps": 38.5,
+      "status": "ok"
+    },
+    {
+      "name": "poles-stop",
+      "where": "poles-stop",
+      "seconds": 8,
+      "fps": 63.7,
+      "status": "ok"
+    }
+  ]
+}
