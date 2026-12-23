@@ -15,8 +15,6 @@ import { KrabiMap as MapWorld, KRABI_CAM, MAP_ANCHORS } from './map3d'
 import { useTimers } from '../../../../../../sdk'
 
 interface Props {
-  /** Khaothong Hill is on the map (its feature flag is on). */
-  hill: boolean
   /** Krabi's places done so far, in the order she did them (the newest one's stamp lands). */
   been: Stop[]
   /** The place she just came back from (its stamp lands; none: every stamp is there already). */
@@ -28,7 +26,7 @@ interface Props {
   onMode?: (mode: RenderMode) => void
 }
 
-export function KrabiMap({ hill, been, from, sunset, say, onGo, onMode }: Props) {
+export function KrabiMap({ been, from, sunset, say, onGo, onMode }: Props) {
   const timers = useTimers()
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [key, setKey] = useState(0)
@@ -45,7 +43,7 @@ export function KrabiMap({ hill, been, from, sunset, say, onGo, onMode }: Props)
   ev.current = { say, onGo }
 
   const make = (renderer: WebGLRenderer) => {
-    const w = new MapWorld(renderer, { say: (l) => ev.current.say(l), section: () => {}, done: () => {}, go: (p) => ev.current.onGo(p), revealed: () => setRevealed(true) }, { hill, been, from, sunset })
+    const w = new MapWorld(renderer, { say: (l) => ev.current.say(l), section: () => {}, done: () => {}, go: (p) => ev.current.onGo(p), revealed: () => setRevealed(true) }, { been, from, sunset })
     w.setHintElement(hintRef.current)
     return w
   }

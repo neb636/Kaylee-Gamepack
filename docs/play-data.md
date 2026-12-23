@@ -140,17 +140,11 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   `?tester=1` browser sends `tester: true` with its flags request instead (`posthog.ts`, `setPersonPropertiesForFlags`).
 - **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the home screen until the
   flag is on. Its links still work, and `?all=1` shows it anywhere.
-- **A game behind a flag:** `featureFlag` on its item in `src/world/catalog.ts` keeps its card off the home screen, and
-  it counts as new from the day the flag is on. Its links still work. Its map and anything else that leads to it check the flag themselves.
 - **Adding one:** create it in PostHog (key in kebab case, one release condition: person `tester` exactly `true`,
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
   entry, then delete the flag in PostHog.
 
-In use right now:
-
-| Flag | What's behind it |
-|---|---|
-| `khaothong-hill` | Khaothong Hill on the boat trip: its card on the home screen, its pin on the Krabi map, its leg on the boarding pass |
+No flags are in use right now.
 
 ## The home screen's covers
 

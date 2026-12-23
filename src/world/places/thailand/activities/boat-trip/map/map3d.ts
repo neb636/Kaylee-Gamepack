@@ -17,8 +17,8 @@
 // little rain), the rock towers (a splash) and the tiny plane (round the circuit).
 //
 // Talk (lines.ts, Dad and Sparkle, all recorded already): the first time, Dad asks "Where to, Captain?"; when she
-// picks, "Pai!". After ~8 s with nothing done Sparkle says what's next: elephants or the boat, the elephants are
-// waiting, tap the boat, or (both done) tap the plane to fly home. At most three times.
+// picks, "Pai!". After ~8 s with nothing done Sparkle says what's next: elephants, the boat or the hill, the elephants are
+// waiting, tap the boat, go up the hill, or (all done) tap the plane to fly home. At most three times.
 import { DoubleSide, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, SRGBColorSpace, TextureLoader, Vector3, type WebGLRenderer } from 'three'
 import { bell, clamp, speakingVoice, spendHint, type Line } from '../../../../../../sdk'
 import { DEG } from '../../../../../../sdk/math'
@@ -129,8 +129,6 @@ function stranded(f: Field) {
 export class KrabiMap extends Stage {
   private d: Diorama
   private f: Field
-  /** The stops on this map: all of them, or without the hill while its flag is off. */
-  private stops: Stop[]
   private done: Set<Stop>
   private fresh: Stop | null
   private arrived: { id: PlaceId; t: number } | null = null
@@ -161,7 +159,7 @@ export class KrabiMap extends Stage {
   private quietFrom = 3
   private sayN = 0
 
-  constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { hill: boolean; been: Stop[]; from?: PlaceId | null; sunset?: string | null }) {
+  constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { been: Stop[]; from?: PlaceId | null; sunset?: string | null }) {
     super(renderer, ev, 'andaman')
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
@@ -176,8 +174,6 @@ export class KrabiMap extends Stage {
     this.f = buildField()
     this.d = buildDiorama(bag)
     scene.add(this.d.root)
-    this.stops = STOPS.filter((s) => s !== 'hill' || start.hill)
-    this.d.places.hill.visible = start.hill
     if (start.sunset) hangSunset(start.sunset, this.d.places.hill, bag)
     this.buildSky()
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 140, bag, 0.6, 1.2)
@@ -185,7 +181,7 @@ export class KrabiMap extends Stage {
     this.foam = new Floaters(new IcosahedronGeometry(0.5, 1), ['#FFFFFF', '#E9FBFF'], 90, bag, 0.6, 1.4)
     scene.add(this.sparkles.mesh, this.drops.mesh, this.foam.mesh)
     // ---- Where it starts: the places done so far (the one she just came back from: its stamp lands) ----
-    this.done = new Set(start.been.filter((s) => this.stops.includes(s)))
+    this.done = new Set(start.been.filter((s) => (STOPS as readonly string[]).includes(s)))
     const last = [...this.done].pop()
     const from = start.from ?? (last ? STOP_PLACE[last] : null)
     this.fresh = last && from === STOP_PLACE[last] ? last : null
@@ -211,8 +207,8 @@ export class KrabiMap extends Stage {
   /** What Sparkle says when she's stuck: what's left to do. */
   private nudge(): Line {
     if (this.allDone) return L.home.fly
-    if (this.done.size === 0) return this.stops.includes('hill') ? L.chang.hint.fork : L.chang.hint.forkTwo
-    const next = this.stops.find((s) => !this.done.has(s))
+    if (this.done.size === 0) return L.chang.hint.fork
+    const next = STOPS.find((s) => !this.done.has(s))
     return next === 'chang' ? L.chang.waiting : next === 'bay' ? L.chang.hint.boat : L.hill.hint.go
   }
   private stuck() {
@@ -231,11 +227,11 @@ export class KrabiMap extends Stage {
   private open(id: PlaceId) {
     if (id === 'town') return false
     if (id === 'airport') return this.done.size >= HOME_AFTER
-    const stop = this.stops.find((s) => STOP_PLACE[s] === id)
+    const stop = STOPS.find((s) => STOP_PLACE[s] === id)
     return !!stop && !this.done.has(stop)
   }
   private get allDone() {
-    return this.done.size >= this.stops.length
+    return this.done.size >= STOPS.length
   }
 
   // ---------------------------------------------------------------- picking a place
@@ -403,7 +399,7 @@ export class KrabiMap extends Stage {
       const stop = STOPS.find((s) => STOP_PLACE[s] === place)
       const g = pin.root
       // A stop's pin until it's done (then its stamp); the way home's once it's open.
-      g.visible = stop ? this.stops.includes(stop) && !this.done.has(stop) : this.homeT >= 0
+      g.visible = stop ? !this.done.has(stop) : this.homeT >= 0
       if (!g.visible) continue
       const [x, z] = info.at
       const k = clamp((this.time - (this.pokeT.get(`pin:${id}`) ?? -9)) / 0.5, 0, 1)
@@ -571,7 +567,7 @@ export class KrabiMap extends Stage {
       // On the board near a place, a spot or a rock tower: as if she'd tapped it.
       const g = this.groundAt(x, y)
       if (!g) return
-      for (const p of PLACE_IDS) if (this.d.places[p].visible && Math.hypot(PLACES[p].at[0] - g.x, PLACES[p].at[1] - g.z) < 0.2) return this.onTap(`place:${p}`, x, y)
+      for (const p of PLACE_IDS) if (Math.hypot(PLACES[p].at[0] - g.x, PLACES[p].at[1] - g.z) < 0.2) return this.onTap(`place:${p}`, x, y)
       for (const s of SPOT_IDS) if (Math.hypot(SPOTS[s][0] - g.x, SPOTS[s][1] - g.z) < 0.18) return this.onTap(`spot:${s}`, x, y)
       for (const [i, [kx, kz, s]] of this.d.karsts.entries())
         if (Math.hypot(kx - g.x, kz - g.z) < 0.1 * s + 0.04) {
@@ -695,7 +691,7 @@ export class KrabiMap extends Stage {
   private hintPlace(): PlaceId | null {
     if (this.arrived) return null
     if (this.allDone) return 'airport'
-    const next = this.stops.find((s) => !this.done.has(s))
+    const next = STOPS.find((s) => !this.done.has(s))
     return next ? STOP_PLACE[next] : null
   }
 
@@ -712,7 +708,6 @@ export class KrabiMap extends Stage {
     const glow = (pid: PlaceId) => (this.time - this.lastTouch > STUCK_S && this.hintPlace() === pid) || (pid === 'airport' && this.allDone)
     if (id.startsWith('place:')) {
       const p = id.slice(6) as PlaceId
-      if (!d.places[p].visible) return null
       const [x, z] = PLACES[p].at
       return { at: new Vector3(x, this.ground(x, z) + 0.12, z), r: p === 'town' ? 0.24 : 0.26, prio: 3, max: 150 }
     }
