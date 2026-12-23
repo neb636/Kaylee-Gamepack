@@ -119,11 +119,13 @@ interface Props<W extends World3D> {
   anchors: (input: AnchorInput, els: Map<string, HTMLElement>) => ReactNode
   /** Initial quality on large touch screens. Read once when mounting, before the first render target is allocated. */
   tabletStart?: { fxaa?: boolean; maxDpr?: number }
+  /** Slow thin lines (a floating map): keep edges smooth until there are no pixels left to give (quality.ts). */
+  edgesLast?: boolean
   /** Hold the world still and stop drawing it (a video over it). */
   paused?: boolean
 }
 
-export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, paused = false }: Props<W>) {
+export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, edgesLast, paused = false }: Props<W>) {
   const timers = useTimers()
   const pausedRef = useRef(paused)
   pausedRef.current = paused
@@ -178,7 +180,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const shortSide = Math.min(window.screen.width, window.screen.height)
     const start = touchScreen && shortSide >= 600 ? tabletStart : undefined
     const finest = Math.min(finestDpr(touchScreen, shortSide), start?.maxDpr ?? Infinity)
-    const full = { msaa: !start?.fxaa, dpr: Math.min(window.devicePixelRatio || 1, finest) }
+    const full = { msaa: !start?.fxaa, dpr: Math.min(window.devicePixelRatio || 1, finest), edgesLast }
     // (A robot, or a link that fixes the picture or the frame rate, neither uses nor changes what's remembered.)
     const remembers = !automated && ['dpr', 'aa', 'fps', 'cam', 'cine'].every((k) => flag(k) === null)
     const place = location.hash.split('?')[0].split('/')[2] ?? ''
@@ -224,13 +226,13 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     window.addEventListener('orientationchange', onOrient)
     window.visualViewport?.addEventListener('resize', onOrient)
 
-    // ---- Frame loop, frame-time stats, and on a slow device: a gentle pixel-ratio drop, then cheaper edges ----
+    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges and a gentle pixel-ratio drop ----
     const times: number[] = []
     const sorted: number[] = []
     let nTimes = 0
     let slow = 0
     let stop = () => {}
-    /** Fewer pixels first; the cheaper way to smooth edges last (quality.ts). */
+    /** One step less picture: the cheaper way to smooth edges, or fewer pixels (which first: `edgesLast`, quality.ts). */
     const stepDown = () => {
       while (quality.drop()) {
         const next = quality.now

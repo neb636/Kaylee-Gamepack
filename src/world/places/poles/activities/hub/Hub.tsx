@@ -137,6 +137,7 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
       <View3D
         key={engine}
         name="The globe"
+        edgesLast
         qaKey="__polesGlobeQA"
         worldRef={worldRef}
         onMode={setMode}

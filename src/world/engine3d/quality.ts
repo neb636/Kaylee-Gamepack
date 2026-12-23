@@ -1,6 +1,6 @@
 // How sharp a 3D scene is drawn on this device, and what each scene settled on last time.
 //
-// A scene that can't keep up steps down while it plays (View3D): a lower pixel ratio, then cheaper edges. How many
+// A scene that can't keep up steps down while it plays (View3D): cheaper edges, then a lower pixel ratio (a map the other way round). How many
 // steps it took is kept per scene, so a heavy ride opens at the level it can hold and never costs a light game its
 // picture. The way back up is only ever between visits: after a smooth visit the next one tries one step sharper. If
 // that try isn't smooth, the scene goes back and leaves it alone for a good while, longer each time.
@@ -28,14 +28,22 @@ export interface Quality {
   dpr: number
 }
 
+/** A scene's best picture here, and which way it gives it up. */
+export interface FullQuality extends Quality {
+  /** Give up smooth edges last instead of first: for a map, whose thin lines shimmer under FXAA as it slowly drifts. A
+   *  game in motion hides that, and keeps its sharp picture by giving up the smoothing first. */
+  edgesLast?: boolean
+}
+
 const pixelSteps = (full: Quality) => Math.ceil(Math.max(0, full.dpr - 1) / STEP)
 const mostSteps = (full: Quality) => pixelSteps(full) + (full.msaa ? 1 : 0)
 
-/** `full` after `down` steps: the pixel ratio a step at a time, to 1 at the lowest, and only then 4x multisampling to
- *  FXAA. A softer picture bothers the eye less than jagged edges. */
-export function stepped(full: Quality, down: number): Quality {
-  const lower = Math.min(down, pixelSteps(full))
-  return { msaa: full.msaa && down < mostSteps(full), dpr: lower ? Math.max(1, full.dpr - lower * STEP) : full.dpr }
+/** `full` after `down` steps: 4x multisampling to FXAA, and the pixel ratio a step at a time, to 1 at the lowest. */
+export function stepped(full: FullQuality, down: number): Quality {
+  const edgesAt = full.edgesLast ? mostSteps(full) : 1
+  const msaa = full.msaa && down < edgesAt
+  const lower = Math.min(pixelSteps(full), full.msaa && !msaa ? down - 1 : down)
+  return { msaa, dpr: lower > 0 ? Math.max(1, full.dpr - lower * STEP) : full.dpr }
 }
 
 interface Kept {
@@ -69,7 +77,7 @@ export class SceneQuality {
   down: number
   // (Not constructor shorthand: Node can't strip it for the test.)
   private readonly scene: string
-  private readonly full: Quality
+  private readonly full: FullQuality
   private readonly memory: Memory | null
   private readonly most: number
   private readonly before: Kept
@@ -84,7 +92,7 @@ export class SceneQuality {
   private savedAt = 0
 
   /** `memory`: null keeps nothing (a robot, or a link that fixes the quality or the frame rate). */
-  constructor(scene: string, full: Quality, memory: Memory | null) {
+  constructor(scene: string, full: FullQuality, memory: Memory | null) {
     // Steps only mean something from the level they're counted from: a scene that starts lower from one door (the boat
     // trip's pier), or a window on another screen, keeps its own.
     this.scene = `${scene} ${full.dpr}x${full.msaa ? '' : ' fxaa'}`
