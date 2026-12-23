@@ -2961,11 +2961,11 @@
     "file": "ab5266cb75ed.mp3"
   },
   {
-    "text": "The rain stopped! Up we go!",
-    "voice": "ji",
-    "sig": "ba2e98c34e",
-    "ms": 3072,
-    "file": "548d690f7d67.mp3"
+    "text": "Surprise! Aunt Joy is coming too!",
+    "voice": "joy",
+    "sig": "c3cd84e045",
+    "ms": 2592,
+    "file": "5306b66f2b30.mp3"
   },
   {
     "text": "Tap the truck to hop in.",
@@ -2982,6 +2982,13 @@
     "file": "f1305b45d880.mp3"
   },
   {
+    "text": "The rain stopped! Up we go!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 3072,
+    "file": "548d690f7d67.mp3"
+  },
+  {
     "text": "Whoa, so steep!",
     "voice": "ji",
     "sig": "ba2e98c34e",
@@ -2994,6 +3001,13 @@
     "sig": "a2881bb105",
     "ms": 1128,
     "file": "df6292b30412.mp3"
+  },
+  {
+    "text": "Wheee! Again, again!",
+    "voice": "joy",
+    "sig": "c3cd84e045",
+    "ms": 2304,
+    "file": "3ef83f1c474f.mp3"
   },
   {
     "text": "We made it to the top!",
@@ -3108,6 +3122,13 @@
     "file": "6bb445c410a9.mp3"
   },
   {
+    "text": "I brought coconut milk!",
+    "voice": "joy",
+    "sig": "c3cd84e045",
+    "ms": 1512,
+    "file": "0161ef83b958.mp3"
+  },
+  {
     "text": "Paint a cloud with the coconut milk.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -3155,6 +3176,13 @@
     "sig": "ba2e98c34e",
     "ms": 2303,
     "file": "79b790b93f9b.mp3"
+  },
+  {
+    "text": "I'm so glad I came!",
+    "voice": "joy",
+    "sig": "c3cd84e045",
+    "ms": 1920,
+    "file": "701abf584d15.mp3"
   },
   {
     "text": "Dip your fry in a new color.",
