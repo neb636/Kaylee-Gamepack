@@ -32,6 +32,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/skypod': 'pink',
   'thailand/boxing': 'yellow',
   'thailand/mountain': 'violet',
+  'extras/puzzles': 'mint',
   // Animals
   'thailand/vet': 'yellow',
   'thailand/feed': 'teal',
@@ -66,6 +67,7 @@ const CARDS: Record<string, Tone> = {
   'china/wall': 'pink',
   'thailand/drive': 'yellow',
   'italy/etna': 'sky',
+  'thailand/cup': 'teal',
   // Make something
   'china/ice': 'pink',
   'thailand/blocks': 'blue',
@@ -79,6 +81,7 @@ const CARDS: Record<string, Tone> = {
   'canada/campfire': 'violet',
   'thailand/bay': 'yellow',
   'poles/night': 'orange',
+  'poles/huddle': 'violet',
   'egypt/passage': 'sky',
   'australia/stars': 'violet',
   'canada/canoe': 'mint',

@@ -1,6 +1,6 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Box3, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { Box3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
@@ -19,10 +19,12 @@ import { buildCup, buildItem } from '../../src/world/places/thailand/activities/
 import { holdShape } from '../../src/world/places/thailand/activities/mall-trip/games/mountain/build'
 import { Monkey } from '../../src/world/places/thailand/activities/mall-trip/games/mountain/monkey'
 import { buildSlice } from '../../src/world/places/thailand/activities/mall-trip/pizza/share'
+import { dressKart } from '../../src/world/places/thailand/activities/nan-trip/cup/karts'
 import { buildBasket, ShroomKit } from '../../src/world/places/thailand/activities/nan-trip/mushrooms/shroom'
 import { lungNgob, sheaf } from '../../src/world/places/thailand/activities/nan-trip/rice/farm'
 import { beachBall, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
 import { buildItem as packed } from '../../src/world/places/thailand/trip/props'
+import { buildKart, PINK_KART } from '../../src/world/places/thailand/trip/vehicles/kart'
 import { buildLongtail } from '../../src/world/places/thailand/trip/vehicles/longtail'
 import { buildTuktuk } from '../../src/world/places/thailand/trip/vehicles/locals'
 import { buildPajero } from '../../src/world/places/thailand/trip/vehicles/pajero'
@@ -303,6 +305,34 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.who('nick', { pose: 'sit', at: [0.45, 0.72, 0.38], scale: 0.86 })
     s.cam = { yaw: 34, pitch: 10, fov: 24 }
   },
+  'thailand/cup': (s) => {
+    // The champion in her pink kart, the big gold Cup riding beside her (the game's own has a word on its base).
+    const kart = buildKart(s.bag, undefined, { horn: false })
+    dressKart(kart, 'kaylee', s.bag)
+    kart.animate(-0.8, 0, 0, 0)
+    // (Its nose tips away from a camera this low, stripe and all: a round bonnet with one of her hearts instead.)
+    const heart = Array.from({ length: 48 }, (_, i): [number, number] => {
+      const a = (i / 48) * Math.PI * 2
+      return [-0.0095 * 16 * Math.sin(a) ** 3, 0.0095 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]
+    })
+    kart.body.add(solid(merge([
+      P.rbox(0.95, 0.34, 0.8, 0.12, PINK_KART.body, { at: [0, 0.63, 0.78], rot: [0.12, 0, 0] }),
+      P.prism(heart, 0.05, PINK_KART.trim, { at: [0, 0.6, 1.18], rot: [0.12, 0, 0] }),
+    ]), s.bag))
+    s.add(kart.root)
+    s.kaylee({ pose: 'sit', at: [-0.28, 0.58, -0.3], scale: 2, yaw: 20, mouth: 0.85, head: [-4, 4, -5], arms: [-0.15, -2.15, -0.5, 1.5] })
+    const gold = '#FFC83D'
+    s.add(solid(merge([
+      P.cyl(0.24, 0.28, 0.12, '#8B5FD0', { at: [0, 0.06, 0] }, 40),
+      P.cyl(0.08, 0.19, 0.26, gold, { at: [0, 0.24, 0] }, 32),
+      P.sphere(0.13, gold, { at: [0, 0.4, 0] }, 24),
+      P.cyl(0.42, 0.17, 0.52, gold, { at: [0, 0.7, 0] }, 48),
+      P.torus(0.42, 0.045, '#FFE89A', { at: [0, 0.96, 0], rot: [Math.PI / 2, 0, 0] }),
+      P.torus(0.17, 0.05, gold, { at: [-0.44, 0.76, 0] }),
+      P.torus(0.17, 0.05, gold, { at: [0.44, 0.76, 0] }),
+    ]), s.bag), { at: [0.76, 0.65, 0.08], yaw: 28, scale: 1.06, tip: [0, 0, -7] })
+    s.cam = { yaw: 28, pitch: 12, fov: 30 }
+  },
   'thailand/mushrooms': (s) => {
     const kit = new ShroomKit(s.bag)
     const b = buildBasket(s.bag, 0.24, 0.2)
@@ -410,6 +440,20 @@ export const COVERS: Record<string, (s: Stage) => void> = {
   'poles/night': (s) => {
     s.who('papa', { at: [0.3, 0, -0.2], yaw: -14 })
     s.who('pebble', { at: [-0.42, 0, 0.3], yaw: 16, gesture: 'cheer' })
+  },
+  'poles/huddle': (s) => {
+    // Three emperor dads, heads together over Pebble's egg.
+    s.who('papa', { at: [0, 0.44, -0.36], head: [14, 0, 0], scale: 1.14 })
+    s.who('papa', { at: [-0.42, 0, 0.05], yaw: 16, head: [8, 10, -6], arms: [0, -0.12, -0.8, 0.5] })
+    s.who('papa', { at: [0.42, 0, 0.05], yaw: -16, head: [8, -10, 6], arms: [-0.8, -0.5, 0, 0.12] })
+    const crack = [[-0.25, 0.1], [-0.19, 0.14], [-0.14, 0.05], [-0.07, 0.13], [-0.03, 0.06], [0.05, 0.16], [0.09, 0.07], [0.15, 0.13], [0.2, 0.06], [0.235, 0.1]].map(([x, y]) => new Vector3(x, y, Math.sqrt(1 - (x / 0.27) ** 2 - (y / 0.35) ** 2) * 0.28))
+    s.add(solid(merge([
+      P.sphere(0.27, '#FFE9BC', { scale: [1, 1.3, 1] }, 56),
+      ...crack.slice(1).map((p, i) => bake(new TubeGeometry(new LineCurve3(crack[i], p), 1, 0.011, 8), '#7A5A6A')),
+      ...crack.map((p) => P.sphere(0.011, '#7A5A6A', { at: [p.x, p.y, p.z] }, 8)),
+    ]), s.bag), { at: [0, 0.38, 0.55], tip: [0, 0, 6] })
+    s.add(solid(merge([P.sphere(1, '#FFFFFF', { at: [0, -0.06, 0.08], scale: [0.86, 0.16, 0.7] }, 56), P.sphere(0.36, '#FFFFFF', { at: [0, 0.03, 0.5], scale: [1, 0.35, 0.8] }, 40)]), s.bag))
+    s.cam.pitch = 9
   },
   // ---- China's 3D friends
   'china/wall': (s) => void s.toy('houhou', { yaw: 32, act: 'wiggle', secs: 0.62 }),

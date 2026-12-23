@@ -28,6 +28,7 @@ export const DRAWN = {
   'egypt/pyramid': [[icon('egypt/pyramid', 11, 16), 500, 860, 800], [place('egypt', 'jamal.svg'), 580, 980, 600]],
   'egypt/scribe': [[icon('egypt/scribe', 5, 27), 500, 800, 620], [place('egypt', 'ibis.svg'), 320, 980, 700]],
   'egypt/sphinx': [[place('egypt', 'sphinx.svg'), 500, 940, 660]],
+  'extras/puzzles': [[still('puzzle'), 500, 1000, 1000]],
   'italy/colosseum': [[icon('italy/colosseum', 9, 10), 500, 860, 620], [place('italy', 'sticker-cesare.svg'), 500, 980, 680]],
   'italy/etna': [[icon('italy/etna', 4, 7), 500, 820, 760], [place('italy', 'sticker-nino.svg'), 520, 980, 620]],
   'italy/olives': [[icon('italy/olives', 7, 12), 440, 900, 860], [place('italy', 'sticker-spina.svg'), 620, 980, 660]],
