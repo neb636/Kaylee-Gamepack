@@ -157,12 +157,12 @@ function frond(len: number, lift: number, droop: number, seed: number, N: number
 
 const turned = (g: BufferGeometry, a: number, at: V3) => g.rotateY(a).translate(...at)
 
-/** A big broadleaf tree: a forked trunk under a wide heap of leafy lobes. `leaf`: a leaf clump's length (m). */
-function broadleaf(seed: number, lobes: Lobe[], leaf: number, cover: number, lean: number, core: [number, number] = [5, 8]) {
+/** A big broadleaf tree: a forked trunk under a wide heap of leafy lobes. */
+function broadleaf(seed: number, lobes: Lobe[], lean: number, style: 'tree' | 'far' = 'tree') {
   return plant([
     ...trunk([[0, -0.4, 0], [lean * 0.4, 1.5, 0.05], [lean, 3.2, 0]], 0.36, 0.2, BARK),
     ...lobes.slice(1, 4).map((l) => limb([lean * 0.8, 2.6, 0], [l.at[0] * 0.75, l.at[1] - l.r * 0.35, l.at[2] * 0.75], 0.16, 0.08, BARK, 5)),
-    crown(lobes, { leaf, seed, cover, core, sway: 0.07 }),
+    crown(lobes, style, { seed, sway: 0.07 }),
   ])
 }
 const ROUND: Lobe[] = [
@@ -252,11 +252,11 @@ export function blossoms() {
     const a = rand() * 6.283
     const up = 0.1 + rand() * 1.1
     return { at: [Math.cos(a) * Math.cos(up) * 1.16, 0.75 + Math.sin(up) * 0.84, Math.sin(a) * Math.cos(up) * 1.06], r: 0.085 }
-  }), { leaf: 0.17, seed: 72, cover: 1.09, core: [2, 3], sway: 0.03 })
+  }), 'flower', { seed: 72, sway: 0.03 })
 }
 
 export const bush = (seed: number) =>
-  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], { leaf: 0.55, seed, cover: 0.97, core: [4, 6], sway: 0.03 })
+  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], 'bush', { seed, sway: 0.03 })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
  *  A clump is five wide triangles. */
@@ -286,7 +286,7 @@ function rice() {
 }
 
 /** One big leafy tree, for a landmark's own garden. */
-export const shadeTree = () => broadleaf(4, ROUND, 0.7, 0.75, 0.2)
+export const shadeTree = () => broadleaf(4, ROUND, 0.2)
 
 /** Rice in rows, for paddies.ts. */
 export const riceKind = (): PlantKind => ({ geo: rice(), h: 1, colors: [], mat: leafToon, tile: 40, shade: false })
@@ -296,16 +296,16 @@ export function nanKinds() {
   const leafy = { mat: leafToon, tile: 60 }
   const tree = { mat: leafyToon, tile: 60 }
   return {
-    near: { ...tree, geo: broadleaf(1, ROUND, 0.88, 0.83, 0.2, [5, 7]), h: 8.6, colors: LEAVES },
-    near2: { ...tree, geo: broadleaf(2, TALLER, 0.79, 0.84, -0.3, [5, 7]), h: 8.9, colors: LEAVES },
-    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 1.42, 0.54, 0.1, [4, 5]), h: 8.6, colors: LEAVES },
+    near: { ...tree, geo: broadleaf(1, ROUND, 0.2), h: 8.6, colors: LEAVES },
+    near2: { ...tree, geo: broadleaf(2, TALLER, -0.3), h: 8.9, colors: LEAVES },
+    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 0.1, 'far'), h: 8.6, colors: LEAVES },
     tall: {
       ...tree,
       tile: 100,
       geo: plant([
         ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
         ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], { leaf: 1.42, seed: 5, cover: 0.54, core: [4, 5], sway: 0.09 }),
+        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], 'far', { seed: 5, sway: 0.09 }),
       ]),
       h: 14.5,
       shade: false,
@@ -316,7 +316,7 @@ export function nanKinds() {
     palm: { ...leafy, tile: 100, geo: palm(), h: 11, colors: ['#66A04A', '#74AC50', '#5C9848'] },
     shrub: { ...tree, shade: false, geo: bush(30), h: 1.8, colors: ['#5B9A4A', '#4A8A48', '#6CA84E', '#3F7E4C'] },
     fern: { ...leafy, geo: fern(), h: 0.9, colors: ['#6CAC4A', '#5C9C48', '#7CB852'], shade: false },
-    tuft: { ...leafy, tile: 50, geo: tuft(5, 6).scale(1.16, 1, 1.16), h: 1, colors: ['#FFFFFF'], shade: false },
+    tuft: { ...leafy, tile: 50, geo: tuft(5), h: 1, colors: ['#FFFFFF'], shade: false },
     canopy: { geo: lumps([{ r: 2.8, at: [0, 6.6, 0], s: [1.2, 0.85, 1.15], seg: [7, 5] }, { r: 2.3, at: [2.1, 5.5, 0.6], s: [1, 0.85, 1], seg: [6, 4] }, { r: 2.3, at: [-1.8, 5.6, -0.9], s: [1, 0.85, 1], seg: [6, 4] }], 40), h: 8.6, colors: LEAVES, mat: canopyToon, tile: 100, shade: false },
     far: { geo: lumps([{ r: 4.2, at: [0, 6.4, 0], s: [1.25, 0.8, 1.2], seg: [7, 5] }, { r: 3.2, at: [3.4, 5.2, 1], s: [1, 0.8, 1], seg: [6, 4] }], 50), h: 9.5, colors: LEAVES, mat: canopyToon, shade: false },
   } satisfies Record<string, PlantKind>
