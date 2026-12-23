@@ -1,13 +1,33 @@
 {
-  "title": "Khaothong Hill: lighter trees, tidy path",
+  "title": "Khaothong Hill: leafy trees, tidy path",
   "checkIn": "fix",
-  "kaylee": "The stone slabs no longer overlap by the stairs, and the trees far below the restaurant are simpler, so the hilltop has less to draw.",
-  "questions": ["Is the walk to the restaurant smoother on your device?", "Do the simpler trees below the restaurant look right?"],
-  "links": [{ "label": "Walk to the restaurant", "hash": "#/world/thailand/boat-trip/summit" }, { "label": "Start at the truck", "hash": "#/world/thailand/boat-trip/truck" }],
+  "kaylee": "The trees below the restaurant have their leaves again, and the stone slabs no longer overlap by the stairs.",
+  "questions": [
+    "Is the walk to the restaurant smooth on your device?"
+  ],
+  "links": [
+    {
+      "label": "Walk to the restaurant",
+      "hash": "#/world/thailand/boat-trip/summit"
+    },
+    {
+      "label": "Start at the truck",
+      "hash": "#/world/thailand/boat-trip/truck"
+    }
+  ],
   "scenes": false,
   "pictures": [
-    { "title": "The slabs by the landing", "before": "pics/slabs-before.jpg", "after": "pics/slabs-after.jpg", "caption": "One slab is cut short so it stops before the next ones." },
-    { "title": "The trees you circled", "before": "pics/circled-before.jpg", "after": "pics/circled-after.jpg", "caption": "Same trees in the same places, with smooth crowns. The first row keeps its leaves." },
-    { "title": "Looking down the slope", "before": "pics/over-before.jpg", "after": "pics/over-after.jpg" }
+    {
+      "title": "The trees you circled",
+      "before": "pics/trees-before.jpg",
+      "after": "pics/trees-after.jpg",
+      "caption": "Real leaves again, each one growing out of its tree."
+    },
+    {
+      "title": "The slabs by the landing",
+      "before": "pics/slabs-before.jpg",
+      "after": "pics/slabs-after.jpg",
+      "caption": "One slab is cut short so it stops before the next ones."
+    }
   ]
 }
