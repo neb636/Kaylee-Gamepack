@@ -114,7 +114,8 @@ export function usePuppet<P extends string>(ref: Ref<PuppetHandle> | undefined, 
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
-      const dt = Math.min(0.05, (now - last) / 1000)
+      // (After a slow mount the first frame's time can be before `last`: never run backwards, or she blinks nonstop.)
+      const dt = clamp((now - last) / 1000, 0, 0.05)
       last = now
       const s = state.current
       s.t += dt
