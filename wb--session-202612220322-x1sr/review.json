@@ -1,7 +1,7 @@
 {
   "title": "Khaothong Hill",
   "checkIn": "Ship",
-  "kaylee": "The hilltop now matches your photos. She walks from the truck past the view deck, along the stone slabs to the sign, then turns right and goes down the stairs between the thatched roofs to the terrace. The truck video is new. The painting video is from an earlier build.",
+  "kaylee": "Your three fixes are in: Dad sits on top of his bean bag, the floor by the stairs doesn't flicker, and the truck climbs the hill 20% slower. The truck video is new. The painting video is from an earlier build.",
   "questions": [
     "Is the waiting pavilion before the view deck in the right place? Your new photos don't show it."
   ],
@@ -177,6 +177,18 @@
     }
   ],
   "pictures": [
+    {
+      "title": "Dad on his bean bag",
+      "before": "pics/dad-before.jpg",
+      "after": "pics/dad-after.jpg",
+      "caption": "He sits on it now, instead of in it."
+    },
+    {
+      "title": "The floor by the stairs",
+      "before": "pics/floor-before.jpg",
+      "after": "pics/floor-after.jpg",
+      "caption": "The hut's dark floor no longer flickers through the planks."
+    },
     {
       "title": "Where the truck drops you",
       "before": "pics/walk-before.jpg",
