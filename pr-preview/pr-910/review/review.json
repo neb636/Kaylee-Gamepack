@@ -1,8 +1,0 @@
-{
-  "title": "Old globe home page removed",
-  "checkIn": "fix",
-  "kaylee": "Nothing new on her home screen. In a country opened from a link, the top button is now the house and goes to all the games. The old globe page is saved at the git tag archive/globe-home.",
-  "questions": ["The passport, coloring book, puzzle book and theater had their buttons only on the globe. Add them to the new home, or leave them off?"],
-  "links": [{ "label": "The home screen", "hash": "#/world" }, { "label": "A country map", "hash": "#/world/italy" }],
-  "scenes": false
-}
