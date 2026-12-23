@@ -6,8 +6,8 @@
   "intro": "",
   "page": "world-shelf-games.html",
   "audio": null,
-  "lines": 66,
-  "seconds": 100,
+  "lines": 64,
+  "seconds": 97,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -32,20 +32,6 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1426,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/upstairs"
-      ],
-      "text": "Your room.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/upstairs",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 986,
       "flags": []
     },
     {
@@ -262,42 +248,14 @@
       "path": [
         "shelf",
         "games",
-        "thailand/pier"
-      ],
-      "text": "Ribbons on the boat.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/pier",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1678,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
         "thailand/bay"
       ],
-      "text": "The boat ride.",
+      "text": "The boat trip.",
       "voice": "sparkle",
       "key": "shelf.games.thailand/bay",
       "part": "shelf › games",
       "when": "",
-      "ms": 1453,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/village"
-      ],
-      "text": "Floating football.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/village",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1575,
+      "ms": 1056,
       "flags": []
     },
     {
@@ -334,14 +292,14 @@
       "path": [
         "shelf",
         "games",
-        "thailand/drive"
+        "thailand/three"
       ],
-      "text": "The mountain road.",
+      "text": "The number three road.",
       "voice": "sparkle",
-      "key": "shelf.games.thailand/drive",
+      "key": "shelf.games.thailand/three",
       "part": "shelf › games",
       "when": "",
-      "ms": 1358,
+      "ms": 1776,
       "flags": []
     },
     {
@@ -552,20 +510,6 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1926,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "china/tea"
-      ],
-      "text": "The tea hill.",
-      "voice": "sparkle",
-      "key": "shelf.games.china/tea",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1327,
       "flags": []
     },
     {
@@ -944,6 +888,34 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2016,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "extras/puzzles"
+      ],
+      "text": "Puzzles.",
+      "voice": "sparkle",
+      "key": "shelf.games.extras/puzzles",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 744,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "extras/coloring"
+      ],
+      "text": "The coloring book.",
+      "voice": "sparkle",
+      "key": "shelf.games.extras/coloring",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1224,
       "flags": []
     }
   ]
