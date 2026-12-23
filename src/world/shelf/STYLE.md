@@ -1,18 +1,37 @@
-# The game shelf's pictures
+# The games' pictures
 
-The world map's list view (`src/world/Shelf.tsx`, cards in `src/world/cards.ts`) shows every place as a **banner**
-and every game as an **icon**. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
-generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
+A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
+breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
+(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
+and an app-store page of characters bursting out of flat cards was the reference.)
 
 ```
-src/world/shelf/banners/<row>.svg          # favorites, house, mall, krabi, nan, or a country's id
-src/world/shelf/icons/<place>/<card>.svg   # card = the part after "<place>/" in the game's key (thailand/vet -> icons/thailand/vet.svg)
-src/world/shelf/icons/surprise.svg
+src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key
+src/world/shelf/maps/<place>.webp            # a country's own map, for its wide tile in "Visit a country"
+src/world/shelf/tones.ts                     # each card's color
+src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall, the globe's pins, and the
+                                             # landmarks behind the 2D games' friends
+src/world/shelf/banners/<row>.svg            # what a globe pin can show a circle of (globe/Medallion.tsx)
 ```
 
-A game without an icon still shows (its activity emoji on a pastel tile), but every new game and place gets its
-picture in the same PR. Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in
-`qa-output/shelf/`), then on the real shelf (`#/world?view=list`).
+### A new game's card
+
+1. **3D game:** pose its cast and one prop in `scripts/shelf-art/covers.ts` (`s.kaylee`, `s.who`, `s.toy`, `s.add`).
+   **2D game:** its puppet in front of a piece of its icon, in `scripts/shelf-art/drawn.mjs`.
+2. `npm run dev -- --port 5199`, then `node scripts/shelf-art.mjs <place>/<card>`; look at `qa-output/shelf/covers.jpg`,
+   then at the home screen on a phone and an iPad.
+3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
+
+A **country** is a wide 3:2 tile of its own map (user's pick, 2026-12-22), shot from the game: `node scripts/map-shots.mjs
+[place]`, again whenever its map changes. A new country gets a line in `MAPS` there and a color in `tones.ts`.
+
+What makes a good one: **one or two characters and the one thing the game is about** (she can't read, so the picture has
+to say which game it is), big faces with open eyes, nothing that looks like another game's card. Kaylee isn't on every
+card: a row of the same face says nothing. A game without a picture shows its activity's emoji until it has one.
+
+The rest of this page is the style of the hand-drawn icons and banners. Check those with
+`node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in `qa-output/shelf/`).
 
 ## The look
 
@@ -66,7 +85,7 @@ tones when a subject needs them (a sunset, a mossy rock), keeping them soft and 
 
 ## Icons (one per game)
 
-`viewBox="0 0 120 120"`, square, full bleed. The shelf rounds the corners (about 26%) and adds a white rim, so keep the
+`viewBox="0 0 120 120"`, square, full bleed. The home screen rounds the corners (about 22%) and adds a white rim, so keep the
 subject inside a circle of radius 50 around the centre and nothing important near the corners.
 
 - **One hero subject** a five-year-old who can't read knows at 90 px: big (about 70% of the tile), centred a little
@@ -85,6 +104,9 @@ subject inside a circle of radius 50 around the centre and nothing important nea
   | peach | `#ffe9de` | `#ffc3a8` |
 
 - **Detail**: readable at 90 px, lovely at 400 px. About 15-60 shapes; nothing thinner than 2 units.
+- **A face sells it.** She picks by picture, like in Roblox: an animal or a friend looking at her, one action, big. A
+  tool or a building only when the game has no face to show (issue #858).
+- On a cover the bottom fifth sits under the name: nothing that matters down there.
 - Two games must not look alike (the Italian pizzeria and the Thai pizza; the two penguin games; the two races).
 
 Start from this template:

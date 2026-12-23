@@ -172,10 +172,10 @@ export function device(browser, vp, extra = {}) {
   return browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 2, ...extra })
 }
 
-/** Open the app and tap through the splash (the first tap unlocks audio on iPad). */
+/** Open the app on its home screen and tap Sparkle (the first tap unlocks audio on the iPad). */
 export async function openApp(page, base) {
   await page.goto(base)
-  await page.getByRole('button', { name: /let's play/i }).click({ timeout: 5000 }).catch(() => {})
+  await page.getByRole('button', { name: 'Sparkle', exact: true }).click({ timeout: 5000 }).catch(() => {})
 }
 
 /** Tap the full-screen story overlay (StoryBeat) away if it is showing. */
@@ -242,11 +242,11 @@ export const around = (n, y) => Array.from({ length: n }, (_, i) => [Math.cos(i 
 
 /**
  * The `screens`, `pacing` or `motion` lists of every src/world/places/<id>/qa.mjs and every activity's own qa.mjs, in
- * folder order (and the home globe's, src/world/globe/qa.mjs). Each is an array of the same shape the script's own
+ * folder order (and the home screen's and its globe's, src/world/home/ and globe/). Each is an array of the same shape the script's own
  * central list uses.
  */
 export async function loadScenarios(kind) {
-  const files = globSync(['src/world/globe/qa.mjs', 'src/world/places/**/qa.mjs'], { cwd: root }).sort()
+  const files = globSync(['src/world/globe/qa.mjs', 'src/world/home/qa.mjs', 'src/world/places/**/qa.mjs'], { cwd: root }).sort()
   const all = []
   for (const f of files) all.push(...((await import(pathToFileURL(path.join(root, f)).href))[kind] ?? []))
   return all

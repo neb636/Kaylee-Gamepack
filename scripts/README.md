@@ -55,6 +55,8 @@ One line each; the header comment at the top of every script says how to run it.
 | `optimize-art.mjs` | `npm run art`: PNGs in `art/source/` to small cut-out webp files |
 | `build-icons.mjs` | `npm run icons`: the app icons from `art/source/icon-1024.png` |
 | `contact-sheet.mjs` | Every image in a folder on one sheet, to check cutouts |
+| `map-shots.mjs` | The home screen's country tiles: each country's own map, shot from the game (`src/world/shelf/maps/`) |
+| `shelf-art.mjs` | The home screen's cards: each game's friend, posed and cut out (`shelf-art/`, `src/world/shelf/STYLE.md`) |
 | `shelf-sheet.mjs` | The game shelf's banners and icons on one sheet (`src/world/shelf/STYLE.md`) |
 | `thailand-map-land.mjs` | Writes the 3D Thailand map's coasts and borders from Natural Earth |
 | `bangkok-map-land.mjs` | Writes the Bangkok map's river, khlongs, main roads and parks from OpenStreetMap |

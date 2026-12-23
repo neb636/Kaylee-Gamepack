@@ -38,7 +38,7 @@ const SKY_STARS = [
   { left: '72%', top: '92%', size: 14, delay: 1.1, color: '#fff' },
 ]
 
-export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock: ReactNode; halloween: boolean }) {
+export function GlobeHome({ dock, halloween }: { dock: ReactNode; halloween: boolean }) {
   const passport = usePassport()
   const listed = useListed()
   const timers = useTimers()
@@ -145,7 +145,6 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
           </div>
         ))}
       </div>
-      {toggle}
 
       <div ref={stage} className="globe-stage">
         <Globe
@@ -213,8 +212,8 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
         </AnimatePresence>
       </div>
 
-      {/* The same floating dock as the game list. */}
-      <div className="shelf-dock">{dock}</div>
+      {/* The same floating dock as the home screen. */}
+      {dock}
 
       {flight && (
         // The flight: a tap anywhere skips it.

@@ -89,13 +89,13 @@ export function MapIcon({ color }: { color: string }) {
   )
 }
 
-export function ShelfIcon({ color }: { color: string }) {
+/** A little house with a heart: the way back to all the games. */
+export function HomeIcon({ shade }: Icon) {
   return (
     <svg {...SVG}>
-      <rect x="16" y="16" width="30" height="30" rx="8" fill={color} />
-      <rect x="54" y="16" width="30" height="30" rx="8" fill={color} />
-      <rect x="16" y="54" width="30" height="30" rx="8" fill={color} />
-      <rect x="54" y="54" width="30" height="30" rx="8" fill={color} />
+      <path d="M72 18h10v22H72z" fill="#fff" />
+      <path d="M50 12 10 48a5 5 0 0 0 3.4 8.7H20V82a7 7 0 0 0 7 7h46a7 7 0 0 0 7-7V56.7h6.600A5 5 0 0 0 90 48z" fill="#fff" strokeLinejoin="round" />
+      <path d="M50 75C40 68 33.5 62 33.5 54.5a8.5 8.5 0 0 1 16.5-3 8.5 8.5 0 0 1 16.5 3C66.5 62 60 68 50 75z" fill={shade} />
     </svg>
   )
 }
@@ -113,8 +113,10 @@ export const DOCK = {
 } as const
 export type DockKind = keyof typeof DOCK
 
-/** The way back to the world map: a sky-blue tile with the globe, built like the dock's buttons so it sits with them. */
+/** The dock's sky-blue tile, built like the others: the house, on the globe. The house and the globe
+ *  are the way back to each of them from a country, a book or a game. */
 export const WORLD = { color: '#5ab4f0', shade: '#3893d6', Icon: GlobeIcon } as const
+export const HOME = { ...WORLD, Icon: HomeIcon } as const
 
 /** A dock picture on its own little colored tile, sized to the text around it (for title pills and counts). */
 export function DockGlyph({ kind, size = '1.25em' }: { kind: DockKind; size?: string }) {
@@ -128,3 +130,5 @@ export function DockGlyph({ kind, size = '1.25em' }: { kind: DockKind; size?: st
 
 /** Spread into a `TopBar` for the "back to the world map" button: `<TopBar {...worldBack} label="World map" ...>`. */
 export const worldBack = { icon: <GlobeIcon shade={WORLD.shade} />, tile: WORLD }
+/** The same for the home screen: `<TopBar {...homeBack} label="All the games" ...>`. */
+export const homeBack = { icon: <HomeIcon shade={HOME.shade} />, tile: HOME }

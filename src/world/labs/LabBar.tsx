@@ -168,8 +168,8 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
     <header className={ws ? 'lab-bar framed' : 'lab-bar'}>
       <button
         className="lab-home"
-        aria-label="Back to the world map"
-        title="Back to the world map"
+        aria-label="Back to the home screen"
+        title="Back to the home screen"
         onClick={() => {
           if (active === 'camera' || active === 'feel') saveScene(place, activity)
           go.world()

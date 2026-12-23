@@ -48,12 +48,20 @@ export function sceneNow(): { place: string; activity: string; section: string }
   return { place: place || 'world-map', activity: activity || 'hub', section }
 }
 
+/** Told of every section she starts and leaves (home/plays.ts: what the home screen's covers offer). */
+const sections = new Set<(e: DiaryEvent) => void>()
+export function onSection(fn: (e: DiaryEvent) => void): () => void {
+  sections.add(fn)
+  return () => void sections.delete(fn)
+}
+
 let away: Open | null = null // the section she was in when the iPad went to sleep
 
 function send(e: DiaryEvent) {
   const log = (window.__kayleeDiary ??= [])
   log.push(e)
   if (log.length > 50) log.shift()
+  sections.forEach((fn) => fn(e))
   if (isPostHogEnabled) {
     const { event, ...props } = e
     posthog.capture(event, props)

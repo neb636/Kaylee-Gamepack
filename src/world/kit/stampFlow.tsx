@@ -1,6 +1,7 @@
 // What happens when she finishes an activity, the same in every country: the stamp is saved, the stamp screen shows
 // (sticker, facts), then a real-world video about what she just played if the country lists one for it
-// (`meta.videos[].after`, skippable), then back to the country's map. A country's Place.tsx uses it like this:
+// (`meta.videos[].after`, skippable), then back to the country's map (or the home
+// screen, if she came from a card there). A country's Place.tsx uses it like this:
 //
 //   const stamp = useStampFlow(props)                       // options: closeIcon, layer, videoNext, facts, after
 //   const info = meta.activities.find((a) => a.id === activity)
@@ -38,7 +39,7 @@ export interface StampFlowOptions {
   after?: (info: ActivityInfo) => void
 }
 
-export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap }: PlaceProps, opts: StampFlowOptions = {}) {
+export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap, home }: PlaceProps, opts: StampFlowOptions = {}) {
   const [earned, setEarned] = useState<{ info: ActivityInfo; live: boolean } | null>(null)
   const [video, setVideo] = useState<PlaceVideo | null>(null)
 
@@ -73,12 +74,12 @@ export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap
 
   const overlay = (
     <>
-      {earned && earned.info.id === activity && layer(<StampEarned activity={earned.info} quiet={!earned.live} closeIcon={opts.closeIcon} facts={opts.facts?.(earned.info)} onClose={close} />)}
+      {earned && earned.info.id === activity && layer(<StampEarned activity={earned.info} quiet={!earned.live} closeIcon={home ? '🏠 ▶' : opts.closeIcon} facts={opts.facts?.(earned.info)} onClose={close} />)}
       {video &&
         layer(
           <VideoBreak
             video={video}
-            next={opts.videoNext}
+            next={home ? '🏠' : opts.videoNext}
             onDone={() => {
               setVideo(null)
               backToMap()
