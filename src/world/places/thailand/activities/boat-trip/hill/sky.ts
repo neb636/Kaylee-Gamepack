@@ -1,5 +1,6 @@
 // The sky she paints (`hill`): a dome round the camera that reads her painting (paint.ts) and mixes its juices in the
-// shader with the same hand-picked triangle. The mist opens into sunset as Pui gets her color back. What she has painted colors
+// shader with the same hand-picked triangle. It starts as a sunny day; a storm rolls over from the left and leaves it
+// grey (`storm`, `rain`), her blank paper. The mist opens into sunset as Pui gets her color back. What she has painted colors
 // everything else too: the haze, the sea, the sun's light and the shade, through the same dials as the bay's sky.
 import { BackSide, CircleGeometry, Color, DataTexture, Fog, Group, LinearFilter, Mesh, MeshBasicMaterial, RGBAFormat, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3 } from 'three'
 import { damp, DEG } from '../../../../../../sdk/math'
@@ -7,7 +8,7 @@ import type { Bag } from '../../../../../engine3d/dispose'
 import { radialAlpha, softTexture } from '../../../../../engine3d/softTexture'
 import type { Water } from '../../../../../engine3d/water'
 import { HILL } from './feel'
-import { SUN } from './layout'
+import { SUN, SUNNY } from './layout'
 import { GRID, mixOf, SPAN, TINT, VIVID, type Painting, type Spot } from './paint'
 
 const GREY = { top: '#A9AEC2', low: '#CDCFDA', deep: '#7F93A3', shallow: '#93A5B2', haze: '#C6C9D5', sun: '#E4E4F2', ambient: '#E2E4F2' }
@@ -25,10 +26,10 @@ const vertexShader = /* glsl */ `
 `
 const fragmentShader = /* glsl */ `
   uniform sampler2D tPaint;
-  uniform vec3 uM, uD, uP, uMD, uMP, uDP, uAll, uTop, uLow, uNightTop, uNightLow, uSunDir;
+  uniform vec3 uM, uD, uP, uMD, uMP, uDP, uAll, uTop, uLow, uDayTop, uDayLow, uNightTop, uNightLow, uSunDir;
   uniform vec4 uSpan;
   uniform vec2 uVivid;
-  uniform float uTime, uWobble, uNight, uSun, uDusk;
+  uniform float uTime, uWobble, uNight, uSun, uDusk, uStorm, uRain;
   varying vec3 vDir;
   void main() {
     vec3 dir = normalize(vDir);
@@ -52,6 +53,12 @@ const fragmentShader = /* glsl */ `
     juice = pow(max(juice, vec3(0.0)), vec3(2.2));
     float h = smoothstep(0.0, 34.0, el);
     vec3 mist = mix(uLow, uTop, h) * (1.0 + 0.035 * sin(az * 0.16 + uTime * 0.08) * sin(el * 0.3 - uTime * 0.05));
+    // The storm rolls in from the left behind a dark, lumpy front, and is darkest while it rains.
+    float lump = sin(az * 0.19 + 1.7 * sin(el * 0.21)) + 0.6 * sin(az * 0.43 - el * 0.31 + uTime * 0.5);
+    float across = clamp((az + 50.0) / 100.0, 0.0, 1.0);
+    float rolled = smoothstep(0.0, 1.0, uStorm * 1.7 - 0.7 * across + 0.4 * lump * uStorm * (1.0 - uStorm));
+    mist *= 1.0 - (0.3 + 0.07 * lump) * uRain * smoothstep(-4.0, 16.0, el);
+    mist = mix(mix(uDayLow, uDayTop, h), mist, rolled);
     // As the sun breaks through, even the gaps between her strokes catch a little light.
     // Long wisps pick up the local tint. Wet paint has a glint that dries away.
     vec3 dusk = mix(vec3(1.0, 0.64, 0.32), vec3(0.96, 0.31, 0.48), smoothstep(0.0, 16.0, el));
@@ -100,6 +107,9 @@ export class HillSky {
   /** 0 hidden in the mist .. 1 shining, and 0 day .. 1 night. */
   shine = 0
   night = 0
+  /** 0 a sunny day .. 1 the storm has covered it, and how hard it's raining (0..1). */
+  storm = 1
+  rain = 0
   private dial = { r: 0, g: 0, b: 0, cover: 0 }
   private since = 1
   private wide = 40
@@ -120,10 +130,11 @@ export class HillSky {
         uM: { value: srgb(TINT.mango) }, uD: { value: srgb(TINT.dragon) }, uP: { value: srgb(TINT.pea) },
         uMD: { value: srgb(TINT.mangoDragon) }, uMP: { value: srgb(TINT.mangoPea) }, uDP: { value: srgb(TINT.dragonPea) }, uAll: { value: srgb(TINT.all) },
         uTop: { value: new Color(GREY.top) }, uLow: { value: new Color(GREY.low) },
+        uDayTop: { value: new Color(SUNNY.top) }, uDayLow: { value: new Color(SUNNY.low) },
         uNightTop: { value: new Color(NIGHT.top) }, uNightLow: { value: new Color(NIGHT.low) },
         uSpan: { value: [SPAN.az, SPAN.el0, SPAN.el1, 0] }, uVivid: { value: [VIVID.bright / 255, VIVID.spread / 255] },
         uSunDir: { value: new Vector3(0, 0, -1) },
-        uTime: { value: 0 }, uWobble: { value: 0 }, uNight: { value: 0 }, uSun: { value: 0 }, uDusk: { value: 0 },
+        uTime: { value: 0 }, uWobble: { value: 0 }, uNight: { value: 0 }, uSun: { value: 0 }, uDusk: { value: 0 }, uStorm: { value: 1 }, uRain: { value: 0 },
       },
       vertexShader, fragmentShader, side: BackSide, depthWrite: false, fog: false,
     }))
@@ -176,6 +187,8 @@ export class HillSky {
     u.uTime.value = t
     u.uWobble.value = HILL.wobble
     u.uNight.value = this.night
+    u.uStorm.value = this.storm
+    u.uRain.value = this.rain
     u.uDusk.value += (this.shine - u.uDusk.value) * damp(dt, 1.6)
     u.uSun.value = this.shine * (1 - this.night)
     dirOf({ az: SUN.az, el: this.sunEl }, u.uSunDir.value)
@@ -195,12 +208,12 @@ export class HillSky {
     const mood = this.mood3.setRGB(d.r / 255, d.g / 255, d.b / 255, SRGBColorSpace)
     const c = Math.min(1, d.cover * 1.5)
     const n = this.night
-    const mix = (from: string, k: number, pale: number, night: string, nk: number) =>
-      this.a.set(from).lerp(white.set('#FFFFFF').lerp(mood, 1 - pale), k * c).lerp(dark.set(night), n * nk).clone()
-    this.fog.color.copy(mix(GREY.haze, 0.8, 0.3, NIGHT.low, 0.85))
-    this.water.setColors(mix(GREY.deep, 0.5, 0.05, NIGHT.sea, 0.85), mix(GREY.shallow, 0.55, 0.2, NIGHT.sea, 0.75), this.fog.color)
-    this.lights.sun.color.copy(mix(GREY.sun, 0.62, 0.45, NIGHT.sun, 0.75))
-    this.lights.ambient.color.copy(mix(GREY.ambient, 0.5, 0.5, NIGHT.ambient, 0.7))
+    const mix = (key: 'haze' | 'deep' | 'shallow' | 'sun' | 'ambient', k: number, pale: number, night: string, nk: number) =>
+      this.a.set(SUNNY[key]).lerp(dark.set(GREY[key]), this.storm).multiplyScalar(1 - 0.2 * this.rain).lerp(white.set('#FFFFFF').lerp(mood, 1 - pale), k * c).lerp(dark.set(night), n * nk).clone()
+    this.fog.color.copy(mix('haze', 0.8, 0.3, NIGHT.low, 0.85))
+    this.water.setColors(mix('deep', 0.5, 0.05, NIGHT.sea, 0.85), mix('shallow', 0.55, 0.2, NIGHT.sea, 0.75), this.fog.color)
+    this.lights.sun.color.copy(mix('sun', 0.62, 0.45, NIGHT.sun, 0.75))
+    this.lights.ambient.color.copy(mix('ambient', 0.5, 0.5, NIGHT.ambient, 0.7))
   }
 }
 const white = new Color()

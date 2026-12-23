@@ -1288,8 +1288,10 @@ motion.push(
     await walkToLunch(page)
   }),
   changMoment('hill-summit', 17, 'summit', walkToLunch),
-  changMoment('hill-pui', 14, 'hill', async (page) => {
-    await page.waitForTimeout(2600)
+  // (First the storm rolls in and washes Pui grey, by itself.)
+  changMoment('hill-pui', 19, 'hill', async (page) => {
+    await page.waitForFunction(() => window.__thaiBoatQA().pui.washed, null, { timeout: 60000 })
+    await page.waitForTimeout(1500)
     for (let i = 0; i < 7 && !(await hillQa(page)).pui.sneezed; i++) {
       const b = await page.locator('[data-anchor="pui"]').boundingBox()
       if (!b) break

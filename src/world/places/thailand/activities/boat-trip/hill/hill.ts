@@ -3,8 +3,8 @@
 // family glow in her colors at once (sky.ts), the juices blend where they meet (paint.ts), and higher in the sky plays
 // higher notes. There is no meter and nothing to fill: a big button offers the next part once she has painted a while.
 //
-//   hill     the family are up here for pizza, fries and the sunset, but the rain has washed the sky grey. Pui, a little
-//            grey cloud, wants her color back: she paints Pui (it tickles, and she sneezes juice on Dad), then the sky
+//   hill     the family sit down to pizza and fries on a sunny day, and a storm rolls in: thunder, a quick shower, and
+//            the sky and Pui, a little pink cloud, are washed grey. Pui wants her color back: she paints Pui (it tickles, and she sneezes juice on Dad), then the sky
 //   juices   dragonfruit and blue pea flower join the mango; lime turns the blue purple, as it does in the real drink
 //   clouds   coconut milk paints clouds, and each puffs up into an animal by its shape: wide a whale, tall a bunny,
 //            round an elephant, tiny a chick. They wander, soak up the colors round them and want fries
@@ -27,12 +27,13 @@ import type { Member } from '../../../characters/member'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { wearing } from '../../../trip/packing'
-import { hillSfx as sfx, terraceBed } from '../sounds'
+import { hillSfx as sfx, stormRain, terraceBed } from '../sounds'
 import { HILL } from './feel'
-import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, spreadFor, SUN, TABLE, type HillSection } from './layout'
+import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, spreadFor, STORM, SUN, TABLE, type HillSection } from './layout'
 import { cloudOf, JUICES, Painting, trailDots, type CloudKind, type Dip, type Juice, type Spot } from './paint'
 import { Puff } from './puffs'
 import { dirOf, HillSky, juiceColor, spotOf } from './sky'
+import { buildRain, type Rain } from './rain'
 import { buildFry, buildTerrace, DIP_COLOR, type Terrace } from './terrace'
 
 export interface HillEvents extends LegEvents {
@@ -80,6 +81,8 @@ const TRAIL = 60
 const STUCK_S = 8
 const STUCK_EVERY = 22
 const GREY = new Color('#A5A8BA')
+/** Pui before the storm. */
+const ROSY = new Color('#FFB3D1')
 const WHITE = new Color('#FFFFFF')
 
 interface Animal {
@@ -133,6 +136,11 @@ export class HillTerrace extends Stage {
   private puiPaint = 0
   private puiMix = { m: 0, d: 0, p: 0 }
   private sneezed = false
+  /** Seconds into the storm (-1: still sunny). Until Pui has been washed grey there's no color to give back. */
+  private stormT = -1
+  private washed = true
+  private shower: Rain
+  private hushRain: (() => void) | null = null
   private dip: Dip = 'mango'
   private fry: ReturnType<typeof buildFry>
   private snack: ReturnType<typeof buildFry>
@@ -203,7 +211,6 @@ export class HillTerrace extends Stage {
       scene.add(this.riders[id].root)
     }
     this.pui = new Puff('pui', bag, 'pui')
-    this.pui.setColor(GREY)
     this.pui.root.userData.pick = 'pui'
     scene.add(this.pui.root)
     this.fry = buildFry(bag)
@@ -219,6 +226,8 @@ export class HillTerrace extends Stage {
       scene.add(puff.root)
       this.animals.push({ puff, live: false, at: { az: 0, el: 12 }, drift: 1, born: 0, next: 0 })
     }
+    this.shower = buildRain(bag)
+    scene.add(this.shower.mesh)
     this.trail = bag.add(new InstancedMesh(bag.add(P.sphere(1, '#FFFFFF', {}, 12)), bag.add(new MeshToonMaterial({ gradientMap: toonGradient(), fog: false })), TRAIL))
     const star = P.prism(Array.from({ length: 10 }, (_, i) => [Math.sin((i / 5) * Math.PI) * (i % 2 ? 0.46 : 1), Math.cos((i / 5) * Math.PI) * (i % 2 ? 0.46 : 1)] as [number, number]), 0.2, '#FFFFFF')
     this.starMesh = bag.add(new InstancedMesh(bag.add(star), bag.add(new MeshBasicMaterial({ color: '#FFF3B0', fog: false })), STARS))
@@ -293,9 +302,10 @@ export class HillTerrace extends Stage {
     if (s === 'hill') {
       this.choose('mango', false)
       this.puiPos.set(...PUI.close).add(v.set(0, 2.5, -2))
-      this.later(500, () => !this.sneezed && this.events.say(L.hill.fries))
-      this.later(2300, () => this.at === 'hill' && !this.puiPaint && this.events.say(L.hill.grey))
-      this.later(4400, () => this.at === 'hill' && !this.sneezed && this.puiPaint < 0.2 && this.events.say(L.hill.paint))
+      this.washed = false
+      this.sky.storm = 0
+      this.pui.setColor(ROSY)
+      this.later(500, () => this.stormT < 0 && this.events.say(L.hill.fries))
     } else if (s === 'juices') {
       this.choose('dragon', false)
       this.later(500, () => this.events.say(L.hill.pink))
@@ -309,6 +319,44 @@ export class HillTerrace extends Stage {
     }
     if (!first) this.layout()
     for (const d of out) if (!first) this.hopGlass(d)
+  }
+
+  /** The storm: thunder, the clouds roll over, a shower washes the sky and Pui grey, and it's done. (It comes at once
+   *  if she starts painting first, so she never waits for it.) */
+  private rollIn() {
+    if (this.stormT >= 0 || this.washed) return
+    this.stormT = 0
+    sfx.thunder()
+    this.events.say(L.hill.storm)
+    this.later(350, () => {
+      for (const id of WHO) this.riders[id].react(id === 'nick' ? 'wiggle' : 'hop')
+    })
+    this.later(STORM.rainAt * 1000, () => (this.hushRain = stormRain()))
+  }
+
+  private stepStorm(dt: number, t: number) {
+    // (By the scene's own clock, not a timer: a slow load never eats the sunny part.)
+    if (this.stormT < 0 && !this.washed && t - this.since > STORM.after) this.rollIn()
+    if (this.stormT >= 0 && this.stormT < STORM.end + 1) {
+      const s = (this.stormT += dt)
+      this.sky.storm = clamp(s / STORM.roll)
+      this.sky.rain = clamp((s - STORM.rainAt) / 0.7) * clamp((STORM.end + 0.6 - s) / 1.2)
+      const wash = clamp((s - STORM.washAt) / STORM.wash)
+      if (!this.washed) {
+        this.pui.goal.copy(ROSY).lerp(GREY, wash)
+        if (wash > 0 && wash < 1) this.pui.wiggle()
+        if (wash >= 1) {
+          this.washed = true
+          this.events.say(L.hill.grey)
+          this.later(2100, () => this.at === 'hill' && !this.sneezed && this.puiPaint < 0.2 && this.events.say(L.hill.paint))
+        }
+      }
+      if (s >= STORM.end) {
+        this.hushRain?.()
+        this.hushRain = null
+      }
+    }
+    this.shower.update(t, this.sky.rain)
   }
 
   /** The big button: on to the next part (from the last, BoatTrip goes back to the map). */
@@ -527,8 +575,8 @@ export class HillTerrace extends Stage {
         this.drops.burst(p.x, p.y, p.z, 4, 0.5, 0.8, 0.046, 3)
       }
     }
-    // A dotted sunset is a painting too. Scale the invitation to a portrait sky.
-    this.painted += first ? 12 : far
+    // A dotted sunset is a painting too. Scale the invitation to a portrait sky. (The sunset waits for the storm.)
+    if (this.washed) this.painted += first ? 12 : far
     this.used.add(d)
     this.sing(to, far)
     this.progress()
@@ -578,6 +626,7 @@ export class HillTerrace extends Stage {
 
   /** The fry on Pui: she takes the color, and it tickles. */
   private colorPui(amount: number) {
+    if (!this.washed) return this.rollIn()
     const k = JUICES.indexOf(this.dip as Juice)
     if (k < 0) return
     const mix = this.puiMix
@@ -817,6 +866,7 @@ export class HillTerrace extends Stage {
       this.sky.sunEl = Math.max(SUN.down, this.sky.sunEl - dt * 4)
       this.sky.night += (1 - this.sky.night) * damp(dt, 0.9)
     }
+    this.stepStorm(dt, t)
     this.sky.update(dt, t, eye)
     this.stepFry(dt, eye)
     this.stepPui(dt, t, eye)
@@ -903,7 +953,7 @@ export class HillTerrace extends Stage {
     p.root.position.copy(this.puiPos).add(v2.set(Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.5) * 0.06, 0))
     p.faceTo(eye)
     if (this.pui.gape && this.pui.gape < 1) p.wiggle()
-    p.sad = this.puiPaint < 0.25
+    p.sad = this.puiPaint < 0.25 && (this.washed || this.stormT > STORM.washAt)
     p.update(dt, t)
     // Her rain, falling through the paint.
     const r = this.rain
@@ -1056,6 +1106,7 @@ export class HillTerrace extends Stage {
 
   dispose() {
     this.unwatch()
+    this.hushRain?.()
     super.dispose()
   }
 
@@ -1067,7 +1118,8 @@ export class HillTerrace extends Stage {
       dip: this.dip,
       painted: Math.round(this.painted),
       cover: +mood.cover.toFixed(2),
-      pui: { paint: +this.puiPaint.toFixed(2), sneezed: this.sneezed },
+      storm: +this.sky.storm.toFixed(2),
+      pui: { washed: this.washed, paint: +this.puiPaint.toFixed(2), sneezed: this.sneezed },
       animals: this.animals.filter((a) => a.live).map((a) => a.puff.kind),
       sun: +this.sky.sunEl.toFixed(1),
       night: +this.sky.night.toFixed(2),

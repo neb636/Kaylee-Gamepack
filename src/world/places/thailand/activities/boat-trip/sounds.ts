@@ -185,6 +185,8 @@ export const hillSfx = {
   dip: clip(c('hill-dip'), sfx.plop, { vol: 0.6 }),
   achoo: clip(c('hill-achoo'), sfx.puff, { vol: 0.8 }),
   splat: clip(c('hill-splat'), sfx.splat, { vol: 0.7 }),
+  /** The storm rolling in. */
+  thunder: clip(c('hill-thunder'), sfx.thunder, { vol: 0.6, jitter: 0.02 }),
   rain: clip(c('hill-rain'), sfx.swish, { vol: 0.6 }),
   puff: clip(c('hill-puff'), sfx.puff, { vol: 0.6 }),
   sundown: clip(c('hill-sundown'), sfx.whoosh, { vol: 0.7 }),
@@ -194,6 +196,8 @@ export const hillSfx = {
 }
 /** Up on the hill: a breeze, birds in the jungle, the sea far below. */
 export const terraceBed = () => bed(c('hill-air'), 0.3)
+/** The storm's shower, until stop(). (Without its own clip: rain on the car's roof, from the Nan drive.) */
+export const stormRain = () => bed(c('hill-storm') || nanClip('drive-rain-roof'), 0.6, { fadeIn: 0.5, fadeOut: 1.1 })
 
 /** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road, and the hard ride in the back. */
 export const rideSfx = {
