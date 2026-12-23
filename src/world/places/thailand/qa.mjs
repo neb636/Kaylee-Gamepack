@@ -1275,12 +1275,12 @@ const walkToLunch = async (page) => {
 }
 motion.push(
   // The truck up the hill: a tap and they hop in the back, then the film all the way to the deck; and skipped halfway.
-  changMoment('hill-truck', 42, 'truck', async (page) => {
+  changMoment('hill-truck', 45, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
     await walkToLunch(page)
   }),
-  changMoment('hill-skip-truck', 29, 'truck', async (page) => {
+  changMoment('hill-skip-truck', 31, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
     await page.waitForFunction(() => window.__thaiBoatQA().film?.beat === 'inside', null, { timeout: 60000 })

@@ -49,7 +49,7 @@ const CHICKENS = [150]
 const MONKEY = 244
 const MEET = 170
 /** The bumps under the back view: seconds into it, and how hard (1: everyone leaves the bench). */
-const BUMPS: [at: number, hard: number][] = [[0.15, 0.7], [0.6, 1], [0.95, 0.5], [1.45, 0.8], [1.75, 1.1], [2.3, 0.6], [2.6, 0.9], [3.1, 1.2], [3.5, 0.5], [3.9, 1], [4.35, 0.7]]
+const BUMPS: [at: number, hard: number][] = [[0.2, 0.7], [0.75, 1], [1.2, 0.5], [1.8, 0.8], [2.2, 1.1], [2.9, 0.6], [3.25, 0.9], [3.9, 1.2], [4.4, 0.5], [4.9, 1], [5.45, 0.7]]
 /** The body on its leaf springs: stiff, and hardly damped, so a bump is a slam and a few quick rattles after it. */
 const LEAF = { k: 620, damp: 8, kick: 1.9 }
 /** While the camera is inside: which way each faces (in, and toward it), and where they sit (across, along), pressed out to
@@ -399,7 +399,7 @@ export class TruckRide extends Stage {
         tick: (_k, _t, dt) => this.driveOut(dt),
       },
       {
-        id: 'chase', say: say.steep, sayAt: 2.3, hold: 0.3, dur: chase.dur,
+        id: 'chase', say: say.steep, sayAt: 2.9, hold: 0.3, dur: chase.dur,
         shot: {
           eye: () => {
             const [a, b] = [CHASE.from, CHASE.to]
@@ -427,10 +427,10 @@ export class TruckRide extends Stage {
           this.speed += (chase.speed * (1 - clamp((bend - 0.25) * 0.42, 0, 0.5)) - this.speed) * (1 - Math.exp(-dt * 3))
           this.along(dt, LANE)
         },
-        cues: [[0.5, () => this.jolt(0.5)], [1.6, () => this.jolt(0.6)], [3.2, () => this.jolt(0.7)], [3.9, () => this.jolt(0.5)]],
+        cues: [[0.6, () => this.jolt(0.5)], [2, () => this.jolt(0.6)], [4, () => this.jolt(0.7)], [4.9, () => this.jolt(0.5)]],
       },
       {
-        id: 'inside', say: say.turn, sayAt: 1.0, dur: inside.dur,
+        id: 'inside', say: say.turn, sayAt: 1.25, dur: inside.dur,
         shot: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 46, sway: 0, tall: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 60 } },
         start: () => {
           this.setInside(true)
@@ -456,7 +456,7 @@ export class TruckRide extends Stage {
           this.along(0, STOP_LAT)
           this.pose(dt)
         },
-        cues: [[0.5, () => this.jolt(0.5)], [arrive.dur - 1.3, () => sfx.brake()], [arrive.dur - 0.25, () => (this.pitch.v += 1.6)]],
+        cues: [[0.6, () => this.jolt(0.5)], [arrive.dur - 1.3, () => sfx.brake()], [arrive.dur - 0.25, () => (this.pitch.v += 1.6)]],
       },
       // Everyone hops down (the game's own camera, behind on the left, looking over the deck at the bay).
       { id: 'top', say: say.top, sayAt: 1.3, dur: 4.1, start: () => this.arrive() },

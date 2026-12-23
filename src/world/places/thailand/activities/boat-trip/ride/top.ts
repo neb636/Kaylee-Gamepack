@@ -446,19 +446,21 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
 
   // ---- The round hut (the bar): the fridge and the cake counter at the foot of the stairs, the white kitchen behind ----
   const U = HUT
-  out.push(P.cyl(U.r - 0.8, U.r - 0.8, U.eave - LOW, '#D6C7AC', { at: [U.x, (U.eave + LOW) / 2, U.z] }, 24), P.cyl(U.r + 0.1, U.r + 0.1, 0.16, PLANK[1], { at: [U.x, LOW - 0.08, U.z] }, 24))
+  // (Its floor runs in under the planks at the foot of the stairs: a little lower, or the two flicker.)
+  const uy = LOW - 0.04
+  out.push(P.cyl(U.r - 0.8, U.r - 0.8, U.eave - uy, '#D6C7AC', { at: [U.x, (U.eave + uy) / 2, U.z] }, 24), P.cyl(U.r + 0.1, U.r + 0.1, 0.16, PLANK[1], { at: [U.x, uy - 0.08, U.z] }, 24))
   for (let i = 0; i < 7; i++) {
     const a = Math.PI + (i / 6) * Math.PI
-    out.push(P.box(0.13, U.eave - LOW, 0.13, CREAM, { at: [U.x + Math.sin(a) * (U.r - 0.5), (U.eave + LOW) / 2, U.z + Math.cos(a) * (U.r - 0.5)] }))
+    out.push(P.box(0.13, U.eave - uy, 0.13, CREAM, { at: [U.x + Math.sin(a) * (U.r - 0.5), (U.eave + uy) / 2, U.z + Math.cos(a) * (U.r - 0.5)] }))
   }
   out.push(place([
     P.rbox(0.9, 1.9, 0.75, 0.04, TABLE, { at: [0, 0.95, 0] }), P.box(0.74, 1.5, 0.04, '#5F7F8C', { at: [0, 1.0, 0.37] }),
     ...Array.from({ length: 12 }, (_, i) => P.cyl(0.055, 0.06, 0.24, ['#E8483F', '#6DB25A', '#FFB347', '#F7F8FA'][i % 4], { at: [-0.25 + (i % 4) * 0.165, 0.5 + Math.floor(i / 4) * 0.42, 0.4] }, 8)),
-  ], 29.75, LOW, 12.9, -Math.PI / 2))
+  ], 29.75, uy, 12.9, -Math.PI / 2))
   out.push(place([
     P.rbox(1.7, 0.75, 0.7, 0.04, CREAM, { at: [0, 0.38, 0] }), P.rbox(1.6, 0.5, 0.6, 0.03, '#CFE4EA', { at: [0, 1.0, 0] }), P.rbox(1.72, 0.06, 0.72, 0.02, PLANK[2], { at: [0, 1.28, 0] }),
     ...[-0.5, 0, 0.5].map((x, i) => P.cyl(0.15, 0.15, 0.14, ['#FF9DBF', '#8A5A3C', '#FFE08C'][i], { at: [x, 0.92, 0.28] }, 12)),
-  ], 29.85, LOW, 14.7, -Math.PI / 2))
+  ], 29.85, uy, 14.7, -Math.PI / 2))
   block('drinks fridge', 29.75, 12.9, 0.4, 0.5, LOW, LOW + 1.9)
   block('cake counter', 29.85, 14.7, 0.4, 0.9, LOW, LOW + 1.3)
   out.push(place(thatchRound(U.r, U.rise), U.x, U.eave, U.z))

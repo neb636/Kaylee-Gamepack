@@ -23,11 +23,12 @@ export function spreadFor(aspect: number) {
   const half = Math.tan((FOV * Math.PI) / 360) * aspect * (EYE.z + 0.4)
   return Math.min(3.1, Math.max(1, half * 0.6))
 }
-/** Where everyone sits (x is times the spread): on orange bean bags, turned toward the table. */
+/** Where everyone sits (x is times the spread): on orange bean bags, turned toward the table. `up`: how much higher than
+ *  SEAT_H (Dad's hips are lower than Mom's, so at her height his shorts and hooves sank into the bag). */
 export const SEATS = {
-  ji: { x: -1, z: -0.75, face: 23 },
-  kaylee: { x: 0, z: -1.05, face: 5 },
-  nick: { x: 0.98, z: -0.75, face: -22 },
+  ji: { x: -1, z: -0.75, face: 23, up: 0 },
+  kaylee: { x: 0, z: -1.05, face: 5, up: 0 },
+  nick: { x: 0.98, z: -0.75, face: -22, up: 0.12 },
 } as const
 export const SEAT_H = 0.52
 

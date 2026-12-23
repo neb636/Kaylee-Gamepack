@@ -372,7 +372,7 @@ export class HillTerrace extends Stage {
       this.t3.bags[i].rotation.y = (seat.face * Math.PI) / 180
       // (A little forward in the bag, so their feet come out over its front.)
       const a = (seat.face * Math.PI) / 180
-      this.put(this.riders[id], x + Math.sin(a) * 0.2, SEAT_H, seat.z + Math.cos(a) * 0.2, 'sit', seat.face)
+      this.put(this.riders[id], x + Math.sin(a) * 0.2, SEAT_H + seat.up, seat.z + Math.cos(a) * 0.2, 'sit', seat.face)
     })
     // Keep the glasses at least a fingertip apart, including on short landscape phones.
     // Stretch only the tabletop. The food stays on its back edge, out of the way of the fry.

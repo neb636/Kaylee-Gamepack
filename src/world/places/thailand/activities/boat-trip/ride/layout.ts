@@ -86,9 +86,9 @@ export function topOf(road: Road) {
  *  of the back is on the steepest straight, where the road drops away behind to the sea; and the last meters at the top
  *  (`back`: how far before the stop). */
 export const CLIMB = {
-  chase: { from: 112, speed: 25, dur: 4.4 },
-  inside: { from: 228, speed: 17, dur: 4.8 },
-  arrive: { back: 40, dur: 3 },
+  chase: { from: 112, speed: 20, dur: 5.5 },
+  inside: { from: 228, speed: 13.6, dur: 6 },
+  arrive: { back: 40, dur: 3.75 },
 }
 /** The chase camera: how far behind the truck, how far left of the road's middle and how high, from its first frame to
  *  its last. It follows the road itself, so it never cuts a corner through the trees. */
