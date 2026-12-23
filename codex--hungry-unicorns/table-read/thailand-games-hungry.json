@@ -5,48 +5,12 @@
   "title": "Thailand › Games › Hungry",
   "intro": "",
   "page": "thailand-games-hungry.html",
-  "audio": null,
+  "audio": "thailand-games-hungry.mp3",
   "lines": 5,
-  "seconds": 0,
-  "missing": 5,
+  "seconds": 12,
+  "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "games.hungry.solo.touch",
-      "text": "Tap the pink unicorn to chomp.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "games.hungry.solo.mouse",
-      "text": "Click the pink unicorn to chomp.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "games.hungry.pair.touch",
-      "text": "Tap your unicorns to chomp.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "games.hungry.pair.mouse",
-      "text": "Click your unicorns to chomp.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "games.hungry.star",
-      "text": "Gold stars count for two.",
-      "flags": [
-        "not recorded"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -60,9 +24,11 @@
       "key": "games.hungry.solo.touch",
       "part": "games › hungry › solo",
       "when": "Sparkle points out her piece while the first sweets roll around.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2498,
+      "flags": [],
+      "span": [
+        0,
+        2.46
       ]
     },
     {
@@ -77,9 +43,11 @@
       "key": "games.hungry.solo.mouse",
       "part": "games › hungry › solo",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2744,
+      "flags": [],
+      "span": [
+        2.85,
+        5.54
       ]
     },
     {
@@ -94,9 +62,11 @@
       "key": "games.hungry.pair.touch",
       "part": "games › hungry › pair",
       "when": "Both unicorns are ready at the same time.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1892,
+      "flags": [],
+      "span": [
+        7.24,
+        9.1
       ]
     },
     {
@@ -111,9 +81,11 @@
       "key": "games.hungry.pair.mouse",
       "part": "games › hungry › pair",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2594,
+      "flags": [],
+      "span": [
+        9.49,
+        12.05
       ]
     },
     {
@@ -127,9 +99,11 @@
       "key": "games.hungry.star",
       "part": "games › hungry",
       "when": "The first gold star tumbles in with the second serving.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2168,
+      "flags": [],
+      "span": [
+        13.75,
+        15.88
       ]
     }
   ]
