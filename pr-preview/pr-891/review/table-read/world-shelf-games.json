@@ -6,8 +6,8 @@
   "intro": "",
   "page": "world-shelf-games.html",
   "audio": null,
-  "lines": 64,
-  "seconds": 97,
+  "lines": 68,
+  "seconds": 101,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -60,6 +60,62 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1272,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/mall"
+      ],
+      "text": "The mall.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/mall",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 864,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/chang"
+      ],
+      "text": "Baan Chang.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/chang",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1080,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/pier"
+      ],
+      "text": "The pier.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/pier",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 864,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/cup"
+      ],
+      "text": "The Nan Mountain Cup.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/cup",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2040,
       "flags": []
     },
     {
