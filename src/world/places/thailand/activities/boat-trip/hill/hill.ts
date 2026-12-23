@@ -769,7 +769,7 @@ export class HillTerrace extends Stage {
       this.shots++
     })
     this.later(7600, () => this.events.say(L.hill.glad))
-    this.later(9400, () => this.offer())
+    this.later(9800, () => this.offer())
   }
 
   render() {

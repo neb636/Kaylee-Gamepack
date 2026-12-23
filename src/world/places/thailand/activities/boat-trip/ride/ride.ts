@@ -178,7 +178,7 @@ export class TruckRide extends Stage {
     this.pose(0)
     if (start.summit) this.summit(false)
     else this.surprise()
-    this.later(3200, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
+    this.later(3600, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
   }
 
   // ---------------------------------------------------------------- the parts
