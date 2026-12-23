@@ -3,6 +3,7 @@
 // 🗺️ back to the Nan map from the board, ➡️ on the podium (back to the board, or 🏆 to the Cup after the last race), and
 // after the Cup Mom's photo and 🗺️ (the stamp lands on Nan town). The world stays up between the board, the podium
 // and the Cup (the camera glides); the race is its own screen (Cup.tsx).
+import { ends } from '../../../../../ends'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -45,6 +46,10 @@ export function Ground({ start, onRace, onNext, last = false, onMap }: Props) {
     startRef.current = start
     worldRef.current?.go(start)
   }, [sig])
+  const won = start.mode === 'cup' && ui.end
+  useEffect(() => {
+    if (won) ends.finished()
+  }, [won])
   const photo = useMemo(() => (ui.photo ? drawPhoto('cup') : ''), [ui.photo])
 
   const make = (renderer: WebGLRenderer) => {

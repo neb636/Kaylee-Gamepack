@@ -4,6 +4,7 @@
 // Nan map (its stamp lands there). Pa Kluea's story (story.ts) plays its films over it: FilmOverlay draws their words,
 // the memory's storybook look and the hold-to-skip ⏭. Sparkle sits in the corner (trip/legs/Guide.tsx, hidden under the end card) and
 // everyone talks out loud in their own voice: the salt aunty, Dad, Sparkle.
+import { ends } from '../../../../../ends'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -53,7 +54,10 @@ export function Salt({ round, onRound, onMap }: Props) {
           now.current = r
           cb.current(r)
         },
-        allDone: () => setVideo(true),
+        allDone: () => {
+          ends.finished()
+          setVideo(true)
+        },
         film: setFilm,
         filmLine: setFilmLine,
       },
@@ -64,6 +68,7 @@ export function Salt({ round, onRound, onMap }: Props) {
   }
 
   const again = () => {
+    ends.again()
     setDone(false)
     setVideo(false)
     setFilm(null)

@@ -3,6 +3,7 @@
 // growing (skippable: ⏭ ☕ back to the deck; the 3D world holds still under it), and the end card: 🔁 the farm again, or
 // 🗺️ back to the Nan map (its stamp lands there). Sparkle sits in the corner (trip/legs/Guide.tsx) and everyone talks
 // out loud in their own voice.
+import { ends } from '../../../../../ends'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -56,7 +57,10 @@ export function Rice({ round, onRound, onMap }: Props) {
         },
         photo: (src) => setPhoto((p) => ({ src, n: (p?.n ?? 0) + 1 })),
         // The photo's had its moment: the video, then the end card.
-        allDone: () => setVideo(true),
+        allDone: () => {
+          ends.finished()
+          setVideo(true)
+        },
         film: setFilm,
         filmLine: setFilmLine,
       },
@@ -67,6 +71,7 @@ export function Rice({ round, onRound, onMap }: Props) {
   }
 
   const again = () => {
+    ends.again()
     setDone(false)
     setVideo(false)
     setPhoto(null)

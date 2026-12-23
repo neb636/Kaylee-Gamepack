@@ -1,3 +1,4 @@
+import { ends } from '../../../../../ends'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { burst, sounds, useTimers, type Line, type PuppetHandle } from '../../../../../../sdk'
 import { HudButton } from '../../../../../kit/Hud'
@@ -134,6 +135,7 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
         later(320, () => set(advance))
         break
       case 'finished':
+        ends.finished()
         fx.prize()
         void friend.current?.play('cheer')
         if (!s.turn || view.local) {

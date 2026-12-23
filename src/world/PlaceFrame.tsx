@@ -8,7 +8,8 @@ import { WinCeremony, type TrophyWin } from '../shell/WinCeremony'
 import { DOCK, DockGlyph, homeBack, MapIcon, type DockKind } from './HomeIcons'
 import { BarPill, TopBar } from './kit/Chrome'
 import { hushActivity } from './kit/clips'
-import { cameFromHome } from './home/from-home'
+import { ends } from './ends'
+import { cameFromHome, leaveHome } from './home/from-home'
 import { Flag } from './kit/Flag'
 import { HUB, SectionLinkProvider, type SectionLink } from './kit/sections'
 import { Theater } from './kit/Theater'
@@ -71,10 +72,14 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   const setProgress = useCallback((done: number, total: number, parts?: { done: number; total: number }) => setProgressState({ done, total, parts, of: showing.current }), [])
   // An activity can take over the top-left button while it's open (kit/topLeft.ts: a Koh Samet stop's way back to the beach).
   const topLeft = useTopLeftOverride()
-  // Opened from a card on the home screen (home/Home.tsx): the way back, and the end of a game, bring her home to the next
-  // pick, not to a country's map she never came through. Except when this game's stamp was the country's last: its map
-  // then has the finale waiting.
-  const fromHome = useMemo(() => cameFromHome(meta.id), [meta.id])
+  // This game was opened by its card on the home screen (home/Home.tsx): the way back, and the end of the game, bring her
+  // home to the next pick, not to a country's map she never came through. Except when its stamp was the country's last:
+  // the map then has the finale waiting. A game picked on the map ends on the map, so the map forgets the card.
+  const onMap = !activity && !(meta.hubHome && section && section !== meta.hubHome)
+  const fromHome = useMemo(() => cameFromHome(meta.id, route), [meta.id, route, section])
+  useEffect(() => {
+    if (onMap) leaveHome(null)
+  }, [onMap])
   const [filled, setFilled] = useState(false)
   const home = fromHome && !filled
   const backToMap = useCallback(() => (home ? go.world() : go.world(meta.id)), [home, meta.id])
@@ -146,11 +151,15 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
       </Suspense>
 
       {/* The theater draws its own top bar (its back button goes to the shelf while a video plays). */}
-      {activity === 'theater' ? null : activity || (meta.hubHome && section && section !== meta.hubHome) ? (
+      {activity === 'theater' ? null : !onMap ? (
         <TopBar
           {...(!topLeft && home ? homeBack : { icon: topLeft ? topLeft.icon : <span style={{ width: '58%', height: '58%' }}><MapIcon color="var(--lavender-dark)" /></span> })}
           label={topLeft ? topLeft.label : home ? 'Back to the games' : 'Back to the map'}
-          onBack={topLeft ? () => topLeft.onBack() : backToMap}
+          onBack={() => {
+            ends.topLeft()
+            if (topLeft) topLeft.onBack()
+            else backToMap()
+          }}
         >
           {progress.total > 0 && (
             <BarPill>

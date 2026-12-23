@@ -33,6 +33,10 @@ review/                  # (not in git) review pages; published to the review-pa
 - **Delays end with their game.** Never `setTimeout`/`setInterval` in a game: they kept firing after she left.
   Components use `const timers = useTimers(); timers.later(fn, ms)`; a 3D world or class owns `new Timers()` and
   disposes it (a `Stage` subclass has `this.timers`). `scripts/check-timers.mjs`.
+- **The way back undoes her last choice.** A game opened by its home screen card ends at home, and its top-left button
+  goes there in one press (`src/world/home/from-home.ts`, `home` in `PlaceProps`). A game picked on a map ends on that
+  map; a pin, a door or a table inside a trip goes back one level (`useOnCard` tells the two apart). Count the presses
+  home from where a new card drops her.
 - **Controls are one family.** Back is the top-left button (`useTopLeft`), progress is the one pill
   (`setProgress`), everything else is a `<HudButton role slot />` with a drawn icon (`docs/hud.md`,
   `scripts/check-hud.mjs`).

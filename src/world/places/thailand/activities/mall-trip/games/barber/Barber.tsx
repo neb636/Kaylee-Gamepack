@@ -1,5 +1,6 @@
 // The Barber Salon's screen: the 3D salon (salon.ts) and its tap targets, the kid's picture card in round 3, Mom's
 // camera flash and the 👆 after a while with nothing touched. When all three kids are done, the way on (bottom right) takes her back to the hall (the playground).
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -47,7 +48,10 @@ export function Barber({ round, hair, onRound, onHair, onRevealed, onPlay }: Pro
         revealed: (n) => cb.current.onRevealed(n),
         card: setCard,
         flash: () => setFlash((f) => f + 1),
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       now.current,
     )

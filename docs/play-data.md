@@ -40,6 +40,9 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big banners), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |
 | `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for a country's map or a link); once per launch | `src/world/home/plays.ts` |
+| `world_game_ended` | `game`, `via` (`card`, `map`: a country's or a trip's map, a door or a pin, `link`), `how` (`finished`, `top-left`, `put down`: the screen went dark or she switched apps, `left`: another way out), `seconds` played; `resumed` when she had put it down and came back | `src/world/ends.ts` |
+| `world_end_choice` | `game`, `choice` (`again`, `next`, `home`, `map`, `video`), `seconds` since the game ended. A video she plays is one, then where she goes after it | `src/world/ends.ts` |
+| `world_next_play` | `game`, `after` (the game before), `via`, `seconds` since that one ended (**the target: under 15**) | `src/world/ends.ts` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
@@ -49,6 +52,13 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 `hints` is a soft sign she was stuck: most hints come after a while with nothing touched, but a few are scripted (one
 plays right after she boards the boat), so compare a section with itself over weeks. A `$rageclick` in a game is often
 just fast play.
+
+**Where a game ends.** A game is a home screen card that isn't a place (a map, the hall and the house aren't games). It's
+`finished` at its stamp or its own end card; the wardrobe and the Big Frame have none, so there `top-left` is the normal
+way out. A `put down` she came back to is followed by a second event with `resumed`: leave the resumed ones out when you
+count plays. Time with the screen dark never counts toward `world_next_play`. Puzzles and coloring aren't measured. In
+tests and QA the last events are in `window.__kayleeEnds`. A new game with its own end card calls `ends.finished()` when
+it shows and `ends.again()` on its 🔁 (one that ends in a stamp gets this from `useStampFlow`).
 
 ## Frame rates
 
@@ -150,6 +160,18 @@ FROM events
 WHERE timestamp >= now() - INTERVAL 60 DAY AND event = 'world_first_play' AND properties.target_audience = true
 GROUP BY week, via
 ORDER BY week, launches DESC
+```
+
+What happens after a game: games per launch, and the seconds between them.
+
+```sql
+SELECT toStartOfWeek(timestamp) AS week, countIf(event = 'world_game_ended' AND properties.resumed IS NULL) AS games,
+       round(games / uniq(properties.$session_id), 1) AS games_per_launch,
+       round(medianIf(toFloat(properties.seconds), event = 'world_next_play')) AS seconds_to_next
+FROM events
+WHERE timestamp >= now() - INTERVAL 60 DAY AND event IN ('world_game_ended', 'world_next_play') AND properties.target_audience = true
+GROUP BY week
+ORDER BY week
 ```
 
 ## Asking it

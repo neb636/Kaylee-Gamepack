@@ -1,6 +1,7 @@
 // Muay Thai's screen: the 3D ring (ring.ts), its tap targets, the POWs popping off each punch (and the numbers of the
 // coach's count), the combo's number over Dad's head and the 👆 after a while with nothing touched. After the third
 // round (the belt) the way on (bottom right) takes her back to the hall.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -47,7 +48,10 @@ export function Boxing({ round, socks, onRound, onWarmedUp, onPlay }: Props) {
           cb.current.onRound(n)
         },
         warmedUp: () => cb.current.onWarmedUp(),
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { round: now.current, socks },
     )

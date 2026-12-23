@@ -78,6 +78,8 @@ import { KrabiMap } from './map/KrabiMap'
 import type { PlaceId as MapPlace } from './map/layout'
 import { useInnerBack } from '../../../../kit/innerBack'
 import { useTopLeft } from '../../../../kit/topLeft'
+import { ends } from '../../../../ends'
+import { useOnCard } from '../../../../home/from-home'
 import { MapIcon } from '../../../../HomeIcons'
 import { PhotoFan } from './PhotoFan'
 import { Race, RACE_ANCHORS, type RaceHud, type RaceSection } from './race/race'
@@ -149,7 +151,8 @@ const ANCHORS_OF: Record<TripWorld, typeof BAY_ANCHORS> = {
   chang: CHANG_ANCHORS,
 }
 
-export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () => void }) {
+/** `home`: she came by a card on the home screen, so the way back is there. */
+export function BoatTrip({ home, onExit, onDone }: { home?: boolean; onExit: () => void; onDone: () => void }) {
   const timers = useTimers()
   const { start, enter } = useSections(BOAT_SECTIONS)
   const legs = PASS
@@ -207,6 +210,10 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   const [onward, setOnward] = useState(false)
   // After the splash, the way on plays the real elephants' video first (chang/video.ts), then leaves for here.
   const [changVideo, setChangVideo] = useState(false)
+  // The drink is made, or the elephants are fed and splashed: that game is done.
+  useEffect(() => {
+    if (onward && (section === 'drinks' || section === 'splash')) ends.finished()
+  }, [onward, section])
   const [albumOpen, setAlbumOpen] = useState(false)
   const [bump, setBump] = useState(0)
   const [flights, setFlights] = useState<{ key: number; id: StickerId; x: number; y: number }[]>([])
@@ -371,6 +378,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
 
   /** Back at the pier at sunset: the boarding pass's punch for the boat, then her album opens by itself. */
   const docked = () => {
+    ends.finished()
     sounds.sparkle()
     setPass({ punch: 'pier', done: doneBefore(legs, 'home', 'pier', addBeen('bay')) })
     timers.later(() => {
@@ -447,8 +455,9 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
     finish(place, null)
   }
   // Away from the Krabi map (at Baan Chang, in the bay, at the race): the top-left button and the browser's Back go back
-  // to the map, not off to the Thailand map. (Not on the way there or at home.)
-  const awayFromMap = mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race') && !prep.current
+  // to the map, not off to the Thailand map. (Not on the way there or at home.) Still in the part her card on the home screen opened: both go home instead.
+  const onCard = useOnCard(home, first, section === 'map')
+  const awayFromMap = !onCard && mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race') && !prep.current
   const backToMap = () => {
     if (state.current.busy) return
     sounds.pop()
@@ -743,6 +752,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
           hud={raceHud}
           mapEls={mapEls.current}
           onAgain={() => {
+            ends.again()
             sounds.pop()
             finish('race', null, true)
           }}

@@ -1,5 +1,6 @@
 // The Golden Mountain's screen: the 3D mountain (golden.ts), its tap targets, the big number that pops over each hold
 // she grabs and the 👆 after a while with nothing touched. After the third round the way on (bottom right) takes her back to the hall.
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -43,7 +44,10 @@ export function Mountain({ round, socks, hair, onRound, onTop, onPlay }: Props) 
           cb.current.onRound(n)
         },
         top: () => cb.current.onTop(),
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { round: now.current, socks, hair },
     )
