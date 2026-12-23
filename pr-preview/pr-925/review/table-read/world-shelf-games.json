@@ -7,15 +7,14 @@
   "page": "world-shelf-games.html",
   "audio": null,
   "lines": 63,
-  "seconds": 90,
-  "missing": 4,
+  "seconds": 95,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "shelf.games.thailand/bay",
       "text": "The boat trip.",
       "flags": [
-        "not recorded",
         "changed"
       ],
       "was": "The boat ride."
@@ -24,7 +23,6 @@
       "key": "shelf.games.thailand/three",
       "text": "The number three road.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -32,7 +30,6 @@
       "key": "shelf.games.extras/puzzles",
       "text": "Puzzles.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -40,7 +37,6 @@
       "key": "shelf.games.extras/coloring",
       "text": "The coloring book.",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -281,9 +277,8 @@
       "key": "shelf.games.thailand/bay",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1056,
       "flags": [
-        "not recorded",
         "changed"
       ],
       "was": "The boat ride."
@@ -313,9 +308,8 @@
       "key": "shelf.games.thailand/three",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1776,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -918,9 +912,8 @@
       "key": "shelf.games.extras/puzzles",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 744,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -935,9 +928,8 @@
       "key": "shelf.games.extras/coloring",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1224,
       "flags": [
-        "not recorded",
         "new"
       ]
     }

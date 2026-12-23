@@ -7,15 +7,14 @@
   "page": "world-shelf-kinds.html",
   "audio": null,
   "lines": 10,
-  "seconds": 12,
-  "missing": 1,
+  "seconds": 13,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "shelf.kinds.care",
       "text": "Take care of them.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -137,9 +136,8 @@
       "key": "shelf.kinds.care",
       "part": "shelf › kinds",
       "when": "",
-      "ms": 0,
+      "ms": 1080,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
