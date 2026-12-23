@@ -26,10 +26,14 @@ export function spreadFor(aspect: number) {
 /** Where everyone sits (x is times the spread): on orange bean bags, turned toward the table. `up`: how much higher than
  *  SEAT_H (Dad's hips are lower than Mom's, so at her height his shorts and hooves sank into the bag). */
 export const SEATS = {
+  // (Aunt Joy sits in the gap between Mom and Kaylee, a row back and a bit higher, so she shows on a narrow screen too.)
+  joy: { x: -0.46, z: -1.75, face: 12, up: 0.2 },
   ji: { x: -1, z: -0.75, face: 23, up: 0 },
   kaylee: { x: 0, z: -1.05, face: 5, up: 0 },
   nick: { x: 0.98, z: -0.75, face: -22, up: 0.12 },
 } as const
+export type Sitter = keyof typeof SEATS
+export const SITTERS: Sitter[] = ['ji', 'kaylee', 'nick', 'joy']
 export const SEAT_H = 0.52
 
 /** The glasses along the front of the table, left to right, and what each section puts out. */

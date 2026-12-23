@@ -248,7 +248,7 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
+  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, JOY_FROM, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO } = await load(hill + 'layout')
   const { DeckWalk, atDoor } = await load(hill + 'walk')
   const { buildRideSet } = await load(hill + 'set')
   const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
@@ -294,7 +294,7 @@ try {
     assert.ok(WELCOME.to.x > TRUCK.front + 2, 'the truck stops on the camera')
     // Everyone hops in and out through the doorway, clear of the panels beside it (truck space: +z forward, +x left).
     const { seats } = buildHillTruck(bag, '4', 2)
-    for (const id of ['kaylee', 'ji', 'nick']) {
+    for (const id of WHO) {
       const seat = [seats[id].position.x, seats[id].position.z], door = [DOORWAY.at[0], DOORWAY.at[2]]
       const wait = [WAIT[id][1] - PARKED[1], PARKED[0] - WAIT[id][0]], down = [DOWN[id][1] - STOP_LAT, DOWN[id][0]]
       for (const [way, from, to] of [['in', wait, door], ['to the seat', door, seat], ['out of the seat', seat, door], ['down', door, down]])
@@ -304,9 +304,15 @@ try {
           assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
         }
     }
+    // Aunt Joy jumps out from beside the shelter to her place behind the truck.
+    {
+      const [a, b] = [JOY_FROM, WAIT.joy].map(([x, z]) => ({ x, z }))
+      const hit = c.sweep(a, b, 0.4, LOT_Y + 0.05, LOT_Y + 1.9, FILM)
+      assert.ok(!hit, 'joy jumps through the ' + hit?.id)
+    }
     // Then up onto the deck at the top, clear of its rail and the pavilion.
     const { stop, y } = topOf(road)
-    for (const id of ['kaylee', 'ji', 'nick']) {
+    for (const id of WHO) {
       const [a, b] = [DOWN[id], ON_DECK[id]].map(([ds, lat]) => road.spotAt(stop + ds, lat))
       const hit = c.sweep(a, b, 0.4, y + 0.25, y + 1.9, FILM)
       assert.ok(!hit, id + ' hops into the ' + hit?.id)
@@ -331,7 +337,7 @@ try {
     // The restaurant is DOWN the stairs, a step she can take at a time.
     assert.ok(floorAt(DOOR.x, DOOR.z) < floorAt(3, 0) - 2 && floorAt(3, 12) === null)
     for (let z = 3; z < DOOR.z; z += 0.1) assert.ok(Math.abs(floorAt(26.9, z + 0.1) - floorAt(26.9, z)) < 0.4, 'a step too tall at ' + z)
-    for (const id of ['kaylee', 'ji', 'nick']) {
+    for (const id of WHO) {
       const [ds, lat] = ON_DECK[id]
       const p = road.spotAt(stop + ds, lat)
       let from = end.local(p.x, p.z)

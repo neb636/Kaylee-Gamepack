@@ -13,6 +13,7 @@ const nick = by('nick')
 const ji = by('ji')
 const lung = by('lung')
 const pui = by('pui')
+const joy = by('joy')
 const kids = by('kids')
 // Koh Samet's islanders (activities/samet-trip/cast.ts): the gecko fire dancers Tuk and Kae, the jet ski man (an
 // otter), the boat captain (a pelican) and the green taxi's driver (a sun bear).
@@ -474,14 +475,18 @@ export const L = {
   hill: {
     // `truck`, the ride up from the parking lot.
     truck: {
-      // As it opens, all three behind the truck.
-      start: ji('The rain stopped! Up we go!'),
+      // As it opens, Aunt Joy jumps out by the shelter (she isn't on the rest of the trip: she came for the sunset).
+      surprise: joy('Surprise! Aunt Joy is coming too!'),
       // Sparkle, right after (the truck glows).
       hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
+      // As they all hop in the back.
+      start: ji('The rain stopped! Up we go!'),
       // The film up: zooming up the steep part.
       steep: ji('Whoa, so steep!'),
       // Looking out of the back, over the bumps.
       turn: nick('Hold on tight!'),
+      // The truck pulls up at the top, the bumps over.
+      again: joy('Wheee! Again, again!'),
       // Down on the gravel at the top.
       top: ji('We made it to the top!'),
     },
@@ -512,7 +517,9 @@ export const L = {
     yum: nick('Yum! Was that your brush?'),
     oops: nick('Oops! I ate it again!'),
     crunchy: nick('Mmm! Crunchy colors!'),
-    // `clouds` (and again when she's stuck).
+    // `clouds`: a new glass on the table.
+    treat: joy('I brought coconut milk!'),
+    // Sparkle, right after (and again when she's stuck).
     coconut: 'Paint a cloud with the coconut milk.',
     // Her first cloud puffs up into an animal.
     alive: pui('Look! A new friend!'),
@@ -525,6 +532,8 @@ export const L = {
     // The payoff, and the photo.
     best: ji('The best sunset ever!'),
     cheese: ji('Pui, say cheese!'),
+    // Right after the photo.
+    glad: joy(`I'm so glad I came!`),
     // Sparkle, after a while with nothing done.
     hint: {
       glass: 'Dip your fry in a new color.',

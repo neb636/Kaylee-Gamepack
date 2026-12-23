@@ -17,6 +17,7 @@ export const WHO: Record<string, { name: string; icon: string; color: string }> 
   nick: { name: 'Dad', icon: '🦄', color: '#7FD1B9' },
   agong: { name: 'Agong', icon: '🐼', color: '#B9A6F5' },
   jum: { name: 'Jum', icon: '🐘', color: '#FFB3CF' },
+  joy: { name: 'Aunt Joy', icon: '🦊', color: '#FF9CC0' },
   gan: { name: 'Gan', icon: '🦊', color: '#7CC4F2' },
   ken: { name: 'Ken', icon: '🦊', color: '#8FE3C8' },
   bb: { name: 'BB', icon: '🐃', color: '#FFB3D6' },

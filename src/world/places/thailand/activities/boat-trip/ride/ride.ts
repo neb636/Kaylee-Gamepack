@@ -2,8 +2,8 @@
 // you leave it in the lot by the coast road and the hill's truck, number 4, takes you up. The rain has only just stopped
 // and the sun is out, so the road is still dark and wet. (The storm rolls in once they sit down: hill/hill.ts.)
 //
-//   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. She taps it, they hop in the open back and it
-//            pulls out past the parked cars
+//   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. Surprise: Aunt Joy jumps out, she's coming to
+//            see the sunset too. Kaylee taps the truck, they hop in the open back and it pulls out past the parked cars
 //   the film the way up, about a third of the whole road (layout.ts, CLIMB): the lot's camera watches it pull out; a chase
 //            camera zooms up the bends behind it (chickens scatter, truck number 3 comes down and waves); then from
 //            inside, looking out of the open back at the road dropping away to the sea, on hard old leaf springs that
@@ -34,13 +34,12 @@ import { SUNNY } from '../hill/layout'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, LANE, LOT_Y, LOW, levelAt, ON_DECK, PARKED, SIGN, STAIRS, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
+import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, JOY_FROM, LANE, LOT_Y, LOW, levelAt, ON_DECK, PARKED, SIGN, STAIRS, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
 import { buildHillTruck, DOORWAY, SEAT, TRUCK, type HillTruck } from './truck'
 import { atDoor, DeckWalk } from './walk'
 
 type Phase = 'lot' | 'board' | 'out' | 'climb' | 'top' | 'summit'
-const WHO: Who[] = ['kaylee', 'ji', 'nick']
 const deg = Math.PI / 180
 /** At the top the camera stands this many degrees round to the left of straight behind the truck. */
 const VIEW = 28
@@ -55,8 +54,8 @@ const BUMPS: [at: number, hard: number][] = [[0.2, 0.7], [0.75, 1], [1.2, 0.5], 
 const LEAF = { k: 620, damp: 8, kick: 1.9 }
 /** While the camera is inside: which way each faces (in, and toward it), and where they sit (across, along), pressed out to
  *  the sides so the road shows between them, Kaylee nearest. */
-const FACE_IN: Record<Who, number> = { kaylee: -42, ji: -50, nick: 46 }
-const SEAT_IN: Record<Who, [number, number]> = { kaylee: [0.66, -0.75], ji: [0.7, -1.75], nick: [-0.7, -1.5] }
+const FACE_IN: Record<Who, number> = { kaylee: -42, ji: -50, nick: 46, joy: 40 }
+const SEAT_IN: Record<Who, [number, number]> = { kaylee: [0.66, -0.75], ji: [0.7, -1.75], nick: [-0.6, -2.05], joy: [-0.78, -1.15] }
 /** That camera stands up in the cab, and starts seeing just behind the wall between (its near plane, far enough
  *  in that a bump never brings the wall's foot into the picture): there's no room for it among the benches. */
 const CABIN = { z: 1.5, near: 1.5 }
@@ -68,6 +67,7 @@ export const TRUCK_ANCHORS: AnchorInfo[] = [
   ...Array.from({ length: 4 }, (_, i): AnchorInfo => ({ id: `lamp:${i}`, label: 'Rattan lamp', kind: 'thing' })),
   { id: 'family:ji', label: 'Mom', kind: 'family' },
   { id: 'family:nick', label: 'Dad', kind: 'family' },
+  { id: 'family:joy', label: 'Aunt Joy', kind: 'family' },
   { id: 'family:kaylee', label: 'You', kind: 'family' },
 ]
 
@@ -82,7 +82,7 @@ export class TruckRide extends Stage {
   private truck: HillTruck
   private other: HillTruck
   private traffic: Traffic
-  private riders: { kaylee: Avatar; ji: Member; nick: Member }
+  private riders: { kaylee: Avatar; ji: Member; nick: Member; joy: Member }
   private spray: Particles
   private leaves: Particles
   private sky: ReturnType<typeof buildSky>
@@ -102,7 +102,7 @@ export class TruckRide extends Stage {
   private roll = { x: 0, v: 0 }
   private pitch = { x: 0, v: 0 }
   private leaf = { x: 0, v: 0 }
-  private air: Record<Who, { y: number; v: number }> = { kaylee: { y: 0, v: 0 }, ji: { y: 0, v: 0 }, nick: { y: 0, v: 0 } }
+  private air: Record<Who, { y: number; v: number }> = { kaylee: { y: 0, v: 0 }, ji: { y: 0, v: 0 }, nick: { y: 0, v: 0 }, joy: { y: 0, v: 0 } }
   private camHeading = -Math.PI / 2
   private lastTurn = 0
   private bounce = 0
@@ -122,13 +122,13 @@ export class TruckRide extends Stage {
   private left = false
   private parked = false
   /** How high the ground under each of them is, eased over the step. */
-  private footing: Record<Who, number> = { kaylee: 0, ji: 0, nick: 0 }
+  private footing: Record<Who, number> = { kaylee: 0, ji: 0, nick: 0, joy: 0 }
   private hooks: FilmHooks
   private deck = new DeckWalk(this.top, this.collisions)
   private marker = new TapMarker(this.bag)
   private ray = new Raycaster()
   private foot = new Vector3()
-  private followers = (['nick', 'ji'] as const).map(id => ({ id, path: [] as Point[], next: 0 }))
+  private followers = (['joy', 'nick', 'ji'] as const).map(id => ({ id, path: [] as Point[], next: 0 }))
   private entrance = this.top.at(DOOR.x, DOOR.z)
 
   constructor(renderer: WebGLRenderer, start: { packed: string[]; summit: boolean }, events: LegEvents & FilmHooks) {
@@ -158,13 +158,13 @@ export class TruckRide extends Stage {
     this.truck = buildHillTruck(bag, '4', 2)
     this.truck.root.userData.pick = 'truck'
     const spot = (id: Who): [number, number] => [this.truck.seats[id].position.x, this.truck.seats[id].position.z]
-    this.benches = { kaylee: spot('kaylee'), ji: spot('ji'), nick: spot('nick') }
+    this.benches = { kaylee: spot('kaylee'), ji: spot('ji'), nick: spot('nick'), joy: spot('joy') }
     this.other = buildHillTruck(bag, '3', 3)
     this.other.root.visible = false
     scene.add(this.truck.root, this.other.root)
-    const { kaylee, members } = this.makeFamily(['ji', 'nick'])
+    const { kaylee, members } = this.makeFamily(['ji', 'nick', 'joy'])
     kaylee.wear(wearing(start.packed))
-    this.riders = { kaylee, ji: members.get('ji')!, nick: members.get('nick')! }
+    this.riders = { kaylee, ji: members.get('ji')!, nick: members.get('nick')!, joy: members.get('joy')! }
     for (const id of WHO) {
       this.riders[id].root.userData.pick = `family:${id}`
       scene.add(this.riders[id].root)
@@ -177,7 +177,7 @@ export class TruckRide extends Stage {
     this.set.lamps.forEach(() => this.lampSwing.push(0))
     this.pose(0)
     if (start.summit) this.summit(false)
-    else this.later(700, () => this.phase === 'lot' && this.events.say(L.hill.truck.start))
+    else this.surprise()
     this.later(3200, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
   }
 
@@ -190,6 +190,24 @@ export class TruckRide extends Stage {
   private later(ms: number, fn: () => void) {
     this.timers.later(() => !this.disposed && fn(), ms)
   }
+  /** Aunt Joy jumps out from beside the shelter. (Tapping the truck first is fine: she hops in from wherever she is.) */
+  private surprise() {
+    const { joy } = this.riders
+    const [x, z, face] = WAIT.joy
+    this.put(joy, JOY_FROM[0], LOT_Y + 0.02, JOY_FROM[1], 'stand', -70)
+    this.hop(joy, this.scene, v.set((x + JOY_FROM[0]) / 2, LOT_Y + 0.02, (z + JOY_FROM[1]) / 2), {
+      face: -70, delay: 0.5, dur: 0.45, arc: 0.7,
+      done: () => this.hop(joy, this.scene, v.set(x, LOT_Y + 0.02, z), {
+        face, dur: 0.45, arc: 0.7,
+        done: () => {
+          if (this.phase !== 'lot') return
+          joy.react('wave')
+          for (const id of WHO) if (id !== 'joy') this.riders[id].react('hop')
+        },
+      }),
+    })
+    this.later(700, () => this.phase === 'lot' && this.events.say(L.hill.truck.surprise))
+  }
   private board() {
     if (this.phase !== 'lot') return
     this.go('board')
@@ -197,6 +215,7 @@ export class TruckRide extends Stage {
     this.bounce = 1
     this.truck.driver.wave = 2
     sfx.toot()
+    this.later(250, () => this.phase === 'board' && this.events.say(L.hill.truck.start))
     WHO.forEach((id, i) => {
       const seat = this.truck.seats[id]
       // (In through the doorway, never through the panels beside it.)
@@ -207,7 +226,7 @@ export class TruckRide extends Stage {
           done: () => {
             this.bounce = 1
             sfx.clunk()
-            if (i === 2) this.later(350, () => this.phase === 'board' && this.films.play({ id: 'climb', beats: this.climb(), finish: () => this.summit() }))
+            if (i === WHO.length - 1) this.later(350, () => this.phase === 'board' && this.films.play({ id: 'climb', beats: this.climb(), finish: () => this.summit() }))
           },
         }),
       })
@@ -358,7 +377,7 @@ export class TruckRide extends Stage {
       const r = this.riders[id]
       const p = r.root.position
       const y = (this.footing[id] += (this.floor(p) - this.footing[id]) * (1 - Math.exp(-dt * 14)))
-      // (Mom and Dad's own update() puts them back at their ground height every frame.)
+      // (A Member's own update() puts them back at their ground height every frame.)
       if (r instanceof Member) r.setGround(y)
       p.y = y
     }
@@ -432,7 +451,7 @@ export class TruckRide extends Stage {
       },
       {
         id: 'inside', say: say.turn, sayAt: 1.25, dur: inside.dur,
-        shot: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 46, sway: 0, tall: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 60 } },
+        shot: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 46, sway: 0, tall: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 67 } },
         start: () => {
           this.setInside(true)
           this.other.root.visible = false
@@ -444,8 +463,10 @@ export class TruckRide extends Stage {
         cues: BUMPS.map(([when, hard]) => [when, () => this.jolt(hard)]),
       },
       {
-        id: 'arrive', dur: arrive.dur,
-        shot: { eye: welcome(WELCOME.from), look: () => at.set(this.x, this.y + 1.5, this.z), fov: 42, to: { eye: welcome(WELCOME.to) } },
+        id: 'arrive', say: say.again, sayAt: 0.5, dur: arrive.dur,
+        shot: { eye: welcome(WELCOME.from), look: () => at.set(this.x, this.y + 1.5, this.z), fov: 42, to: { eye: welcome(WELCOME.to) },
+          // (On a tall screen a wider lens, not a step back: behind it are the staked trees.)
+          tall: { eye: welcome(WELCOME.from), fov: 56 } },
         start: () => {
           this.setInside(false)
           this.jump(this.top.stop - arrive.back, STOP_LAT)
@@ -762,10 +783,11 @@ export class TruckRide extends Stage {
     if (this.phase === 'lot' && this.time < 1.7) return { center: new Vector3(11, LOT_Y + 1.5, -27), half: new Vector3(11 - 3 * tall, 3, 7), yaw: this.unwrap(-34), pitch: 21, minDist: 9, maxDist: 60 }
     // (It turns to watch the truck pull out. The film has the camera from there to the top.)
     if (this.phase !== 'top')
-      return { center: new Vector3(this.x + 2.3, this.y + 1.5, this.z), half: new Vector3(5.2 - 0.6 * tall, 2.1, 1.5), yaw: this.unwrap(-9), pitch: 9, minDist: 7, maxDist: 40 }
+      return { center: new Vector3(this.x + 2.8, this.y + 1.5, this.z), half: new Vector3(5.7 - 0.5 * tall, 2.1, 1.5), yaw: this.unwrap(-9), pitch: 9, minDist: 7, maxDist: 40 }
     // From behind on the left, looking over the deck at the bay.
-    const c = this.road.spotAt(this.top.stop - 0.5, -3)
-    return { center: new Vector3(c.x, this.y + 1.7, c.z), half: new Vector3(5.6 - 1.8 * tall, 2.6, 3), yaw: this.unwrap(this.camHeading / deg + 180 - VIEW), pitch: 11, minDist: 9, maxDist: 24, follow: true }
+    // (On a tall screen it stays as near, on where they hop down: further back it's inside the trees.)
+    const c = this.road.spotAt(this.top.stop - 0.5 - 2.8 * tall, -3)
+    return { center: new Vector3(c.x, this.y + 1.7, c.z), half: new Vector3(5.6 - 1.8 * tall, 2.6, 3), yaw: this.unwrap(this.camHeading / deg + 180 - VIEW), pitch: 11, minDist: 9, maxDist: 24 - 11 * tall, follow: true }
   }
   private unwrap(yaw: number) {
     const d = (((yaw - this.rig.yaw) % 360) + 540) % 360 - 180
