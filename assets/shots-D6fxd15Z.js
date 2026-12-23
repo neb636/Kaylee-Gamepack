@@ -1,0 +1,3 @@
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a2a1db-dc93-0000-23a9-3836088f7563";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="8f892194-2bd7-5ec6-a8d4-5de2fea2e90f")}catch(e){}}();
+import{Cr as e}from"./tune-BXBf0YMu.js";var t=(e,t,n,r={})=>({eye:e,look:t,to:n,...r}),n=(e,t=.5,n=2.6,o=.12)=>({eye:()=>e.head(r).add(i.set(t,o,n)),look:()=>e.head(a),fov:34}),r=new e,i=new e,a=new e;export{n,a as r,t};
+//# chunkId=8f892194-2bd7-5ec6-a8d4-5de2fea2e90f
