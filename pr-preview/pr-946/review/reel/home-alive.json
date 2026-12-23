@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "home-alive",
+  "title": "Home alive",
+  "video": "home-alive.mp4",
+  "gif": "home-alive.gif",
+  "seconds": 36,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-alive",
+      "where": "home-alive",
+      "seconds": 34,
+      "fps": 17.8,
+      "status": "ok"
+    }
+  ]
+}
