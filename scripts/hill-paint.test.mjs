@@ -2,7 +2,7 @@
 // muddy mixes, lime turns blue pea to purple, and every stroke of coconut milk becomes an animal.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Painting, cloudOf, mixOf } from '../src/world/places/thailand/activities/boat-trip/hill/paint.ts'
+import { Painting, cloudOf, mixOf, trailDots } from '../src/world/places/thailand/activities/boat-trip/hill/paint.ts'
 
 const brush = { r: 5, soft: 0.6, flow: 0.5 }
 
@@ -49,4 +49,19 @@ test('a bare sky is mist, not a broken color', () => {
   const p = new Painting()
   assert.ok([...mixOf(0, 0, 0), ...p.average(-40, 40, 0, 30).rgb].every(Number.isFinite))
   assert.equal(p.average(-40, 40, 0, 30).cover, 0)
+})
+
+test('a fast flick and small moves leave the same evenly spaced stars', () => {
+  const line = steps => {
+    const dots = []
+    let carry = 0, from = { az: 0, el: 12 }
+    for (const az of steps) {
+      const to = { az, el: 12 }
+      carry = trailDots(from, to, 5, carry, p => dots.push(p.az))
+      from = to
+    }
+    return { dots, carry }
+  }
+  assert.deepEqual(line([22]), { dots: [5, 10, 15, 20], carry: 2 })
+  assert.deepEqual(line([0, 1, 1, 5, 9, 13, 15, 16, 22]), line([22]))
 })

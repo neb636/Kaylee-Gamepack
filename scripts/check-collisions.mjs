@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const load = p => server.ssrLoadModule('/src/world/' + p + '.ts')
   const { Bag } = await load('engine3d/dispose')
-  const { box, CollisionWorld, disc, WALK } = await load('engine3d/collisions')
+  const { box, CollisionWorld, disc, WALK, DRIVE, CAMERA, FILM } = await load('engine3d/collisions')
   const { Driver } = await load('engine3d/drive')
   const { NavGrid } = await load('engine3d/nav')
   const grid = new NavGrid(-4, -4, 4, 4)
@@ -186,7 +186,8 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { CHASE, CLIMB, DECK, DOWN, DOWN_LANE, exitRoad, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
+  const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, HALF, hillLook, hillRoad, LANE, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME } = await load(hill + 'layout')
+  const { DeckWalk, atDoor } = await load(hill + 'walk')
   const { buildRideSet } = await load(hill + 'set')
   const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
   audit('Khaothong Hill truck', bag => {
@@ -207,7 +208,7 @@ try {
         const a = r.spotAt(s, lat), b = r.spotAt(s + 1, lat)
         for (const at of [-1.7, -0.6, 0.6, 1.6]) {
           const p = q => ({ x: q.x + Math.sin(q.heading) * at, z: q.z + Math.cos(q.heading) * at })
-          const hit = c.sweep(p(a), p(b), TRUCK.half, a.y + 0.05, a.y + TRUCK.top)
+          const hit = c.sweep(p(a), p(b), TRUCK.half, a.y + 0.05, a.y + TRUCK.top, DRIVE)
           assert.ok(!hit, 'the truck hits the ' + hit?.id + ' at ' + s + ' m, ' + lat + ' m across')
         }
       }
@@ -221,12 +222,12 @@ try {
       const [back, lat, up] = ['back', 'lat', 'up'].map(q => CHASE.from[q] + (CHASE.to[q] - CHASE.from[q]) * k)
       for (let s = chase.from; s < chase.from + chase.speed * chase.dur; s++) {
         const a = road.spotAt(s - back, lat), b = road.spotAt(s + 1 - back, lat)
-        const hit = c.sweep(a, b, 0.3, a.y + up - 0.3, a.y + up + 0.3)
+        const hit = c.sweep(a, b, 0.3, a.y + up - 0.3, a.y + up + 0.3, CAMERA)
         assert.ok(!hit, 'the chase camera hits the ' + hit?.id + ' at ' + s + ' m')
       }
     }
     const end = topOf(road), [w0, w1] = [WELCOME.from, WELCOME.to].map(p => end.at(p.x, p.z))
-    const post = c.sweep(w0, w1, 0.3, end.y + WELCOME.from.up - 0.3, end.y + WELCOME.to.up + 0.3)
+    const post = c.sweep(w0, w1, 0.3, end.y + WELCOME.from.up - 0.3, end.y + WELCOME.to.up + 0.3, CAMERA)
     assert.ok(!post, 'the camera at the top is in the ' + post?.id)
     assert.ok(WELCOME.to.x > TRUCK.front + 2, 'the truck stops on the camera')
     // Everyone hops in and out through the doorway, clear of the panels beside it (truck space: +z forward, +x left).
@@ -245,9 +246,28 @@ try {
     const { stop, y } = topOf(road)
     for (const id of ['kaylee', 'ji', 'nick']) {
       const [a, b] = [DOWN[id], ON_DECK[id]].map(([ds, lat]) => road.spotAt(stop + ds, lat))
-      const hit = c.sweep(a, b, 0.4, y + 0.25, y + 1.9)
+      const hit = c.sweep(a, b, 0.4, y + 0.25, y + 1.9, FILM)
       assert.ok(!hit, id + ' hops into the ' + hit?.id)
       assert.ok(-ON_DECK[id][1] > DECK.z0 + 0.3 && -ON_DECK[id][1] < DECK.z1 - 0.8, id + ' lands off the deck')
+    }
+    const deck = new DeckWalk(end, c)
+    assert.ok(!deck.clear({ x: 3, z: 4.9 }, { x: 14, z: 4.9 }), 'walked through the tables')
+    assert.ok(!deck.clear({ x: 1, z: 6 }, { x: 1, z: 10 }), 'walked off the deck')
+    for (const id of ['kaylee', 'ji', 'nick']) {
+      const [ds, lat] = ON_DECK[id]
+      const p = road.spotAt(stop + ds, lat)
+      let from = end.local(p.x, p.z)
+      assert.ok(!atDoor(from))
+      for (const goal of [{ x: 0, z: 7 }, { x: 14.5, z: 4.9 }, { x: 5.4, z: 4.9 }, DOOR]) {
+        const steps = deck.path(from, goal)
+        assert.ok(steps?.length, id + ' cannot reach ' + JSON.stringify(goal))
+        for (const step of steps) {
+          const to = end.local(step.x, step.z)
+          assert.ok(deck.clear(from, to), id + ' cut through the furniture')
+          from = to
+        }
+      }
+      assert.ok(atDoor(from), id + ' missed the doorway')
     }
     let climb = 0, tight = 0
     for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }

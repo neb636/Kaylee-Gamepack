@@ -17,6 +17,7 @@ import { sounds } from '../../../../../sdk'
 import { bed, clip, held, playClip } from '../../../../kit/clips'
 import { cafeSfx } from '../mall-trip/games/cafe/sounds'
 import { sfx } from '../../sfx'
+import hoof from '../samet-trip/sfx/island-step-wood.mp3'
 import { tripClip } from '../../trip/sfx'
 import { nanClip } from '../nan-trip/sfx'
 import { boatClip as c } from './sfx'
@@ -196,6 +197,7 @@ export const terraceBed = () => bed(c('hill-air'), 0.3)
 
 /** The truck up Khaothong Hill: its engine (working harder up the steep parts), the wet road, and the hard ride in the back. */
 export const rideSfx = {
+  step: clip(hoof, sfx.thump, { vol: 0.29, jitter: 0.09 }),
   ...sfx,
   /** Called every beat: `level` is the speed, `load` how steep it is (0..1): a lower, louder growl. */
   engine: held(c('ride-engine'), (level: number, _load: number) => sfx.engine(level), (level: number, load: number) => ({ rate: 0.82 + 0.45 * level - 0.14 * load, vol: 0.32 + 0.2 * level + 0.25 * load }), { linger: 0.5 }),

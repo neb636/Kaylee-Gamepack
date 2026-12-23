@@ -52,6 +52,7 @@ export const WORLD_OF: Record<BoatSection, TripWorld> = {
   lamyai: 'chang',
   splash: 'chang',
   truck: 'truck',
+  summit: 'truck',
   hill: 'hill',
   juices: 'hill',
   clouds: 'hill',

@@ -50,8 +50,8 @@ export const WAIT: Record<Who, [number, number, number]> = {
 /** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
 export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7] }
-/** Then up onto the deck (the same way round): Kaylee in front, nobody between her and the camera. */
-export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-3.6, -4.5], ji: [-4.6, -5.4], nick: [-2.2, -4.2] }
+/** Then up onto the deck (the same way round): Kaylee leading, Mom and Dad either side behind her. */
+export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-2, -6.1], ji: [-4.7, -6.95], nick: [-4.3, -4.6] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },
@@ -95,8 +95,10 @@ export const CHASE = { from: { back: 10, lat: 0.2, up: 3 }, to: { back: 6.6, lat
 export const WELCOME = { from: { x: 11, z: 1.6, up: 1.3 }, to: { x: 9.5, z: 2.4, up: 2.3 } }
 
 /** The deck beside the road, in the top's axes (x and z from, to), the pavilion over its first part, the hut past its end. */
-export const DECK = { x0: -21, x1: 18, z0: 3.75, z1: 8.9 }
-export const PAVILION = { x: -14.5, z: 6.5, w: 13, d: 5 }
+export const DECK = { floor: 0.2, x0: -27, x1: 18, z0: 3.75, z1: 8.9 }
+/** The restaurant's open doorway, facing back down the deck toward the truck. */
+export const DOOR = { x: 16.5, z: 6.3 }
+export const PAVILION = { x: -20.5, z: 6.5, w: 13, d: 5 }
 export const HUT = { x: 23, z: 8.4, y: -0.9 }
 /** The lower terrace with its white tables, down the slope among the bananas. */
 export const LOWER = { x: 9, z: 19, y: -5, w: 15, d: 6 }
@@ -145,7 +147,7 @@ export function hillLook(road: Road): RoadLook {
   const top = topOf(road)
   // (Where the camera stands at the top, behind the truck and to the left.)
   const eye = top.at(-16, -5)
-  const deck = [-16, -8, 0, 8, 16].map((x) => ({ ...top.at(x, 6.5), r: 5 }))
+  const deck = [-23, -16, -8, 0, 8, 16].map((x) => ({ ...top.at(x, 6.5), r: 5 }))
   return {
     hills: { near: 0, far: 0 },
     trees: 0,
@@ -160,7 +162,7 @@ export function hillLook(road: Road): RoadLook {
       let y = h + (LOT_Y - 0.12 - h) * inside(x, z, LOT.x0 - 1, LOT.x1 + 1, LOT.z0 - 4, LOT.z1 - 1, 10) * off
       y += (LOT_Y - 0.12 - y) * inside(x, z, COAST_X - 6, COAST_X + 7, -400, 400, 9) * (z > 4 || z < -4 ? 1 : off)
       const p = top.local(x, z)
-      const k = inside(p.x, p.z, -24, 34, -14, 70, 12)
+      const k = inside(p.x, p.z, -28, 34, -14, 70, 12)
       return k ? y + (topGround(p.x, p.z, y, top.y) - y) * k : y
     },
     clears: [

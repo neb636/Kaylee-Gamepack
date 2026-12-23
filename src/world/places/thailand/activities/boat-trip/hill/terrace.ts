@@ -30,6 +30,8 @@ export interface Terrace {
   root: Group
   /** The glasses, by what's in them (they hop when she dips; only the section's are out). */
   glasses: Record<Dip, Group>
+  board: Group
+  saucer: Group
   bags: Group[]
   table: Group
   pizza: { root: Group; slices: Slice[] }
@@ -155,7 +157,9 @@ export function buildTerrace(bag: Bag): Terrace {
 
   // ---- The table: pizza, fries, the glasses along the front ----
   const table = new Group()
-  table.add(solid(merge([
+  const board = new Group()
+  table.add(board)
+  board.add(solid(merge([
     P.rbox(3.3, 0.07, TABLE.d, 0.03, '#E3B083', { at: [0, TABLE.top - 0.035, 0] }),
     ...[-1.3, 1.3].map((x) => P.cyl(0.05, 0.06, TABLE.top - 0.05, POST, { at: [x, TABLE.top / 2 - 0.02, 0] }, 8)),
   ]), bag))
@@ -196,5 +200,11 @@ export function buildTerrace(bag: Bag): Terrace {
   })) as Record<Dip, Group>
   bag.collisions.add(box('hill table', 0, TABLE.z, 1.65, TABLE.d / 2, 0, TABLE.top))
   for (const id of ['ji', 'kaylee', 'nick'] as const) bag.collisions.add(disc(`hill bean bag ${id}`, SEATS[id].x * 2, SEATS[id].z, 0.6, 0, 0.8))
-  return { root, glasses, bags, table, pizza: { root: pizzaRoot, slices }, fries, boat }
+  // A bright saucer follows the selected juice, even while the fry is in the sky.
+  const saucer = new Group()
+  const rim = new Mesh(bag.add(new RingGeometry(0.18, 0.245, 32)), bag.add(new MeshBasicMaterial({ color: '#FF3887' })))
+  rim.rotation.x = -Math.PI / 2
+  saucer.add(rim, solid(P.cyl(0.22, 0.21, 0.018, '#FFF6D9', { at: [0, -0.005, 0] }, 32), bag))
+  table.add(saucer)
+  return { root, glasses, board, saucer, bags, table, pizza: { root: pizzaRoot, slices }, fries, boat }
 }

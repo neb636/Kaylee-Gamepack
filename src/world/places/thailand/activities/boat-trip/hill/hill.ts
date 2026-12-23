@@ -30,7 +30,7 @@ import { wearing } from '../../../trip/packing'
 import { hillSfx as sfx, terraceBed } from '../sounds'
 import { HILL } from './feel'
 import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, spreadFor, SUN, TABLE, type HillSection } from './layout'
-import { cloudOf, JUICES, Painting, type CloudKind, type Dip, type Juice, type Spot } from './paint'
+import { cloudOf, JUICES, Painting, trailDots, type CloudKind, type Dip, type Juice, type Spot } from './paint'
 import { Puff } from './puffs'
 import { dirOf, HillSky, juiceColor, spotOf } from './sky'
 import { buildFry, buildTerrace, DIP_COLOR, type Terrace } from './terrace'
@@ -68,12 +68,12 @@ export const HILL_ANCHORS: AnchorInfo[] = [
 ]
 
 /** Degrees of painting before each part offers the next (she can always go on painting). */
-const ENOUGH = { hill: 150, juices: 300 }
+const ENOUGH = { hill: 125, juices: 215 }
 const ANIMALS_ENOUGH = 3
 const STARS_ENOUGH = 12
 /** How far away the cloud animals float (m), and how big one is there. */
 const CLOUD_D = 26
-const CLOUD_S = 3.5
+const CLOUD_S = 3
 const STAR_D = 420
 const STARS = 140
 const TRAIL = 60
@@ -107,10 +107,10 @@ interface Finger {
   y: number
   sx: number
   sy: number
-  what: string | null
   mode: 'wait' | 'paint' | 'sun'
   last: Spot | null
   stroke: Spot[]
+  carry: number
   /** For the sun: how far off its middle she grabbed it (degrees). */
   off: number
 }
@@ -137,6 +137,8 @@ export class HillTerrace extends Stage {
   private fry: ReturnType<typeof buildFry>
   private snack: ReturnType<typeof buildFry>
   private dipT = 1
+  private glassScale = 1
+  private blue: Spot | null = null
   private finger: Finger | null = null
   private flights: Flight[] = []
   private animals: Animal[] = []
@@ -162,6 +164,7 @@ export class HillTerrace extends Stage {
   private painted = 0
   private used = new Set<Dip>()
   private open = false
+  private waitingForLime = false
   private since = 0
   private noteGap = 0
   private lastNote = -1
@@ -207,7 +210,7 @@ export class HillTerrace extends Stage {
     this.snack = buildFry(bag)
     this.snack.root.visible = false
     scene.add(this.fry.root, this.snack.root)
-    this.drops = new Particles({ kind: 'spray', count: 90, colors: [DIP_COLOR.mango, DIP_COLOR.dragon, DIP_COLOR.pea, '#BFE3FF', '#FFFFFF'], gravity: 5 }, bag)
+    this.drops = new Particles({ kind: 'spray', count: 90, colors: [DIP_COLOR.mango, DIP_COLOR.dragon, DIP_COLOR.pea, DIP_COLOR.lime, DIP_COLOR.coconut, DIP_COLOR.star, '#BFE3FF'], gravity: 5 }, bag)
     scene.add(this.drops.mesh)
     for (let i = 0; i < CLOUDS; i++) {
       const puff = new Puff(KINDS[i % KINDS.length], bag)
@@ -289,10 +292,10 @@ export class HillTerrace extends Stage {
     for (const d of GLASSES) this.t3.glasses[d].visible = out.includes(d)
     if (s === 'hill') {
       this.choose('mango', false)
-      this.puiPos.set(...PUI.close).add(v.set(0, 5, -4))
-      this.later(500, () => this.events.say(L.hill.fries))
-      this.later(2600, () => this.at === 'hill' && !this.sneezed && this.events.say(L.hill.grey))
-      this.later(5600, () => this.at === 'hill' && !this.sneezed && this.puiPaint < 0.2 && this.events.say(L.hill.paint))
+      this.puiPos.set(...PUI.close).add(v.set(0, 2.5, -2))
+      this.later(500, () => !this.sneezed && this.events.say(L.hill.fries))
+      this.later(2300, () => this.at === 'hill' && !this.puiPaint && this.events.say(L.hill.grey))
+      this.later(4400, () => this.at === 'hill' && !this.sneezed && this.puiPaint < 0.2 && this.events.say(L.hill.paint))
     } else if (s === 'juices') {
       this.choose('dragon', false)
       this.later(500, () => this.events.say(L.hill.pink))
@@ -302,7 +305,7 @@ export class HillTerrace extends Stage {
     } else {
       this.fry.root.visible = false
       this.t3.glasses.star.visible = false
-      this.later(500, () => this.events.say(L.hill.sun))
+      this.later(500, () => !this.sunset && this.events.say(L.hill.sun))
     }
     if (!first) this.layout()
     for (const d of out) if (!first) this.hopGlass(d)
@@ -312,6 +315,7 @@ export class HillTerrace extends Stage {
   onward() {
     const next = HILL_SECTIONS[HILL_SECTIONS.indexOf(this.at) + 1]
     if (!next || !this.open) return
+    this.finger = null
     this.keep()
     sfx.whoosh()
     this.begin(next)
@@ -333,7 +337,7 @@ export class HillTerrace extends Stage {
     const g = c.getContext('2d')
     if (!g) return
     for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
-      const a = this.painting.at({ az: (x / 63 - 0.5) * 90, el: 34 * (1 - y / 31) })
+      const a = this.painting.at({ az: (x / 63 - 0.5) * this.wide * 2, el: 27 * (1 - y / 31) })
       const mix = a.rgb.map((n, i) => Math.round([205, 207, 218][i] + (n - [205, 207, 218][i]) * Math.min(1, a.cover * 1.2)))
       g.fillStyle = `rgb(${mix.join()})`
       g.fillRect(x, y, 1, 1)
@@ -354,23 +358,31 @@ export class HillTerrace extends Stage {
 
   private layout() {
     const s = (this.spread = spreadFor(this.w / Math.max(1, this.h)))
+    // Keep the middle gap in the palette in front of her face, even when a phone
+    // shifts the glasses right to make room for Sparkle.
+    const out = OUT[this.at].filter((d) => d !== 'star' || this.sunset)
+    const px = this.h / (2 * Math.tan(FOV * Math.PI / 360) * (EYE.z - TABLE.z - 0.25))
+    const narrow = this.w < 560
+    const middle = narrow ? Math.min(0.28, 41 / px) : 0
+    const mid = out.length > 1 ? middle : -Math.min(0.6, s * 0.42)
     WHO.forEach((id, i) => {
       const seat = SEATS[id]
-      const x = seat.x * s
+      const x = id === 'kaylee' ? middle * 1.27 : seat.x * s
       this.t3.bags[i].position.set(x, 0, seat.z)
       this.t3.bags[i].rotation.y = (seat.face * Math.PI) / 180
       // (A little forward in the bag, so their feet come out over its front.)
       const a = (seat.face * Math.PI) / 180
       this.put(this.riders[id], x + Math.sin(a) * 0.2, SEAT_H, seat.z + Math.cos(a) * 0.2, 'sit', seat.face)
     })
-    const wide = Math.min(1.25, s * 0.62)
-    this.t3.pizza.root.position.set(-wide, TABLE.top, -0.14)
-    this.t3.fries.position.set(wide, TABLE.top, -0.16)
-    const out = OUT[this.at].filter((d) => d !== 'star' || this.sunset)
-    const gap = Math.min(0.62, (s * (s < 1.6 ? 1.4 : 1.72)) / Math.max(2, out.length - 1))
-    // (On a phone held upright Sparkle stands over the table's left end: the glasses keep right of her.)
-    const mid = s < 1.6 ? 0.2 : 0
-    out.forEach((d, i) => this.t3.glasses[d].position.set(mid + (i - (out.length - 1) / 2) * gap, TABLE.top, 0.24))
+    // Keep the glasses at least a fingertip apart, including on short landscape phones.
+    // Stretch only the tabletop. The food stays on its back edge, out of the way of the fry.
+    const gap = Math.min(1.22, Math.max(0.55, 78 / px), (this.w - (narrow ? 135 : 50)) / (3 * px))
+    this.glassScale = clamp(gap * 1.7, 1, 1.68)
+    const wide = Math.min(2.42, s * 0.85, Math.max(1.28, 1.5 * gap + 0.62))
+    this.t3.board.scale.x = Math.max(1, (wide + 0.42) / 1.65, (gap * 1.5 + 0.45) / 1.65)
+    this.t3.pizza.root.position.set(-wide, TABLE.top, -0.21)
+    this.t3.fries.position.set(wide, TABLE.top, -0.21)
+    out.forEach((d, i) => this.t3.glasses[d].position.set(mid + (i - (out.length - 1) / 2) * gap, TABLE.top + 0.02, 0.25))
     const half = (Math.atan(Math.tan((FOV * Math.PI) / 360) * (this.w / Math.max(1, this.h))) * 180) / Math.PI
     this.wide = half
     this.sky.setWide(half)
@@ -398,11 +410,16 @@ export class HillTerrace extends Stage {
   /** The fry goes into another glass. */
   private choose(d: Dip, sound = true) {
     this.dip = d
+    this.lastNote = -1
     this.dipT = 0
     this.fry.tint(DIP_COLOR[d])
     this.fry.root.visible = true
     this.hopGlass(d)
-    if (sound) sfx.dip()
+    if (sound) {
+      sfx.dip()
+      const p = this.t3.glasses[d].getWorldPosition(v)
+      this.drops.burst(p.x, p.y + 0.34 * this.glassScale, p.z, 6, 0.52, 1.1, 0.065, GLASSES.indexOf(d))
+    }
   }
 
   /** The spot in the sky under a point on the screen (below the horizon: the horizon). */
@@ -418,8 +435,14 @@ export class HillTerrace extends Stage {
   pointerDown(x = 0, y = 0, id?: string) {
     super.pointerDown()
     const what = id ?? this.pick(x, y)
-    this.finger = { x, y, sx: x, sy: y, what, mode: 'wait', last: null, stroke: [], off: 0 }
+    this.finger = { x, y, sx: x, sy: y, mode: 'wait', last: null, stroke: [], carry: 0, off: 0 }
     if (what?.startsWith('dip:')) return this.choose(what.slice(4) as Dip)
+    if (what === 'pui' && !this.sneezed) {
+      this.colorPui(0.35)
+      this.pui.hop()
+      sfx.squeak()
+      return
+    }
     if (what === 'sun') {
       this.finger.mode = 'sun'
       this.finger.off = this.sky.sunEl - this.spotAt(x, y, -90).el
@@ -437,11 +460,12 @@ export class HillTerrace extends Stage {
     this.lastTouch = this.time
     if (f.mode === 'sun') {
       this.sky.sunEl = clamp(this.spotAt(x, y, -90).el + f.off, SUN.down, SUN.el)
-      if (this.sky.sunEl < 1.2) this.sunDown()
+      if (this.sky.sunEl < 2.5) this.sunDown()
       return
     }
-    if (f.mode === 'wait' && Math.hypot(x - f.sx, y - f.sy) > 16) this.startPaint(x, y)
-    else if (f.mode === 'paint') this.paintTo(x, y)
+    if (f.mode === 'wait' && Math.hypot(x - f.sx, y - f.sy) >= 14) {
+      this.startPaint(x, y)
+    } else if (f.mode === 'paint') this.paintTo(x, y)
   }
 
   pointerUp() {
@@ -457,6 +481,12 @@ export class HillTerrace extends Stage {
     const f = this.finger!
     // (Nothing to paint with until the sun is down: then it's starlight.)
     if (this.at === 'stars' && !this.sunset) return
+    if (this.dip === 'coconut' && this.gather) {
+      this.gather = null
+      this.trailAt = []
+    }
+    this.fry.root.visible = true
+    this.lastNote = -1
     f.mode = 'paint'
     this.touches++
     f.last = null
@@ -465,30 +495,40 @@ export class HillTerrace extends Stage {
 
   private paintTo(x: number, y: number) {
     const f = this.finger!
-    const py = y - this.lift
-    const to = this.spotAt(x, py)
+    const py = Math.max(0, y - this.lift)
+    const to = this.spotAt(x, py, this.dip === 'star' ? 4 : 0.5)
     const from = f.last ?? to
     const far = Math.hypot(to.az - from.az, to.el - from.el)
     f.last = to
-    f.stroke.push(to)
+    const first = !f.stroke.length
+    if (first || this.dip === 'coconut') f.stroke.push(to)
     const d = this.dip
-    if (d === 'coconut') {
-      const tail = this.trailAt.at(-1)
-      if (!tail || Math.hypot(tail.s.az - to.az, tail.s.el - to.el) > 2.2) {
-        this.trailAt.push({ s: to, t: this.time })
+    if (d === 'coconut' || d === 'star') {
+      const dot = (s: Spot) => {
+        if (d === 'star') return this.starTo(s)
+        this.trailAt.push({ s, t: this.time })
         if (this.trailAt.length > TRAIL) this.trailAt.shift()
       }
-    } else if (d === 'star') this.starTo(to)
-    else {
+      if (first) dot(to)
+      else f.carry = trailDots(from, to, d === 'star' ? 4.6 : 2, f.carry, dot)
+    } else {
       const b = { r: HILL.size, soft: HILL.soft, flow: HILL.flow }
-      if (this.paintsPui(x, py, far)) {
-        // (Up close she gets the paint, not the sky behind her.)
-        if (!this.sneezed) return this.sing(to, far)
-      }
-      if (f.stroke.length === 1) for (let i = 0; i < 3; i++) this.painting.dab(to, d, b)
+      const pui = this.toScreen(this.pui.root.position, 0.64 * this.pui.size, 999)
+      const over = pui && Math.hypot(pui.x - x, pui.y - py) < pui.size * 0.62
+      // Pui can also soak up the mango from the sky. A child who starts painting right
+      // away still gets the sneeze, and never loses a stroke for helping her.
+      if (over || !this.sneezed) this.colorPui(over ? 0.04 + far / 30 : (first ? 8 : far) / 90)
+      if (first) for (let i = 0; i < 3; i++) this.painting.dab(to, d, b)
       else this.painting.stroke(from, to, d, b)
+      if (d === 'pea') this.blue = to
+      // A squeeze away from the blue still scatters lime juice at the brush.
+      if (d === 'lime' && (first || this.noteGap + far >= 5)) {
+        const p = dirOf(to, v).multiplyScalar(4).add(this.rig.camera.position)
+        this.drops.burst(p.x, p.y, p.z, 4, 0.5, 0.8, 0.046, 3)
+      }
     }
-    this.painted += far
+    // A dotted sunset is a painting too. Scale the invitation to a portrait sky.
+    this.painted += first ? 12 : far
     this.used.add(d)
     this.sing(to, far)
     this.progress()
@@ -504,15 +544,27 @@ export class HillTerrace extends Stage {
     sfx.brush(this.dip, step)
   }
 
+  private get canvasScale() {
+    return clamp(this.wide / 37, 0.65, 1)
+  }
+
   private progress() {
     if (this.at === 'hill') {
       this.sky.shine = Math.max(this.sky.shine, clamp((this.painted - 30) / 100))
-      if (this.painted > ENOUGH.hill) this.offer()
+      if (this.sneezed && this.painted >= ENOUGH.hill * this.canvasScale) this.offer()
     } else if (this.at === 'juices') {
-      if (this.used.size >= 2 && this.painted > 60) this.once('mix', L.hill.mix)
-      if (this.used.has('pea') && this.painted > 130 && !this.used.has('lime')) this.once('lime', L.hill.lime)
+      if (JUICES.filter(d => this.used.has(d)).length >= 2 && this.painted > 60) this.once('mix', L.hill.mix)
+      if (this.used.has('pea') && this.painted > 95 * this.canvasScale && !this.used.has('lime')) this.once('lime', L.hill.lime)
       if (this.painting.turned > 4) this.once('purple', L.hill.purple)
-      if (this.painted > ENOUGH.juices) this.offer()
+      // Give the blue-to-purple trick a turn before inviting her on. Mixing is
+      // optional, including when she keeps the same color for the whole sky.
+      if (!this.open && this.painted >= ENOUGH.juices * this.canvasScale) {
+        if (this.painting.turned > 4) this.offer()
+        else if (!this.waitingForLime) {
+          this.waitingForLime = true
+          this.later(5200, () => this.at === 'juices' && this.offer())
+        }
+      }
     }
   }
 
@@ -525,28 +577,24 @@ export class HillTerrace extends Stage {
   }
 
   /** The fry on Pui: she takes the color, and it tickles. */
-  private paintsPui(x: number, y: number, far: number) {
-    const s = this.toScreen(this.pui.root.position, 0.62 * this.pui.size, 999)
+  private colorPui(amount: number) {
     const k = JUICES.indexOf(this.dip as Juice)
-    if (!s || k < 0 || Math.hypot(s.x - x, s.y - y) > s.size * 0.56) return false
+    if (k < 0) return
     const mix = this.puiMix
-    const a = Math.min(0.5, 0.05 + far * 0.03)
+    const a = Math.min(1, amount * 2)
     mix.m += ((k === 0 ? 1 : 0) - mix.m) * a
     mix.d += ((k === 1 ? 1 : 0) - mix.d) * a
     mix.p += ((k === 2 ? 1 : 0) - mix.p) * a
-    this.puiPaint = Math.min(1, this.puiPaint + 0.02 + far * 0.014)
+    this.puiPaint = Math.min(1, this.puiPaint + amount)
     this.pui.goal.copy(this.puiColor())
     this.pui.wiggle()
     if (this.puiPaint > 0.3) this.once('tickle', L.hill.tickle)
     if (this.puiPaint >= 1 && !this.sneezed) this.sneeze()
-    return true
   }
 
   /** All painted: ah, ah, CHOO, juice all over Dad, and she floats off to sit on the rail. */
   private sneeze() {
     this.sneezed = true
-    // (The way on waits for the sky, not for her dabs round Pui.)
-    this.painted = 0
     this.pui.gape = 0.8
     this.events.say(L.hill.sneeze)
     this.later(1350, () => {
@@ -568,8 +616,8 @@ export class HillTerrace extends Stage {
       this.riders.kaylee.react('hop')
       sfx.giggle()
     })
-    this.later(2300, () => this.events.say(L.hill.splat))
-    this.later(4600, () => this.at === 'hill' && this.events.say(L.hill.sky))
+    this.later(2300, () => this.at === 'hill' && this.events.say(L.hill.splat))
+    this.later(4600, () => this.at === 'hill' && !this.open && this.events.say(L.hill.sky))
   }
 
   // ---------------------------------------------------------------- cloud animals
@@ -596,8 +644,8 @@ export class HillTerrace extends Stage {
       this.riders.kaylee.react('hop')
       // (Every cloud she paints counts, also the same shape again and again.)
       const n = ++this.cloudN
-      if (n === 1) this.later(700, () => this.once('alive', L.hill.alive))
-      if (n === 2) this.later(900, () => this.once('beg', L.hill.beg))
+      if (n === 1) this.later(700, () => this.at === 'clouds' && this.once('alive', L.hill.alive))
+      if (n === 2) this.later(900, () => this.at === 'clouds' && this.once('beg', L.hill.beg))
       if (n >= ANIMALS_ENOUGH) this.later(1200, () => this.at === 'clouds' && this.offer())
     })
   }
@@ -631,22 +679,18 @@ export class HillTerrace extends Stage {
   private sunDown() {
     if (this.sunset) return
     this.sunset = true
-    if (this.finger) this.finger.mode = 'wait'
     this.finger = null
+    this.choose('star', false)
+    this.t3.glasses.star.visible = true
+    this.layout()
     sfx.sundown()
     this.later(900, () => {
-      this.t3.glasses.star.visible = true
-      this.layout()
-      this.choose('star')
       sounds.sparkle()
       this.events.say(L.hill.stars)
     })
   }
 
   private starTo(s: Spot) {
-    const last = this.stars.at(-1)
-    if (last && Math.hypot(last.s.az - s.az, last.s.el - s.el) < 5) return
-    if (s.el < 3) return
     this.stars.push({ s, t: this.time, r: 0.75 + Math.random() * 0.6 })
     if (this.stars.length > STARS) this.stars.shift()
     this.starN++
@@ -679,7 +723,7 @@ export class HillTerrace extends Stage {
       const fry = this.fry.root.visible
       this.fry.root.visible = false
       const s = this.spread
-      const cam = photoCamera(50, 0, 2.2, 1.2 + s * 1.5, 0, 2.5, -4)
+      const cam = photoCamera(54, 0, 2.6, Math.max(4.4, 1.2 + s * 1.5), 0, 2.8, -4)
       cam.far = 900
       this.events.photo(snapPhoto(this.renderer, this.scene, cam))
       this.fry.root.visible = fry
@@ -705,7 +749,7 @@ export class HillTerrace extends Stage {
       this.smear.until = this.time + 16
       this.events.say([L.hill.yum, L.hill.oops, L.hill.crunchy][this.eaten++ % 3])
       this.later(500, () => this.riders.kaylee.react('hop'))
-      this.later(700, () => this.choose(this.dip, false))
+      this.later(700, () => !this.fry.root.visible && this.at !== 'stars' && this.choose(this.dip, false))
     })
   }
 
@@ -716,11 +760,16 @@ export class HillTerrace extends Stage {
   }
 
   protected onTap(id: string | null) {
-    if (!id || id.startsWith('dip:')) return
+    if (!id) return
+    if (id.startsWith('dip:')) {
+      const dip = id.slice(4) as Dip
+      if (this.dip !== dip) this.choose(dip)
+      return
+    }
     if (id === 'pui') {
       // Once she's painted, a tap makes her rain: it washes a streak of the sky clean, to paint again.
+      if (!this.sneezed || this.pui.gape) return
       this.pui.hop()
-      if (!this.sneezed) return sfx.squeak()
       sfx.rain()
       this.rain ??= { t: 0, at: spotOf(v.copy(this.pui.root.position).sub(this.rig.camera.position)) }
       return
@@ -729,7 +778,7 @@ export class HillTerrace extends Stage {
       // A tap nudges it down (dragging is quicker).
       if (!this.sunset) this.sky.sunEl -= 5
       sfx.boing()
-      if (this.sky.sunEl < 1.2) this.sunDown()
+      if (this.sky.sunEl < 2.5) this.sunDown()
       return
     }
     if (id.startsWith('cloud:')) return this.feed(Number(id.slice(6)))
@@ -791,7 +840,14 @@ export class HillTerrace extends Stage {
       const h = Math.min(1, ((g.userData.hop as number | undefined) ?? 1) + dt / 0.4)
       g.userData.hop = h
       const s = 1 + bell(h) * 0.12
-      g.scale.set(2 - s, s, 2 - s)
+      g.scale.set(2 - s, s, 2 - s).multiplyScalar(this.glassScale)
+      if (d === this.dip) {
+        const plate = this.t3.saucer
+        plate.visible = g.visible
+        plate.position.copy(g.position)
+        plate.position.y -= 0.01
+        plate.scale.setScalar(this.glassScale * (1 + 0.055 * Math.sin(t * 5)))
+      }
     }
     if (this.sliceT >= 0) {
       this.sliceT += dt / 1.5
@@ -824,7 +880,7 @@ export class HillTerrace extends Stage {
     const f = this.finger
     if (f?.mode === 'paint') {
       // In her hand: its tip where the paint goes on, its other end toward her.
-      this.ray.setFromCamera(this.ndc(f.x, f.y - this.lift), this.rig.camera)
+      this.ray.setFromCamera(this.ndc(f.x, Math.max(0, f.y - this.lift)), this.rig.camera)
       o.position.copy(eye).addScaledVector(this.ray.ray.direction, 3)
       o.quaternion.copy(this.rig.camera.quaternion).multiply(q.setFromAxisAngle(v.set(0, 0, 1), -2.55))
       o.scale.setScalar(0.92)
@@ -832,9 +888,10 @@ export class HillTerrace extends Stage {
     }
     const g = this.t3.glasses[this.dip]
     g.getWorldPosition(o.position)
-    o.position.y += this.dip === 'lime' ? 0.24 : 0.1 + bell(this.dipT) * 0.16
-    o.rotation.set(0, 0.4, -0.2)
-    o.scale.setScalar(1)
+    o.position.y += this.glassScale * ((this.dip === 'lime' ? 0.24 : 0.18) + bell(this.dipT) * 0.16 + 0.025 * Math.sin(this.time * 4))
+    const tilt = this.w < 560 && (this.at === 'hill' || this.at === 'stars') ? -0.12 : this.dip === 'pea' ? -0.34 : 0.34
+    o.rotation.set(0, 0.4, tilt)
+    o.scale.setScalar(this.glassScale * 1.35)
   }
 
   private stepPui(dt: number, t: number, eye: Vector3) {
@@ -854,7 +911,7 @@ export class HillTerrace extends Stage {
       const was = r.t
       r.t += dt / 1.3
       this.painting.stroke({ az: r.at.az, el: 30 - was * 30 }, { az: r.at.az, el: 30 - r.t * 30 }, 'water', { r: 5, soft: 0.7, flow: 0.5 })
-      for (let i = 0; i < 2; i++) this.drops.emit(p.root.position.x + (Math.random() - 0.5) * 0.8, p.root.position.y - 0.35, p.root.position.z, 0, -1.5, 0, 0.6, 0.07, 3)
+      for (let i = 0; i < 2; i++) this.drops.emit(p.root.position.x + (Math.random() - 0.5) * 0.8, p.root.position.y - 0.35, p.root.position.z, 0, -1.5, 0, 0.6, 0.07, 6)
       if (r.t >= 1) this.rain = null
     }
   }
@@ -862,7 +919,7 @@ export class HillTerrace extends Stage {
   private stepAnimals(dt: number, t: number, eye: Vector3) {
     this.animals.forEach((a, i) => {
       if (!a.live) return
-      const edge = this.wide - 7
+      const edge = Math.max(2, this.wide - (a.puff.kind === 'whale' ? 13 : 10))
       a.at.az += a.drift * dt
       if (Math.abs(a.at.az) > edge) {
         a.at.az = clamp(a.at.az, -edge, edge)
@@ -879,8 +936,13 @@ export class HillTerrace extends Stage {
           a.at.el = clamp(a.at.el + (dy / d || 0.3) * dt * 1.6, 5, 19)
         }
       }
-      // (Lower down on the right, clear of the big button.)
-      if (a.at.az > this.wide - 20) a.at.el += (Math.min(a.at.el, 9) - a.at.el) * damp(dt, 2.5)
+      // The lens stretches the edges. Keep ears and spray below the top and
+      // let the animals float clear of the sun when it is time to pull it down.
+      const cos = Math.cos(a.at.az * Math.PI / 180)
+      a.at.el = Math.min(a.at.el, 15 * cos)
+      if (this.at === 'stars' && !this.sunset && Math.abs(a.at.az - SUN.az) < 12) {
+        a.at.el += (Math.min(a.at.el, 4) - a.at.el) * damp(dt, 3)
+      }
       const s = { az: a.at.az, el: a.at.el + Math.sin(t * 0.8 + i * 2) * 0.5 }
       a.puff.root.position.copy(dirOf(s, v)).multiplyScalar(CLOUD_D + i * 0.7).add(eye)
       a.puff.faceTo(eye)
@@ -937,7 +999,13 @@ export class HillTerrace extends Stage {
       const g = this.t3.glasses[d]
       if (!g.visible) return null
       const fresh = this.at === 'juices' || this.at === 'clouds' ? !this.used.has(d) && d !== 'mango' && (d !== 'lime' || this.used.has('pea')) : !this.used.has(d)
-      return { at: g.getWorldPosition(new Vector3()).add(v.set(0, 0.2, 0)), r: 0.21, prio: 3, max: 130, glow: fresh && !this.finger && this.time - this.lastTouch > 4 && this.dip !== d }
+      const lime = d === 'lime' && this.blue && this.painting.turned < 4
+      const invite = lime || (fresh && (this.at !== 'clouds' || d === 'coconut'))
+      return {
+        at: g.getWorldPosition(new Vector3()).add(v.set(0, 0.22 * this.glassScale, 0)),
+        r: 0.26 * this.glassScale, prio: 3, max: 104,
+        glow: !!invite && !this.finger && this.time - this.lastTouch > (lime ? 1 : 4) && this.dip !== d,
+      }
     }
     // (Her finger is busy: nothing gets in its way.)
     if (this.finger?.mode === 'paint') return null
@@ -969,9 +1037,21 @@ export class HillTerrace extends Stage {
 
   protected hintAt(): Vector3 | null {
     if (this.finger || this.open || this.ended) return null
-    if (this.at === 'stars' && !this.sunset) return this.sky.sunAt(new Vector3())
-    if (this.at === 'hill' && !this.sneezed) return this.pui.root.position.clone()
-    return dirOf({ az: Math.sin(this.time * 1.2) * 7, el: 13 }, new Vector3()).multiplyScalar(30).add(this.rig.camera.position)
+    // Demonstrate the gesture from the actual glass to the sky. The hand animates
+    // independently of the brush: watching never paints for her.
+    const k = clamp(((this.time - this.lastTouch - 7) % 3.2 - 0.55) / 1.7)
+    const eye = this.rig.camera.position
+    if (this.at === 'stars' && !this.sunset) {
+      return dirOf({ az: SUN.az, el: this.sky.sunEl * (1 - k) }, new Vector3()).multiplyScalar(30).add(eye)
+    }
+    const tryLime = this.at === 'juices' && this.blue && this.painting.turned < 4
+    const d = this.at === 'clouds' ? 'coconut' : tryLime ? 'lime' : this.dip === 'lime' && !this.blue ? 'pea' : this.dip
+    const start = this.t3.glasses[d].getWorldPosition(new Vector3()).sub(eye)
+    start.y += 0.32
+    const target = this.at === 'hill' && !this.sneezed
+      ? this.pui.root.position.clone().sub(eye).normalize()
+      : dirOf(d === 'lime' && this.blue ? this.blue : { az: (k - 0.65) * this.wide, el: 12 + 4 * Math.sin(k * Math.PI) })
+    return start.normalize().lerp(target, k).multiplyScalar(6).add(eye)
   }
 
   dispose() {

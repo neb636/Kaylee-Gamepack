@@ -55,6 +55,17 @@ export interface Spot {
   el: number
 }
 
+/** Dots along a fast stroke. Carry the distance left over from the previous move, so a
+ *  coalesced touch paints the same string of stars or coconut puffs as many tiny moves. */
+export function trailDots(from: Spot, to: Spot, gap: number, carry: number, emit: (s: Spot) => void) {
+  const dx = to.az - from.az, dy = to.el - from.el
+  const length = Math.hypot(dx, dy)
+  for (let d = gap - carry; d <= length; d += gap) {
+    emit({ az: from.az + dx * d / length, el: from.el + dy * d / length })
+  }
+  return (carry + length) % gap
+}
+
 export interface Brush {
   /** Degrees across the brush, half of it. */
   r: number

@@ -14,7 +14,7 @@ import { fbm } from '../../../../../engine3d/noise'
 import type { HeightField } from '../../../trip/road/build'
 import type { NanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
-import { DECK, HUT, LOWER, PAVILION, topOf } from './layout'
+import { DECK, DOOR, HUT, LOWER, PAVILION, topOf } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, PLANK } from './parts'
 
 /** The deck's pale planks, and the darker wood along the top of the rail and the counter. */
@@ -172,7 +172,7 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   const { x0, x1, z0, z1 } = DECK
   const len = x1 - x0
   const mid = (x0 + x1) / 2
-  const F = 0.2 // the deck's top
+  const F = DECK.floor
 
   // ---- The gravel lane ----
   root.add(solid(merge([P.box(39, 0.1, 8.5, GRAVEL, { at: [2.5, -0.012, -0.55] }), ...[-17, 22].map((x) => P.cyl(4.25, 4.25, 0.1, GRAVEL, { at: [x, -0.013, -0.55] }, 28))]), bag, false))
@@ -192,23 +192,69 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
     P.box(len, 0.07, 0.07, CREAM, { at: [mid, F + 0.55, z1 - 0.12] }),
     P.rbox(len, 0.08, 0.16, 0.03, CAP, { at: [mid, F + 1.06, z1 - 0.12] }),
     P.rbox(x1 - open - 2, 0.08, 0.5, 0.03, CAP, { at: [(open + 2 + x1) / 2, F + 1.07, z1 - 0.32] }),
-    // Across the deck's far end.
-    ...[z0 + 1.7, z0 + 3.2].map((z) => P.box(0.1, 1.02, 0.1, CREAM, { at: [x1 - 0.1, F + 0.51, z] })),
-    P.rbox(0.14, 0.08, z1 - z0 - 1.7, 0.03, CAP, { at: [x1 - 0.1, F + 1.06, (z0 + 1.7 + z1) / 2] }),
+    // Beyond the mat the planks continue toward the thatched roof.
+    P.box(2.6, 0.2, 2.95, PALE[0], { at: [x1 + 1.3, F - 0.1, DOOR.z] }),
   )
   block('deck rail', mid, z1 - 0.2, len / 2, 0.3, 0, 1.4)
-  for (let x = open + 5; x < x1 - 1; x += 2.1) out.push(stool(x, F, z1 - 1))
+  for (const side of [-1, 1]) {
+    const z = DOOR.z + 1.48 * side
+    out.push(P.rbox(3.7, 0.08, 0.12, 0.03, CAP, { at: [DOOR.x + 1.85, F + 1, z] }))
+    for (let j = 1; j <= 4; j++) out.push(P.box(0.1, 1, 0.1, CREAM, { at: [DOOR.x + j * 0.91, F + 0.5, z] }))
+    block('entry rail', DOOR.x + 1.85, z, 1.85, 0.06, F, F + 1.04)
+  }
+  const seat = (x: number, z: number) => {
+    out.push(stool(x, F, z))
+    round('deck stool', x, z, 0.24, F, F + 0.6)
+  }
+  for (let x = open + 5; x < DOOR.x - 1.8; x += 2.1) seat(x, z1 - 1)
   for (const x of [open + 3.2, 7.3, 14.6]) out.push(P.cyl(0.16, 0.12, 0.2, '#C98A6C', { at: [x, F + 1.2, z1 - 0.34] }, 10), P.sphere(0.17, '#6DB25A', { at: [x, F + 1.38, z1 - 0.34] }, 8))
   // White tables on the lane's side, with leaves between them and the gravel.
   for (const x of [5.4, 8.6, 11.8]) {
-    out.push(table(x, F, z0 + 1.15), stool(x - 0.95, F, z0 + 1.2), stool(x + 0.95, F, z0 + 1.1))
+    out.push(table(x, F, z0 + 1.15))
+    seat(x - 0.95, z0 + 1.2)
+    seat(x + 0.95, z0 + 1.1)
     block('deck table', x, z0 + 1.15, 0.6, 0.42, 0, 1)
     grow('fern', x - 1.6, z0 + 0.35, 0.7, 0, F - 0.1)
     grow('fern', x + 1.5, z0 + 0.3, 0.6, 0, F - 0.1)
   }
 
+  // The restaurant entry beside the hut. A scalloped sunshade, warm bulbs, a pizza sign and a woven mat make the passage readable all the way from the truck.
+  const door = DOOR
+  for (const side of [-1, 1]) {
+    const z = door.z + side * 1.48
+    out.push(P.rbox(0.2, 3, 0.2, 0.04, '#874D35', { at: [door.x, F + 1.5, z] }))
+    block('restaurant post', door.x, z, 0.1, 0.1, F, F + 3)
+    out.push(P.cyl(0.32, 0.23, 0.56, '#C96F51', { at: [door.x - 0.33, F + 0.28, z] }, 12))
+    round('flower pot', door.x - 0.33, z, 0.32, F, F + 1)
+    for (let j = 0; j < 7; j++) {
+      const dz = Math.cos(j * 2.4) * 0.23, dx = Math.sin(j * 2.4) * 0.23
+      out.push(P.sphere(0.17, j % 2 ? '#5EAA57' : '#8AC557', { at: [door.x - 0.33 + dx, F + 0.63, z + dz], scale: [1, 1.6, 1] }, 8),
+        P.sphere(0.11, j % 2 ? '#FF679C' : '#FFD257', { at: [door.x - 0.37 + dx, F + 0.85 + 0.07 * (j % 3), z + dz] }, 8))
+    }
+  }
+  for (let i = -5; i <= 5; i++) {
+    const color = i % 2 ? '#ED575B' : '#FFF0C3', z = door.z + i * 0.34
+    out.push(P.box(1.75, 0.13, 0.34, color, { at: [door.x, F + 2.92, z], rot: [0, 0, 0.21] }),
+      P.cyl(0.17, 0.17, 0.14, color, { at: [door.x - 0.84, F + 2.7, z], rot: [0, 0, Math.PI / 2] }, 12),
+      P.sphere(0.073, '#FFF2A6', { at: [door.x - 0.74, F + 2.47, z] }, 8))
+  }
+  block('restaurant awning', door.x, door.z, 0.92, 1.87, F + 2.39, F + 3.15)
+  out.push(P.rbox(1.8, 0.025, 2.24, 0.01, '#C65559', { at: [door.x - 0.2, F + 0.013, door.z] }))
+  for (const dx of [-0.97, -0.89, 0.48, 0.56]) out.push(P.box(0.035, 0.01, 2.22, '#FFDA84', { at: [door.x + dx, F + 0.027, door.z] }))
+  // Dinner on a little hanging plate: the same cheese pizza she finds on the table.
+  const plate = [
+    P.cyl(0.76, 0.76, 0.12, '#FFF6DA', { rot: [Math.PI / 2, 0, 0] }, 40),
+    P.torus(0.72, 0.045, '#217971', { at: [0, 0, 0.07] }),
+    P.prism([[-0.53, 0.28], [0, -0.56], [0.53, 0.28]], 0.08, '#F35A37', { at: [0, 0, 0.1] }),
+    P.prism([[-0.47, 0.26], [0, -0.51], [0.47, 0.26]], 0.07, '#FFD952', { at: [0, 0, 0.16] }),
+    P.rbox(1.13, 0.22, 0.2, 0.1, '#DA782E', { at: [0, 0.32, 0.18] }),
+    ...[[-0.22, 0.1], [0.18, 0.06], [0, -0.19]].map(([x, y]) => P.sphere(0.1, '#E84B33', { at: [x, y, 0.23], scale: [1, 1, 0.35] }, 10)),
+  ]
+  out.push(place(plate, door.x - 0.96, F + 3.24, door.z, -Math.PI / 2))
+  block('restaurant sign', door.x - 1.05, door.z, 0.18, 0.76, F + 2.48, F + 4)
+
   // ---- The bulbs on their poles ----
-  const poles = [open + 0.6, open + 6.6, open + 12.6, open + 18.6, x1 - 0.2]
+  const poles = [open + 0.6, open + 6.6, open + 12.6, open + 18.6, open + 24.6, x1 - 0.2]
   for (const x of poles) out.push(P.box(0.11, 3.6, 0.11, CREAM, { at: [x, F + 1.8, z1 - 0.1] }))
   for (let i = 1; i < poles.length; i++) {
     const [a, b] = [poles[i - 1], poles[i]]

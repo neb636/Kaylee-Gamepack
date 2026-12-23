@@ -45,6 +45,26 @@ try {
           if (world.collisions.hits.size) world.collisions.assertClear()
           if (film && i > 20 && world.films && !world.films.on) break
         }
+        if (name === 'TruckRide') {
+          // Starting on the summit must hand over to the player, with no countdown to the patio.
+          const step = n => { for (let i = 0; i < n; i++) world.update(0.05) }
+          const start = world.qa().walk
+          step(160)
+          const idle = world.qa().walk
+          if (!world.roam()?.walk || idle.moving || idle.entering || idle.x !== start.x || idle.z !== start.z)
+            throw Error('No free walk at the summit')
+          world.roamStick(0, 1)
+          step(12)
+          world.roamStick(0, 0)
+          step(5)
+          if (world.qa().walk.x < start.x + 0.5) throw Error('Thumbstick did not move up the deck')
+          world.tap(0, 0, 'restaurant')
+          step(1)
+          if (!world.qa().walk.moving || world.qa().walk.entering) throw Error('Missed the walk to the restaurant')
+          step(200)
+          if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
+          world.collisions.assertClear()
+        }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()
           if (walkways.gaps || Object.values(reach).includes(null)) throw Error(JSON.stringify({ walkways, reach }))

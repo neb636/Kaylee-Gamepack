@@ -102,7 +102,7 @@ interface Progress {
   /** Krabi's places done on this trip (the pier, then 🐘 still to come; cleared at home). */
   been?: Been[]
 }
-const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier', 'truck', 'hill']
+const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier', 'truck', 'summit', 'hill']
 const RESUME_AT: Partial<Record<BoatSection, BoatSection>> = {
   fly: 'takeoff',
   land: 'takeoff',
@@ -591,7 +591,14 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
     }
     else if (world === 'truck') {
       // (The hill is one leg on the boarding pass: it's punched when her sunset is done.)
-      w = new TruckRide(renderer, { ...leg, done: (next) => finish(next as BoatSection, null) }, items, { state: setFilm, line: setFilmLine })
+      w = new TruckRide(renderer, { packed: items, summit: s === 'summit' }, {
+        ...leg, state: setFilm, line: setFilmLine,
+        section: () => {
+          moveTo('summit')
+          setSaved((p) => ({ ...p, at: 'summit', packed: formatPacked(items), been: state.current.been }))
+        },
+        done: () => finish('hill', null),
+      })
     }
     else if (world === 'hill') {
       setOnward(false)
@@ -852,8 +859,8 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
         <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as PlaneRide | null)?.skip() }} style={{ zIndex: 33 }} />
       )}
       {/* She has painted a sunset up there before: the truck ride can be skipped. */}
-      {mount.world === 'truck' && sunset && !film && !pass && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as TruckRide | null)?.leave() }} style={{ zIndex: 33 }} />
+      {section === 'truck' && sunset && !film && !pass && mode === 'webgl' && (
+        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as TruckRide | null)?.skipRide() }} style={{ zIndex: 33 }} />
       )}
       <PhotoFan
         photos={photos}
@@ -863,7 +870,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
           tripRef.current?.choose(p.src)
         }}
       />
-      {mode === 'webgl' && <TripGuide ref={guideRef} hidden={!!pass || asking || !!changVideo || !!film} raised={(mount.world === 'bay' && landed) || (mount.world === 'race' && raceHud?.phase === 'podium') || (mount.world === 'chang' && section === 'sign')} idle={mount.world === 'bay' ? L.bay.hint.drive : mount.world === 'race' ? L.race.start : undefined} />}
+      {mode === 'webgl' && <TripGuide ref={guideRef} hidden={!!pass || asking || !!changVideo || !!film} patio={mount.world === 'hill'} raised={(mount.world === 'bay' && landed) || (mount.world === 'race' && raceHud?.phase === 'podium') || (mount.world === 'chang' && section === 'sign')} idle={mount.world === 'bay' ? L.bay.hint.drive : mount.world === 'race' ? L.race.start : undefined} />}
       {mode === 'webgl' && <FilmOverlay state={film} line={filmLine} speaker={(v) => WHO[v]} onSkip={() => (worldRef.current as TruckRide | null)?.skipFilm()} />}
       <Ask open={asking} onYes={yes} onNotYet={onExit} />
       <PackCard open={!pass && mount.world === 'house' && (phase === 'pack' || phase === 'sitting')} packed={packed} sitting={phase === 'sitting'} onClose={() => tripRef.current?.closeTap()} />

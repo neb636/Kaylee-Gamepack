@@ -471,7 +471,7 @@ export const screens = [
   // The boat trip: every section (the trip kit's legs, then the bay), a full suitcase, the x-ray showing what she
   // packed, the seat-back screen, the boarding pass between legs, and the beach after landing (the photo).
   // (The house's shaders compile on the first one: it waits a little longer.)
-  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset', 'truck', 'hill', 'juices', 'clouds', 'stars'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
+  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset', 'truck', 'summit', 'hill', 'juices', 'clouds', 'stars'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
   // The Krabi map (the trip's hub): fresh, with Baan Chang's stamp landing, and both done (the plane's pin glows); then
   // the elephants' pin picked (it hops, the camera starts its dive), and the plane taking off home.
   { name: 'boat-trip-map', hash: '#/world/thailand/boat-trip/map', reset: true, wait: 7000 },
@@ -1319,20 +1319,29 @@ const hillTap = async (page, id) => {
   await page.waitForTimeout(250)
 }
 const hillQa = (page) => page.evaluate(() => window.__thaiBoatQA())
+const walkToLunch = async (page) => {
+  await page.waitForFunction(() => window.__thaiBoatQA?.()?.mode === 'summit', null, { timeout: 90000 })
+  await page.waitForTimeout(1200)
+  if ((await hillQa(page)).walk.moving) throw new Error('the summit walked her on without a tap')
+  await hillTap(page, 'restaurant')
+  await page.waitForFunction(() => window.__thaiBoatQA?.()?.walk?.moving, null, { timeout: 10000 })
+  await page.waitForFunction(() => window.__thaiBoatQA?.()?.pui, null, { timeout: 45000 })
+}
 motion.push(
   // The truck up the hill: a tap and they hop in the back, then the film all the way to the deck; and skipped halfway.
-  changMoment('hill-truck', 30, 'truck', async (page) => {
+  changMoment('hill-truck', 37, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
-    await page.waitForFunction(() => window.__thaiBoatQA().pui, null, { timeout: 90000 })
+    await walkToLunch(page)
   }),
-  changMoment('hill-skip-truck', 14, 'truck', async (page) => {
+  changMoment('hill-skip-truck', 24, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
     await page.waitForFunction(() => window.__thaiBoatQA().film?.beat === 'inside', null, { timeout: 60000 })
     await page.keyboard.press('Escape')
-    await page.waitForFunction(() => window.__thaiBoatQA().pui, null, { timeout: 30000 })
+    await walkToLunch(page)
   }),
+  changMoment('hill-summit', 12, 'summit', walkToLunch),
   changMoment('hill-pui', 14, 'hill', async (page) => {
     await page.waitForTimeout(2600)
     for (let i = 0; i < 7 && !(await hillQa(page)).pui.sneezed; i++) {

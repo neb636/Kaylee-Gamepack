@@ -9,7 +9,7 @@ export const HILL_SECTIONS: HillSection[] = ['hill', 'juices', 'clouds', 'stars'
 
 /** The camera: its eye, how far it looks (the middle of the picture), and its lens. */
 export const EYE = { y: 3, z: 7 }
-export const LOOK = { y: 3.15, z: -5 }
+export const LOOK = { y: 2.85, z: -5 }
 export const FOV = 56
 /** The sea, far below the deck. */
 export const SEA_Y = -46
@@ -25,9 +25,9 @@ export function spreadFor(aspect: number) {
 }
 /** Where everyone sits (x is times the spread): on orange bean bags, turned toward the table. */
 export const SEATS = {
-  ji: { x: -1, z: -0.75, face: 38 },
-  kaylee: { x: -0.33, z: -1.05, face: 14 },
-  nick: { x: 0.98, z: -0.75, face: -34 },
+  ji: { x: -1, z: -0.75, face: 23 },
+  kaylee: { x: 0, z: -1.05, face: 5 },
+  nick: { x: 0.98, z: -0.75, face: -22 },
 } as const
 export const SEAT_H = 0.52
 
@@ -42,7 +42,7 @@ export const OUT: Record<HillSection, Dip[]> = {
 }
 
 /** Pui: floating close for her paint, then on the rail. */
-export const PUI = { close: [0.1, 3.15, -0.6], rail: [0.34, 1.78, -2.5] } as const
+export const PUI = { close: [0, 4.15, -0.6], rail: [0.34, 1.78, -2.5] } as const
 
 /** The sun: straight out over the bay, a little right (degrees), and how high it waits. */
 export const SUN = { az: 7, el: 15, down: -4 }

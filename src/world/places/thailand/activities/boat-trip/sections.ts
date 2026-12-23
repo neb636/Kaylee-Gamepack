@@ -56,6 +56,7 @@ const BOAT_SECTIONS = defineSections('thailand', 'boat-trip', {
     { id: 'nail', name: 'The Nail Island and the photo', params: ['packed', 'ribbons', 'stops', 'photos', 'found', 'been'], group: 'Phang Nga Bay' },
     { id: 'sunset', name: 'The ride back at sunset, and the porpoise (then 🗺️ back to the Krabi map)', params: ['packed', 'ribbons', 'photos', 'found', 'been'], group: 'Phang Nga Bay' },
     { id: 'truck', name: 'Khaothong Hill: the truck up from the parking lot', params: ['packed', 'been'], group: 'Khaothong Hill' },
+    { id: 'summit', name: 'Khaothong Hill: walk along the deck to the restaurant', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'hill', name: 'Khaothong Hill: paint Pui the cloud, then the sky, with a french fry', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'juices', name: 'Khaothong Hill: dragonfruit and blue flower juice, and the lime trick', params: ['packed', 'been'], group: 'Khaothong Hill' },
     { id: 'clouds', name: 'Khaothong Hill: coconut milk clouds puff up into animals', params: ['packed', 'been'], group: 'Khaothong Hill' },

@@ -1,5 +1,5 @@
 // The sky she paints (`hill`): a dome round the camera that reads her painting (paint.ts) and mixes its juices in the
-// shader with the same hand-picked triangle. Where there's no paint yet it is misty grey. What she has painted colors
+// shader with the same hand-picked triangle. The mist opens into sunset as Pui gets her color back. What she has painted colors
 // everything else too: the haze, the sea, the sun's light and the shade, through the same dials as the bay's sky.
 import { BackSide, CircleGeometry, Color, DataTexture, Fog, Group, LinearFilter, Mesh, MeshBasicMaterial, RGBAFormat, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3 } from 'three'
 import { damp, DEG } from '../../../../../../sdk/math'
@@ -28,7 +28,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uM, uD, uP, uMD, uMP, uDP, uAll, uTop, uLow, uNightTop, uNightLow, uSunDir;
   uniform vec4 uSpan;
   uniform vec2 uVivid;
-  uniform float uTime, uWobble, uNight, uSun;
+  uniform float uTime, uWobble, uNight, uSun, uDusk;
   varying vec3 vDir;
   void main() {
     vec3 dir = normalize(vDir);
@@ -52,14 +52,30 @@ const fragmentShader = /* glsl */ `
     juice = pow(max(juice, vec3(0.0)), vec3(2.2));
     float h = smoothstep(0.0, 34.0, el);
     vec3 mist = mix(uLow, uTop, h) * (1.0 + 0.035 * sin(az * 0.16 + uTime * 0.08) * sin(el * 0.3 - uTime * 0.05));
-    // Lighter toward the horizon, as a real sunset is, and shiny while it's wet.
-    juice = mix(juice, vec3(1.0, 0.96, 0.9), 0.2 * (1.0 - h) + 0.22 * t.a);
-    vec3 col = mix(mist, juice, smoothstep(0.02, 0.8, cover));
+    // As the sun breaks through, even the gaps between her strokes catch a little light.
+    // Long wisps pick up the local tint. Wet paint has a glint that dries away.
+    vec3 dusk = mix(vec3(1.0, 0.64, 0.32), vec3(0.96, 0.31, 0.48), smoothstep(0.0, 16.0, el));
+    dusk = mix(dusk, vec3(0.23, 0.26, 0.84), smoothstep(12.0, 29.0, el));
+    float band = up + 1.4 * sin(az * 0.085 + 0.08 * uTime);
+    float wisp = smoothstep(0.56, 0.98, sin(band * 1.27) * 0.55 + 0.45 * sin(band * 0.85 + az * 0.15));
+    juice = mix(juice, vec3(1.0, 0.92, 0.8), 0.13 * (1.0 - h) + 0.16 * t.a);
+    vec3 col = mix(mix(mist, dusk, 0.82 * uDusk), juice, smoothstep(0.01, 0.88, cover));
+    col += vec3(0.14, 0.10, 0.08) * wisp * uDusk;
     float glow = max(0.0, dot(dir, uSunDir));
     col = mix(col, vec3(1.0, 0.93, 0.74), uSun * (0.5 * pow(glow, 60.0) + 0.16 * pow(glow, 9.0)));
     vec3 night = mix(uNightLow, uNightTop, smoothstep(0.0, 30.0, el));
     // Her colors stay in the night, as tints of it.
     col = mix(col, night * (0.55 + 1.5 * col) + col * vec3(0.07, 0.03, 0.09), uNight);
+    // Tiny four-point glints, stable on the sky as the brush moves. At night the
+    // same glints make a faint star field behind the big stars she places herself.
+    if (t.a + uNight > 0.04 && el > 1.0) {
+      vec2 cell = vec2(az, el) * 0.25;
+      float seed = fract(52.982 * fract(dot(floor(cell), vec2(0.06711, 0.00584))));
+      vec2 d = abs(fract(cell) - (0.2 + 0.6 * vec2(seed, fract(seed * 17.0))));
+      float blink = 0.5 + 0.5 * sin(5.0 * uTime + seed * 37.0);
+      float flare = 1.0 - smoothstep(0.0, 0.1 + blink * 0.12, max(d.x, d.y) + 65.0 * d.x * d.y);
+      col += vec3(1.0, 0.89, 0.69) * flare * (t.a * 3.8 + 0.48 * uNight) * blink;
+    }
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -107,7 +123,7 @@ export class HillSky {
         uNightTop: { value: new Color(NIGHT.top) }, uNightLow: { value: new Color(NIGHT.low) },
         uSpan: { value: [SPAN.az, SPAN.el0, SPAN.el1, 0] }, uVivid: { value: [VIVID.bright / 255, VIVID.spread / 255] },
         uSunDir: { value: new Vector3(0, 0, -1) },
-        uTime: { value: 0 }, uWobble: { value: 0 }, uNight: { value: 0 }, uSun: { value: 0 },
+        uTime: { value: 0 }, uWobble: { value: 0 }, uNight: { value: 0 }, uSun: { value: 0 }, uDusk: { value: 0 },
       },
       vertexShader, fragmentShader, side: BackSide, depthWrite: false, fog: false,
     }))
@@ -122,7 +138,7 @@ export class HillSky {
     const disc = new Mesh(bag.add(new CircleGeometry(30, 48)), bag.add(new MeshBasicMaterial({ color: '#FFE3A6', transparent: true, fog: false, toneMapped: false })))
     glow.renderOrder = disc.renderOrder = -1
     // (Brighter than white, so it stays the brightest thing after the tone mapping.)
-    ;(disc.material as MeshBasicMaterial).color.setRGB(2.4, 1.12, 0.72)
+    ;(disc.material as MeshBasicMaterial).color.setRGB(2.4, 1.04, 0.48)
     disc.position.z = 1
     this.sun.add(glow, disc)
     this.root.add(this.sun)
@@ -160,6 +176,7 @@ export class HillSky {
     u.uTime.value = t
     u.uWobble.value = HILL.wobble
     u.uNight.value = this.night
+    u.uDusk.value += (this.shine - u.uDusk.value) * damp(dt, 1.6)
     u.uSun.value = this.shine * (1 - this.night)
     dirOf({ az: SUN.az, el: this.sunEl }, u.uSunDir.value)
     dirOf({ az: SUN.az, el: this.sunEl }, this.sun.position).multiplyScalar(560)
