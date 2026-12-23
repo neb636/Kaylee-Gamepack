@@ -7,15 +7,14 @@
   "page": "poles-hub-home.html",
   "audio": null,
   "lines": 2,
-  "seconds": 0,
-  "missing": 2,
+  "seconds": 9,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "hub.home.touch",
       "text": "Every stamp. Tap the last snow globe to fly home.",
       "flags": [
-        "not recorded",
         "long",
         "changed"
       ],
@@ -25,7 +24,6 @@
       "key": "hub.home.mouse",
       "text": "Every stamp. Click the last snow globe to fly home.",
       "flags": [
-        "not recorded",
         "long",
         "changed"
       ],
@@ -44,9 +42,8 @@
       "key": "hub.home.touch",
       "part": "hub › home",
       "when": "Every stamp is in, once: home is the last snow globe on the trail.",
-      "ms": 0,
+      "ms": 4966,
       "flags": [
-        "not recorded",
         "long",
         "changed"
       ],
@@ -63,9 +60,8 @@
       "key": "hub.home.mouse",
       "part": "hub › home",
       "when": "",
-      "ms": 0,
+      "ms": 3981,
       "flags": [
-        "not recorded",
         "long",
         "changed"
       ],
