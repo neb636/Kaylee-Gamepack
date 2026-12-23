@@ -3,14 +3,15 @@
 // nibbles it), streaks down their sides, a ring of foam where the water meets them and a bushy green jungle cap. Far
 // away, islands stand in three layers of flat silhouettes fading into the haze, so the bay feels endless. The stops
 // build their own (village.ts, cave.ts, nail.ts).
-import { Color, CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
+import { Color, CylinderGeometry, DoubleSide, Group, Mesh, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
+import { box, type Solid } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../../engine3d/geo'
 import { surfaces } from '../../../../../engine3d/surface'
 import { crown, planted, type Spot } from '../../../../../engine3d/foliage'
 import { PAL } from '../../../../../engine3d/toon'
 import { palmGeo, rng } from '../../../trip/plants'
-import { longtail, type LongtailColors } from '../../../trip/vehicles/boats'
+import { restingLongtail, type HullPaint } from '../../../trip/vehicles/krabi-hull'
 import { BOUNDS, CAVE_GLOW, BEACH_GLOW, EXIT_GLOW, PIER, PIER_GLOW, RACE_GLOW, RAFT, ROCKS, SHORE_Z, VILLAGE_GLOW, type Rock } from './layout'
 
 export const ROCK = '#AAACA7'
@@ -102,6 +103,30 @@ export interface Scenery {
   glows: Record<GlowId, Group>
 }
 
+const PLANKS = { floor: '#D9A873', inside: '#8F4E33', line: '#FFFFFF' }
+/** The longtails resting along the shore. */
+const RESTING: { x: number; yaw: number; canopy: string; paint: HullPaint }[] = [
+  { x: -12.5, yaw: 0.16, canopy: '#F3E9D2', paint: { ...PLANKS, bottom: '#2F7FAE', side: '#A9552F', rail: '#EE8347' } },
+  { x: -20, yaw: 0.05, canopy: '#4C8FD6', paint: { ...PLANKS, bottom: '#2F7FAE', side: '#B4643F', rail: PAL.butter } },
+  { x: -28, yaw: -0.12, canopy: '#F3E9D2', paint: { ...PLANKS, bottom: '#3E9C86', side: '#8F4E33', rail: PAL.sky } },
+  { x: -39, yaw: 0.2, canopy: '#58B79A', paint: { ...PLANKS, bottom: '#2F7FAE', side: '#A9552F', rail: PAL.hotpink } },
+  { x: 14, yaw: -0.14, canopy: '#4C8FD6', paint: { ...PLANKS, bottom: '#2F7FAE', side: '#A9552F', rail: '#EE8347' } },
+  { x: 24, yaw: 0.1, canopy: '#F3E9D2', paint: { ...PLANKS, bottom: '#3E9C86', side: '#B4643F', rail: PAL.pink } },
+]
+const RESTING_LEN = 7.6
+/** Just off the sand's edge: the prow leans over it. */
+const RESTING_Z = SHORE_Z - 3.8
+/** The resting longtails, for a boat to bump into. */
+export const RESTING_SOLIDS: Solid[] = RESTING.flatMap((b) => {
+  // The hull, and the engine's pole lifted out behind it (krabi-hull.ts: its tip is 6.1 m back on a 6.4 m boat).
+  const tip = (6.1 / 6.4) * RESTING_LEN
+  const mid = (RESTING_LEN / 2 + tip) / 2
+  return [
+    box('resting longtail', b.x, RESTING_Z, 0.8, RESTING_LEN / 2, -1, 2, b.yaw),
+    box('resting longtail pole', b.x - Math.sin(b.yaw) * mid, RESTING_Z - Math.cos(b.yaw) * mid, 0.08, (tip - RESTING_LEN / 2) / 2, -1, 2, b.yaw),
+  ]
+})
+
 export function buildScenery(bag: Bag): Scenery {
   const root = new Group()
 
@@ -177,20 +202,8 @@ export function buildScenery(bag: Bag): Scenery {
       shore.push(...palmGeo(R, new Vector3(px, 0.7, pz), 7 + R() * 4, lean, 1.5))
     }
   }
-  // Other longtails pulled up along the shore (pastel hulls and canopies, no family in them).
-  const MOORED_COLORS: LongtailColors[] = [
-    { bottom: '#6E9CCF', side: PAL.sky, stripe: PAL.hotpink, upper: '#FFFFFF', canopy: PAL.butter, fringe: PAL.hotpink },
-    { bottom: '#5FAE92', side: PAL.mint, stripe: PAL.gold, upper: '#FFFFFF', canopy: PAL.pink, fringe: '#FFFFFF' },
-    { bottom: '#C9A24E', side: PAL.butter, stripe: '#6FB4F0', upper: '#FFFFFF', canopy: PAL.sky, fringe: PAL.hotpink },
-    { bottom: '#8E7CC9', side: PAL.lavender, stripe: PAL.hotpink, upper: '#FFFFFF', canopy: PAL.mint, fringe: PAL.gold },
-  ]
-  for (const [i, x] of [-30, -22, 16, 26].entries()) {
-    const boat = longtail(MOORED_COLORS[i], 6, 1.4, i % 2 === 0)
-    const yaw = 0.3 - i * 0.2 // bow up toward the sand
-    const at = new Vector3(x, -0.05, SHORE_Z - 2.6)
-    const turn = new Quaternion().setFromEuler(new Euler(0, yaw, 0))
-    for (const g of boat) shore.push(g.applyQuaternion(turn).translate(at.x, at.y, at.z))
-  }
+  // Other longtails resting with their bows to the sand (nobody in them).
+  for (const b of RESTING) for (const g of restingLongtail(b.paint, b.canopy, RESTING_LEN)) shore.push(g.rotateX(-0.03).rotateY(b.yaw).translate(b.x, 0.05, RESTING_Z))
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
   root.add(pier.solid(pier.merge(shore), bag))
   // Low tree line beyond the strip of sand. One shared crown, varied in height and hue.
@@ -200,7 +213,7 @@ export function buildScenery(bag: Bag): Scenery {
     s: [2.6 + rand() * 2, 1.5 + rand() * 3.8, 3.2],
     turn: rand() * 6.28, c: ['#3C914F', '#448357', '#7AB453', '#5C9D4E'][i % 4],
   }))
-  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.36, cover: 0.82 }), spots, bag, { shade: false }))
+  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], 'tree', { seed: 7 }), spots, bag, { shade: false }))
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {

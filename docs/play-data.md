@@ -68,6 +68,8 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 - `verdict`: `smooth` is 55+ fps, under 5% slow frames, no quality drop and `gpu_ms` under 33; `rough` is under 45 fps or 15%+ slow frames;
   otherwise `ok`. It's empty when the numbers say nothing about the build: Low Power Mode, or a link with `fps=`, `dpr=`...
 - **Read `quality_drops` with `fps`.** A slow device gets a lower resolution, so a regression can hold 60 fps and look blurrier.
+  A scene opens at the level it settled on last time (`quality.ts`), so read `dpr_start` too: a low one with no drops is a
+  device that already gave up some of the picture.
 - **The same `fps` can feel different.** `fps` counts the frames we asked for; the GPU can be behind, and then the world
   trails her finger. `gpu_ms` and `touch_ms` (`src/world/engine3d/gpuWatch.ts`) are medians of a few frames a second.
   Compare them between builds on one device, not with a target: the screen adds time no browser reports, and a phone

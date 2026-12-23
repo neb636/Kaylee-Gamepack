@@ -4,7 +4,7 @@
 // game loads. No page in between, no map to cross (issues #858 and #864: she
 // opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { worldLink } from '../../router'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
@@ -38,6 +38,22 @@ const BANNERS = 6
 /** The order of "Visit a country". A country not named here comes after these. */
 const COUNTRY_ORDER = ['thailand', 'canada', 'china', 'italy', 'egypt', 'peru', 'australia']
 const rank = ({ meta }: PlaceEntry) => (COUNTRY_ORDER.indexOf(meta.id) + 1 || COUNTRY_ORDER.length + 1)
+
+/** Where a card opens. */
+const gameLink = (g: Game) => worldLink(g.place, g.activity, g.section)
+const placeLink = (id: string) => `#/world/${id}`
+
+/** A card is a real link, so on a computer a right click, a middle click or a click with a key held opens its game in a
+ *  new tab, as on any page. A plain tap plays it here, with the card growing. */
+const cardLink = (href: string, onTap: (el: HTMLElement) => void) => ({
+  href,
+  draggable: false,
+  onClick: (e: MouseEvent<HTMLElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onTap(e.currentTarget)
+  },
+})
 
 /** A card on its way to filling the screen. */
 interface Opening {
@@ -93,12 +109,12 @@ export function Home({ halloween }: { halloween: boolean }) {
     if (opening) return
     cameFrom(from)
     if (isPostHogEnabled) posthog.capture('world_shelf_play', { game: game.key, from })
-    open({ hash: worldLink(game.place, game.activity, game.section), place: game.place, name: game.name, card: game }, nameLine(game.key), el)
+    open({ hash: gameLink(game), place: game.place, name: game.name, card: game }, nameLine(game.key), el)
   }
 
-  const visit = ({ meta }: PlaceEntry, el: Element) => open({ hash: `#/world/${meta.id}`, place: meta.id, name: meta.name, card: placeCard(meta) }, (L.places as Record<string, string>)[meta.id], el)
+  const visit = ({ meta }: PlaceEntry, el: Element) => open({ hash: placeLink(meta.id), place: meta.id, name: meta.name, card: placeCard(meta) }, (L.places as Record<string, string>)[meta.id], el)
 
-  const tile = (from: string) => (g: Game) => <Tile key={g.key} card={g} name={g.name} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
+  const tile = (from: string) => (g: Game) => <Tile key={g.key} href={gameLink(g)} card={g} name={g.name} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
 
   return (
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ ...(covers[0] && toneOf(covers[0].game.key)), padding: 0, overflow: 'hidden' }}>
@@ -227,6 +243,8 @@ function usePressed() {
     press: {
       onPointerDown: (e: PointerEvent) => {
         timers.cancel(timer.current)
+        // (A right click opens the browser's menu, and the release never comes.)
+        if (e.button !== 0 || e.ctrlKey) return
         if (e.pointerType === 'mouse') setPressed(true)
         else timer.current = timers.later(() => setPressed(true), PRESS_AFTER)
       },
@@ -243,7 +261,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
   const flag = findPlace(game.place)?.meta.flag
   const { pressed, press } = usePressed()
   return (
-    <motion.button
+    <motion.a
       className="home-cover"
       data-why={why}
       aria-label={game.name}
@@ -252,7 +270,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
       transition={{ type: 'spring', stiffness: 220, damping: 26, delay: Math.min(index, 2) * 0.07, scale: PRESS_SPRING }}
       {...press}
       style={toneOf(game.key)}
-      onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}
+      {...cardLink(gameLink(game), (el) => onTap(el.firstElementChild ?? el))}
     >
       <span className="home-star">
         {game.art ? <img src={game.art} alt="" draggable={false} decoding="async" {...(index < 2 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /> : <span className="home-emoji">{game.emoji}</span>}
@@ -271,7 +289,7 @@ function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: n
           {HUD_ICONS.play}
         </span>
       </span>
-    </motion.button>
+    </motion.a>
   )
 }
 
@@ -360,10 +378,10 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
 }
 
 /** A card in a row, its name under it, and a gold star once its stamp is hers. */
-function Tile({ card, name, stamp, onTap }: { card: CardArt; name: string; stamp: boolean; onTap: (el: Element) => void }) {
+function Tile({ href, card, name, stamp, onTap }: { href: string; card: CardArt; name: string; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
-    <motion.button className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.a className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(href, (el) => onTap(el.firstElementChild ?? el))}>
       <Card card={card} />
       <span className="home-name">
         <span className="home-name-word">{name}</span>
@@ -373,7 +391,7 @@ function Tile({ card, name, stamp, onTap }: { card: CardArt; name: string; stamp
           </span>
         )}
       </span>
-    </motion.button>
+    </motion.a>
   )
 }
 
@@ -384,7 +402,7 @@ const STARS_LEFT: FlagId[] = ['china', 'australia']
 function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
-    <motion.button className="home-tile" aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.a className="home-tile" aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(placeLink(meta.id), (el) => onTap(el.firstElementChild ?? el))}>
       <Card card={placeCard(meta)}>
         <span className="home-map-name">
           {meta.flag && (
@@ -400,7 +418,7 @@ function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: bool
           )}
         </span>
       </Card>
-    </motion.button>
+    </motion.a>
   )
 }
 

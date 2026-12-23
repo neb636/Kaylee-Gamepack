@@ -142,13 +142,43 @@ const UNDER = new Color(0.42, 0.56, 0.5)
 const MIDDLE = new Color(0.86, 0.94, 0.84)
 const SUNNY = new Color(1.16, 1.16, 1.06)
 
+/** How a crown's leaves look. Triangles per lobe are about 75 × cover / size² (100 × when `fine`): small leaves cost most. */
+export interface LeafLook {
+  /** A leaf's length as a share of the plant's average lobe radius. */
+  size: number
+  /** How thick they lie (1 = just covers). */
+  cover: number
+  /** The rings and segments of the dark ball inside. */
+  core: readonly [number, number]
+  /** Rounder leaves: four triangles, not three. */
+  fine: boolean
+}
+
 /**
- * A crown of leaves over a few round lobes. `leaf`: a leaf's length in meters; `cover`: how thick they lie (1 = just
- * covers); `fine`: rounder leaves (four triangles, for plants near the camera). `inset`: tuck leaf bases
- * into the core by this fraction of the radius, for open silhouettes seen from below. `core`: the inside ball's rings and
- * segments (fewer for trees seen from afar).
+ * Leaf looks that are known to be cheap enough: a starting point, not the look of every place (docs/3d.md, Leaves).
+ * A place that wants its own passes a `LeafLook` to `crown`, e.g. `{ ...LEAF_STYLES.bush, size: 0.6 }`, and keeps it
+ * with its plants. Changing one here changes every place that uses it.
  */
-export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number; leafBacks?: boolean; core?: [number, number] }): BufferGeometry {
+export const LEAF_STYLES = {
+  /** A tree she passes close by. */
+  tree: { size: 0.4046, cover: 0.83, core: [5, 7], fine: false },
+  /** A bush, a hedge, a pot plant beside the way. */
+  bush: { size: 0.702, cover: 0.97, core: [4, 6], fine: false },
+  /** A bush right by the camera, or one she walks past: finer, thicker and rounder leaves. */
+  closeBush: { size: 0.56, cover: 1.15, core: [5, 7], fine: true },
+  /** A tree that always stands far back or high up. */
+  far: { size: 0.6265, cover: 0.54, core: [4, 5], fine: false },
+  /** A blossom: each lobe is one flower, its leaves the petals. */
+  flower: { size: 2, cover: 1.09, core: [2, 3], fine: false },
+} as const satisfies Record<string, LeafLook>
+
+/**
+ * A crown of leaves over a few round lobes, in a shared leaf style or the place's own look. `inset`: tuck leaf bases into the
+ * core by this fraction of the radius, for open silhouettes seen from below.
+ */
+export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook, o: { seed: number; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
+  const { size, cover, core, fine } = typeof style === 'string' ? LEAF_STYLES[style] : style
+  const leaf = (size * lobes.reduce((sum, l) => sum + l.r, 0)) / lobes.length
   const rand = rng(o.seed)
   const s = new Sheet()
   const sway = o.sway ?? 0.02
@@ -171,7 +201,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
     const sc = new Vector3(...(l.s ?? [1, 1, 1]))
     const C = new Vector3(...l.at)
     // The dark inside, seen between the leaves.
-    const [RINGS, SEG] = o.core ?? [6, 9]
+    const [RINGS, SEG] = core
     const first: number[] = []
     for (let j = 0; j <= RINGS; j++)
       for (let i = 0; i <= SEG; i++) {
@@ -191,7 +221,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
         s.tri(b, e, d)
       }
     const leafStart = s.indexCount
-    const count = Math.round(((4 * Math.PI * l.r * l.r) / (o.leaf * o.leaf * 0.5)) * (o.cover ?? 1))
+    const count = Math.round(((4 * Math.PI * l.r * l.r) / (leaf * leaf * 0.5)) * cover)
     for (let i = 0; i < count; i++) {
       // Evenly over the ball (a sunflower's spiral), each nudged a little.
       const y = 1 - (2 * (i + 0.5)) / count
@@ -211,7 +241,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
       side.crossVectors(n, along).normalize()
       face.crossVectors(along, side).normalize()
       if (face.dot(n) < 0) face.negate()
-      const L = o.leaf * (0.75 + rand() * 0.5)
+      const L = leaf * (0.75 + rand() * 0.5)
       const W = L * 0.36
       // Mostly the crown's roundness, a little the leaf's own turn.
       const nn = n.clone().multiplyScalar(0.72).addScaledVector(face, 0.28).normalize()
@@ -220,7 +250,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
       const tip = shade(p.y, n.y, jit * 1.08).clone()
       // (Its middle line sits lower than its edges: a soft fold.)
       const at = (along_: number, side_: number, lift: number) => v.copy(p).addScaledVector(along, along_ * L).addScaledVector(side, side_ * W).addScaledVector(face, lift * L)
-      if (o.fine) {
+      if (fine) {
         const a0 = s.corner(at(0, 0, 0), nn, base, sway)
         const l1 = s.corner(at(0.32, 0.92, 0.08), nn, tip, sway)
         const l2 = s.corner(at(0.7, 0.8, 0.06), nn, tip, sway)
@@ -248,8 +278,9 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
   return s.done()
 }
 
-/** A tuft of grass about 1 m tall (scaled down): blades fanning out, each bending over, dark at its foot. */
-export function tuft(seed: number, n = 9): BufferGeometry {
+/** A tuft of grass about 1 m tall (scaled down): blades fanning out, each bending over, dark at its foot.
+ *  Six wide blades by default; more blades cost more (docs/3d.md, Leaves). */
+export function tuft(seed: number, n = 6): BufferGeometry {
   const rand = rng(seed)
   const s = new Sheet()
   const dark = new Color(0.62, 0.76, 0.6)
@@ -276,7 +307,7 @@ export function tuft(seed: number, n = 9): BufferGeometry {
     s.tri(b1, m1, m0)
     s.tri(m0, m1, tp)
   }
-  return s.done()
+  return s.done().scale(1.16, 1, 1.16)
 }
 
 /**
@@ -373,11 +404,23 @@ export interface Spot {
   c: ColorRepresentation
 }
 
-/** Draws `geo` at every spot (one draw call). `shade: false` for small things whose shadows nobody would miss. */
-export function planted(geo: BufferGeometry, spots: Spot[], bag: Bag, o: { shade?: boolean } = {}): Group {
+/** Draws `geo` at every spot (one draw call). `shade: false` for small things whose shadows nobody would miss. `tile`: one
+ *  draw per `tile` meters of ground instead, so those out of view aren't drawn. */
+export function planted(geo: BufferGeometry, spots: Spot[], bag: Bag, o: { shade?: boolean; tile?: number } = {}): Group {
   const g = new Group()
   bag.add(geo)
   if (!spots.length) return g
+  if (o.tile) {
+    const tiles = new Map<string, Spot[]>()
+    for (const sp of spots) {
+      const key = `${Math.floor(sp.at[0] / o.tile)},${Math.floor(sp.at[2] / o.tile)}`
+      const t = tiles.get(key)
+      if (t) t.push(sp)
+      else tiles.set(key, [sp])
+    }
+    for (const t of tiles.values()) g.add(...planted(geo, t, bag, { ...o, tile: undefined }).children)
+    return g
+  }
   const mesh = bag.add(new InstancedMesh(geo, leafToon(), spots.length))
   const m = new Matrix4()
   const q = new Quaternion()
