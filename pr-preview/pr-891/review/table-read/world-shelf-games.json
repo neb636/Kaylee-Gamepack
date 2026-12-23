@@ -7,7 +7,7 @@
   "page": "world-shelf-games.html",
   "audio": null,
   "lines": 66,
-  "seconds": 98,
+  "seconds": 100,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -66,14 +66,14 @@
       "path": [
         "shelf",
         "games",
-        "thailand/map"
+        "thailand/boardgames"
       ],
-      "text": "Where should we fly?",
+      "text": "Board games.",
       "voice": "sparkle",
-      "key": "shelf.games.thailand/map",
+      "key": "shelf.games.thailand/boardgames",
       "part": "shelf › games",
       "when": "",
-      "ms": 1429,
+      "ms": 1272,
       "flags": []
     },
     {
@@ -398,76 +398,6 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1352,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/jetski"
-      ],
-      "text": "The jet ski.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/jetski",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1519,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/sandcastle"
-      ],
-      "text": "The sandcastle.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/sandcastle",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1386,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/snorkel"
-      ],
-      "text": "Snorkeling.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/snorkel",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 954,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/hideseek"
-      ],
-      "text": "Hide and seek.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/hideseek",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1619,
-      "flags": []
-    },
-    {
-      "path": [
-        "shelf",
-        "games",
-        "thailand/fireshow"
-      ],
-      "text": "The fire show.",
-      "voice": "sparkle",
-      "key": "shelf.games.thailand/fireshow",
-      "part": "shelf › games",
-      "when": "",
-      "ms": 1499,
       "flags": []
     },
     {
@@ -944,6 +874,76 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1457,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/floe"
+      ],
+      "text": "The ice floes.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/floe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2136,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/narwhal"
+      ],
+      "text": "The narwhal ride.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/narwhal",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1752,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/coats"
+      ],
+      "text": "Snow coats.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/coats",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1440,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/slide"
+      ],
+      "text": "The penguin slide.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/slide",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1728,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "poles/night"
+      ],
+      "text": "The longest night.",
+      "voice": "sparkle",
+      "key": "shelf.games.poles/night",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2016,
       "flags": []
     }
   ]
