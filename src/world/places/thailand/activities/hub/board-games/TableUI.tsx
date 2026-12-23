@@ -1,251 +1,183 @@
-// What the game table shows over the house: the picker (three big picture cards drawn like the game shelf's icons, the
-// three cousins' faces with BB picked, a big ▶; in the Unicorn game ▶ then opens a second step, her unicorn's color:
-// pictures of the four real pieces and another ▶), and while they play: the two faces
-// at the sides (whoever's turn it is grows and glows), the games button (top right), getting up (the top-left button), and a big "again" when someone
-// has won. The faces are pictures of their real 3D selves (faces.ts; an emoji until the picture is taken). No words to
-// read: pictures, faces and big targets (var(--target): 96 px on iPad, 72 px on a short iPhone).
-import { useTopLeft } from '../../../../../kit/topLeft'
-import { HUD_ICONS, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, type CSSProperties, type MutableRefObject } from 'react'
-import { sounds, useLandscape } from '../../../../../../sdk'
-import { faceCanvas } from './deck'
-import { PIECE_BG } from './faces'
-import { UNICORN_HEX } from './pieces'
-import { COUSINS, GAMES, UNICORNS, type CousinId, type GameId } from './list'
-import candyCard from './cards/candy.svg?no-inline'
-import chutesCard from './cards/chutes.svg?no-inline'
-import unicornCard from './cards/unicorn.svg?no-inline'
-import type { TablePlugin, TableView } from './plugin'
+import { useEffect, useLayoutEffect, useRef, type ComponentType, type CSSProperties } from 'react'
+import { useElementSize, useTimers, type PuppetHandle } from '../../../../../../sdk'
+import { HUD_ICONS, HudButton } from '../../../../../kit/Hud'
+import { useTopLeft } from '../../../../../kit/topLeft'
+import { L } from '../../../lines'
+import { COUSINS, NAMES, UNICORNS, type CousinId, type GameId } from './list'
+import { fadeSeconds, type TablePlugin, type TableView } from './plugin'
+import { fx } from './sounds'
+import { DashBox, SlidesBox, SundaeBox } from './art/Boxes'
+import { Friend, TINT } from './art/Friends'
+import { Marquee, Night, Seal } from './art/Night'
+import { COATS, Pony, Star } from './art/Toys'
+import { Race } from './Race'
+import './table.css'
 
-/** Each face's ring, name, and the emoji it shows for the moment before its picture is taken. */
-export const FACES: Record<CousinId | 'kaylee', { emoji: string; extra: string; ring: string; name: string }> = {
-  kaylee: { emoji: '🦄', extra: '', ring: '#C9B3FF', name: 'Me' },
-  bb: { emoji: '🐃', extra: '🎀', ring: '#FF8FB8', name: 'BB' },
-  gan: { emoji: '🦊', extra: '🧢', ring: '#FFC2A8', name: 'Gan' },
-  ken: { emoji: '🦊', extra: '👓', ring: '#8FE3C8', name: 'Ken' },
-}
-const CARD: Record<GameId, string> = { unicorn: unicornCard, candy: candyCard, chutes: chutesCard }
+export interface TableProps { view: TableView; table: TablePlugin }
 
-const round = (size: string, bg: string, ring: string): CSSProperties => ({ width: size, height: size, borderRadius: '50%', background: bg, border: `5px solid ${ring}`, boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center', padding: 0, position: 'relative', flex: 'none' })
-
-export function Face({ who, size, photo, active = false, crown = false }: { who: CousinId | 'kaylee'; size: string; photo?: string; active?: boolean; crown?: boolean }) {
-  const f = FACES[who]
-  return (
-    <motion.div animate={{ scale: active ? 1.18 : 1, boxShadow: active ? `0 0 0 8px ${f.ring}88, var(--shadow)` : 'var(--shadow)' }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} style={{ ...round(size, '#fff', f.ring), fontSize: `calc(${size} * .5)`, overflow: 'visible' }}>
-      {photo ? <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block' }} /> : <span>{f.emoji}</span>}
-      {!photo && f.extra && <span style={{ position: 'absolute', right: '-6%', top: '-6%', fontSize: `calc(${size} * .3)` }}>{f.extra}</span>}
-      {crown && (
-        <motion.span initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ position: 'absolute', top: `calc(${size} * -.42)`, fontSize: `calc(${size} * .42)` }}>
-          👑
-        </motion.span>
-      )}
-    </motion.div>
-  )
+// The contract for a new box is a lid and a mounted game. A game reports hints,
+// checkpoints and QA through table.report() and can use any kind of controls.
+interface Box { Cover: ComponentType; Game: ComponentType<TableProps>; edge: string }
+const BOXES: Record<GameId, Box> = {
+  unicorn: { Cover: DashBox, edge: '#a33a97', Game: props => <Race {...props} id="unicorn" /> },
+  candy: { Cover: SundaeBox, edge: '#bf4849', Game: props => <Race {...props} id="candy" /> },
+  chutes: { Cover: SlidesBox, edge: '#1363be', Game: props => <Race {...props} id="chutes" /> },
 }
 
-export function TableUI({ view, table }: { view: TableView; table: MutableRefObject<TablePlugin | null> }) {
-  const t = () => table.current
-  const size = 'var(--target)'
-  // The faces at the sides: halfway down on a wide screen; on a tall one up in the sky above the floating board, so they
-  // never sit over its corners.
-  const wide = useLandscape()
-  const side: CSSProperties = { position: 'absolute', top: wide ? '50%' : 'calc(var(--safe-top) + 10px + var(--target) * 1.35)', translate: wide ? '0 -50%' : '0 0', zIndex: 30, pointerEvents: 'none' }
+export function TableUI({ view, table }: TableProps) {
   useTopLeft({
     icon: <span style={{ width: '58%', height: '58%' }}>{HUD_ICONS.back}</span>,
-    label: 'Leave the table',
-    onBack: () => t()?.leave(),
+    label: 'Leave the table', onBack: () => table.leave(),
   })
-  return (
-    <>
-      {/* Top right: back to the games. (Getting up from the table is the top-left button: the one way back.) */}
-      {(!view.picking || view.step === 'color') && <HudButton role="open" icon="dice" size="sm" slot="top-right" label="Games" onClick={() => t()?.games()} />}
-
-      {view.picking ? (
-        view.step === 'color' ? <ColorPicker view={view} table={table} /> : <Picker view={view} table={table} />
-      ) : (
-        <>
-          {/* Whose turn: her face on her side (left), the cousin's on theirs (right). */}
-          <div style={{ ...side, left: 'calc(var(--safe-left, 0px) + 18px)' }}>
-            <Face who="kaylee" size={size} photo={view.faces.kaylee} active={view.phase !== 'finished' && view.turn === 0} crown={view.winner === 0} />
-          </div>
-          {view.seated && (
-            <div style={{ ...side, right: 'calc(var(--safe-right, 0px) + 18px)' }}>
-              <Face who={view.seated} size={size} photo={view.faces[view.seated]} active={view.phase !== 'finished' && view.turn === 1} crown={view.winner === 1} />
-            </div>
-          )}
-          {/* Candy Land: the card just drawn, big over the table, while its piece goes. */}
-          <AnimatePresence>{view.card && <BigCard key={view.card + view.turn} token={view.card} />}</AnimatePresence>
-          <AnimatePresence>
-            {view.phase === 'finished' && (
-              <HudButton key="again" role="again" icon="again" size="lg" slot="bottom-center" pulse label="Play again" onClick={() => t()?.again()} />
-            )}
-          </AnimatePresence>
-        </>
-      )}
-    </>
-  )
+  useEffect(() => fx.evening(), [])
+  const { section, round } = view
+  const { Game } = BOXES[view.game]
+  useEffect(() => {
+    if (section !== 'table' && section !== 'colors') table.portrait()
+  }, [section, table])
+  return <>
+    <div className="gn" inert={view.curtain}>
+      {section === 'table' || section === 'colors'
+        ? <Picker view={view} table={table}/>
+        : <Game key={round} view={view} table={table}/>}
+    </div>
+    {section === 'table'
+      ? <PlayerSwitch view={view} table={table}/>
+      : <HudButton role="open" icon="dice" size="sm" slot="top-right" label="Games" onClick={() => table.shelf()}/>}
+  </>
 }
 
-/** The fade between her room and the floating board: a soft pink-to-lilac glow with twinkles popping and the die
- *  spinning in the middle. It covers the screen (and takes taps) while the view changes under it. */
-export function Curtain({ on, fade }: { on: boolean; fade: number }) {
-  const stars = useMemo(() => Array.from({ length: 11 }, (_, i) => ({ x: 8 + ((i * 37) % 84), y: 10 + ((i * 53) % 78), s: 0.6 + ((i * 7) % 5) / 6, d: (i % 5) * 0.06 })), [])
-  return (
-    <AnimatePresence>
-      {on && (
-        <motion.div
-          key="curtain"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: fade, ease: 'easeInOut' }}
-          style={{ position: 'absolute', inset: 0, zIndex: 80, overflow: 'hidden', background: 'radial-gradient(circle at 50% 46%, #FFFFFF 0%, #FFE3F0 30%, #FBC7E0 62%, #D9CCFF 100%)' }}
-        >
-          {stars.map((st, i) => (
-            <motion.span
-              key={i}
-              initial={{ scale: 0, rotate: -40 }}
-              animate={{ scale: st.s, rotate: 0 }}
-              transition={{ delay: st.d, type: 'spring', stiffness: 260, damping: 12 }}
-              style={{ position: 'absolute', left: `${st.x}%`, top: `${st.y}%`, color: i % 3 ? '#FFFFFF' : '#FFD86B', fontSize: 'calc(var(--target) * .55)', textShadow: '0 0 18px rgba(255,255,255,.9)', lineHeight: 1 }}
-            >
-              ✦
-            </motion.span>
-          ))}
-          <motion.div
-            initial={{ scale: 0.3, rotate: -200, y: 30 }}
-            animate={{ scale: 1, rotate: 0, y: 0 }}
-            transition={{ type: 'spring', stiffness: 180, damping: 13 }}
-            style={{ position: 'absolute', left: '50%', top: '46%', translate: '-50% -50%', fontSize: 'calc(var(--target) * 1.1)', filter: 'drop-shadow(0 10px 18px rgba(185,166,245,.6))' }}
-          >
-            🎲
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+function PlayerSwitch({ view, table }: TableProps) {
+  return <HudButton role={view.local ? 'done' : 'open'} size="sm" slot="top-right" label="Two players" aria-pressed={view.local} pop={false} onClick={() => table.togglePlayers()}>
+    <svg viewBox="0 0 60 56" aria-hidden="true" overflow="visible">
+      {(view.local ? [15,45] : [30]).map(x => <g key={x} transform={`translate(${x} 0)`} fill="white">
+        <circle cy="15" r="11"/><path d="M-14 46V40A14 12 0 0 1 14 40V46Q13 50 0 50Q-13 50 -14 46"/>
+      </g>)}
+    </svg>
+    <span className="gn-count">{view.local ? 2 : 1}</span>
+  </HudButton>
 }
 
-function Picker({ view, table }: { view: TableView; table: MutableRefObject<TablePlugin | null> }) {
-  const t = () => table.current
-  // Wide screens: the picker sits bottom right and the camera keeps the table on the left; tall: along the bottom,
-  // the table above it.
-  const wide = useLandscape()
-  const card = wide ? 'calc(var(--target) * 1.1)' : 'calc(var(--target) * 1.3)'
-  const face = wide ? 'calc(var(--target) * .78)' : 'calc(var(--target) * .9)'
-  const place: CSSProperties = wide ? { right: 'calc(var(--safe-right, 0px) + 12px)', bottom: 'calc(var(--safe-bottom) + 12px)' } : { left: '50%', bottom: 'calc(var(--safe-bottom) + 12px)', translate: '-50% 0' }
-  return (
-    <motion.div
-      initial={{ y: 60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      style={{ position: 'absolute', ...place, zIndex: 30, background: 'rgba(255,247,240,.92)', borderRadius: 28, boxShadow: 'var(--shadow)', padding: 'clamp(10px, 2vmin, 18px)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(8px, 1.6vmin, 14px)', maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box' }}
-    >
-      {/* The games: big picture cards. A game that isn't built yet shows, dimmed, on Dad's links only. */}
-      <div style={{ display: 'flex', gap: 'clamp(8px, 1.8vmin, 16px)' }}>
-        {GAMES.filter((g) => view.preview || view.offered.includes(g.id)).map((g) => {
-          const on = view.offered.includes(g.id)
-          const picked = view.game === g.id
-          return (
-            <motion.button
-              key={g.id}
-              aria-label={g.name}
-              aria-pressed={picked}
-              disabled={!on}
-              whileTap={on ? { scale: 0.9 } : undefined}
-              animate={{ scale: picked ? 1.06 : 1 }}
-              onClick={() => {
-                sounds.pop()
-                t()?.chooseGame(g.id)
-              }}
-              style={{ width: card, height: card, borderRadius: 22, border: `6px solid ${picked ? 'var(--hotpink)' : '#fff'}`, background: '#fff', boxShadow: 'var(--shadow)', opacity: on ? 1 : 0.4, position: 'relative', padding: 0, overflow: 'hidden' }}
-            >
-              <img src={CARD[g.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
-              {!on && <span style={{ position: 'absolute', right: 4, bottom: 2, fontSize: `calc(${card} * .25)` }}>🚧</span>}
-            </motion.button>
-          )
-        })}
+function Picker({ view, table }: TableProps) {
+  const colors = view.section === 'colors'
+  const timers = useTimers()
+  useEffect(() => {
+    const id = timers.later(() => table.say(colors ? L.games.color : L.games.pick, colors ? 'color' : 'pick'), 390)
+    return () => timers.cancel(id)
+  }, [colors, table, timers])
+  return <div className={'gn-picker' + (colors ? ' gn-colors' : '')}>
+    <Night/>
+    <Marquee colors={colors}/>
+    {colors ? <Unicorns view={view} table={table}/> : <>
+      <Shelf view={view} table={table}/>
+      <div className="gn-tabletop"/>
+      <div className="gn-friends">
+        {COUSINS.map(c => <Seat key={c} who={c} on={view.vs === c} choose={() => table.chooseCousin(c)}/>)}
       </div>
-      {/* The cousins (BB first). */}
-      <div style={{ display: 'flex', gap: 'clamp(10px, 2vmin, 18px)', alignItems: 'center' }}>
-        {COUSINS.map((c) => (
-          <button key={c} aria-label={FACES[c].name} aria-pressed={view.vs === c} onClick={() => (sounds.pop(), t()?.chooseCousin(c))} style={{ border: 'none', background: 'none', padding: 4, display: 'grid', justifyItems: 'center', alignContent: 'center', gap: 2, minWidth: 'var(--target)', minHeight: 'var(--target)' }}>
-            <Face who={c} size={face} photo={view.faces[c]} active={view.vs === c} />
-            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{FACES[c].name}</span>
-          </button>
-        ))}
-      </div>
-      <PlayButton on={view.offered.includes(view.game)} table={table} />
-    </motion.div>
-  )
+      <HudButton role="go" size="lg" icon="play" slot="bottom-right" pulse label="Play" onClick={() => table.play()}/>
+    </>}
+  </div>
 }
 
-function PlayButton({ on, table }: { on: boolean; table: MutableRefObject<TablePlugin | null> }) {
-  return (
-    <motion.button
-      aria-label="Play"
-      disabled={!on}
-      animate={{ scale: [1, 1.07, 1] }}
-      transition={{ repeat: Infinity, duration: 1.3 }}
-      whileTap={{ scale: 0.85 }}
-      onClick={() => (sounds.pop(), table.current?.play())}
-      style={{ ...round('var(--target)', 'var(--mint)', '#fff'), fontSize: 'calc(var(--target) * .5)' }}
-    >
-      ▶
-    </motion.button>
-  )
+function Shelf({ view, table }: TableProps) {
+  const rail = useRef<HTMLDivElement>(null)
+  const shelf = useRef<HTMLDivElement>(null)
+  const { width, height } = useElementSize(shelf)
+  const games = table.games
+  const chosen = games.findIndex(g => g.id === view.game)
+  // A small phone sees one large box with the neighbours peeking in. More boxes
+  // extend the same snap rail on any screen. A mouse can always use the two arrows.
+  const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, 3)
+  const size = Math.min(width / (count === 1 ? 1.74 : count * 1.22), height * .655)
+  const shift = (d: number) => {
+    const index = (chosen + d + games.length) % games.length
+    table.chooseGame(games[index].id)
+  }
+  const scrollable = count < games.length
+  const first = Math.max(0, Math.min(games.length - count, chosen - Math.floor(count / 2)))
+  const left = first * size * 1.15
+  const snap = () => { rail.current?.scrollTo({ left, behavior: 'smooth' }) }
+  useLayoutEffect(snap, [left, chosen])
+  const swipe = useRef<{ id: number; x: number; left: number } | null>(null)
+  const dragged = useRef(false)
+  return <div className="gn-shelf" ref={shelf}>
+    <div className="gn-ledge"/>
+    <div ref={rail} className="gn-rail" style={{ '--box': size + 'px', '--visible': count } as CSSProperties}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return
+        dragged.current = false
+        if (!scrollable) return
+        // Keep the drag when a mouse crosses the arrow or a box edge. Capture
+        // on the original button so a short press is still a normal click.
+        if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId)
+        swipe.current = { id:e.pointerId, x:e.clientX, left:e.currentTarget.scrollLeft }
+      }}
+      onPointerMove={e => {
+        const grab = swipe.current
+        if (!grab || grab.id !== e.pointerId) return
+        const dx = e.clientX - grab.x
+        if (Math.abs(dx) > 8) dragged.current = true
+        if (dragged.current) e.currentTarget.scrollLeft = grab.left - dx
+      }}
+      onPointerUp={e => {
+        if (swipe.current?.id !== e.pointerId) return
+        const dx = e.clientX - swipe.current.x
+        swipe.current = null
+        if (Math.abs(dx) > 28) {
+          dragged.current = true
+          shift(dx < 0 ? 1 : -1)
+        } else snap()
+      }}
+      onClickCapture={e => { if (e.detail && dragged.current) e.stopPropagation() }}
+      onLostPointerCapture={e => {
+        if (swipe.current?.id !== e.pointerId) return
+        swipe.current = null
+        snap()
+      }}>
+      {games.map(g => {
+        const { Cover, edge } = BOXES[g.id]
+        const selected = view.game === g.id
+        return <button key={g.id} aria-label={g.name} aria-pressed={selected} className="gn-box" style={{ '--edge': edge } as CSSProperties}
+          onClick={() => table.chooseGame(g.id)}>
+          <span className="gn-lid"><Cover/></span>
+          {selected && <Seal/>}
+        </button>
+      })}
+    </div>
+    {scrollable && ([-1,1] as const).map(d => <button key={d} className="gn-page" aria-label={d === 1 ? 'Next game' : 'Previous game'} onClick={() => shift(d)}>
+      <svg viewBox="0 0 64 64" style={{ transform: `scaleX(${d})` }}><circle cx="32" cy="32" r="29" fill="#65388f" stroke="white" strokeWidth="5"/>
+        <path d="M26 18L40 32L26 46" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      </svg>
+    </button>)}
+  </div>
 }
 
-/** The Unicorn game's second step: which unicorn is hers. Pictures of the four real pieces (a colored 🦄 until each is
- *  taken), the picked one big with a pink ring, and ▶ to sit down and play. The cousin takes another color. */
-function ColorPicker({ view, table }: { view: TableView; table: MutableRefObject<TablePlugin | null> }) {
-  const wide = useLandscape()
-  // Tall: a row of four, as big as fits the screen's width (the panel's 12px margins, its padding and the three gaps at
-  // their largest: 96px), so a portrait iPhone (390 wide) still gets ~73px buttons, never clipped at the edges.
-  const pic = wide ? 'calc(var(--target) * 1.05)' : 'min(calc(var(--target) * 1.2), calc((100vw - 96px) / 4))'
-  const place: CSSProperties = wide ? { right: 'calc(var(--safe-right, 0px) + 12px)', bottom: 'calc(var(--safe-bottom) + 12px)' } : { left: '50%', bottom: 'calc(var(--safe-bottom) + 12px)', translate: '-50% 0' }
-  return (
-    <motion.div
-      key="colors"
-      initial={{ y: 60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      style={{ position: 'absolute', ...place, zIndex: 30, background: 'rgba(255,247,240,.92)', borderRadius: 28, boxShadow: 'var(--shadow)', padding: 'clamp(10px, 2vmin, 18px)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(10px, 2vmin, 16px)', maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box' }}
-    >
-      <div style={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(2, auto)' : 'repeat(4, auto)', gap: 'clamp(8px, 1.8vmin, 16px)' }}>
-        {UNICORNS.map((c) => {
-          const picked = view.piece === c
-          const photo = view.pieceFaces[c]
-          return (
-            <motion.button
-              key={c}
-              aria-label={`${c} unicorn`}
-              aria-pressed={picked}
-              animate={{ scale: picked ? 1.1 : 1 }}
-              whileTap={{ scale: 0.88 }}
-              onClick={() => (sounds.pop(), table.current?.choosePiece(c))}
-              style={{ ...round(pic, photo ? PIECE_BG[c] : UNICORN_HEX[c].body, picked ? 'var(--hotpink)' : '#fff'), borderWidth: 6, overflow: 'hidden', fontSize: `calc(${pic} * .5)`, cursor: 'pointer' }}
-            >
-              {photo ? <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <span>🦄</span>}
-            </motion.button>
-          )
-        })}
-      </div>
-      <PlayButton on table={table} />
-    </motion.div>
-  )
+function Seat({ who, on, choose }: { who: CousinId; on: boolean; choose: () => void }) {
+  const friend = useRef<PuppetHandle>(null)
+  return <button className="gn-seat" aria-label={NAMES[who]} aria-pressed={on}
+    style={{ '--shirt': TINT[who] } as CSSProperties} onClick={() => { void friend.current?.play('wave'); choose() }}>
+    <Friend who={who} ref={friend}/>
+    <span>{NAMES[who]}</span>
+    {on && <Seal/>}
+  </button>
 }
 
-function BigCard({ token }: { token: string }) {
-  const src = useMemo(() => faceCanvas(token).toDataURL(), [token])
-  return (
-    <motion.img
-      src={src}
-      alt={`${token.replace('2', ' double')} card`}
-      initial={{ scale: 0.3, rotateY: 180, opacity: 0 }}
-      animate={{ scale: 1, rotateY: 0, opacity: 1 }}
-      exit={{ scale: 0.4, opacity: 0, y: 40 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      style={{ position: 'absolute', left: '50%', top: 'var(--bar-clear)', translate: '-50% 0', width: 'min(36vw, 36vh, 240px)', borderRadius: 18, border: '6px solid #fff', boxShadow: 'var(--shadow)', zIndex: 35, pointerEvents: 'none' }}
-    />
-  )
+function Unicorns({ view, table }: TableProps) {
+  return <div className="gn-ponies">
+    {UNICORNS.map(c => <button key={c} aria-label={c + ' unicorn'} aria-pressed={view.piece === c}
+      style={{ '--mane': COATS[c].mane, '--edge': COATS[c].dark } as CSSProperties} onClick={() => table.choosePiece(c)}>
+      <svg viewBox="0 0 210 200" overflow="visible"><Pony color={c}/></svg>
+    </button>)}
+  </div>
+}
+
+export function Curtain({ on }: { on: boolean }) {
+  return <AnimatePresence>
+    {on && <motion.div className="gn-curtain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: fadeSeconds }}>
+      <motion.svg viewBox="-48 -48 96 96" initial={{ scale: .2, rotate: -90 }} animate={{ scale: 1, rotate: 15 }} exit={{ scale: 2, rotate: 90 }}>
+        <Star r={39}/>
+      </motion.svg>
+    </motion.div>}
+  </AnimatePresence>
 }

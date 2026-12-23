@@ -1,22 +1,12 @@
-// The fixed button pictures are 200px JPEGs from the original table studio (0697352f7).
+// The default look is a 200px JPEG from the original table studio.
 // Only a wardrobe change needs the live rig and a readback from the house renderer.
 import { Color, Scene, Vector3 } from 'three'
 import type { Rig } from '../../../../../engine3d/characters/animal'
 import { photoCamera } from '../../../../../engine3d/photo'
 import { makeLights } from '../../../../../engine3d/toon'
 import type { House } from '../house'
-import type { UnicornColor } from './list'
 import original from './portraits/default.jpg'
-import bb from './portraits/bb.jpg'
-import gan from './portraits/gan.jpg'
-import ken from './portraits/ken.jpg'
-import pink from './portraits/pink.jpg'
-import lavender from './portraits/lavender.jpg'
-import mint from './portraits/mint.jpg'
-import sunny from './portraits/sunny.jpg'
-
-export const portraits = { kaylee: original, bb, gan, ken }
-export const pieces = { pink, lavender, mint, sunny }
+export { original }
 
 /** A camera in front of a rig's face (along the way it faces), framing the head. */
 function faceCam(rig: Rig) {
@@ -63,6 +53,3 @@ export function kayleeFace(house: House): string {
     root.updateMatrixWorld(true)
   }
 }
-
-/** Each unicorn piece's background on the color picker (a soft tint of its own color). */
-export const PIECE_BG: Record<UnicornColor, string> = { pink: '#FFE1EE', lavender: '#EFE6FF', mint: '#DDF7EE', sunny: '#FFF6D6' }

@@ -4,6 +4,7 @@
 // where they are, so one game can be in several rows, and a new game joins its rows by its tags alone.
 
 import type { WORLD_LINES } from './lines'
+import { GAME_IDS as TABLE_GAMES } from './places/thailand/activities/hub/board-games/list.ts'
 
 export type Kind =
   /** A whole country: opens its map. */
@@ -87,7 +88,7 @@ export const CATALOG = {
               id: 'agongs-house', name: "Agong's house", kind: 'place', tags: ['playtime'], link: 'thailand/hub/street', sections: ['arrive', 'downstairs', 'family', 'upstairs'], card: 'thailand/street', tile: './shelf/covers/thailand/street.webp',
               children: [
                 { id: 'wardrobe', name: 'Wardrobe', kind: 'activity', tags: ['dressup'], link: 'thailand/hub/wardrobe', card: 'thailand/wardrobe', tile: './shelf/covers/thailand/wardrobe.webp', featureTile: './shelf/covers/thailand/wardrobe.webp' },
-                { id: 'board-games', name: 'Board games', kind: 'game', tags: ['playtime'], link: 'thailand/hub/table', sections: ['colors', 'unicorn', 'candy', 'chutes'], card: 'thailand/boardgames', tile: './shelf/covers/thailand/boardgames.webp', featureTile: './shelf/covers/thailand/boardgames.webp', note: 'One tile: she picks the game and a cousin at the table.' },
+                { id: 'board-games', name: 'Board games', kind: 'game', tags: ['playtime'], link: 'thailand/hub/table', sections: ['colors', ...TABLE_GAMES], card: 'thailand/boardgames', tile: './shelf/covers/thailand/boardgames.webp', featureTile: './shelf/covers/thailand/boardgames.webp', note: 'One tile: she picks the game and a cousin at the table.' },
               ],
             },
             {

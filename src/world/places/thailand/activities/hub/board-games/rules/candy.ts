@@ -1,7 +1,7 @@
 // Candy Land at the game table (our own version: Kaylee asked for the game, not an edition; game-table.md in git history).
 // - A path of 36 spaces in six colors that repeat in order (pink, orange, yellow, green, blue, purple); a gate before
 //   space 1 (position 0) and the finish after space 36 (position 37).
-// - Kaylee starts, then turns alternate. Draw one card: one color goes to the next space of that color; two of a color
+// - Kaylee starts, then turns alternate. Play one card (round.ts offers a choice). One color goes to the next space, two
 //   go to the second one. If the path doesn't have that many of the color left, go all the way to the finish.
 // - First to the finish wins.
 // - The deck is 28 cards (each color 3 singles and 1 double, plus four pictures), shuffled fresh for each game; drawn cards go on a discard

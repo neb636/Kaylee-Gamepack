@@ -8,6 +8,7 @@ import { ANCHORS, House, type HouseEvents, type HousePlugin, type Start } from '
 export type { RenderMode }
 
 interface Props {
+  paused?: boolean
   start: Start
   events: HouseEvents
   onMode: (mode: RenderMode) => void
@@ -17,12 +18,13 @@ interface Props {
   extraAnchors?: AnchorInfo[]
 }
 
-export function HouseView({ start, events, onMode, houseRef, plugin, extraAnchors = [] }: Props) {
+export function HouseView({ paused, start, events, onMode, houseRef, plugin, extraAnchors = [] }: Props) {
   // Callbacks change identity on every Hub render; the house keeps calling the latest ones.
   const ev = useRef(events)
   ev.current = events
   return (
     <View3D
+      paused={paused}
       name="Agong's house"
       qaKey="__thaiHouseQA"
       worldRef={houseRef}

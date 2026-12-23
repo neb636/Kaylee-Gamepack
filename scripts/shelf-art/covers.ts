@@ -15,8 +15,7 @@ import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip
 import { buildCrab } from '../../src/world/places/thailand/activities/boat-trip/bay/critters'
 import { buildBananaBoat, buildMonkeyCrew } from '../../src/world/places/thailand/activities/boat-trip/race/boats'
 import { checker } from '../../src/world/places/thailand/activities/boat-trip/race/scenery'
-import { Die } from '../../src/world/places/thailand/activities/hub/board-games/die'
-import { pawnParts } from '../../src/world/places/thailand/activities/hub/board-games/pieces'
+import { dieParts, pawnParts } from '../../src/world/places/thailand/activities/hub/board-games/pieces'
 import { wearHair } from '../../src/world/places/thailand/activities/mall-trip/games/barber/mane'
 import { brick } from '../../src/world/places/thailand/activities/mall-trip/games/blocks/build'
 import { BH, BRICK_COLORS, BW } from '../../src/world/places/thailand/activities/mall-trip/games/blocks/layout'
@@ -268,8 +267,7 @@ export const COVERS: Record<string, (s: Stage) => void> = {
   },
   'thailand/wardrobe': (s) => void s.kaylee({ look: 'crown,gown,wings,party', yaw: -14, gesture: 'cheer' }),
   'thailand/boardgames': (s) => {
-    const die = new Die(s.bag)
-    s.add(die.root, { at: [0.035, 0.03, 0.05], yaw: 32, scale: 1.15 })
+    s.add(solid(merge(dieParts()), s.bag), { at: [0.035, 0.03, 0.05], yaw: 32, scale: 1.15 })
     const pawn = (who: Parameters<typeof pawnParts>[0], at: [number, number, number], yaw: number, scale = 1) => s.add(solid(merge(pawnParts(who)), s.bag), { at, yaw, scale })
     pawn('kaylee', [-0.035, 0, 0.03], -28, 1.15)
     pawn('gan', [-0.075, 0, -0.03], -26)

@@ -1,3 +1,4 @@
+import { TABLE_SECTIONS, type TableSection } from './board-games/list'
 // Agong's shophouse in meters: one source of truth for the 3D build, where Kaylee can walk, what she can tap and where
 // she goes to use it. Pure data (no three.js): tests read it too.
 //
@@ -254,6 +255,9 @@ export const NAV: Record<0 | 1, { bounds: Rect; carve: Rect[]; block: Rect[]; ci
 /** The shutter (while it's down) closes the doorway. */
 export const SHUTTER_RECT: Rect = [DIM.left + 0.05, DIM.right - 0.05, -0.08, 0.08]
 
+const tableSpot = { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 }
+const tableStarts = Object.fromEntries(TABLE_SECTIONS.map(id => [id, tableSpot])) as Record<TableSection, typeof tableSpot>
+
 /** Where each deep-linked spot puts her (meters, floor, facing). */
 export const STARTS = {
   arrive: { floor: 0 as const, x: 0.45, z: 1.55, face: 15 },
@@ -264,11 +268,7 @@ export const STARTS = {
   /** On the rug in front of her wardrobe, facing the wardrobe's camera (WARDROBE_YAW). */
   wardrobe: { floor: 1 as const, x: DIM.wardrobe.rug.x, z: DIM.wardrobe.rug.z, face: 52 },
   /** The game table's sections: at its use spot (the Hub starts her seated on her stool, `at=game-table`). */
-  table: { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 },
-  colors: { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 },
-  unicorn: { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 },
-  candy: { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 },
-  chutes: { floor: 1 as const, x: 1.15, z: DIM.gameTable.z, face: 90 },
+  ...tableStarts,
 }
 /** Where the cousin sits at the game table (a family spot for House.placeFamily). */
 export const GAME_SEAT = { floor: 1 as const, x: DIM.gameTable.them.x, z: DIM.gameTable.z, face: -90, pose: 'sit' as const, seat: DIM.gameTable.them.seat }

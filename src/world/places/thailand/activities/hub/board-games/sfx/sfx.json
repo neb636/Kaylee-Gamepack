@@ -1,0 +1,14 @@
+[
+  { "id": "table-night", "label": "An evening by the window", "seconds": 15, "loop": true, "prompt": "Gentle evening breeze through leaves with distant quiet crickets, heard through a slightly open upstairs window from a cozy quiet room. Soft steady seamless ambience. No voices, no music." },
+  { "id": "table-box", "label": "Slide a box off the shelf", "seconds": 0.8, "prompt": "A small cardboard board game box slides off a smooth wooden shelf and lands softly with a little rattle of wooden game pieces inside. Close dry sound, cozy. No voices or music." },
+  { "id": "table-lift", "label": "Lift a magnetic piece", "seconds": 0.5, "prompt": "One tiny rounded toy magnet plucks off a wooden game board. A short soft hollow pop. Close, toy-like, gentle. No voices or music." },
+  { "id": "table-clack", "label": "Hop a piece", "seconds": 0.5, "prompt": "One single small painted wooden board game pawn placed on a thick cardboard board. A single tight, satisfying gentle wooden clack. No voices or music." },
+  { "id": "table-prize", "label": "Sprinkle of confetti", "seconds": 1.4, "prompt": "A soft tiny party popper followed by the delicate rustle of confetti with a few glittery bell sparkles. Gentle, magical, no loud bang, no voices, no music." },
+  { "id": "dash-roll", "label": "Toss the die", "seconds": 0.9, "prompt": "A single chunky acrylic die tossed onto a wooden tabletop game tray rolls and rattles through several light quick bounces then settles. Close and dry, playful. No voices or music." },
+  { "id": "dash-snooze", "label": "A tiny snore", "seconds": 1.2, "prompt": "One cute tiny puppy snoring once, a soft comical sleepy inhale ending in a high little nose whistle. Sweet and quiet. No words, no music." },
+  { "id": "sugar-flip", "label": "Turn a card", "seconds": 0.5, "prompt": "One thick glossy playing card drawn and flipped from a deck. A soft papery ffft snap. Close dry foley, no voices or music." },
+  { "id": "sugar-scoop", "label": "Scoop of ice cream", "seconds": 0.6, "prompt": "A soft plump scoop of ice cream plopping into a dessert cup. A single soft cartoon sploop with a tiny sugary sparkle. No voices or music." },
+  { "id": "slides-tick", "label": "Wheel peg", "seconds": 0.5, "prompt": "One single tiny plastic click of a toy spinner wheel passing one peg. Very short, crisp but soft, one click only. No voices or music." },
+  { "id": "slides-swish", "label": "Down the water slide", "seconds": 1.1, "prompt": "Soft slippery squeaky rubber squeal zipping down a watery slide ending in a little splash. Funny, gentle toy water park. Close, no voices or music." },
+  { "id": "slides-splash", "label": "Paddle in the pool", "seconds": 0.7, "prompt": "A tiny splash as a rubber duck lands in a little pool, soft bubbly ploop. Close and cheerful, no voices or music." }
+]

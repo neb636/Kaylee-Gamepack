@@ -25,13 +25,24 @@
   "A gecko. It sings took-geh, took-geh.",
   "Lots of people in Thailand ride motorbikes.",
   "Pick a game and a cousin.",
+  "One.",
+  "Two.",
   "What color do you want your unicorn to be?",
   "Tap the die. Race to the castle.",
   "Click the die. Race to the castle.",
-  "Tap the cards. Hop to that color.",
-  "Click the cards. Hop to that color.",
-  "Tap the die. Ladders up, slides down.",
-  "Click the die. Ladders up, slides down.",
+  "Tap the cards.",
+  "Click the cards.",
+  "Tap to spin.",
+  "Click to spin.",
+  "Follow the dots with your finger.",
+  "Click and drag along the dots.",
+  "Tap to choose.",
+  "Click to choose.",
+  "Hop to that color.",
+  "Tap the steps to climb.",
+  "Click the steps to climb.",
+  "Tap a slide to ride it.",
+  "Click a slide to ride it.",
   "Match the sweet—even backwards.",
   "A four. Time for a little nap.",
   "You won.",
@@ -134,7 +145,7 @@
     "voice": "kenplay"
   },
   {
-    "text": "Ha! I won!",
+    "text": "I won! Good game!",
     "voice": "kenplay"
   },
   {
@@ -969,8 +980,6 @@
   "Hold your finger on the water to go fast.",
   "Click and hold on the water to go fast.",
   "Three.",
-  "Two.",
-  "One.",
   "Go.",
   "Lap two.",
   "Last lap.",
@@ -2794,8 +2803,6 @@
   },
   "Swirl your finger in the sky.",
   "Click and drag to swirl in the sky.",
-  "Follow the dots with your finger.",
-  "Click and drag along the dots.",
   "Swirl a loop.",
   "Draw one giant circle.",
   "Tap the sky for fireworks.",
@@ -3077,8 +3084,6 @@
     "voice": "kid"
   },
   "Three ribbons for you.",
-  "Tap the steps to climb.",
-  "Click the steps to climb.",
   "Tap to scoot faster.",
   "Click to scoot faster.",
   {
@@ -3284,8 +3289,6 @@
     "voice": "nick"
   },
   "Phi Ta Khon is a festival with big funny masks.",
-  "Tap a slide to ride it.",
-  "Click a slide to ride it.",
   "Pick a pizza.",
   {
     "text": "Pizza time!",
