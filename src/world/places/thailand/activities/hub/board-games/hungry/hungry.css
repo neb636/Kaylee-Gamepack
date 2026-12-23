@@ -9,7 +9,7 @@
 }
 .hu-sky { pointer-events: none }
 .hu-sky > svg:first-child, .hu-dish, .hu-head > svg, .hu-sweet > svg { width: 100%; height: 100% }
-.hu-bottom { position: absolute; bottom: 0; width: 100%; height: min(57%, 50vw) }
+.hu-bottom { position: absolute; bottom: 0; width: 100%; height: clamp(36vw, 57%, 50vw) }
 .hu-shine {
   position: absolute;
   width: 3.2vmin;
