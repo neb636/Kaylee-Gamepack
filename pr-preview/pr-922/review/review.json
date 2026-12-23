@@ -1,0 +1,12 @@
+{
+  "title": "Three new game icons",
+  "checkIn": "fix",
+  "kaylee": "She can spot the monkey racing a banana boat, Papa sliding down the ice and Kaylee serving a strawberry smoothie.",
+  "scenes": false,
+  "pictures": [
+    {"title":"Boat race","before":"pics/boat-before.webp","after":"pics/boat-after.webp"},
+    {"title":"Penguin Slide","before":"pics/penguin-before.webp","after":"pics/penguin-after.webp"},
+    {"title":"Cafe","before":"pics/cafe-before.webp","after":"pics/cafe-after.webp"}
+  ],
+  "links":[{"label":"Open the game menu","hash":"#/world"}]
+}
