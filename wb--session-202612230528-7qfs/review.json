@@ -1,0 +1,11 @@
+{
+  "title": "Home screen: the 12 missing pictures",
+  "checkIn": "fix",
+  "kaylee": "Every place, game and extra on your list now has its own picture. The home screen doesn't use the list yet, so nothing changes on her iPad.",
+  "questions": ["Aunt Joy drives the Bangkok tuk-tuk with Ken riding along. Right people?", "Any of the 12 you want redrawn?"],
+  "scenes": false,
+  "pictures": [
+    { "title": "The 12 new ones", "after": "pics/new.jpg", "caption": "Bangkok, mall, Nan / Krabi, elephant camp, number 3 road / Mountain Cup, Emperor Huddle, puzzles / coloring, theater, passport" },
+    { "title": "Beside all the others, small", "after": "pics/all.jpg", "caption": "All 77 at phone size" }
+  ]
+}
