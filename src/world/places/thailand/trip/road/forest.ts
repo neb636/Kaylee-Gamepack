@@ -13,7 +13,7 @@ import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } 
 import type { Bag } from '../../../../engine3d/dispose'
 import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
-import { nanKinds, type NanKinds } from './greens'
+import { nanKinds, smallTiles, type NanKinds } from './greens'
 import type { Road } from './road'
 
 /** Somewhere to keep clear of plants: `r` meters round (x, z), or (`across`) a strip `w` meters either side of a line
@@ -45,6 +45,8 @@ function reachBelow(geo: BufferGeometry, top: number) {
   return r
 }
 const WET = new Color('#24482F')
+/** What stands in for each leafy plant where the forest is only seen from far off (`look.farOff`). */
+const PLAIN: Partial<Record<KindId, KindId>> = { near: 'plainMid', near2: 'plainMid', mid: 'plainMid', bamboo: 'plainMid', tall: 'plainTall', shrub: 'plainShrub' }
 
 /** Ground tiles (m): each kind of plant is one InstancedMesh per tile, so the tiles out of view aren't drawn. */
 const TILE = 160
@@ -53,7 +55,7 @@ const TILE = 160
  *  here? Only those plants are solid. */
 export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
-  const K: Record<KindId, PlantKind> = nanKinds()
+  const K: Record<KindId, PlantKind> = smallTiles(nanKinds(), look.plantTile)
   const half = road.half
   const placed = new Map<KindId, Placed[]>()
   const q = new Quaternion()
@@ -67,12 +69,14 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     if (id !== 'fern' && id !== 'shrub') for (const l of lows) if (Math.hypot(x - l.x, z - l.z) < l.r) cap = Math.min(cap, l.top)
     if (y + kind.h * k > cap) k = (cap - y) / kind.h
     if (k < 0.5) return false
-    const c = new Color(kind.colors[Math.floor(rand() * kind.colors.length)])
+    const drawn = (field.dist(x, z) > half + 18 && look.farOff?.(x, z) && PLAIN[id]) || id
+    const { colors } = K[drawn]
+    const c = new Color(colors[Math.floor(rand() * colors.length)])
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
     // (The rainy season: deep and dark, wet through, like the photos.)
     c.lerp(WET, 0.38)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
-    const list = placed.get(id) ?? []
+    const list = placed.get(drawn) ?? []
     const sy = k * (0.9 + rand() * 0.2)
     // (The far crowns have no trunks to speak of: they sit down on the hill, or they'd float on its crest.)
     const sink = id === 'far' ? 3 : id === 'canopy' ? 2 : 0.15
@@ -90,7 +94,7 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       if (low > 0 && inReach(x, z, low)) bag.collisions.add(disc(id, x, z, low, base, Math.min(y + ROOF, base + max.y * sy)))
     }
     list.push({ m: new Matrix4().compose(new Vector3(x, y - sink * k, z), q, new Vector3(k, sy, k)), c })
-    placed.set(id, list)
+    placed.set(drawn, list)
     return true
   }
   /** How tall a plant may be here: near the road low enough for the camera behind the Pajero to see over it. */

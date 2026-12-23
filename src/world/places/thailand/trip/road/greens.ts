@@ -103,6 +103,16 @@ function lumps(list: { r: number; at: V3; s: V3; seg: [number, number] }[], seed
   return g
 }
 
+/** A tree or bush only ever seen from far off: the same wood and lobes as the leafy one, its leaves only drawn on. */
+function plain(wood: BufferGeometry[], lobes: Lobe[], seed: number) {
+  for (const g of wood) g.deleteAttribute('sway')
+  const leaves = lumps(lobes.map((l) => ({ r: l.r * 1.06, at: l.at, s: l.s ?? [1, 1, 1], seg: [7, 5] })), seed)
+  // (As deep a green as real leaves, with the shade between them.)
+  const c = leaves.attributes.color
+  for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 0.76, c.getY(i) * 0.8, c.getZ(i) * 0.8)
+  return joinParts([...wood, leaves])
+}
+
 /** A trunk of a few limbs, one on top of the other, wandering a little on its way up; flared at its foot. */
 function trunk(points: V3[], r0: number, r1: number, color: string, seg = 7) {
   const n = points.length - 1
@@ -176,6 +186,12 @@ const TALLER: Lobe[] = [
   { at: [1.9, 5.5, -0.8], r: 1.75 },
   { at: [-1.7, 5.7, 0.7], r: 1.9 },
   { at: [0.1, 4.5, 1.5], r: 1.7, s: [1.25, 0.8, 1] },
+]
+
+const TALL: Lobe[] = [
+  { at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] },
+  { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] },
+  { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] },
 ]
 
 /** A clump of bamboo: arching canes with sprays of narrow leaves along their upper half. */
@@ -255,8 +271,9 @@ export function blossoms() {
   }), 'flower', { seed: 72, sway: 0.03 })
 }
 
+const BUSH: Lobe[] = [{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }]
 export const bush = (seed: number) =>
-  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], 'bush', { seed, sway: 0.03 })
+  crown(BUSH, 'bush', { seed, sway: 0.03 })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
  *  A clump is five wide triangles. */
@@ -295,6 +312,7 @@ export const riceKind = (): PlantKind => ({ geo: rice(), h: 1, colors: [], mat: 
 export function nanKinds() {
   const leafy = { mat: leafToon, tile: 60 }
   const tree = { mat: leafyToon, tile: 60 }
+  const plainly = { mat: canopyToon, tile: 60, shade: false }
   return {
     near: { ...tree, geo: broadleaf(1, ROUND, 0.2), h: 8.6, colors: LEAVES },
     near2: { ...tree, geo: broadleaf(2, TALLER, -0.3), h: 8.9, colors: LEAVES },
@@ -305,7 +323,7 @@ export function nanKinds() {
       geo: plant([
         ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
         ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], 'far', { seed: 5, sway: 0.09 }),
+        crown(TALL, 'far', { seed: 5, sway: 0.09 }),
       ]),
       h: 14.5,
       shade: false,
@@ -319,6 +337,17 @@ export function nanKinds() {
     tuft: { ...leafy, tile: 50, geo: tuft(5), h: 1, colors: ['#FFFFFF'], shade: false },
     canopy: { geo: lumps([{ r: 2.8, at: [0, 6.6, 0], s: [1.2, 0.85, 1.15], seg: [7, 5] }, { r: 2.3, at: [2.1, 5.5, 0.6], s: [1, 0.85, 1], seg: [6, 4] }, { r: 2.3, at: [-1.8, 5.6, -0.9], s: [1, 0.85, 1], seg: [6, 4] }], 40), h: 8.6, colors: LEAVES, mat: canopyToon, tile: 100, shade: false },
     far: { geo: lumps([{ r: 4.2, at: [0, 6.4, 0], s: [1.25, 0.8, 1.2], seg: [7, 5] }, { r: 3.2, at: [3.4, 5.2, 1], s: [1, 0.8, 1], seg: [6, 4] }], 50), h: 9.5, colors: LEAVES, mat: canopyToon, shade: false },
+    // (`look.farOff`: the mid tree, the tall one and the shrub without their leaves.)
+    plainMid: { ...plainly, geo: plain(trunk([[0, -0.4, 0], [0.04, 1.5, 0.05], [0.1, 4.4, 0]], 0.36, 0.2, BARK, 5), ROUND.slice(0, 3), 60), h: 8.6, colors: LEAVES },
+    plainTall: { ...plainly, geo: plain(trunk([[0, -0.4, 0], [0.2, 4, 0.1], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 5), TALL, 61), h: 14.5, colors: LEAVES },
+    plainShrub: { ...plainly, geo: plain([], BUSH, 62), h: 1.8, colors: LEAVES },
   } satisfies Record<string, PlantKind>
 }
 export type NanKinds = ReturnType<typeof nanKinds>
+
+/** The same plants, drawn by smaller squares of ground: at most `size` meters for the ones that cast a shadow, twice that
+ *  for the rest. Far fewer are drawn out of view and into the sun's shadow, for a few more draws. */
+export function smallTiles<K extends Record<string, PlantKind>>(kinds: K, size = Infinity): K {
+  for (const kind of Object.values<PlantKind>(kinds)) if (kind.tile && kind.mat !== canopyToon) kind.tile = Math.min(kind.tile, kind.shade === false ? size * 2 : size)
+  return kinds
+}

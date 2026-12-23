@@ -267,7 +267,11 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
     P.cyl(4.2, 4.2, 0.1, GRAVEL, { at: [-17, -0.013, -0.65] }, 28), P.box(8.4, 0.1, 2, GRAVEL, { at: [-1.8, -0.013, 4.35] }),
     ...Array.from({ length: 17 }, (_, i) => [-1, 1].map((s) => {
       const u = i / 16
-      return P.rbox(0.64, 0.05, 1.62, 0.02, STONE[(i * 2 + s + 1) % 3], { at: [12.6 + i * 0.83, 0.045, -0.75 + 0.9 * u * u + s * 0.87 + (i % 2 ? 0.42 : -0.2)], rot: [0, -0.05 - 0.1 * u, 0] })
+      const x = 12.6 + i * 0.83
+      const z = -0.75 + 0.9 * u * u + s * 0.87 + (i % 2 ? 0.42 : -0.2)
+      // (Cut short where the landing's own slabs begin.)
+      const cut = x > 24.4 ? Math.max(0, z + 0.81 - 1.77) : 0
+      return P.rbox(0.64, 0.05, 1.62 - cut, 0.02, STONE[(i * 2 + s + 1) % 3], { at: [x, 0.045, z - cut / 2], rot: [0, -0.05 - 0.1 * u, 0] })
     })).flat(),
     // Off the slabs onto the landing, and from the truck onto the deck.
     ...[0, 1].flatMap((i) => [-1, 1].map((s) => P.rbox(1.6, 0.05, 0.62, 0.02, STONE[(i + s + 1) % 3], { at: [26.4 + s * 0.85, 0.045, 2.25 + i * 0.76] }))),

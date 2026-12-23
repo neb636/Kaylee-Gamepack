@@ -195,6 +195,9 @@ export function land(x: number, z: number) {
 const inside = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, soft: number) =>
   1 - smoothstep(0, soft, Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)))
 
+/** The meters of ground the plants that cast shadows are drawn by at a time (greens.ts, smallTiles). */
+export const PLANT_TILE = 20
+
 /** How the land is drawn (trip/road/build.ts): the real heights, with the lot, the coast road and the turnaround flat. */
 export function hillLook(road: Road): RoadLook {
   const top = topOf(road)
@@ -210,6 +213,12 @@ export function hillLook(road: Road): RoadLook {
     jungle: true,
     signs: false,
     oneLane: '#8D8A94',
+    plantTile: PLANT_TILE,
+    // (The slope below the patio, seen over the restaurant's roofs. The first row past the patio keeps its leaves.)
+    farOff: (x, z) => {
+      const p = top.local(x, z)
+      return p.z > 36 && p.z < 170 && p.x > -45 && p.x < 130
+    },
     // (Up at the cafe the deck, the bed and the landing are the edge.)
     rails: (s) => s < top.stop - 30,
     land,

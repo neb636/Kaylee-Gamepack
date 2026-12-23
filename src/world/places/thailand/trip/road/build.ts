@@ -66,6 +66,11 @@ export interface RoadLook {
   rails?: (s: number) => boolean
   /** More to keep clear of plants and poles, by place instead of by road. */
   clears?: Clear[]
+  /** Where the forest is only ever seen from far off: smooth crowns there instead of leaves, each plant in its place
+   *  (forest.ts). */
+  farOff?: (x: number, z: number) => boolean
+  /** The most meters of ground the plants that cast shadows are drawn by at a time (none: greens.ts's own sizes; smallTiles). */
+  plantTile?: number
 }
 
 const ASPHALT = '#8E88A3'
