@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "home-depth-before",
+  "title": "Home depth before",
+  "video": "home-depth-before.mp4",
+  "gif": "home-depth-before.gif",
+  "seconds": 9,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-rows",
+      "where": "home-rows",
+      "seconds": 7,
+      "fps": 17.9,
+      "status": "ok"
+    }
+  ]
+}
