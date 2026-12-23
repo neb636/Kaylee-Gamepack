@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "home-after",
+  "title": "Home after",
+  "video": "home-after.mp4",
+  "gif": "home-after.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "home-rows",
+      "where": "home-rows",
+      "seconds": 7,
+      "fps": 6.8,
+      "status": "ok"
+    },
+    {
+      "name": "home-one-tap",
+      "where": "home-one-tap",
+      "seconds": 5,
+      "fps": 28.4,
+      "status": "ok"
+    }
+  ]
+}
