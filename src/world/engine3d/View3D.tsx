@@ -234,7 +234,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const stepDown = () => {
       while (quality.drop()) {
         const next = quality.now
-        if (next.msaa !== msaa && !msaaHeld) {
+        if (msaa && !next.msaa && !msaaHeld) {
           perf?.event('edges msaa→fxaa')
           msaa = multisample(renderer, world.scene, next.msaa)
         } else if (next.dpr < dpr && !fixedDpr) {
