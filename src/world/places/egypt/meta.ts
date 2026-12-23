@@ -14,7 +14,6 @@ const meta: PlaceMeta = {
   name: 'Egypt',
   emoji: '🐪',
   flag: 'egypt',
-  globe: { lon: 31, lat: 24 },
   friend: { name: 'Miu the kitten', img: art.miu },
   trophyTitle: 'Egypt Explorer',
   // Each spot stands beside its real place on the map picture (mapLand.ts).

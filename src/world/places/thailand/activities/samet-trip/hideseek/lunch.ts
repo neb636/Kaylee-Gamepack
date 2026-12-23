@@ -210,6 +210,7 @@ export class Lunch implements World3D {
     // (Close enough to the table that she's whole on a phone held upright too.)
     const ms = this.D(MOMMY.u, MOMMY.v)
     const mt = this.D(T.u, T.v)
+    this.isl.cull(mt.x, mt.z, Infinity) // The table stays put. Keep the distant coastline.
     this.ji.place(ms.x, ms.y, ms.z, Math.atan2(mt.x - ms.x, mt.z - ms.z) * TO_DEG, 'stand')
 
     // ---- On the table: the basket by Dad; the coconut and the plate arrive in front of her.

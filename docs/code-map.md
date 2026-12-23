@@ -10,6 +10,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | `src/sdk/` | `say`, `sounds` (and the one `audio()` context), puppets (`puppet/`), drag and drop (`interact/`), `math.ts` (clamp, lerp, smoothstep, damp, wrapAngle, DEG) |
 | `src/world/kit/` | country pieces: `stampFlow` (stamp → video → map, `ActivityProps`), `sections`, `StoryBeat`, `Stage`, `StampEarned`, `sfx`, `ink`, `knobs`, `Theater` |
 | `src/world/engine3d/` | the 3D engine: `View3D`, `toon`, `glow`, `camera`, `water`, `flow`, `lagoon`, `floaters`, `particles`, `drive`, `film`, `characters/` |
+| `src/world/home/` | the home screen: covers (`picks.ts`), what she has played (`plays.ts`), rows of games; the tiles and rows are `src/world/catalog.ts` |
 | `src/world/labs/` | the camera lab (`?cam=1`) and the feel lab (`?feel=1`) |
 | `src/shell/` | splash, error card, trophy ceremony, `seasonal/` (Halloween) |
 | `scripts/` | verify checks, QA robots, voice and art pipelines, review tools (`scripts/README.md`) |

@@ -101,6 +101,8 @@ export function SametTrip({ onDone, onExit }: Props = {}) {
       resumed: plain && flags.length > 0,
     }
   })
+  const [atCounter] = useState(() => param('counter') === '1')
+  const counter = atCounter && sec.n === 0 && !sec.story && !sec.found && !sec.board
   const time = (param('time') || null) as TimeOfDay | null
   /** Mom's photo of the three of them at sunset (for Agong's wall). */
   const sunsetPhoto = useRef<string | null>(null)
@@ -114,14 +116,14 @@ export function SametTrip({ onDone, onExit }: Props = {}) {
   const save = (flags: StopId[] = sec.flags) => setSaved((p) => ({ ...p, at: here.current.at, flags: flags.join(','), packed: formatPacked(packedRef.current) || p.packed }))
   /** The island's address: where she is and her fireflies (and, while they last, the film, the firefly flying in or
    *  the pictures it opened with). */
-  const island = (at = here.current.at, extra: { story?: string; found?: string; board?: string } = {}) => {
+  const island = (at = here.current.at, extra: { counter?: string; story?: string; found?: string; board?: string } = {}) => {
     here.current = { at }
     save()
     enter('island', { at, flags: flagParam(sec.flags), time: time ?? undefined, packed: formatPacked(packedRef.current), ...extra })
   }
   // A section says where it is when it opens (the stops say their round themselves).
   useEffect(() => {
-    if (sec.id === 'island') island(sec.at, { story: sec.story ?? undefined, found: sec.found ?? undefined, board: sec.board ? '1' : undefined })
+    if (sec.id === 'island') island(sec.at, { counter: counter ? '1' : undefined, story: sec.story ?? undefined, found: sec.found ?? undefined, board: sec.board ? '1' : undefined })
     else if (sec.id === 'pack') enter('pack', { packed: formatPacked(packedRef.current) })
     else if (sec.id === 'speedboat') enter('speedboat', { packed: formatPacked(packedRef.current), time: time ?? undefined })
     else if (sec.id === 'sunset') enter('sunset', { flags: flagParam(sec.flags) })
@@ -286,7 +288,7 @@ export function SametTrip({ onDone, onExit }: Props = {}) {
       )}
       <IslandScreen
       key={sec.n}
-      start={{ at: here.current.at, flags: sec.flags, time, packed, story: sec.story, found: sec.found, board: sec.board }}
+      start={{ at: here.current.at, counter, flags: sec.flags, time, packed, story: sec.story, found: sec.found, board: sec.board }}
       onHome={home}
       onLeave={() => {
         // Off home on the speedboat: the trip stays saved, so next time she's back on the beach she left (Na Dan pier).

@@ -49,7 +49,7 @@ import type { BayPart, Box, Circle, Phase, PhotoKind, Pose3, PoseKind, Ride, Rid
 import { PIER_ANCHORS, PierStop } from './pier'
 import { RACE_GATE_ANCHORS, RaceGate } from './race-gate'
 import { photoFace, applyPose, clearPose } from './poses'
-import { buildScenery, type GlowId, type Scenery } from './scenery'
+import { buildScenery, RESTING_SOLIDS, type GlowId, type Scenery } from './scenery'
 import { Sky } from './sky'
 import { SUNSET_ANCHORS, SunsetRide } from './sunset'
 import { TourBoat, WAKE_LIFE } from './tour'
@@ -240,6 +240,7 @@ export class Bay implements World3D {
     this.sky = new Sky(bag, scene.fog as Fog, this.water, this.lights)
     this.scenery = buildScenery(bag)
     for (const r of ROCKS) this.collisions.add(disc('rock tower', r.x, r.z, r.r, -1, r.h))
+    for (const s of RESTING_SOLIDS) this.collisions.add(s)
     this.collisions.add(box('pier', PIER.x, (PIER.z0 + PIER.z1) / 2, PIER.w / 2, (PIER.z1 - PIER.z0) / 2, -1, 2))
     this.tour = new TourBoat(bag)
     this.foam = new Particles({ kind: 'foam', count: 520, opacity: 0.88 }, bag)

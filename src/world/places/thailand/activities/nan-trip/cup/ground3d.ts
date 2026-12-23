@@ -1,6 +1,5 @@
 // The Nan Mountain Cup's race ground (plan: nan-cup.md in git history, greybox 3): Nan town's
-// market square at the end of the city road, dressed for the Cup. One 3D world in the toon look, simple shapes, with
-// voices; the camera glides between its three places:
+// race ground at the end of the town road, dressed for the Cup. One 3D world, with voices; the camera glides between its three places:
 // - The board (section `cup`): a big board with the three tracks (the Mushroom Forest, the Rice Steps, the Cloud Top),
 //   each rival sitting in their kart under their home track (Grandma Taeng napping, her three old cups on top of the
 //   board), a medal hanging under each track she has raced, the big gold Cup on its stand beside it. Tap a track and
@@ -13,9 +12,8 @@
 // - The Cup (section `cup-win`): the scoreboard over the grandstand lights up race by race (gold, silver, gold), the
 //   big gold Nan Mountain Cup with the trophy title on it flies over from its stand and floats in front of her; she taps it and
 //   it floats up beside her as she cheers: fireworks, confetti, everyone cheering. Mom's photo, then 🗺️ and the stamp on Nan town.
-// Dressed for the Cup (the look step): big pennant flags flying on tall poles, a fruit stall and a drinks stall beside
-// Moon's honey stall, round paper lanterns hanging along the grandstand's roof, hay bales and cones round the edge, and
-// Nan folk come to watch, who cheer with everyone (and jump when she taps them).
+// The yard itself (the board, the grandstand, the stalls, the village and the hills behind) is groundSet.ts: the same place
+// the drive into Nan town ends in. Nan folk come to watch, and cheer with everyone (and jump when she taps them).
 // Things to poke: the rivals (hop; Grandma Taeng wakes up), Kaylee, her kart (beep beep, the gifts wiggle), Mom and
 // Dad, the crowd (they cheer), the balloons on the board (one floats off), Moon's honey stall (the bee buzzes round),
 // a hen (flaps), the Cup on its stand (a twinkle).
@@ -23,7 +21,7 @@
 // on silver, and says the Cup's lines; the rivals say their lines in turn when tapped (Sparkle's fact about each the
 // first time), the home rival is a good sport on gold and the winner gives her their gift on silver, Mom and Dad
 // cheer. After a while with nothing done Sparkle says what to do (spendHint: glow first, then twice a visit at most).
-import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry, type Object3D, type WebGLRenderer } from 'three'
+import { CanvasTexture, Color, Fog, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, firstTime, sounds, spendHint, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import type { Avatar } from '../../../characters/avatar'
@@ -43,11 +41,16 @@ import { buildRider, type Rider } from './riders'
 import { CROWD } from './scenery'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { cupDone, giftsOf, podiumOf, type CupRecord, type Place } from './rules'
-import { trackPicture } from './tilePictures'
+import { poster } from './posters'
 import { animateGifts, buildGift, type Gift } from './gifts'
 import { HOME, RIVAL_IDS, RIVALS, type RivalId } from './rivals'
 import { cupSfx as sfx } from './sounds'
 import { TRACK_IDS, type TrackId } from './track'
+import { BOARD, buildGroundSet, CUP_STAND, MEDAL_Y, POD, SCORE, STALL, STAND, STEP, TILE, tileX } from './groundSet'
+import { CLOTH, CREAM } from './yard'
+import { LANE_AIR } from '../../../trip/road/far'
+import { FRAME, K } from '../../../trip/road/laneHouses'
+import { WIND } from '../../../../../engine3d/foliage'
 
 export type GroundMode = 'board' | 'podium' | 'cup'
 export type GroundStart =
@@ -94,50 +97,28 @@ export const GROUND_ANCHORS: AnchorInfo[] = [
 // ---------------------------------------------------------------- where everything is (meters; the camera looks
 // toward -z, the board on the left, the podium and the grandstand on the right)
 
-const BOARD = { x: -4, z: -5.6, y0: 1.3, y1: 5.5, w: 8.6 }
-const TILE = { y: 3.25, size: 2.2, gap: 2.55 }
-const tileX = (t: TrackId) => BOARD.x + (TRACK_IDS.indexOf(t) - 1) * TILE.gap
-const MEDAL_Y = 1.72
 /** The rivals' karts, parked under their home tracks. */
 const PARK_Z = -3.4
 const homeOf = (id: RivalId) => (Object.keys(HOME) as TrackId[]).find((t) => HOME[t] === id)!
 /** Her kart and where she stands by it, at the board and by the podium. */
 const KART_AT = { board: { x: 1.9, z: -2.9, yaw: -0.45 }, podium: { x: 10.4, z: -3.1, yaw: -0.7 } }
 const KAYLEE_AT = { x: 0.4, z: -1.6 }
-const POD = { z: -5.2, d: 1.4, w: 1.5 }
-const STEP: Record<1 | 2 | 3, { x: number; h: number; c: string }> = {
-  1: { x: 7, h: 1.1, c: PAL.gold },
-  2: { x: 5.45, h: 0.75, c: '#D9DCE8' },
-  3: { x: 8.55, h: 0.45, c: PAL.peach },
-}
 const CLAP = { x: 10.1, z: -4.4 }
-const STAND = { x: 7, z: -9.2, w: 9, tier: 0.55, deep: 1.05 }
-const SCORE = { x: 7, y: 4.3, z: -10.6 }
-/** The Cup's stand beside the board, and how big the Cup is. */
-const CUP_STAND = { x: 0.9, z: -5.3, h: 1.6 }
+/** How big the Cup is on its stand. */
 const CUP_SCALE = 0.8
 /** Where the Cup floats when it comes to her (beside her, from her feet). */
 const CUP_BY = new Vector3(0.75, 0.2, 0.45)
 /** Where the Cup floats once she takes it: up beside her, its foot about at her knees, so it stands as tall as her (from her feet). */
 const CUP_SIDE = new Vector3(0.85, 0.2, 0.45)
-const STALL = { x: -9.7, z: -3.6 }
 // (Out of the bottom-left corner, where Sparkle and her bubble sit, Dad 2026-11-09.)
 const HEN = { x: -2.5, z: -1.2 }
+/** Tied to the board's two posts, clear of its roof. */
 const BALLOONS = [
-  { x: BOARD.x - BOARD.w / 2 - 0.1, y: BOARD.y1 + 0.5 },
-  { x: BOARD.x + BOARD.w / 2 + 0.1, y: BOARD.y1 + 0.5 },
+  { x: BOARD.x - BOARD.w / 2 - 1.05, y: BOARD.y1 - 0.1 },
+  { x: BOARD.x + BOARD.w / 2 + 1.05, y: BOARD.y1 - 0.1 },
 ]
-const BALLOON_COLORS = [PAL.pink, PAL.butter, PAL.mint, PAL.sky, PAL.lavender]
-/** The race ground dressed up: the flag poles, the other two stalls, where the crowd stands (left and right of the
- *  grandstand), the hay bales and the cones. */
-const FLAGS = [
-  { x: -12.4, z: -7, c: PAL.hotpink },
-  { x: 2.3, z: -8.8, c: PAL.mint },
-  { x: 13, z: -7, c: PAL.butter },
-  { x: -6.8, z: -9.6, c: PAL.sky },
-]
-const FRUIT = { x: -12.8, z: -4.6 }
-const DRINKS = { x: 13.4, z: -3.4 }
+const BALLOON_COLORS = [CLOTH[0], CLOTH[1], CLOTH[4], CLOTH[2], CLOTH[5]]
+/** Where the crowd stands, left and right of the grandstand and by the stalls. */
 const CROWD_AT = [
   { x: 2.4, z: -7.1 },
   { x: 3.5, z: -6.9 },
@@ -190,8 +171,9 @@ export class CupGround extends Stage {
   private hen: Group
   private henFlap = 1
   /** The dressing that moves: the flags, the lanterns, the crowd. */
-  private flags: Group[] = []
-  private lanterns: Group[] = []
+  private flags: Group[]
+  private lanterns: Group[]
+  private sky: Object3D
   private crowd: Rig[] = []
   private crowdCheer = 0
   private sparkle: Particles
@@ -218,10 +200,21 @@ export class CupGround extends Stage {
     const legEv: LegEvents = { say: (l) => ev.say(l), section: () => {}, done: () => {} }
     super(renderer, legEv, 'monsoon')
     const { scene, bag } = this
-    scene.background = new Color('#C9E6F4')
+    // The town road's own grey (drive/mountain.ts): its haze, its softer light.
+    const air = LANE_AIR.cloud
+    scene.background = new Color(air.bg)
+    scene.fog = new Fog(air.fog, air.near, air.far)
+    scene.userData.fogHidesShade = true
+    this.lights.sun.intensity *= 0.86
+    this.lights.ambient.intensity *= 0.99
+    this.rig.camera.far = 1500
     this.rig.fov = 38
     this.rig.lag = 0.6
-    scene.add(this.buildGround(), this.buildBoard(), this.buildPodium(), this.buildStand(), this.buildStall(), this.buildBunting(), this.buildDressing())
+    const set = buildGroundSet(bag)
+    this.flags = set.flags
+    this.lanterns = set.lanterns
+    this.sky = set.sky
+    scene.add(set.root, this.buildBoard(), this.buildScore(), this.buildCrowd())
     // ---- The Cup on its stand ----
     this.cup = buildTrophy(bag)
     this.cup.scale.setScalar(CUP_SCALE)
@@ -247,7 +240,7 @@ export class CupGround extends Stage {
         const a = i * 1.3
         const home = new Vector3(b.x + Math.cos(a) * 0.45, b.y + 0.5 + (i % 3) * 0.42, BOARD.z + Math.sin(a) * 0.4)
         g.position.copy(home)
-        g.add(solid(merge([P.sphere(0.34, BALLOON_COLORS[i], { scale: [1, 1.15, 1] }, 10), P.cone(0.07, 0.1, BALLOON_COLORS[i], { at: [0, -0.4, 0], rot: [Math.PI, 0, 0] }, 6), P.cyl(0.008, 0.008, 0.9, '#FFFFFF', { at: [0, -0.9, 0] }, 4)]), bag))
+        g.add(solid(merge([P.sphere(0.34, BALLOON_COLORS[i], { scale: [1, 1.15, 1] }, 10), P.cone(0.07, 0.1, BALLOON_COLORS[i], { at: [0, -0.4, 0], rot: [Math.PI, 0, 0] }, 6), P.cyl(0.008, 0.008, 0.9, CREAM, { at: [0, -0.9, 0] }, 4)]), bag))
         scene.add(g)
         this.balloons.push({ g, home, away: -1 })
       }
@@ -722,6 +715,8 @@ export class CupGround extends Stage {
       this.holders.get('taeng')!.rider.nap = true
     }
     // ---- The dressing: the flags fly, the lanterns sway, the crowd bobs (and cheers) ----
+    WIND.value = t
+    this.sky.position.copy(this.rig.camera.position)
     this.flags.forEach((f, i) => (f.rotation.y = Math.sin(t * 3.1 + i * 1.7) * 0.25 + Math.sin(t * 7.3 + i) * 0.06))
     this.lanterns.forEach((l, i) => (l.rotation.z = Math.sin(t * 1.4 + i * 0.9) * 0.08))
     this.crowdCheer = Math.max(0, this.crowdCheer - dt)
@@ -933,94 +928,30 @@ export class CupGround extends Stage {
     }
   }
 
-  // ---------------------------------------------------------------- building the ground
+  // ---------------------------------------------------------------- what moves on the set
 
-  /** The square: pale paving, grass round it, round green hills behind, a few trees. */
-  private buildGround() {
-    const parts: BufferGeometry[] = [
-      P.box(70, 0.1, 50, '#9ED9A6', { at: [0, -0.06, -6] }),
-      P.box(30, 0.08, 16, '#ECE4EF', { at: [0.5, -0.02, -5] }),
-      // A painted start line across the front of the square.
-      ...[...Array(16)].map((_, i) => P.box(0.6, 0.02, 0.6, i % 2 ? '#2B2330' : '#FFFFFF', { at: [-4.5 + (i % 8) * 0.6 - 2.1, 0.03, 0.7 + Math.floor(i / 8) * 0.6] })),
-    ]
-    for (const [x, z, r, h] of [[-26, -34, 14, 9], [-6, -40, 16, 12], [16, -38, 15, 10], [34, -30, 12, 8]]) parts.push(P.sphere(r, '#7FCB8F', { at: [x, 0, z], scale: [1, h / r, 0.7] }, 16))
-    for (const [x, z, k] of [[-14, -12, 1.2], [-17, -6, 1], [15, -13, 1.1], [17, -5, 0.9], [-13, 2, 0.8], [14, 3, 0.9]]) parts.push(P.cyl(0.25 * k, 0.32 * k, 2.4 * k, '#A07A63', { at: [x, 1.2 * k, z] }, 8), P.sphere(1.7 * k, ['#5FAE7E', '#6FBF86'][Math.round(x) & 1], { at: [x, 3.2 * k, z] }, 10))
-    return solid(merge(parts), this.bag)
-  }
-
-  /** The board on its posts: a checkered band on top, the three track tiles (each with a little picture of its track),
-   *  a hook under each for its medal, and Grandma Taeng's three old cups on top. */
+  /** The three track tiles on the board, each its own group (they bounce when tapped), and Grandma Taeng's three old cups
+   *  on top over her track. */
   private buildBoard() {
     const g = new Group()
-    const { x, z, y0, y1, w } = BOARD
-    const parts: BufferGeometry[] = [
-      P.cyl(0.18, 0.2, y1, PAL.cream, { at: [x - w / 2 + 0.3, y1 / 2, z - 0.2] }, 10),
-      P.cyl(0.18, 0.2, y1, PAL.cream, { at: [x + w / 2 - 0.3, y1 / 2, z - 0.2] }, 10),
-      P.rbox(w, y1 - y0, 0.3, 0.12, PAL.lavender, { at: [x, (y0 + y1) / 2, z] }),
-      P.rbox(w - 0.3, y1 - y0 - 0.3, 0.06, 0.05, '#F4EFFB', { at: [x, (y0 + y1) / 2, z + 0.16] }),
-    ]
-    // The checkered band along the top.
-    for (let i = 0; i < 28; i++) parts.push(P.box(w / 14, 0.3, 0.08, (i + Math.floor(i / 14)) % 2 ? PAL.ink : '#FFFFFF', { at: [x - w / 2 + ((i % 14) + 0.5) * (w / 14), y1 - 0.2 - Math.floor(i / 14) * 0.3, z + 0.2] }))
-    // The hooks for the medals.
-    for (const t of TRACK_IDS) parts.push(P.cyl(0.05, 0.05, 0.2, '#B9A6F5', { at: [tileX(t), MEDAL_Y + 0.42, z + 0.25], rot: [Math.PI / 2, 0, 0] }, 6))
-    // Grandma Taeng's three cups, on top over her track.
-    for (const k of [-1, 0, 1]) parts.push(...trophyParts(tileX('steps') + k * 0.55, y1 + 0.02, z, 0.32))
-    g.add(solid(merge(parts), this.bag))
-    // The tiles, each its own group (they bounce when tapped).
+    const { y1, z } = BOARD
+    g.add(solid(merge([-1, 0, 1].flatMap((k) => trophyParts(tileX('steps') + k * 0.62, y1, z, 0.42))), this.bag))
     for (const t of TRACK_IDS) {
       const tile = new Group()
       tile.position.set(tileX(t), TILE.y, z + 0.22)
-      tile.add(solid(merge(tileParts()), this.bag))
-      const pic = new Mesh(this.bag.add(new PlaneGeometry(TILE.size - 0.16, TILE.size - 0.16)), this.bag.add(new MeshBasicMaterial({ map: this.bag.add(trackPicture(t)), transparent: true })))
+      tile.add(K.solid(K.merge(tileParts()), this.bag))
+      const pic = poster(t, TILE.size - 0.2, new MeshBasicMaterial({ color: '#EDE6DA', fog: false }), this.bag)
       pic.position.z = 0.085
       tile.add(pic)
       g.add(tile)
       this.tiles.set(t, tile)
     }
-    // The Cup's stand: a pink-skirted round table.
-    g.add(solid(merge([
-      P.cyl(0.55, 0.65, CUP_STAND.h, PAL.pink, { at: [CUP_STAND.x, CUP_STAND.h / 2, CUP_STAND.z] }, 16),
-      P.cyl(0.62, 0.62, 0.1, '#FFFFFF', { at: [CUP_STAND.x, CUP_STAND.h, CUP_STAND.z] }, 16),
-      ...[0, 1, 2, 3, 4, 5].map((i) => P.sphere(0.1, PAL.hotpink, { at: [CUP_STAND.x + Math.cos(i * 1.05) * 0.6, CUP_STAND.h - 0.15, CUP_STAND.z + Math.sin(i * 1.05) * 0.6] }, 8)),
-    ]), this.bag))
     return g
   }
 
-  /** The podium: 2, 1, 3 (silver, gold, peach), on a pink mat; little dots say which step is which. */
-  private buildPodium() {
-    const parts: BufferGeometry[] = [P.rbox(5.6, 0.08, 2.4, 0.04, PAL.pink, { at: [STEP[1].x, 0.04, POD.z + 0.2] })]
-    for (const n of [1, 2, 3] as const) {
-      const s = STEP[n]
-      // The step, and a white top on it. (The step stops a little under the top's face: the two used to share it and
-      // flickered as the camera moved, 2026-11-13.)
-      parts.push(P.rbox(POD.w, s.h - 0.03, POD.d, 0.06, s.c, { at: [s.x, (s.h - 0.03) / 2, POD.z] }))
-      parts.push(P.rbox(POD.w + 0.04, 0.1, POD.d + 0.04, 0.03, '#FFFFFF', { at: [s.x, s.h - 0.05, POD.z] }))
-      for (let i = 0; i < n; i++) parts.push(P.sphere(0.09, PAL.ink, { at: [s.x + (i - (n - 1) / 2) * 0.26, s.h / 2, POD.z + POD.d / 2 + 0.01], scale: [1, 1, 0.3] }, 8))
-    }
-    return solid(merge(parts), this.bag)
-  }
-
-  /** The grandstand behind the podium: three tiers of benches under a striped roof, the scoreboard on top (a slot per
-   *  race that lights up gold or silver). */
-  private buildStand() {
+  /** The scoreboard's lights: a slot per race that lights up gold or silver. */
+  private buildScore() {
     const g = new Group()
-    const { x, z, w, tier, deep } = STAND
-    const parts: BufferGeometry[] = []
-    for (let i = 0; i < 3; i++) {
-      parts.push(P.box(w, tier * (i + 1), deep, i % 2 ? '#C9BDF0' : PAL.lavender, { at: [x, (tier * (i + 1)) / 2, z + deep - i * deep] }))
-      parts.push(P.box(w, 0.06, deep * 0.6, '#FFFFFF', { at: [x, tier * (i + 1) + 0.03, z + deep - i * deep + 0.1] }))
-    }
-    // The roof on posts, striped pink and white.
-    for (const sx of [-1, 1]) parts.push(P.cyl(0.1, 0.1, 3.4, PAL.cream, { at: [x + sx * (w / 2 - 0.2), 1.7, z + deep + 0.4] }, 8), P.cyl(0.1, 0.1, 3.4, PAL.cream, { at: [x + sx * (w / 2 - 0.2), 1.7, z - deep - 0.3] }, 8))
-    for (let i = 0; i < 10; i++) parts.push(P.box(w / 10, 0.1, 3.6, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [x - w / 2 + (i + 0.5) * (w / 10), 3.45, z - 0.05], rot: [0.12, 0, 0] }))
-    // The scoreboard over it.
-    parts.push(
-      P.cyl(0.1, 0.1, 1.2, PAL.cream, { at: [SCORE.x - 1.7, 3.8, SCORE.z] }, 8),
-      P.cyl(0.1, 0.1, 1.2, PAL.cream, { at: [SCORE.x + 1.7, 3.8, SCORE.z] }, 8),
-      P.rbox(4.4, 1.3, 0.2, 0.12, PAL.ink, { at: [SCORE.x, SCORE.y, SCORE.z] }),
-    )
-    for (let i = 0; i < 3; i++) parts.push(P.cyl(0.42, 0.42, 0.06, '#5E5468', { at: [SCORE.x + (i - 1) * 1.25, SCORE.y, SCORE.z + 0.1], rot: [Math.PI / 2, 0, 0] }, 18))
-    g.add(solid(merge(parts), this.bag))
     for (let i = 0; i < 3; i++) {
       const at = new Vector3(SCORE.x + (i - 1) * 1.25, SCORE.y, SCORE.z + 0.16)
       const gold = solid(merge([P.cyl(0.36, 0.36, 0.06, PAL.gold, { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.12, '#FFF0B8', { at: [-0.1, 0.1, 0.03], scale: [1, 1, 0.3] }, 8)]), this.bag)
@@ -1035,82 +966,9 @@ export class CupGround extends Stage {
     return g
   }
 
-  /** Moon's honey stall, still on the race ground: a table of honey pots under a yellow-striped awning. */
-  private buildStall() {
-    const { x, z } = STALL
-    const parts: BufferGeometry[] = [
-      P.box(2.4, 0.9, 1.1, '#A07A63', { at: [x, 0.45, z] }),
-      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => P.cyl(0.05, 0.05, 2.4, '#F4EFF8', { at: [x + sx * 1.15, 1.2, z + sz * 0.5] }, 6))),
-      ...[0, 1, 2, 3].map((i) => P.box(0.6, 0.06, 1.4, i % 2 ? '#FFFFFF' : PAL.gold, { at: [x - 0.9 + i * 0.6, 2.45, z], rot: [0.15, 0, 0] })),
-      ...[-0.75, -0.25, 0.25, 0.75].flatMap((px, i) => [
-        P.cyl(0.17, 0.15, 0.32, PAL.gold, { at: [x + px, 1.06, z + 0.15] }, 12),
-        P.cyl(0.18, 0.18, 0.06, i % 2 ? '#A86A3C' : PAL.hotpink, { at: [x + px, 1.25, z + 0.15] }, 12),
-      ]),
-    ]
-    return solid(merge(parts), this.bag)
-  }
-
-  /** The race ground dressed for the Cup: flags on tall poles, a fruit stall and a drinks stall, round paper lanterns
-   *  along the grandstand's roof, hay bales and cones round the edge, and the crowd. */
-  private buildDressing() {
+  /** The crowd: Nan folk come to watch, facing the yard. */
+  private buildCrowd() {
     const g = new Group()
-    const parts: BufferGeometry[] = []
-    // The flag poles (a gold ball on top); each flag is its own group, so it flies.
-    for (const f of FLAGS) {
-      parts.push(P.cyl(0.08, 0.1, 6.4, PAL.cream, { at: [f.x, 3.2, f.z] }, 8), P.sphere(0.16, PAL.gold, { at: [f.x, 6.5, f.z] }, 8))
-      const flag = new Group()
-      flag.position.set(f.x, 6.0, f.z)
-      flag.add(solid(merge([P.prism([[0, 0.45], [0, -0.45], [1.7, 0]], 0.04, f.c), P.sphere(0.12, '#FFFFFF', { at: [0.5, 0, 0], scale: [1, 1, 0.5] }, 8)]), this.bag))
-      g.add(flag)
-      this.flags.push(flag)
-    }
-    // A fruit stall (oranges, pink dragon fruit, bananas) and a drinks stall (orange Thai tea, green coconuts with straws),
-    // each under a striped awning.
-    const stall = (x: number, z: number, stripe: string) => {
-      parts.push(P.box(2.4, 0.9, 1.1, '#C9875C', { at: [x, 0.45, z] }))
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(P.cyl(0.05, 0.05, 2.4, '#F4EFF8', { at: [x + sx * 1.15, 1.2, z + sz * 0.5] }, 6))
-      for (let i = 0; i < 4; i++) parts.push(P.box(0.6, 0.06, 1.4, i % 2 ? '#FFFFFF' : stripe, { at: [x - 0.9 + i * 0.6, 2.45, z], rot: [0.15, 0, 0] }))
-    }
-    stall(FRUIT.x, FRUIT.z, PAL.hotpink)
-    for (let i = 0; i < 6; i++) parts.push(P.sphere(0.13, '#FFA640', { at: [FRUIT.x - 0.8 + (i % 3) * 0.24, 1.0 + Math.floor(i / 3) * 0.17, FRUIT.z + 0.15 - Math.floor(i / 3) * 0.08] }, 8))
-    for (let i = 0; i < 3; i++) parts.push(P.sphere(0.17, '#FF5FA2', { at: [FRUIT.x + 0.05 + i * 0.3, 1.05, FRUIT.z + 0.15], scale: [1, 1.2, 1] }, 9), P.cone(0.06, 0.14, '#8FD36A', { at: [FRUIT.x + 0.05 + i * 0.3, 1.27, FRUIT.z + 0.15] }, 5))
-    for (let i = 0; i < 3; i++) parts.push(P.capsule(0.05, 0.3, '#FFE15A', { at: [FRUIT.x + 0.85, 1.05, FRUIT.z + 0.05 + i * 0.1], rot: [0, 0, 1.2 - i * 0.15] }))
-    stall(DRINKS.x, DRINKS.z, PAL.mint)
-    for (let i = 0; i < 4; i++) parts.push(P.cyl(0.09, 0.07, 0.26, '#FF9A4D', { at: [DRINKS.x - 0.85 + i * 0.25, 1.03, DRINKS.z + 0.2] }, 8), P.cyl(0.095, 0.095, 0.04, '#FFFFFF', { at: [DRINKS.x - 0.85 + i * 0.25, 1.17, DRINKS.z + 0.2] }, 8))
-    for (let i = 0; i < 3; i++) parts.push(P.sphere(0.2, '#8FCB6A', { at: [DRINKS.x + 0.25 + i * 0.32, 1.1, DRINKS.z + 0.1] }, 9), P.cyl(0.015, 0.015, 0.3, PAL.hotpink, { at: [DRINKS.x + 0.3 + i * 0.32, 1.38, DRINKS.z + 0.1], rot: [0, 0, -0.3] }, 5))
-    // Hay bales stacked at the corners, cones along the front.
-    for (const [x, z, n] of [[-11.2, -0.6, 3], [12.2, -0.4, 2]] as const)
-      for (let i = 0; i < n; i++) {
-        const y = i === 2 ? 0.95 : 0.31
-        const dx = i === 2 ? 0 : (i - 0.5) * 2.1
-        parts.push(P.rbox(2.1, 0.62, 0.8, 0.12, '#E8C46A', { at: [x + dx, y, z] }), P.box(2.12, 0.08, 0.82, '#C9A24E', { at: [x + dx, y + 0.11, z] }))
-      }
-    for (const [x, z] of [[-9.6, 1.6], [-8.2, 1.9], [4.2, 1.6], [5.6, 1.3], [8.4, 0.8]]) parts.push(P.cone(0.24, 0.7, '#FF8A3D', { at: [x, 0.37, z] }, 12), P.cyl(0.165, 0.2, 0.12, '#FFFFFF', { at: [x, 0.34, z] }, 12), P.box(0.55, 0.05, 0.55, '#FF8A3D', { at: [x, 0.025, z] }))
-    // Along the front of the square (seen on a tall screen, under the start line): a rope on little posts, pink and
-    // white, with flower boxes and a couple of bales.
-    for (let x = -12; x <= 5; x += 1.7) parts.push(P.cyl(0.07, 0.08, 0.8, '#FFFFFF', { at: [x, 0.4, 3.4] }, 6), P.sphere(0.1, PAL.hotpink, { at: [x, 0.84, 3.4] }, 8))
-    for (let x = -12; x < 5; x += 1.7) parts.push(P.cyl(0.035, 0.035, 1.7, (Math.round(x * 10) % 2) ? PAL.pink : '#FFFFFF', { at: [x + 0.85, 0.68, 3.4], rot: [0, 0, Math.PI / 2] }, 5))
-    for (const x of [-10.3, -5.2, -0.1]) {
-      parts.push(P.rbox(1.2, 0.45, 0.55, 0.1, '#C9875C', { at: [x, 0.23, 4.2] }))
-      for (let i = 0; i < 6; i++) parts.push(P.sphere(0.13, [PAL.hotpink, PAL.butter, '#FFFFFF', PAL.lavenderDark][i % 4], { at: [x - 0.45 + i * 0.18, 0.55 + (i % 2) * 0.07, 4.2] }, 8))
-    }
-    for (const x of [-7.8, 2.6]) parts.push(P.rbox(2.1, 0.62, 0.8, 0.12, '#E8C46A', { at: [x, 0.31, 4.6] }), P.box(2.12, 0.08, 0.82, '#C9A24E', { at: [x, 0.42, 4.6] }))
-    // Flowers in planters at the board's feet.
-    for (const x of [BOARD.x - BOARD.w / 2 - 0.5, BOARD.x + BOARD.w / 2 + 0.5]) {
-      parts.push(P.rbox(1.0, 0.5, 0.6, 0.1, PAL.lavender, { at: [x, 0.25, BOARD.z + 0.3] }))
-      for (let i = 0; i < 5; i++) parts.push(P.sphere(0.13, [PAL.hotpink, PAL.butter, '#FFFFFF'][i % 3], { at: [x - 0.36 + i * 0.18, 0.6 + (i % 2) * 0.08, BOARD.z + 0.3] }, 8))
-    }
-    g.add(solid(merge(parts), this.bag))
-    // Round paper lanterns hanging along the front of the grandstand's roof.
-    const LANTERN = [PAL.pink, PAL.butter, PAL.mint, PAL.sky, PAL.lavender, '#FFB07A', PAL.pink]
-    LANTERN.forEach((c, i) => {
-      const l = new Group()
-      l.position.set(STAND.x - STAND.w / 2 + 0.75 + i * ((STAND.w - 1.5) / 6), 3.38, STAND.z + STAND.deep + 0.6)
-      l.add(solid(merge([P.cyl(0.01, 0.01, 0.4, PAL.ink, { at: [0, -0.2, 0] }, 4), P.sphere(0.26, c, { at: [0, -0.58, 0], scale: [1, 1.1, 1] }, 12), P.cyl(0.11, 0.13, 0.07, PAL.hotpink, { at: [0, -0.3, 0] }, 8), P.cyl(0.13, 0.11, 0.07, PAL.hotpink, { at: [0, -0.86, 0] }, 8), P.cyl(0.02, 0.04, 0.22, PAL.hotpink, { at: [0, -1.0, 0] }, 5)]), this.bag))
-      g.add(l)
-      this.lanterns.push(l)
-    })
-    // The crowd: Nan folk come to watch, facing the square.
     CROWD_AT.forEach((at, i) => {
       const rig = buildAnimal(CROWD[i % CROWD.length], this.bag)
       rig.root.position.set(at.x, 0, at.z)
@@ -1121,40 +979,6 @@ export class CupGround extends Stage {
     return g
   }
 
-  /** Bunting across the square, between the board and the grandstand: two swags of rope strung from three tall poles
-   *  (a gold knob on each top), the flags hanging off the rope (they looked like they floated in the air without it). */
-  private buildBunting() {
-    const z = -8
-    const poles = [-10.5, 1.5, 13.5]
-    const top = 6.6
-    const parts: BufferGeometry[] = []
-    for (const x of poles) parts.push(P.cyl(0.08, 0.1, top, PAL.cream, { at: [x, top / 2, z] }, 8), P.sphere(0.14, PAL.gold, { at: [x, top + 0.08, z] }, 10))
-    const colors = [PAL.hotpink, PAL.gold, PAL.mint, PAL.sky, PAL.lavenderDark]
-    const tie = top - 0.15
-    const ropeY = (x0: number, x1: number, x: number) => tie - Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 0.75
-    let n = 0
-    for (let p = 0; p < poles.length - 1; p++) {
-      const [x0, x1] = [poles[p], poles[p + 1]]
-      // The rope: short straight pieces along the swag.
-      const segs = 16
-      for (let i = 0; i < segs; i++) {
-        const xa = x0 + ((x1 - x0) * i) / segs
-        const xb = x0 + ((x1 - x0) * (i + 1)) / segs
-        const ya = ropeY(x0, x1, xa)
-        const yb = ropeY(x0, x1, xb)
-        const len = Math.hypot(xb - xa, yb - ya)
-        parts.push(P.cyl(0.025, 0.025, len + 0.02, '#FFFFFF', { at: [(xa + xb) / 2, (ya + yb) / 2, z], rot: [0, 0, Math.atan2(-(xb - xa), yb - ya)] }, 5))
-      }
-      // The flags, their top edge on the rope.
-      const flags = 16
-      for (let i = 1; i < flags; i++) {
-        const x = x0 + ((x1 - x0) * i) / flags
-        parts.push(P.cone(0.24, 0.5, colors[n++ % colors.length], { at: [x, ropeY(x0, x1, x) - 0.27, z], rot: [Math.PI, 0, 0], scale: [1, 1, 0.2] }, 3))
-      }
-    }
-    return solid(merge(parts), this.bag)
-  }
-
   // (Stage's pickRoots: nothing on the canvas itself is tappable; the tap targets cover it.)
   protected pickRoots(): Object3D[] {
     return []
@@ -1163,15 +987,15 @@ export class CupGround extends Stage {
 
 // ---------------------------------------------------------------- the props
 
-/** A track's tile: a rounded white frame; its picture (tilePictures.ts) goes on the front. */
+/** A track's tile: a painted wooden frame; its picture (posters.ts) goes on the front. */
 function tileParts(): BufferGeometry[] {
-  return [P.rbox(TILE.size, TILE.size, 0.16, 0.14, '#FFFFFF', {})]
+  return [K.P.box(TILE.size, TILE.size, 0.12, CREAM, {}), K.P.box(TILE.size + 0.12, TILE.size + 0.12, 0.08, FRAME, { at: [0, 0, -0.03] })]
 }
 
 /** A little gold cup's shapes at (x, y, z), `k` its height. */
 function trophyParts(x: number, y: number, z: number, k: number): BufferGeometry[] {
   return [
-    P.rbox(0.5 * k, 0.16 * k, 0.5 * k, 0.04 * k, PAL.lavenderDark, { at: [x, y + 0.08 * k, z] }),
+    P.rbox(0.5 * k, 0.16 * k, 0.5 * k, 0.04 * k, FRAME, { at: [x, y + 0.08 * k, z] }),
     P.cyl(0.08 * k, 0.12 * k, 0.3 * k, PAL.gold, { at: [x, y + 0.31 * k, z] }, 10),
     P.cyl(0.36 * k, 0.16 * k, 0.48 * k, PAL.gold, { at: [x, y + 0.7 * k, z] }, 16),
     P.torus(0.13 * k, 0.03 * k, PAL.gold, { at: [x - 0.36 * k, y + 0.74 * k, z] }),
@@ -1179,12 +1003,12 @@ function trophyParts(x: number, y: number, z: number, k: number): BufferGeometry
   ]
 }
 
-/** The Nan Mountain Cup: a big gold cup with handles and a pink ribbon on a lavender base, KAYLEE on a plate on the
+/** The Nan Mountain Cup: a big gold cup with handles and a pink ribbon on a dark wooden base, KAYLEE on a plate on the
  *  front. Its foot is at the origin; about 1 m tall. */
 function buildTrophy(bag: Bag): Group {
   const g = new Group()
   g.add(solid(merge([
-    P.rbox(0.62, 0.22, 0.62, 0.06, PAL.lavenderDark, { at: [0, 0.11, 0] }),
+    P.rbox(0.62, 0.22, 0.62, 0.06, FRAME, { at: [0, 0.11, 0] }),
     P.cyl(0.1, 0.16, 0.34, PAL.gold, { at: [0, 0.39, 0] }, 12),
     P.sphere(0.13, PAL.gold, { at: [0, 0.56, 0] }, 10),
     P.cyl(0.42, 0.17, 0.5, PAL.gold, { at: [0, 0.88, 0] }, 20),

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTimers } from '../../../../sdk'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
 import { Button, Chip, Icon, Section, Slider } from '../../../labs/ui'
-import type { LabApi } from './Panels'
+import type { LabApi } from './api'
 
 const title = (name: string) => name[0].toUpperCase() + name.slice(1)
 

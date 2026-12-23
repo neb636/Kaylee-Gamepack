@@ -1,18 +1,23 @@
 // The things on Koh Samet's beaches, built from code in the toon look: Sai Kaew's jet ski hut with its bell, the pink
 // umbrellas and red loungers and the mermaid on her rocks (shared with the jet ski bay), and for the island to roam
-// every beach's pokeable things (island/layout.ts POKES), Na Dan pier with its little shops, the beach bars with fairy
+// every beach's pokeable things (island/layout.ts POKES), Na Dan pier with its ticket booth, the beach bars with fairy
 // lights for the night, the resort deck above Ao Prao, the big driftwood tree (Dad's sunset photo), the snorkel boat's
 // jetty at Ao Wong Duan, the sandcastle spot at Ao Hin Khok and the pink flags. Each pokeable thing is its own group
 // on a pivot, so a tap can spin, shake or squash it.
 import { Group, Mesh, SphereGeometry, Vector3, type BufferGeometry } from 'three'
-import { WALK, DRIVE, CAMERA, FILM, box } from '../../../../../engine3d/collisions'
+import { WALK, DRIVE, CAMERA, FILM, box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehicles/boats'
+import { brassBell, jetHut, loungerTrim, parasol } from './beach'
+import { mermaidStatue } from './mermaid'
+import { Cafe } from './cafe'
+import { canopyLift, kiosk, type Sign } from './kiosks'
+import { bushGeo } from './greenery'
 import { groundAt } from './ground'
-import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
-import { plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
+import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, SNORKEL_HUT, STOPS, TICKET_BOOTH, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
+import { type SceneryTile, TILE, plantShapes, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
 
@@ -30,6 +35,12 @@ export interface SaiKaew {
  *  and its radius (m). One circle, so there's no notch between pole and loungers to get wedged in. */
 const SET_AT = 1.25
 const SET_R = 1.45
+const OVERHEAD = DRIVE | CAMERA | FILM
+
+// The sets' round blockers already include the poles. The high fabric is above walking height.
+function umbrellaShade(bag: Bag, p: XZ, y: number, scale = 1) {
+  bag.collisions.add(disc('parasol', p.x, p.z, 1.55 * scale, y - 0.58, y + 0.48, OVERHEAD))
+}
 
 export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): SaiKaew {
   // ---- Pink umbrellas and red chairs along the sand.
@@ -39,10 +50,11 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
     const a = bay(p.u, p.v)
     const y = groundAt(a.x, a.z).h
     const c = [PAL.pink, '#FFFFFF', PAL.hotpink, '#FFD0E2'][i % 4]
-    beach.push(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [a.x, y + 1.15, a.z] }, 6))
+    beach.push(P.cyl(0.05, 0.05, 2.76, '#E3AD78', { at: [a.x, y + 1.38, a.z] }, 6))
     const u = new Group()
-    u.add(solid(merge([P.cone(1.55, 0.6, c, { at: [0, 0, 0] }, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, i % 2 ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag))
+    u.add(solid(parasol(c, c === '#FFFFFF' ? PAL.pink : undefined), bag))
     u.position.set(a.x, y + 2.45, a.z)
+    umbrellaShade(bag, a, u.position.y)
     root.add(u)
     umbrellas.push(u)
     const n = { x: Math.sin(0.31), z: Math.cos(0.31) }
@@ -60,51 +72,24 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
   const hy = groundAt(HUT.x, HUT.z).h
   const face = 0.31
   const local = (lx: number, ly: number, lz: number): V3 => [HUT.x + Math.cos(face) * lx + Math.sin(face) * lz, hy + ly, HUT.z - Math.sin(face) * lx + Math.cos(face) * lz]
-  const hut: BufferGeometry[] = []
-  for (const [lx, lz] of [[-1.8, -1.4], [1.8, -1.4], [-1.8, 1.4], [1.8, 1.4]]) hut.push(P.cyl(0.09, 0.11, 2.6, '#B98A5E', { at: local(lx, 1.3, lz) }, 7))
-  hut.push(P.rbox(3.9, 0.16, 3.2, 0.04, '#D8B48A', { at: local(0, 0.1, 0), rot: [0, face, 0] }))
-  hut.push(P.cone(3.3, 1.5, '#E3C27F', { at: local(0, 3.25, 0), rot: [0, face + Math.PI / 4, 0] }, 4))
-  hut.push(P.cone(3.0, 0.2, '#CDA96A', { at: local(0, 2.55, 0), rot: [0, face + Math.PI / 4, 0] }, 4))
-  hut.push(P.rbox(3.2, 0.95, 0.5, 0.06, '#FFFFFF', { at: local(0, 0.65, 1.2), rot: [0, face, 0] }))
-  hut.push(P.box(3.22, 0.14, 0.52, '#F0596B', { at: local(0, 0.78, 1.2), rot: [0, face, 0] }))
-  hut.push(P.box(3.22, 0.08, 0.52, PAL.gold, { at: local(0, 0.6, 1.2), rot: [0, face, 0] }))
-  for (let k = 0; k < 4; k++) hut.push(P.rbox(0.42, 0.55, 0.16, 0.06, k % 2 ? '#FF9A3D' : PAL.pink, { at: local(-1.3 + k * 0.42, 1.9, -1.35), rot: [0, face, 0] }))
-  root.add(solid(merge(hut), bag))
+  root.add(solid(jetHut().rotateY(face).translate(HUT.x, hy, HUT.z), bag))
   block?.(HUT.x, HUT.z, 2.3)
-  const bell = new Group()
-  bell.add(solid(merge([P.cone(0.26, 0.42, PAL.gold, { at: [0, -0.28, 0] }, 14), P.sphere(0.07, '#B08A2E', { at: [0, -0.5, 0] }, 8), P.torus(0.06, 0.02, '#B08A2E', { at: [0, -0.04, 0] })]), bag))
+  bag.collisions.add(box('jet ski thatch', HUT.x, HUT.z, 2.38, 2.38, hy + 2.35, hy + 4.02, face, OVERHEAD))
+  const [fx, , fz] = local(0.32, 4.2, 0)
+  bag.collisions.add(box('jet ski pennant', fx, fz, 0.39, 0.08, hy + 3.9, hy + 4.6, face, OVERHEAD))
+  const bell = solid(brassBell(), bag)
   bell.position.set(...local(1.8, 2.45, 1.75))
   root.add(bell)
 
   // ---- The mermaid on her rocks (the poem's mermaid, Sunthorn Phu's: a stone statue, verdigris green).
-  const mermaid = new Group()
+  const { mermaid, tail } = mermaidStatue(bag)
   const mp = PLACES.mermaid
   const my = Math.max(0, groundAt(mp.x, mp.z).h)
-  const stone = '#9DBDB3'
-  mermaid.add(
-    solid(
-      merge([
-        P.sphere(2.2, '#C9BFB4', { at: [0, 0.4, 0], scale: [1.3, 0.7, 1] }, 12),
-        P.sphere(1.5, '#B8AEA5', { at: [1.6, 0.2, 0.9], scale: [1, 0.7, 1] }, 10),
-        P.capsule(0.42, 0.7, stone, { at: [0, 2.3, 0], rot: [0.1, 0, 0] }),
-        P.sphere(0.42, stone, { at: [0, 3.35, 0.05] }, 14),
-        P.sphere(0.46, '#87A99F', { at: [0, 3.45, -0.12], scale: [1, 1, 1.05] }, 12),
-        P.capsule(0.32, 0.9, stone, { at: [0.55, 1.6, 0.35], rot: [1.25, 0, -0.35] }),
-        P.capsule(0.24, 0.5, stone, { at: [1.05, 1.35, 1.05], rot: [1.6, 0, -0.9] }),
-        P.capsule(0.1, 0.55, stone, { at: [-0.42, 2.45, 0.2], rot: [0.3, 0, 0.6] }),
-        P.capsule(0.1, 0.55, stone, { at: [0.42, 2.45, 0.2], rot: [0.3, 0, -0.6] }),
-      ]),
-      bag,
-    ),
-  )
-  const tail = new Group()
-  tail.add(solid(P.prism([[0, 0], [0.55, 0.45], [0.25, 0.05], [0.55, -0.4]], 0.12, stone, { rot: [0, 0.6, 0] }), bag))
-  tail.position.set(1.35, 1.25, 1.5)
-  mermaid.add(tail)
   mermaid.position.set(mp.x, my - 0.4, mp.z)
   mermaid.rotation.y = 0.3
   root.add(mermaid)
   block?.(mp.x, mp.z, 2.6)
+  bag.collisions.add(disc('mermaid', mp.x, mp.z, 1.28, my + 1.2, my + 3.6, OVERHEAD))
   return { bell, umbrellas, mermaid, tail }
 }
 
@@ -114,8 +99,9 @@ function lounger(x: number, y: number, z: number, face: number, col: string): Bu
   const c = Math.cos(face)
   const s = Math.sin(face)
   const L = (lx: number, ly: number, lz: number): V3 => [x + c * lx + s * lz, y + ly, z - s * lx + c * lz]
-  const frame = '#D7CFC6'
+  const frame = '#D09967'
   return [
+    ...loungerTrim(col, face, L),
     // The cushion on its frame, and the back tipped up at the head end (yaw first, then the tip: 'YXZ').
     P.rbox(0.6, 0.1, 1.55, 0.04, col, { at: L(0, 0.4, 0.12), rot: [0, face, 0] }),
     P.box(0.64, 0.05, 1.6, frame, { at: L(0, 0.33, 0.12), rot: [0, face, 0] }),
@@ -150,6 +136,7 @@ export interface Props {
   /** A pink flag on its pole at each stop (hidden until earned). */
   flags: Record<StopId, Group>
   saikaew: SaiKaew
+  cafe: Cafe
   /** The shop lights' glow follows the day. */
   setLamps(k: number, t: number): void
   /** Na Dan pier, the resort deck and the snorkel jetty: walkable tops (height and the box), each with its steps or
@@ -157,7 +144,7 @@ export interface Props {
   decks: { x: number; z: number; t: XZ; n: XZ; hw: number; hd: number; y: number; ramp: number; rw?: number }[]
 }
 
-export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Blockers, cullable: { g: Group; x: number; z: number }[] = []): Props {
+export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Blockers, cullable: SceneryTile[] = []): Props {
   const R = rng(4242)
   const h = (p: XZ) => Math.max(0, ground.heightAt(p.x, p.z))
   const pokes = new Map<string, PokeThing>()
@@ -215,10 +202,11 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       add(p.id, 'samet', g, p.at, y, 4)
     } else if (p.kind === 'umbrella') {
       const c = [PAL.pink, PAL.hotpink, '#FFD0E2', '#FFFFFF'][R() * 4 | 0]
-      fixed(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [0, 1.15, 0] }, 6), p.at, y)
+      fixed(P.cyl(0.05, 0.05, 2.76, '#E3AD78', { at: [0, 1.38, 0] }, 6), p.at, y)
       const can = new Group()
-      can.add(solid(merge([P.cone(1.55, 0.6, c, {}, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, c === '#FFFFFF' ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag))
+      can.add(solid(parasol(c, c === '#FFFFFF' ? PAL.pink : undefined), bag))
       can.position.y = 2.45
+      umbrellaShade(bag, p.at, y + can.position.y)
       g.add(can)
       const f = facing(p.at)
       for (const g2 of [...lounger(Math.sin(f) * 1.4 + Math.cos(f) * 0.7, 0, Math.cos(f) * 1.4 - Math.sin(f) * 0.7, f, '#F0596B'), ...lounger(Math.sin(f) * 1.4 - Math.cos(f) * 0.7, 0, Math.cos(f) * 1.4 + Math.sin(f) * 0.7, f, '#FFFFFF')]) fixed(g2, p.at, y)
@@ -246,7 +234,8 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     } else if (p.kind === 'icecream') {
       // The coconut ice cream cart: a little pink cart with a striped canopy and a bell.
       g.rotation.y = 0.31
-      g.add(solid(merge([P.rbox(1.5, 0.8, 0.8, 0.12, '#FFFFFF', { at: [0, 0.75, 0] }), P.box(1.52, 0.18, 0.82, PAL.pink, { at: [0, 0.95, 0] }), P.torus(0.28, 0.05, '#8A8296', { at: [-0.55, 0.3, 0.42] }), P.torus(0.28, 0.05, '#8A8296', { at: [0.55, 0.3, 0.42] }), P.cyl(0.03, 0.03, 1.3, '#F4EEE6', { at: [0, 1.8, 0] }, 6), P.cone(1.0, 0.45, '#FFD0E2', { at: [0, 2.55, 0] }, 8), P.sphere(0.2, '#F6EBD9', { at: [-0.3, 1.25, 0] }, 10), P.sphere(0.2, '#FFB3CF', { at: [0.2, 1.25, 0.1] }, 10), P.sphere(0.12, PAL.gold, { at: [0.62, 1.2, 0.3] }, 8)]), bag))
+      g.add(solid(merge([P.rbox(1.5, 0.8, 0.8, 0.12, '#FFFFFF', { at: [0, 0.75, 0] }), P.box(1.52, 0.18, 0.82, PAL.pink, { at: [0, 0.95, 0] }), P.torus(0.28, 0.05, '#8A8296', { at: [-0.55, 0.3, 0.42] }), P.torus(0.28, 0.05, '#8A8296', { at: [0.55, 0.3, 0.42] }), P.cyl(0.03, 0.03, 1.65, '#F4EEE6', { at: [0, 1.94, 0] }, 6), parasol('#FF7BA2').scale(0.65, 0.66, 0.65).translate(0, 2.55, 0), P.sphere(0.2, '#F6EBD9', { at: [-0.3, 1.25, 0] }, 10), P.sphere(0.2, '#FFB3CF', { at: [0.2, 1.25, 0.1] }, 10), P.sphere(0.12, PAL.gold, { at: [0.62, 1.2, 0.3] }, 8)]), bag))
+      umbrellaShade(bag, p.at, y + 2.55, 0.65)
       blockers.add(p.at.x, p.at.z, 0.9)
       add(p.id, 'icecream', g, p.at, y, 2.6)
     } else if (p.kind === 'beads') {
@@ -267,7 +256,14 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       g.add(crab)
       add(p.id, 'crab', g, p.at, y, 0.4, { part: crab })
     } else if (p.kind === 'bush') {
-      g.add(solid(merge(bushGeo(R, 0, 0, 0, 1.1)), bag))
+      // The three versions shake together on the same tap pivot.
+      const bush = bushGeo(R, 0, 0, 0, 1.1)
+      const near = solid(merge(bush.near), bag)
+      const mid = solid(merge(bush.mid), bag)
+      const far = solid(merge(bush.far), bag)
+      mid.visible = far.visible = false
+      g.add(near, mid, far)
+      cullable.push({ g: near, mid, far, x: p.at.x, z: p.at.z, radius: 0 })
       blockers.add(p.at.x, p.at.z, 1)
       add(p.id, 'bush', g, p.at, y, 1.4)
     } else if (p.kind === 'longtail' || p.kind === 'speedboat') {
@@ -288,9 +284,8 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const side = { x: Math.cos(f), z: -Math.sin(f) }
       for (const s of [-1, 1]) {
         const base = new Vector3(p.at.x + side.x * s * 2.2, h({ x: p.at.x + side.x * s * 2.2, z: p.at.z + side.z * s * 2.2 }) - 0.2, p.at.z + side.z * s * 2.2)
-        const tree = new Group()
-        tree.add(solid(merge(palmGeo(R, base, 6.5, new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5))), bag))
-        root.add(tree)
+        const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5)
+        root.add(solid(merge(palmGeo(R, base, 6.5, lean)), bag))
         blockers.add(base.x, base.z, 0.4)
       }
       g.rotation.y = f + Math.PI / 2
@@ -317,9 +312,9 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     } else if (p.kind === 'deckbrella') {
       // The cream umbrellas on the resort deck (photo 2): their skirts flap.
       const can = new Group()
-      can.add(solid(merge([P.cone(1.7, 0.55, '#FBF4E6', {}, 8), P.cone(1.72, 0.12, '#EDE1C8', { at: [0, -0.3, 0] }, 8)]), bag))
+      can.add(solid(parasol('#FFE0AB').scale(1.1, 1, 1.1), bag))
       can.position.y = 2.5
-      g.add(solid(P.cyl(0.05, 0.05, 2.4, '#8A6A4D', { at: [0, 1.2, 0] }, 6), bag), can)
+      g.add(solid(P.cyl(0.05, 0.05, 2.81, '#8A6A4D', { at: [0, 1.405, 0] }, 6), bag), can)
       add(p.id, 'deckbrella', g, p.at, y, 2.6, { part: can })
     } else if (p.kind === 'lifeguard') {
       // Ao Phai's lifeguard tower (#357 way-finding: something to know the beach by): a tall pink-and-white chair on
@@ -414,50 +409,48 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const footY = Math.max(0, yOf({ x: mid.x - n.x * foot, z: mid.z - n.z * foot }))
     place.push(P.prism([[-len / 2, PIER.y], [-deck.hd, PIER.y], [-foot, footY], [-foot, footY - 0.4], [-len / 2, -0.6]], deck.rw * 2, '#E2DACB', { at: [mid.x, 0, mid.z], rot: [0, yaw - Math.PI / 2, 0] }))
   }
-  // The shops by Na Dan pier and a beach bar on every beach: little houses with pastel walls and tin or thatch roofs,
-  // fairy lights along the front (they glow at night).
-  const shop = (p: XZ, face: number, wall: string, roof: string, w = 4, d = 3.2) => {
+  // The pier ticket booth and beach counters share the same night lights.
+  const shop = (p: XZ, face: number, wall: string, roof: string, sign: Sign, w = 4, d = 3.2) => {
     const y = yOf(p)
+    const lift = canopyLift(sign)
     const c = Math.cos(face)
     const s = Math.sin(face)
     const L = (lx: number, ly: number, lz: number): V3 => [p.x + c * lx + s * lz, y + ly, p.z - s * lx + c * lz]
-    place.push(P.rbox(w, 2.4, d, 0.08, wall, { at: L(0, 1.0, 0), rot: [0, face, 0] }))
-    place.push(P.box(w + 0.02, 0.35, d + 0.02, '#FFFFFF', { at: L(0, -0.05, 0), rot: [0, face, 0] }))
-    place.push(P.prism([[-w / 2 - 0.4, 0], [w / 2 + 0.4, 0], [0, 1.2]], d + 0.8, roof, { at: L(0, 2.2, 0), rot: [0, face, 0] }))
-    place.push(P.rbox(w * 0.5, 1.3, 0.06, 0.03, '#7A5A44', { at: L(-w * 0.15, 0.85, d / 2 + 0.01), rot: [0, face, 0] }))
-    place.push(P.rbox(w * 0.3, 0.8, 0.06, 0.03, '#BFE6F7', { at: L(w * 0.3, 1.2, d / 2 + 0.01), rot: [0, face, 0] }))
-    // An awning over the front.
-    place.push(P.box(w + 0.6, 0.06, 1.4, roof === '#E3C27F' ? '#F6E6B4' : '#FFD0E2', { at: L(0, 2.0, d / 2 + 0.6), rot: [0.18, face, 0], order: 'YXZ' }))
+    const modelAt = (distant: boolean) => {
+      const model = solid(kiosk(w, d, wall, roof, sign, distant), bag)
+      model.rotation.y = face
+      model.position.set(p.x, y, p.z)
+      root.add(model)
+      return model
+    }
+    const g = modelAt(false), far = modelAt(true)
+    far.visible = false
+    cullable.push({ g, far, x: p.x, z: p.z, radius: Math.max(w, d) / 2 })
     blockers.add(p.x, p.z, Math.max(w, d) * 0.55, WALK)
-    bag.collisions.add(box('shop', p.x, p.z, w / 2, d / 2, y - 0.2, y + 2.2, face))
-    const high = DRIVE | CAMERA | FILM
-    bag.collisions.add(box('shop roof', p.x, p.z, w / 2 + 0.4, d / 2 + 0.4, y + 2.2, y + 3.4, face, high))
-    const [ax, , az] = L(0, 2, d / 2 + 0.6)
-    bag.collisions.add(box('awning', ax, az, w / 2 + 0.3, 0.7, y + 1.8, y + 2.2, face, high))
+    bag.collisions.add(box('shop', p.x, p.z, w / 2 + 0.06, d / 2 + 0.06, y - 0.62, y + 2.2 + lift, face))
+    // Counter lip, cups, masks and ticket stacks. Her head passes under the canopy and its lights.
+    const [tx, , tz] = L(0, 0, d / 2 + 0.3)
+    bag.collisions.add(box('shop counter', tx, tz, w / 2 + 0.1, 0.37, y + 0.78, y + 2.18, face))
+    bag.collisions.add(box('shop roof', p.x, p.z, w / 2 + 0.44, d / 2 + 0.4, y + 2.08 + lift, y + 3.4 + lift, face, OVERHEAD))
+    const [ax, , az] = L(0, 2, d / 2 + 0.45)
+    bag.collisions.add(box('awning', ax, az, w / 2 + 0.3, 0.49, y + 1.83 + lift, y + 3.14 + lift, face, OVERHEAD))
     // Mount each bulb under the front lip at the same height as the awning's lower edge.
-    for (let k = 0; k < 7; k++) {
-      const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 6
-      const at = L(lx, 1.83, d / 2 + 1.25)
-      place.push(P.sphere(0.07, [PAL.hotpink, PAL.gold, PAL.mint, '#9FD5FF'][k % 4], { at }, 6))
+    for (let k = 0; k < 6; k++) {
+      const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 5
+      const at = L(lx, 1.92 + lift, d / 2 + 0.826)
+      place.push(P.cyl(0.034, 0.034, 0.1, '#925C46', { at: L(lx, 2.01 + lift, d / 2 + 0.826) }, 6))
+      place.push(P.sphere(0.082, [PAL.hotpink, PAL.gold, PAL.mint, '#9FD5FF'][k % 4], { at }, 6))
       lamp(at[0], at[1], at[2], k % 2 === 1)
     }
+    return g
   }
-  {
-    const f = FRAMES.nadan
-    const out = ang(f)
-    const a1 = at(f, -12, -16)
-    // (The blue one stood on the taxi's road up from the pier and the taxi drove through it (2026-11-16): it's on the
-    // pier's side of the road now, between the pink one and the road.)
-    const a2 = at(f, -4, -17)
-    const a3 = at(f, 11, -14)
-    shop(a1, out, '#FFE2EC', '#F0596B')
-    shop(a2, out, '#E7F3FF', '#5FA2E0', 5)
-    shop(a3, out, '#FFF4D6', '#8FD18A', 3.6)
-  }
-  shop(bay(BEACH_BAR.u, BEACH_BAR.v), 0.31, '#FFF1E0', '#E3C27F', BEACH_BAR.width, BEACH_BAR.depth)
-  shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E3C27F', 4.4)
-  shop(at(FRAMES.wongduan, 9, -14), ang(FRAMES.wongduan), '#E6FFF6', '#F0596B', 4.4)
-  shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E3C27F', 4.6)
+  const pier = TICKET_BOOTH, hut = SNORKEL_HUT
+  shop(at(FRAMES.nadan, pier.u, pier.v), ang(FRAMES.nadan), '#BDECF6', '#4199D7', 'tickets', pier.width, pier.depth)
+  const cafeShop = shop(bay(BEACH_BAR.u, BEACH_BAR.v), BEACH_BAR.face, '#FFE6CD', '#E5B260', 'cafe', BEACH_BAR.width, BEACH_BAR.depth)
+  const cafe = new Cafe(bag, cafeShop, root)
+  shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E5B260', 'fruit', 4.4)
+  shop(at(FRAMES.wongduan, hut.u, hut.v), ang(FRAMES.wongduan) + 0.36, '#C3F4E8', '#F0596B', 'snorkel', hut.width, hut.depth)
+  shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E5B260', 'fruit', 4.6)
 
   // ---- The resort deck above Ao Prao (resortDeck below).
   {
@@ -468,7 +461,11 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     decks.push({ x: D.x, z: D.z, t: { x: -D.t.x, z: -D.t.z }, n: { x: -D.n.x, z: -D.n.z }, hw: D.w / 2 - 0.2, hd: D.d / 2 - 0.25, y, ramp: run + 0.25, rw: D.steps / 2 - 0.15 })
     for (const id of ['deckbrella:0', 'deckbrella:1']) {
       const p = pokes.get(id)
-      if (p) p.g.position.y = y
+      if (p) {
+        p.g.position.y = y
+        bag.collisions.add(disc('deck umbrella pole', p.at.x, p.at.z, 0.05, y, y + 2.81))
+        umbrellaShade(bag, p.at, y + 2.5, 1.1)
+      }
     }
   }
 
@@ -544,12 +541,12 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     flags[id] = g
   }
 
-  // The places, merged by 40 m tile (so the camera only draws the ones it sees).
+  // The places, merged by scenery tile (so the camera only draws the ones it sees).
   const byTile = new Map<string, BufferGeometry[]>()
   for (const g of place) {
     g.computeBoundingSphere()
     const c = g.boundingSphere!.center
-    const k = `${Math.floor(c.x / 40)},${Math.floor(c.z / 40)}`
+    const k = `${Math.floor(c.x / TILE)},${Math.floor(c.z / TILE)}`
     let a = byTile.get(k)
     if (!a) byTile.set(k, (a = []))
     a.push(g)
@@ -558,7 +555,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const g = solid(merge(gs), bag)
     root.add(g)
     const [i, j] = k.split(',').map(Number)
-    cullable.push({ g, x: (i + 0.5) * 40, z: (j + 0.5) * 40 })
+    cullable.push({ g, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE })
   }
 
   return {
@@ -566,6 +563,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     stops,
     flags,
     saikaew,
+    cafe,
     decks,
     setLamps(k, t) {
       const mats = [glowMat, pinkGlow]

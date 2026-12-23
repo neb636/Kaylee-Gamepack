@@ -105,6 +105,7 @@ export function BangkokMap({ meta, stamps, openActivity }: PlaceProps) {
       <View3D
         key={key}
         name="The Bangkok map"
+        edgesLast
         qaKey="__thaiBangkokQA"
         worldRef={worldRef}
         onMode={setMode}

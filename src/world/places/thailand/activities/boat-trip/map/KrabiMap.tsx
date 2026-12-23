@@ -51,6 +51,7 @@ export function KrabiMap({ been, from, say, onGo, onMode }: Props) {
       <View3D
         key={key}
         name="The Krabi map"
+        edgesLast
         qaKey="__thaiBoatQA"
         worldRef={worldRef}
         onMode={(m) => {

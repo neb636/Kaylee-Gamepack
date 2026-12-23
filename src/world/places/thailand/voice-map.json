@@ -3675,13 +3675,6 @@
     "file": "acb432dedf38.mp3"
   },
   {
-    "text": "Look! A waterfall!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1625,
-    "file": "f24ee9cdda29.mp3"
-  },
-  {
     "text": "Swish, swish, go the wipers!",
     "voice": "nick",
     "sig": "a2881bb105",
@@ -4499,13 +4492,6 @@
     "sig": "3c12c62125",
     "ms": 2928,
     "file": "dee1adcbad13.mp3"
-  },
-  {
-    "text": "Splash. Mud makes you fast.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2910,
-    "file": "bf51a7cf3064.mp3"
   },
   {
     "text": "Follow the lanterns.",

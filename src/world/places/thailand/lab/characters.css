@@ -1,0 +1,891 @@
+/* The character lab (#/world/characters, CharacterLab.tsx): a plain studio for you, not a screen for Kaylee. A soft
+   grey room, the stage as one big rounded card, white panels, small neutral type, pink for what's picked. The kit's
+   controls and tokens come from labs/ui/ui.css; this file is the lab's own layout: the cast browser (.cb-*), the stage
+   and what floats on it, and the inspector's pieces.
+
+   Three layouts (labs/ui/layout.tsx), on [data-layout]:
+     wide   cast column · stage · inspector column
+     side   stage · one panel (the cast is its first tab)
+     sheet  stage on top, the panel a sheet that slides up under it (a phone or an iPad held upright) */
+.cast-lab {
+  --left: 316px;
+  --right: 324px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--gutter);
+  padding: calc(var(--safe-top) + var(--gutter)) var(--gutter) calc(var(--safe-bottom) + var(--gutter));
+  background: var(--studio);
+  /* Never scrolls sideways or under the sheet. */
+  overflow: clip;
+}
+.cl-cast {
+  flex: none;
+  width: var(--left);
+}
+.cast-lab .lab-side {
+  flex: none;
+  width: var(--right);
+}
+.cast-lab[data-layout='side'] {
+  --right: min(340px, 46vw);
+}
+.cast-lab[data-layout='sheet'] {
+  padding: 0;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- the stage */
+.cl-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.cast-lab[data-layout='sheet'] .cl-stage {
+  position: absolute;
+  inset: 0 0 var(--sheet-rest, 50%) 0;
+  border: 0;
+  border-radius: 0;
+}
+.cl-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.cl-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  text-align: center;
+  padding: 24px;
+}
+/* Who's on, and the tools: a row across the top that lets taps through between its cards. */
+.cl-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.cl-top > * {
+  pointer-events: auto;
+}
+.cl-top-gap {
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}
+.cl-open {
+  padding: 4px;
+  flex: none;
+}
+.cl-plate {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
+}
+.cl-plate-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 8px 0 2px;
+  text-align: left;
+  border-radius: 10px;
+}
+button.cl-plate-who:hover {
+  background: var(--hover);
+}
+.cl-plate-pic {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #f4f1f7;
+  border: 1px solid var(--line);
+}
+.cl-plate-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cl-plate-text {
+  display: grid;
+  min-width: 0;
+}
+.cl-plate-text > strong {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-plate-text > .cl-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  flex: none;
+}
+.cl-toolbar .cl-btn {
+  margin-left: 4px;
+}
+.cl-export {
+  padding: 6px 12px;
+}
+/* A reloaded model stands beside the one before it (inside DimSum): said at the foot of the stage. */
+.cl-before {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cl-foot {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.cl-hint {
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+  text-wrap: balance;
+}
+.cl-lineup {
+  pointer-events: auto;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cl-lineup-one {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+.cl-lineup-one[aria-current='true'] {
+  background: var(--lab-hi-soft);
+  border-color: transparent;
+  color: var(--lab-hi);
+}
+.cl-lineup-one > button {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cl-lineup-one > button:last-child {
+  padding: 0 8px 0 4px;
+  color: var(--muted);
+}
+.cl-lineup-one i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(46, 34, 51, 0.7);
+}
+.cl-lineup-clear {
+  flex: none;
+  padding: 0 10px;
+  min-height: 30px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A narrow stage (a phone, or a panel beside it on a small screen): the name takes the top row and the tools stand in
+   a column down the right. */
+.cl-stage {
+  container: stage / inline-size;
+}
+@container stage (max-width: 640px) {
+  .cl-top {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 6px;
+  }
+  .cl-plate {
+    flex: 0 1 auto;
+  }
+  .cl-toolbar {
+    flex-direction: column;
+  }
+  .cl-toolbar .cl-divider {
+    width: auto;
+    height: 1px;
+    margin: 2px 4px;
+  }
+  .cl-toolbar .cl-btn {
+    margin: 2px 0 0;
+  }
+  .cl-export {
+    padding: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    justify-content: center;
+  }
+  .cl-export > span {
+    display: none;
+  }
+  .cl-hint {
+    display: none;
+  }
+}
+@media (max-height: 460px) {
+  .cl-hint {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the cast browser (Browser.tsx) */
+.cb {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 8px;
+}
+.cb-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 6px 0 10px;
+  border-radius: 11px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.cb-search:focus-within {
+  border-color: var(--lab-hi);
+  background: var(--card);
+}
+.cb-search input {
+  flex: 1;
+  color: var(--text);
+}
+.cb-search input::placeholder {
+  color: #a6a6ae;
+}
+.cb-kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  font-size: 11px;
+  font-weight: 600;
+}
+.cb-clear {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.cb-clear:hover {
+  background: var(--hover);
+}
+.cb-filter {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  font-weight: 600;
+}
+.cb-filter:hover {
+  background: var(--hover);
+}
+.cb-filter[aria-expanded='true'] {
+  background: var(--lab-hi-soft);
+  border-color: transparent;
+  color: var(--lab-hi);
+}
+.cb-filter > b {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--lab-hi);
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 17px;
+  text-align: center;
+}
+.cb-countries {
+  display: flex;
+  gap: 6px;
+  margin: 0 -10px;
+  padding: 10px 10px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cb-countries::-webkit-scrollbar {
+  display: none;
+}
+.cb-countries > .cl-chip {
+  flex: none;
+}
+.cast-lab .cl-chip > small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+.cb-picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+.cb-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  background: var(--lab-hi-soft);
+  color: var(--lab-hi);
+  font-weight: 600;
+  font-size: 12px;
+}
+.cb-reset {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cb-reset:hover {
+  color: var(--text);
+}
+.cb-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 2px;
+}
+.cb-meta .cl-select > button {
+  min-height: 30px;
+  background: none;
+  color: var(--muted);
+  padding: 4px 4px 4px 8px;
+}
+.cb-lineup {
+  min-height: 30px;
+  padding: 4px 10px;
+}
+.cb-lineup[aria-pressed='true'] {
+  background: var(--lab-hi);
+  border-color: var(--lab-hi);
+}
+.cb-list,
+.cb-facets {
+  padding: 0 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.cb-section {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 2px 8px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cb-section > small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.cb-section > .cb-reset {
+  margin-left: auto;
+}
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px 8px;
+}
+.cb-tile {
+  position: relative;
+  min-width: 0;
+}
+.cb-face {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: center;
+}
+.cb-pic {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f4f1f7;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s;
+}
+.cb-face:hover .cb-pic {
+  border-color: var(--line-strong);
+}
+.cb-face:active .cb-pic {
+  transform: scale(0.96);
+}
+.cb-pic > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Until their portrait is shot: a dot of their fur. */
+.cb-pic > i {
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fur, #ddd);
+  opacity: 0.55;
+}
+.cb-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cb-tile[aria-current='true'] .cb-pic {
+  border-color: transparent;
+  box-shadow: 0 0 0 2.5px var(--lab-hi);
+}
+.cb-tile[aria-current='true'] .cb-name {
+  color: var(--lab-hi);
+}
+.cb-tile.staged .cb-pic {
+  background: var(--lab-hi-soft);
+}
+.cb-check {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--lab-hi);
+  color: #fff;
+  pointer-events: none;
+}
+.cb-add {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  opacity: 0;
+}
+.cb-tile:hover .cb-add,
+.cb-add:focus-visible {
+  opacity: 1;
+}
+/* A finger has no hover: Line up is how several go on stage. */
+@media (hover: none) {
+  .cb-add,
+  .cb-kbd {
+    display: none;
+  }
+}
+.cb-none {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 36px 16px;
+  text-align: center;
+}
+.cb-facet .cl-chips {
+  gap: 6px;
+}
+.cb-facets-foot {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+.cb-facets-foot > .cl-btn {
+  justify-content: center;
+}
+.cb-facets-foot > .cl-btn.primary {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- the inspector's pieces (Inspector.tsx) */
+.cl-inspector .cl-section {
+  padding: 14px 12px;
+}
+.cl-who {
+  margin: -4px 0 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.cl-path {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+  color: var(--muted);
+}
+.cl-path > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.cl-name {
+  font: inherit;
+  min-height: 32px;
+}
+.cl-readout {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cl-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.cl-tile {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  position: relative;
+  padding: 0;
+}
+.cl-tile[aria-pressed='true'] {
+  box-shadow: 0 0 0 2.5px var(--lab-hi);
+  border-color: transparent;
+}
+.cl-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cl-tile > small {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-faces {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 12px;
+}
+.cl-faces .cl-tile {
+  aspect-ratio: 0.79;
+  padding-bottom: 20px;
+}
+.cl-faces .cl-tile img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: calc(100% - 20px);
+  object-fit: contain;
+}
+.cl-faces .cl-tile > small {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  line-height: 18px;
+  background: var(--card);
+}
+.cl-faces .cl-tile[aria-pressed='true'] > small {
+  background: var(--lab-hi);
+  color: #fff;
+}
+.cl-faces + .cl-slider {
+  margin-bottom: 10px;
+}
+/* On a sheet, all nine faces in two rows, so the acting face stays in view above them. */
+.cast-lab[data-layout='sheet'] .cl-faces {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.cast-lab[data-layout='sheet'] .cl-faces .cl-tile > small {
+  font-size: 10px;
+  padding-inline: 1px;
+}
+.cl-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.cl-swatch {
+  aspect-ratio: 1.5;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  position: relative;
+  overflow: hidden;
+}
+.cl-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2.5px var(--lab-hi);
+  border-color: transparent;
+}
+.cl-swatch > small {
+  position: absolute;
+  left: 7px;
+  bottom: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(31, 31, 35, 0.75);
+}
+.cl-film {
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--soft);
+  height: 62px;
+  margin: 10px 0 6px;
+}
+.cl-film img {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  border-left: 1px solid rgba(255, 255, 255, 0.6);
+}
+.cl-film img:first-child {
+  border-left: none;
+}
+.cl-film-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.cl-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cl-color {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+/* The eyebrow styles: a card each, three across. */
+.cl-brows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cl-brows > button {
+  display: grid;
+  gap: 3px;
+  padding: 4px 4px 3px;
+  border: 1px solid var(--lab-line);
+  border-radius: 10px;
+  background: var(--lab-soft);
+  font-size: 11.5px;
+  color: var(--lab-muted);
+  cursor: pointer;
+}
+.cl-brows > button[aria-pressed='true'] {
+  border-color: var(--lab-hi);
+  box-shadow: 0 0 0 1px var(--lab-hi);
+  color: var(--lab-text);
+}
+.cl-brow-pic {
+  display: block;
+  height: 34px;
+  border-radius: 7px;
+}
+.cl-brow-group {
+  margin: 10px 0 2px;
+  font-weight: 600;
+}
+/* Voice: every line a row to press. */
+.cl-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px 0 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.cl-find input {
+  flex: 1;
+  color: var(--text);
+}
+.cl-lines {
+  display: grid;
+  gap: 2px;
+  margin: 0 -6px;
+}
+.cl-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  text-align: left;
+  line-height: 1.35;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cl-line > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.cl-line:hover {
+  background: var(--hover);
+}
+.cl-line[aria-pressed='true'] {
+  background: var(--lab-hi-soft);
+}
+.cl-line[aria-pressed='true'] > svg {
+  color: var(--lab-hi);
+}
+.cl-quiet {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.cl-quiet > strong {
+  color: var(--text);
+}
+
+/* Fingers: no zoom when the search takes the keyboard (iOS zooms inputs under 16px), and taller rows. */
+@media (pointer: coarse) {
+  .cb-search,
+  .cb-filter {
+    min-height: 44px;
+  }
+  .cb-search input,
+  .cl-find input {
+    font-size: 16px;
+  }
+  .cl-find {
+    min-height: 44px;
+  }
+  .cb-pick {
+    min-height: 34px;
+  }
+  .cb-meta .cl-select > button,
+  .cb-lineup {
+    min-height: 38px;
+  }
+  .cb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .cl-line {
+    padding: 11px 8px;
+    font-size: 14px;
+  }
+  .cl-lineup-one > button,
+  .cl-lineup-clear {
+    min-height: 38px;
+  }
+  .cl-color {
+    width: 34px;
+    height: 34px;
+  }
+}
+/* (The facets' headings scroll with their chips.) */
+.cb-facet > .cb-section {
+  position: static;
+  padding-top: 14px;
+}

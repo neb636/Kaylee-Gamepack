@@ -431,7 +431,7 @@ export const screens = [
   // itself, a bit slower, with no finger down).
   { name: 'nan-cup-grid', hash: '#/world/thailand/nan-trip/race', reset: true, wait: 4500 },
   { name: 'nan-cup-race', hash: '#/world/thailand/nan-trip/race?result=lose', reset: true, wait: 14000 },
-  // Greybox 2: the Rice Steps (the terraces, the first puddles) and the Cloud Top Climb (a blossom shower), a few seconds
+  // Greybox 2: the Rice Steps (the terraces) and the Cloud Top Climb (a blossom shower), a few seconds
   // in. (In the cloud and the waterfall are qa-motion's nan-cloud and nan-splash.)
   { name: 'nan-cup-steps', hash: '#/world/thailand/nan-trip/race?track=steps', reset: true, wait: 14000 },
   { name: 'nan-cup-cloud', hash: '#/world/thailand/nan-trip/race?track=cloud', reset: true, wait: 14000 },
@@ -890,7 +890,7 @@ export const pacing = [
   // auto-player's taps are honks and pokes (the rivals, the mushrooms) all the way to the line; the finger-held run is
   // qa-motion's nan-kart.
   { name: 'thailand nan: the cup race', id: 'nan-cup', hash: '#/world/thailand/nan-trip/race', reset: true },
-  // Greybox 2's tracks: racing on by itself it drives through the puddles and the waterfall (the rice steps), the
+  // Greybox 2's tracks: racing on by itself it drives through the waterfall (the rice steps), the
   // blossom showers and under the lanterns (the cloud), so the auto-player sees each trick.
   { name: 'thailand nan: the cup race, rice steps', id: 'nan-cup-steps', hash: '#/world/thailand/nan-trip/race?track=steps', reset: true },
   { name: 'thailand nan: the cup race, cloud top', id: 'nan-cup-cloud', hash: '#/world/thailand/nan-trip/race?track=cloud', reset: true },
@@ -1541,6 +1541,9 @@ const thaiBarber = (name, seconds, round, strokes, mirror = false) => ({
 })
 motion.push(
   thaiBarber('barber-grow-snip', 6, 1, [['tonic', around(26, -0.6)], ['scissors', [[-1.8, 0], [1.8, 0], [-1.8, -0.4]]]]),
+  // (His own hair, a patch at a time: the fringe, both sides, then over the top. Every bit she touches comes off, and he
+  // sits still while she does it.)
+  thaiBarber('barber-shave', 8, 1, [['scissors', [[-0.5, -0.45], [0.5, -0.45]]], ['scissors', [[-0.95, -0.6], [-0.95, 0.3]]], ['scissors', [[0.95, -0.6], [0.95, 0.3]]], ['scissors', [[-1, -0.75], [1, -0.75], [-1, -0.95], [1, -0.95]]]]),
   thaiBarber('barber-comb-color', 6, 2, [['tonic', around(20, -0.6)], ['comb', [[-0.5, -0.2], [-0.3, -1.6], [0, -0.2], [0.2, -1.6], [0.5, -0.2], [0.6, -1.6]]], ['spray', Array.from({ length: 30 }, (_, i) => [-1.2 + i * 0.08, -0.8])]]),
   // (The mirror glows after 8 strokes of hair work.)
   thaiBarber('barber-mirror', 10, 1, [0, 1, 2, 3].flatMap((i) => [['tonic', around(8, -0.6)], ['scissors', [[-1.8, 0.4 - i * 0.2], [1.8, 0.4 - i * 0.2]]]]), true),
@@ -1897,8 +1900,8 @@ motion.push(
   },
 )
 
-// The Nan Mountain Cup, greybox 2: each new track's trick. On the rice steps (nan-splash) racing on by itself through
-// the first puddles (it steers into them): the splash, the mud on the kart. On the climb (nan-cloud) from just below the
+// The Nan Mountain Cup, greybox 2: each new track's trick. On the rice steps (nan-splash) through the
+// waterfall's stream near the end: the splash and the burst of speed. On the climb (nan-cloud) from just below the
 // cloud: the white closing in and the lanterns lighting up one by one as it drives under them.
 motion.push(
   {
@@ -1906,11 +1909,12 @@ motion.push(
     seconds: 8,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/thailand/nan-trip/race?track=steps`)
-      await page.waitForFunction(() => window.__thaiNanQA?.().racers?.kaylee.progress > 50, null, { timeout: 60000 })
+      await raceTo(page, () => window.__thaiNanQA().racers?.kaylee.progress > 930, 300000)
     },
     act: async (page) => {
-      await page.waitForFunction(() => window.__thaiNanQA().splashes > 1, null, { timeout: 12000 }).catch(() => {})
+      await raceTo(page, () => window.__thaiNanQA().washes > 0, 12000, false)
       await page.waitForTimeout(1500)
+      await page.mouse.up()
     },
   },
   {
@@ -2139,6 +2143,28 @@ const filmDone = (id) => async (page) => {
   await page.waitForFunction((f) => window.__thaiNanQA?.().films.done.includes(f) || window.__thaiNanQA?.().films.skipped.includes(f), id, { timeout: 180000 })
 }
 motion.push(
+  {
+    // The buffalo in its wallow: it chews, then a tap brings its head up, its tail round and a moo.
+    name: 'nan-wallow',
+    seconds: 7,
+    setup: (page, base) => riceReady(page, base, 'grow'),
+    act: async (page) => {
+      await page.waitForTimeout(1500)
+      await tapAnchor(page, 'buffalo')
+      await page.waitForTimeout(3000)
+      await tapAnchor(page, 'buffalo')
+    },
+  },
+  {
+    // The valley road's buffalo ambles across and Mom stops for it.
+    name: 'nan-buffalo-road',
+    seconds: 7,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/thailand/nan-trip/drive`)
+      await page.waitForFunction(() => window.__thaiNanQA?.()?.traffic?.buffalo?.[0] === 'cross', null, { timeout: 60000 })
+    },
+    act: async (page) => page.waitForTimeout(6000),
+  },
   { name: 'nan-story', seconds: 75, setup: (page, base) => riceReady(page, base, 'story'), act: filmDone('intro') },
   { name: 'nan-nest', seconds: 30, setup: (page, base) => riceReady(page, base, 'nest'), act: filmDone('nest') },
   {
@@ -2343,7 +2369,7 @@ motion.push(
 
 // The Krabi map (the boat trip's hub, boat-trip/map/): the board alive (things poked: Chicken Island, the yacht,
 // Ao Nang's sailfish, the lighthouse, the dolphins, Railay's monkey, Krabi Town, a cloud), the boat's pin
-// tapped (it hops and spins, the longtail revs off and the camera dives in), and with both places done, the plane's
+// tapped (it hops and spins and the camera dives in), and with both places done, the plane's
 // pin tapped (the plane takes off for home).
 const krabiReady = async (page, base, hash) => {
   await page.goto(`${base}#/world/thailand/boat-trip/${hash}`)
@@ -2460,5 +2486,47 @@ motion.push({
     await page.waitForTimeout(600)
     await page.mouse.up()
     await page.waitForTimeout(1200)
+  },
+})
+
+// Off the road and into the trees (the sky road): she holds the wheel over so the Pajero runs along the far side of the
+// grass. It boings off what it hits and always gets away again.
+motion.push({
+  name: 'nan-drive-trees',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/nan-trip/drive?road=sky&weather=sun`)
+    await page.waitForFunction(() => window.__thaiNanQA?.().mode === 'webgl', null, { timeout: 30000 })
+    await page.waitForTimeout(3000)
+  },
+  act: async (page) => {
+    const [x, y] = [vp.width * 0.5, vp.height * 0.78]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 0; i < 110; i++) {
+      // (+lat is the left.)
+      const lat = await page.evaluate(() => window.__thaiNanQA().lat)
+      await page.mouse.move(x - vp.width * (lat < 7.9 ? 0.05 : lat > 8.2 ? -0.02 : 0), y)
+      await page.waitForTimeout(100)
+    }
+    await page.mouse.up()
+  },
+})
+
+// The boat trip's pier: ribbons and the garland tied on the longtail's prow, everyone aboard.
+motion.push({
+  name: 'boat-pier',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/boat-trip/pier`)
+    await page.waitForFunction(() => window.__thaiBoatQA?.().section === 'pier', null, { timeout: 20000 })
+    await page.waitForTimeout(1500)
+  },
+  act: async (page) => {
+    for (const c of ['ribbon:pink', 'ribbon:sky', 'ribbon:butter', 'garland']) {
+      await tapAnchor(page, c)
+      await page.waitForTimeout(1100)
+    }
+    await page.waitForTimeout(5000)
   },
 })

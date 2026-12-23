@@ -22,7 +22,7 @@ import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/k
 import { sectionsFor } from '../../registry'
 import { ScenePicker, sceneHere } from '../ScenePicker'
 import { TUNED } from './tuned.gen'
-import { Button, Card, Chip, IconButton, PanelHead, Section, Toast } from '../ui'
+import { Button, Chip, Icon, IconButton, PanelHead, Section, Sheet, Toast, useLabLayout, type Snap } from '../ui'
 import '../lab.css'
 
 const COLORS = ['#ff5fa2', '#7a5cff', '#20a39e', '#f2a541', '#8a8a93', '#3b82f6']
@@ -44,7 +44,7 @@ function withFeel(hash: string, feel: Record<string, string>) {
 let version = 0
 feelLab.subscribe(() => void version++)
 
-/** `place`: the country on screen, or none on the home screen (its globe's knobs are a shared group it claims). */
+/** `place`: the country on screen, or none on the home screen. */
 export default function FeelLab({ place }: { place?: string }) {
   useSyncExternalStore(feelLab.subscribe, () => version)
   // The section on screen changes as she plays (replaceState, no event): look a few times a second.
@@ -57,6 +57,12 @@ export default function FeelLab({ place }: { place?: string }) {
   const groups = feelLab.groupsFor(place, activity, section)
   const watchers = feelLab.watchers()
   const [open, setOpen] = useState(true)
+  // On a phone the panel is a sheet (ui/layout.tsx): pull it up to tune, drop it to play. Down, it keeps the knob you
+  // touched last under your thumb, so you can nudge it without taking the game off the screen.
+  const layout = useLabLayout()
+  const sheet = layout === 'sheet'
+  const [snap, setSnap] = useState<Snap>('half')
+  const [pinned, setPinned] = useState<{ group: string; key: string } | null>(null)
   const [notes, setNotes] = useState(true)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef(0)
@@ -175,7 +181,17 @@ export default function FeelLab({ place }: { place?: string }) {
     saved(note.result)
   })
 
-  if (!open)
+  // The knob to keep at hand while the sheet is down: the last one touched, else the scene's first main one.
+  const pin = (() => {
+    const g = groups.find((x) => x.id === pinned?.group && pinned.key in x.specs) ?? groups[0]
+    if (!g) return null
+    const key = g.id === pinned?.group && pinned.key in g.specs ? pinned.key : (Object.keys(g.specs).find((k) => g.specs[k].main) ?? Object.keys(g.specs)[0])
+    return key ? { g, key } : null
+  })()
+
+  const scenePicker = place && <ScenePicker place={place} open={go} mark={mark} openPlace={(pl, act, sec) => (location.hash = worldLink(pl, act, sec, { feel: '1', ...feelLab.params() }))} />
+
+  if (!open && !sheet)
     return (
       <div className="cam-panel feel-tab">
         <button className="cl-card" aria-label="Show the feel lab" onClick={() => setOpen(true)}>
@@ -185,13 +201,19 @@ export default function FeelLab({ place }: { place?: string }) {
     )
 
   return (
-    <Card as="aside" className="cam-panel cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
-      <PanelHead logo="🎛️" title="Feel lab" sub="Play with one hand, tune with the other">
-        <IconButton icon="panelR" label="Hide the panel" small onClick={() => setOpen(false)} />
-        {!isSolo() && <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />}
-      </PanelHead>
+    <Sheet layout={layout} snap={snap} onSnap={setSnap} label="Feel lab" className="cam-panel feel-panel" peek={112} onPointerDown={(e) => e.stopPropagation()}>
+      {sheet && snap === 'peek' && pin ? (
+        <div className="feel-pin">
+          <Knob g={pin.g} k={pin.key} s={pin.g.specs[pin.key]} notes={false} onTouch={setPinned} />
+        </div>
+      ) : (
+        <PanelHead logo={<div className="cl-logo"><Icon name="knobs" size={17} /></div>} title="Feel lab" sub={sheet ? (changed ? `${changed} changed · pull down to play` : 'Pull down to play, up to tune') : 'Play with one hand, tune with the other'}>
+          {!sheet && <IconButton icon="panelR" label="Hide the panel" small onClick={() => setOpen(false)} />}
+          {!isSolo() && <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />}
+        </PanelHead>
+      )}
       <div className="cl-panel-scroll">
-        {place && <ScenePicker place={place} open={go} mark={mark} openPlace={(pl, act, sec) => (location.hash = worldLink(pl, act, sec, { feel: '1', ...feelLab.params() }))} />}
+        {!sheet && scenePicker}
         {watchers.length > 0 && groups.length > 0 && (
           <Section title="Live">
             {watchers.map(([id, read]) => (
@@ -218,8 +240,10 @@ export default function FeelLab({ place }: { place?: string }) {
           </Section>
         )}
         {groups.map((g, i) => (
-          <Group key={g.id} g={g} notes={notes} first={i === 0} />
+          <Group key={g.id} g={g} notes={notes} first={i === 0} onTouch={setPinned} />
         ))}
+        {/* Under a sheet the knobs come first: the scene is picked once, the knobs all the time. */}
+        {sheet && scenePicker}
       </div>
       <div className="cm-actions feel-actions">
         <Chip aria-pressed={notes} onClick={() => setNotes((n) => !n)}>
@@ -256,12 +280,14 @@ export default function FeelLab({ place }: { place?: string }) {
         )}
       </div>
       {toast && <Toast className="feel-toast">{toast}</Toast>}
-    </Card>
+    </Sheet>
   )
 }
 
 /** One group: folded but for the first, its main knobs, then the rest under "More". */
-function Group({ g, notes, first }: { g: KnobGroup; notes: boolean; first: boolean }) {
+type Touch = (knob: { group: string; key: string }) => void
+
+function Group({ g, notes, first, onTouch }: { g: KnobGroup; notes: boolean; first: boolean; onTouch: Touch }) {
   const [open, setOpen] = useState(first)
   const [more, setMore] = useState(false)
   const changed = changedIn(g)
@@ -291,24 +317,28 @@ function Group({ g, notes, first }: { g: KnobGroup; notes: boolean; first: boole
       {open && (
         <>
           {main.map(([k, s]) => (
-            <Knob key={k} g={g} k={k} s={s} notes={notes} />
+            <Knob key={k} g={g} k={k} s={s} notes={notes} onTouch={onTouch} />
           ))}
           {rest.length > 0 && (
             <button className="feel-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
               {more ? '▾' : '▸'} {main.length ? 'More' : 'Knobs'} ({rest.length}){restChanged > 0 ? ` · ${restChanged} changed` : ''}
             </button>
           )}
-          {more && rest.map(([k, s]) => <Knob key={k} g={g} k={k} s={s} notes={notes} />)}
+          {more && rest.map(([k, s]) => <Knob key={k} g={g} k={k} s={s} notes={notes} onTouch={onTouch} />)}
         </>
       )}
     </div>
   )
 }
 
-function Knob({ g, k, s, notes }: { g: KnobGroup; k: string; s: KnobSpec; notes: boolean }) {
+function Knob({ g, k, s, notes, onTouch }: { g: KnobGroup; k: string; s: KnobSpec; notes: boolean; onTouch: Touch }) {
   const v = g.values[k]
   const moved = v !== s.value
   const step = s.step ?? 0.01
+  const put = (to: number) => {
+    feelLab.set(g.id, k, to)
+    onTouch({ group: g.id, key: k })
+  }
   return (
     <div className="feel-knob">
       <div className="feel-knob-head">
@@ -318,17 +348,17 @@ function Knob({ g, k, s, notes }: { g: KnobGroup; k: string; s: KnobSpec; notes:
           {s.unit ? ` ${s.unit}` : ''}
         </output>
         {moved && (
-          <button className="feel-undo" title={`Back to ${fmt(s.value, step)}`} onClick={() => feelLab.set(g.id, k, s.value)}>
+          <button className="feel-undo" title={`Back to ${fmt(s.value, step)}`} onClick={() => put(s.value)}>
             ↺ {fmt(s.value, step)}
           </button>
         )}
       </div>
       <div className="feel-row">
-        <button className="feel-step" aria-label={`${s.label} down`} onClick={() => feelLab.set(g.id, k, Math.max(s.min, +(v - step).toFixed(6)))}>
+        <button className="feel-step" aria-label={`${s.label} down`} onClick={() => put(Math.max(s.min, +(v - step).toFixed(6)))}>
           −
         </button>
-        <input type="range" aria-label={s.label} min={s.min} max={s.max} step={step} value={v} onChange={(e) => feelLab.set(g.id, k, +e.target.value)} />
-        <button className="feel-step" aria-label={`${s.label} up`} onClick={() => feelLab.set(g.id, k, Math.min(s.max, +(v + step).toFixed(6)))}>
+        <input type="range" aria-label={s.label} min={s.min} max={s.max} step={step} value={v} onChange={(e) => put(+e.target.value)} />
+        <button className="feel-step" aria-label={`${s.label} up`} onClick={() => put(Math.min(s.max, +(v + step).toFixed(6)))}>
           +
         </button>
       </div>

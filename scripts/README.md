@@ -26,8 +26,6 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-sheets.mjs` | Tiles those screenshots onto captioned contact sheets |
 | `qa-art-pass.mjs` | One sheet per polish round of a 3D character: turntable, face, actions, references and the last round (`character-artist` agent) |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
-| `export-model.py` | Blender, headless: Kaylee's, Mom's or Dad's source in `art/source/models/` to a GLB (`docs/3d-models.md`) |
-| `dad-texture.mjs` | Shifts Dad's Tripo texture to the colors of his concept picture and writes a new GLB (`docs/3d-models.md`) |
 | `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
 | `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
 | `qa-samet-walk.mjs` | Koh Samet: does Mom or Dad get stuck following her through the tight spots |
@@ -57,6 +55,9 @@ One line each; the header comment at the top of every script says how to run it.
 | `optimize-art.mjs` | `npm run art`: PNGs in `art/source/` to small cut-out webp files |
 | `build-icons.mjs` | `npm run icons`: the app icons from `art/source/icon-1024.png` |
 | `contact-sheet.mjs` | Every image in a folder on one sheet, to check cutouts |
+| `map-shots.mjs` | The home screen's country tiles: each country's own map, shot from the game (`src/world/shelf/maps/`) |
+| `cup-posters.mjs` | The Nan Mountain Cup's three race posters, each shot on its own track (`nan-trip/cup/posters/`) |
+| `shelf-art.mjs` | The home screen's cards: each game's friend, posed and cut out (`shelf-art/`, `src/world/shelf/STYLE.md`) |
 | `shelf-sheet.mjs` | The game shelf's banners and icons on one sheet (`src/world/shelf/STYLE.md`) |
 | `thailand-map-land.mjs` | Writes the 3D Thailand map's coasts and borders from Natural Earth |
 | `bangkok-map-land.mjs` | Writes the Bangkok map's river, khlongs, main roads and parks from OpenStreetMap |

@@ -12,7 +12,6 @@ const meta: PlaceMeta = {
   name: 'China',
   emoji: '🐼',
   flag: 'china',
-  globe: { lon: 105, lat: 37 },
   friend: { name: 'Dou Dou the puppy', img: art.doudou },
   trophyTitle: 'China Explorer',
   activities: [

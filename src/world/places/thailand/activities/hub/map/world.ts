@@ -5,6 +5,7 @@
 // them move and listens to her finger.
 import { Group, Raycaster, Scene, Vector2, Vector3, type Mesh, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, sounds } from '../../../../../../sdk'
+import { DEG } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
@@ -17,7 +18,8 @@ import { noise, sfx, tone } from '../../../../../kit/sfx'
 import { buildField, type Field } from './field'
 import { BOARD, LEVEL, PINS, POKES, SPEEDBOAT_LOOP, toLat, toLon, toX, toZ, WATER_LOOPS, type PinId, type ToyId } from './geo'
 import type { LonLat } from './land'
-import { buildPin, type PinToy } from './pins'
+import { buildPin, PIN_HEIGHT, type PinToy } from './pins'
+import { PIN, pinPx as pinPxOf, PinSizes, pinTargetPx } from '../../../trip/floating-pin'
 import { buildLand, buildTray, Sea } from './terrain'
 import * as T from './toys'
 import { MAP_ROAM, mapCamKnobs, skyTexture, trayBox } from '../../../trip/sky'
@@ -53,6 +55,8 @@ interface Place {
   /** Seconds since she tapped it (-1: not tapped). */
   t: number
   phase: number
+  /** The pin's size this frame (it looks the same size on every screen). */
+  size: number
 }
 
 interface Toy {
@@ -106,11 +110,13 @@ export class ThaiMapWorld implements World3D {
   private touches = 0
   private anchorEls = new Map<string, HTMLElement>()
   private raycaster = new Raycaster()
-  /** The board and its tray (the box the overview frames, object-fit: contain, centered on any screen shape). */
-  private board = trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + 0.3)
+  /** Frame the tray and the northernmost pin together (fitBoard: the pin's height depends on the screen). */
+  private board = this.tray(1.6)
   private overview: Shot = { center: this.board.center.clone(), half: this.board.half.clone(), yaw: -6, pitch: 54, maxDist: 200, objectFit: 'contain', roam: MAP_ROAM }
   private close: Shot = { center: new Vector3(), half: new Vector3(1.7, 0.8, 1.7), yaw: -6, pitch: 46, maxDist: 200 }
   private picked: Place | null = null
+  /** The pins look the same size on every screen and board (floating-pin.ts). */
+  private pinSizes = new PinSizes()
   private hint = false
   /** The overview before the entrance's change (set per screen shape in setSize). */
   private base = { yaw: -6, pitch: 47 }
@@ -187,7 +193,7 @@ export class ThaiMapWorld implements World3D {
       model.position.copy(at)
       const toy = buildPin(p.id, this.bag, i * 1.7)
       this.scene.add(model, toy.root)
-      this.places.push({ id: p.id, at, model, pin: toy.root, toy, live: true, done: false, t: -1, phase: i * 1.7 })
+      this.places.push({ id: p.id, at, model, pin: toy.root, toy, live: true, done: false, t: -1, phase: i * 1.7, size: 1 })
     })
     // The speedboat that goes round and round Koh Samet.
     this.speedboat = T.speedboat(this.bag)
@@ -318,12 +324,34 @@ export class ThaiMapWorld implements World3D {
     const wide = w > h * 1.15
     this.base.yaw = wide ? -26 : -6
     this.base.pitch = wide ? 42 : 47
+    this.fitBoard()
     this.frameOverview()
     this.rig.setShot(this.picked ? this.close : this.overview, true)
   }
 
   setAnchorElements(els: Map<string, HTMLElement>) {
     this.anchorEls = els
+  }
+
+  /** The tray, up to `tall` over Nan's pin's tip. */
+  private tray(tall: number) {
+    return trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + PIN_LIFT.nan + tall)
+  }
+
+  /** Frame the tray with room for Nan's pin and its friend above it. The pins look the same size on every screen, so
+   *  over a phone's small board they stand taller (in the board's units) than over an iPad's: how tall is found from
+   *  the settled overview's distance (a little extra, as Nan is at the far end, where a unit looks smaller). */
+  private fitBoard() {
+    const lens = this.rig.camera.projectionMatrix.elements[5]
+    const pitch = (this.base.pitch + MAP_CAM.pitch) * DEG
+    // (A pin's outline, tip to the disc's far rim, as floating-pin.ts pinOutlinePx measures it, from this pitch.)
+    const outline = PIN.deck * Math.cos(pitch) + (PIN.diameter / 2) * Math.sin(pitch)
+    for (let i = 0; i < 3; i++) {
+      const settled: Shot = { ...this.overview, yaw: this.base.yaw + MAP_CAM.yaw, pitch: this.base.pitch + MAP_CAM.pitch, half: this.board.half.clone().multiplyScalar(MAP_CAM.zoom) }
+      const pxPerUnit = (lens * this.h) / 2 / this.rig.fit(settled)
+      this.board = this.tray(PIN_HEIGHT * (pinTargetPx(this.w, this.h) / (pxPerUnit * outline)) * 1.15)
+    }
+    this.overview.center.copy(this.board.center)
   }
 
   /** The overview at this point of the entrance: from the plain view (turned by `yaw`) down and in to where it settles. */
@@ -390,7 +418,8 @@ export class ThaiMapWorld implements World3D {
       p.pin.rotation.y = p.t >= 0 ? rest + p.t * 9 : rest
       p.toy.update(t, Math.atan2(cam.y - p.pin.position.y, Math.hypot(cam.x - p.at.x, cam.z - p.at.z)))
       const squash = p.done ? 0 : 0.07 * Math.max(0, Math.cos(t * (this.hint ? 6.4 : 4.4) + p.phase * 2))
-      p.pin.scale.set(1 + squash, 1 - squash, 1 + squash)
+      p.size = this.pinSizes.update(p.id, this.rig.camera, p.pin.position, this.w, this.h, !!this.picked)
+      p.pin.scale.set(1 + squash, 1 - squash, 1 + squash).multiplyScalar(p.size)
       // The model gives a happy bounce when its pin is tapped.
       const pop = p.t >= 0 ? 0.12 * bell(clamp(p.t / 0.45, 0, 1)) : 0
       p.model.scale.set(1 + pop, 1 - pop * 0.6, 1 + pop)
@@ -725,7 +754,7 @@ export class ThaiMapWorld implements World3D {
 
   /** The toy her finger is on, when it is nearer to the toy than to this place's pin and model (null: the place). */
   private toyUnder(x: number, y: number, p: Place): ToyId | null {
-    const head = this.toScreen(tmp.copy(p.pin.position).setY(p.pin.position.y + p.toy.head))
+    const head = this.toScreen(tmp.copy(p.pin.position).setY(p.pin.position.y + p.toy.head * p.size))
     const hx = head.x
     const hy = head.y
     const foot = this.toScreen(tmp.copy(p.at).setY(p.at.y + 0.2))
@@ -755,12 +784,12 @@ export class ThaiMapWorld implements World3D {
         const p = this.places.find((k) => k.id === id.slice(4))
         if (p?.live && !this.picked) {
           // One target over the place's model and its pin; its top is the pin's head (the stamp rides there).
-          const head = this.toScreen(tmp.copy(p.pin.position).setY(p.pin.position.y + p.toy.head))
+          const head = this.toScreen(tmp.copy(p.pin.position).setY(p.pin.position.y + p.toy.head * p.size))
           const hx = head.x
           const hy = head.y
           const foot = this.toScreen(tmp.copy(p.at).setY(p.at.y + 0.1))
           const hgt = Math.max(min, foot.y - hy + min * 0.2)
-          const wid = Math.max(min, this.pxPerUnit(p.at) * p.toy.wide)
+          const wid = Math.max(min, this.pxPerUnit(p.at) * p.toy.wide * p.size)
           spot = { x: hx, y: hy + hgt / 2 - min * 0.1, w: wid, h: hgt, z: 9000 }
         }
       } else if (id.startsWith('poke:')) {
@@ -771,7 +800,10 @@ export class ThaiMapWorld implements World3D {
           spot = { x: s.x, y: s.y, w: d, h: d, z: 5000 }
         }
       }
-      const show = !!spot && spot.x >= 0 && spot.x <= this.w && spot.y >= this.top && spot.y <= this.h
+      // Shown while a finger's worth of it is below the top bar, not only when its middle is: on a wide screen (iPad
+      // landscape, a Mac) Nan's pin rides up beside the top bar's buttons and its middle sat above the line, so the
+      // whole target hid and Nan couldn't be tapped. (The top bar's buttons stay on top: this layer is isolated.)
+      const show = !!spot && spot.x >= 0 && spot.x <= this.w && spot.y + spot.h / 2 >= this.top + min / 2 && spot.y <= this.h
       if (show && spot) {
         el.style.transform = `translate3d(${spot.x - spot.w / 2}px, ${spot.y - spot.h / 2}px, 0)`
         el.style.width = `${spot.w}px`
@@ -785,7 +817,9 @@ export class ThaiMapWorld implements World3D {
   // ---------------------------------------------------------------- QA
 
   qa() {
-    return { touches: this.touches, yaw: Math.round(this.rig.yaw * 10) / 10, buildMs: this.buildMs, picked: this.picked?.id ?? null, poking: [...this.toys.values()].filter((t) => t.t >= 0).map((t) => t.id) }
+    // (pinPx: how tall each pin looks, tip to deck: the same on every board and screen.)
+    const pinPx = Object.fromEntries(this.places.filter((p) => p.live).map((p) => [p.id, pinPxOf(this.rig.camera, p.toy.pin, this.w, this.h)]))
+    return { touches: this.touches, yaw: Math.round(this.rig.yaw * 10) / 10, pinPx, buildMs: this.buildMs, picked: this.picked?.id ?? null, poking: [...this.toys.values()].filter((t) => t.t >= 0).map((t) => t.id) }
   }
 
   memory() {

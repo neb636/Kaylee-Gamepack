@@ -64,7 +64,7 @@ for (const trip of trips) {
 
     // Reopening the original activity must also start fresh, without its old stamp/video.
     await page.getByRole('button', { name: 'Back to the map', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'World map', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Back to the games', exact: true })).toBeVisible()
     await page.evaluate((activity) => { location.hash += `/${activity}` }, trip.activity)
     await expect(page.getByRole('button', { name: 'Back to the map', exact: true })).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Skip the video', exact: true })).toHaveCount(0)

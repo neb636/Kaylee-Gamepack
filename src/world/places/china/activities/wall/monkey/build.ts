@@ -1,12 +1,11 @@
 // Hou Hou's body, built once: a golden snub-nosed monkey boy, chibi (head about half his height), with a flame of
-// golden fur on top, a heart-shaped peach face with big glossy amber eyes, round pink-lined ears, a cream tummy, peach
+// golden fur on top, a heart-shaped blue face with round brown eyes, round pink-lined ears, a cream tummy, peach
 // hands and feet with fur cuffs, a long tail that curls up to a cream tip, and a red festival scarf. What moves every
 // frame (arms, legs, tail: one bending skin each) is in shapes.ts `Tube`; houhou.ts poses it all.
 //
 // Everything is in meters, the rig facing +z with his feet at the origin (the engine's convention), and every part on
 // the pivot the film actor (engine3d/characters/actor.ts) turns: body, head, eyes, mouth, arms and tail.
-import { InkLids } from '../../../../../engine3d/characters/inkLids'
-import { bindLids } from '../../../../../engine3d/characters/blink'
+import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type Texture } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { P, blobShadow, merge, sculpt, solidMix, type V3 } from '../../../../../engine3d/geo'
@@ -30,10 +29,6 @@ export const COL = {
   pink: '#FF9DAE',
   nose: '#F27C93',
   ink: '#4A2618',
-  iris: '#9A5A22',
-  amber: '#E3A548',
-  pupil: '#1C1210',
-  brow: '#D9781F',
   mouth: '#7A2B2E',
   tongue: '#FF8A9B',
   red: '#E8483F',
@@ -141,8 +136,6 @@ const curve = (a: V2, b: V2, d: V2, n = 16): V2[] =>
     const u = 1 - t
     return [u * u * a[0] + 2 * u * t * b[0] + t * t * d[0], u * u * a[1] + 2 * u * t * b[1] + t * t * d[1]] as V2
   })
-const centroid = (pts: V2[]): V2 => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length]
-
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const R = HEAD_R
 
@@ -154,9 +147,6 @@ export interface Head {
   eyes: Group
   mouth: Group
   talk: Group
-  brows: Group
-  /** Each brow on its own pivot (the rig's left, then right). */
-  browPair: [Group, Group]
   /** The laughing eyes (hidden unless he laughs). */
   happy: Group
   ears: [Group, Group]
@@ -239,8 +229,6 @@ const MASK: V2[] = loop2(
   140,
 )
 
-export const EYE = { x: 0.31, y: 0.03, rx: 0.19, ry: 0.225 }
-
 function face() {
   const skin: BufferGeometry[] = []
   const mid: V2 = [0, -0.08]
@@ -262,41 +250,12 @@ function face() {
 /** The smile: a small curve with the corners turned up. */
 const smile = () => decal(onHead, [0, -0.38], stroke(curve([-0.13, -0.35], [0, -0.46], [0.13, -0.35], 20), 0.015), 0.0065, COL.ink, { rings: 2 })
 
-/** The eyes: big and glossy (domed), a dark rim, warm brown irises going amber at the bottom, a pupil and two shines. */
-function eyes() {
-  const parts: BufferGeometry[] = []
-  for (const s of [-1, 1]) {
-    const cx = EYE.x * s
-    const cy = EYE.y
-    parts.push(
-      decal(onHead, [cx, cy], oval(cx, cy, EYE.rx, EYE.ry, 64), 0.004, (k, _i, _u, vv) => (k > 0.86 ? COL.ink : mix(COL.iris, COL.amber, (cy - vv) / EYE.ry - 0.05)), { dome: 0.007, rings: 9 }),
-    )
-    parts.push(decal(onHead, [cx, cy - 0.01], oval(cx, cy - 0.01, EYE.rx * 0.5, EYE.ry * 0.52, 40), 0.0115, COL.pupil, { dome: 0.0025, rings: 4 }))
-    // The shines sit to the same side on both eyes (one light).
-    parts.push(decal(onHead, [cx - 0.055, cy + 0.075], oval(cx - 0.055, cy + 0.075, 0.052, 0.062, 28, 0.4), 0.0152, '#FFFFFF', { rings: 3 }))
-    parts.push(decal(onHead, [cx + 0.065, cy - 0.08], oval(cx + 0.065, cy - 0.08, 0.024, 0.024, 16), 0.0145, '#FFFFFF', { rings: 2 }))
-  }
-  return parts
-}
-
-/** A brow on its own pivot (at its middle, on the face), so it can tilt: inner end up when he's sad. */
-function brow(s: number, bag: Bag) {
-  const pts = curve([0.19 * s, 0.375], [0.3 * s, 0.43], [0.43 * s, 0.37], 16)
-  const mid = centroid(pts)
-  const at = new Vector3()
-  onHead(mid[0], mid[1], at, new Vector3())
-  const g = new Group()
-  g.position.copy(at)
-  g.add(solidMix([], [decal(onHead, mid, stroke(pts, 0.02, 0.015), 0.0045, COL.brow, { rings: 2 }).translate(-at.x, -at.y, -at.z)], bag))
-  return g
-}
-
 /** Happy eyes: two little upturned arcs, shown instead of his eyes when he laughs. */
-function happyEyes() {
+function happyEyes(x: number, y: number) {
   const out: BufferGeometry[] = []
   for (const s of [-1, 1]) {
-    const pts = curve([(EYE.x - 0.13) * s, EYE.y - 0.04], [EYE.x * s, EYE.y + 0.1], [(EYE.x + 0.13) * s, EYE.y - 0.04], 18)
-    out.push(decal(onHead, [EYE.x * s, EYE.y + 0.03], stroke(pts, 0.03), 0.006, COL.ink, { rings: 2 }))
+    const pts = curve([(x - 0.13) * s, y - 0.04], [x * s, y + 0.1], [(x + 0.13) * s, y - 0.04], 18)
+    out.push(decal(onHead, [x * s, y + 0.03], stroke(pts, 0.03), 0.006, COL.ink, { rings: 2 }))
   }
   return out
 }
@@ -318,7 +277,7 @@ function ear(s: number, bag: Bag) {
   return g
 }
 
-export function buildHead(bag: Bag): Head {
+export function buildHead(bag: Bag, eye?: EyePatch): Head {
   const root = new Group()
   const skull = new Group()
   skull.position.y = HEAD_Y
@@ -332,23 +291,10 @@ export function buildHead(bag: Bag): Head {
   crest.add(solidMix([locks], [], bag))
   skull.add(solidMix([], backLocks(bag), bag))
   skull.add(crest)
-  skull.add(solidMix([ball, ...cheekTufts(bag)], face(), bag))
-
-  const eyeGroup = new Group()
-  eyeGroup.position.set(0, EYE.y * R, 0)
-  const eyeParts = merge(eyes())
-  eyeParts.translate(0, -EYE.y * R, 0)
-  eyeGroup.add(solidMix([], [eyeParts], bag))
-  const lids = new InkLids(EYE.ry * R, EYE.x * R)
-  lids.cover(eyeGroup, bag)
-  bindLids(eyeGroup, (open) => lids.pose(open))
-  skull.add(eyeGroup)
-
-  const browGroup = new Group()
-  const browPair: [Group, Group] = [brow(-1, bag), brow(1, bag)]
-  browGroup.add(...browPair)
-  skull.add(browGroup)
-  const happy = solidMix([], [merge(happyEyes())], bag)
+  const mask = face()
+  const eyeGroup = toyEyes(skull, bag, 'houhou', { R, x: 0.45 * R, y: 0, size: 0.212 * R, face: [ball, ...mask] }, eye)
+  skull.add(solidMix([ball, ...cheekTufts(bag)], mask, bag))
+  const happy = solidMix([], happyEyes(0.35, eyeGroup.position.y / R), bag)
   happy.visible = false
   skull.add(happy)
 
@@ -379,7 +325,7 @@ export function buildHead(bag: Bag): Head {
     e.rotation.set(0, s * 0.75, s * -0.15)
     skull.add(e)
   }
-  return { root, eyes: eyeGroup, mouth, talk, brows: browGroup, browPair, happy, ears, crest }
+  return { root, eyes: eyeGroup, mouth, talk, happy, ears, crest }
 }
 
 // ---- The body -------------------------------------------------------------------------------------------------------
@@ -556,7 +502,7 @@ export interface Body {
 
 /** Builds all of him on the film actor's pivots. Index 0 is the rig's left arm (-x), which holds the lantern; 1 the
  *  right (+x), the one that waves. */
-export function buildBody(bag: Bag, opts: { scarf?: boolean } = {}): Body {
+export function buildBody(bag: Bag, opts: { scarf?: boolean; eye?: EyePatch } = {}): Body {
   const root = new Group()
   // His own shadow on the ground (the run has its own, which follows him up when he jumps).
   const shadow = blobShadow(0.3, bag)
@@ -571,7 +517,7 @@ export function buildBody(bag: Bag, opts: { scarf?: boolean } = {}): Body {
   lift.add(body)
   body.add(buildTorso(bag, opts.scarf ?? true))
 
-  const head = buildHead(bag)
+  const head = buildHead(bag, opts.eye)
   head.root.position.y = NECK_Y
   body.add(head.root)
 

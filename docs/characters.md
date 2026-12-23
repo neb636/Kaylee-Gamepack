@@ -38,6 +38,12 @@ puppet. For a critter, `<Buddy img voice>` brings a flat sprite to life (breathi
 `characters/face.ts` blinks, looks at her and opens the mouth with the voice. Every 3D country uses it. Ease into each
 pose (lean, settle); never jump between poses in one frame.
 
+- **Standard bodies** use the village fox's tapered coat, continuous arms and hip-pivoted legs in
+  `roundCoat.ts`. The head and tail stay with the species. The buffalo and moose use Fisher's split hooves,
+  elephants have pale toenails, and the other paws keep their coat colours. Use `bellyPatch` or `coatRadius`
+  for markings, and `roundClothes` for separate tops and sleeves. The penguins and Arctic tern keep their
+  own gait and use `seaBird.ts` for the breast, wings and webbed feet. When a scene supplies its own legs
+  (Maple's pedals, Hou Hou's run), hide the standing pair at the hip pivots.
 - Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee, Mom and Dad are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
   `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
@@ -66,6 +72,19 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
+- **Black, brown and sun bears** use the taxi driver's shape by default (`species: 'bear'`, `bear.ts`).
+  This includes Misty, a cream-white black bear. Polar bears and pandas have their own models.
+  Choose `fur` for the coat and forelock, `light` for the muzzle, `dark` for the nose and paws and
+  `ear` for the inner ears. Override `paws` and `feet` for different front and hind paw colors.
+  The bear has high brows and a closed smile unless you set `open: true`.
+  Its `cap` is cut to its skull (the kit's `cap`), with the ears out through the sides and the bill over the brows.
+  Leave out `outfit` for the bare bear. Compare `#/world/characters/taxi-driver-base` with
+  `#/world/characters/taxi-driver` to see the same rig with its shirt, sleeves and shorts.
+- **All foxes** use Village kid 2's rounded head and small cream muzzle, with Joy's painted eyes and brows.
+  Set `species: 'fox'`, height and coat colors. Only Joy sets `foxMask: false` to keep orange fur across
+  her cheeks and chin. She keeps her open smile (`smile: 'teeth'`), lashes, long hair and round pink cheeks
+  (`blush: 'puff'`). Other female foxes use `blush: true` for small ovals. Gan wears a cap and Ken wears round glasses.
+  The Arctic fox has `ears: 'short'` and matching `paws`.
 - **Every buffalo outside the family** is the long-muzzled water buffalo calf (`buffaloCalf.ts`). Only Uncle Bird and
   BB keep the original head (`buffalo.ts`). For a new one, spread `CALVES.slate` (Fisher, HarborLand's Staff 1),
   `CALVES.pied` (white with a brown eye patch and ears: Village kid 1, the mushroom farmer) or `CALVES.cream`
@@ -74,6 +93,10 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **A buffalo on all fours** (Nan's farm, road, cup and map) is `buildWaterBuffalo` in
+  `thailand/characters/waterBuffalo.ts`: an animal's head on
+  purpose. **Only characters who stand on two legs get a person's face** (whites, brows, blush, a smile; the user,
+  2026-12-21). Pass a lower `detail` when it stands far off.
 - **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
   a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
@@ -82,16 +105,24 @@ pose (lean, settle); never jump between poses in one frame.
   chin and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and ear webs (`ear`). Rows of scales
   follow the head, body and limbs. The little smile opens with her voice, below the curled whiskers.
   At the Great Wall she carries the mooncakes in both paws. The 2D Shanghai and parade puppet stays a puppy.
-- **Hall kid 1** uses `species: 'puppy', sculpted: true` (`puppy.ts`). The whole coat is bare in
-  `#/world/characters/hall-kid-1`. Choose `fur` for the coat, `light` for the muzzle, tummy and paws,
-  `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
-  Use `open: true` for the tongue-out grin.
-  The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
+- **Every 3D puppy** uses Hall kid 1's floppy ears, rounded cheeks, paws and curled tail
+  (`puppy.ts`). Set `species: 'puppy'` or spread a coat from Thailand's `characters/looks.ts`
+  and add a height, for example `{ ...PUPPIES.cream, height: 1 }`. Add clothes and accessories per character.
+  - `PUPPIES.patch` is Hall kid 1. The default patch over one eye matches the ears.
+  - `PUPPIES.cream` gives Tofu and the barber's customer peach ears and a plain cream face.
+  - `PUPPIES.blaze` gives the vet patient and the Nan spectator a tan coat and white blaze, with Hall kid 1's brown eyes.
+  - `puppyMarking` controls the face paint only. The three coats share the same rig and grin.
+- **Scooter rider 1 is the default 3D monkey** (`monkey.ts`). Set `species: 'monkey'` and choose a height,
+  `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
+  the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
+  The road, climbing wall, Railay map and Koh Samet use `seatedMacaque` in `thailand/characters/macaque.ts`.
+  The bay macaque keeps its own seated model in `boat-trip/bay/critters.ts`, including in the boat race.
+  Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
   see the bare cub. Curly’s tee and the Nan spectator’s buttoned shirt use a separate top with sleeves on the arm pivots.
-  Only Agong sets `sculpted: false` to keep the original panda model.
+  Only Agong sets `sculpted: false` to keep the original panda head on the standard body.
 - **Every pony uses the vet’s foal** in `pony.ts`. Set `species: 'pony'`, height and colors (`fur` for the coat,
   `light` for the blaze and bib, `dark` for hooves, `ear` and `mane`). The legs pivot at the hips. Omit `outfit` for
   the bare foal. Tops and sleeves are separate meshes, and the mane tucks under hats. Set `open: true` for a grin
@@ -118,11 +149,20 @@ pose (lean, settle); never jump between poses in one frame.
   --write=before.json` on the code as it was, `--compare=before.json` after. It builds everyone in the lab plus each
   kind of animal in every outfit, hat and mouth (about 3,200), and lists who differs and where. `--only=tiger` is
   quick. The modelled Kaylee, Mom and Dad aren't covered (they are GLBs).
-- **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
-  lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
-  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
-  Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs `qa.art-pass`, eyes and light have
-  "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the one before (`lab/models.ts`).
+- **The character lab** `#/world/characters/<id>` (`thailand/lab/`) holds every 3D character from every country.
+  **Cast** is a wall of portraits (the studio shoots them, `lab/portraits.ts`): search, the country chips, and
+  **Filters** by scene, species, who they are (family, friends, crowd, wildlife), how they're made (rig, model,
+  toy), voice and what they wear, grouped by scene, species or A–Z. Any one option in a group matches, and every
+  group has to match; it is all in the link (`?country=thailand&species=fox,panda&voice=talks`). **Line up** stands
+  several side by side. The controls are five tabs: **Move** (actions in slow motion, poses, footwork, turntable),
+  **Face** (the nine expressions), **Look** (outfits, variations, eyes, Dad's colors), **Voice** (every line they
+  say) and **Studio** (backdrop, camera, light). On a phone or an upright iPad the tabs are a sheet under the stage
+  (`labs/ui/layout.tsx`): drag its grip up or down. Drag turns them, two fingers zoom and move, shift-drag moves.
+  A new Look goes in `lab/catalog.ts` with its `species`; a hand-built toy (an elephant, a goose, a snowman) gets a
+  wrapper in `lab/toys.ts`; a new thing to filter by is one entry in `lab/facets.ts`. Inside DimSum
+  (+ → Characters), Export is Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs
+  `qa.art-pass`, eyes and light have "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the
+  one before (`lab/models.ts`).
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
   silhouette, proportions, shapes, where the bands fall, color.
@@ -137,7 +177,7 @@ pose (lean, settle); never jump between poses in one frame.
   `finish()`, including claws, socks and cuffs. Call `bindLegs(torso, main, plain)` after `solidMix`.
   The knee bends in the existing mesh. Check the sole from the side at contact, toe-off and full lift.
 - **Expressions.** Open `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35`
-  in **Faces**, adjust strength, play the sequence or download the labelled sheet. A story cue such as
+  on the **Face** tab, adjust strength, play the sequence or download the labelled sheet. A story cue such as
   `member.life.express('curious', 0.7, x, y)` holds until the next one. Release with `express('neutral')`.
   For a gesture, call `life.gesture('wink', strength)` just on the frames of that gesture, before the usual
   update. A story cue takes priority. Look at moving objects with `life.watch(x, y)` each frame, from
@@ -156,7 +196,8 @@ pose (lean, settle); never jump between poses in one frame.
   surface in `lids.ts`. Tiny ink eyes use `InkLids` to close on a curve.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
-  `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
+  `look.ts`, `eye: {}` inherits the species default). The styles are `vinyl` (only Mom's: traced off the eyes baked on her first model; soft brown
+  pupil, one shine toward the nose, thin brown lid and lashes), `doll` (only Kaylee's: a tall dark iris under a heavy lid, three short lashes), `painted` (the standard, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
@@ -179,7 +220,7 @@ pose (lean, settle); never jump between poses in one frame.
     after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
     eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
     See `docs/3d-models.md` for the three unicorns. **These keep their own simple ink eyes** (the user's
-    pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
+    pick, 2026-12-12): the bay's stickers except the macaque, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
     with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes.
@@ -187,21 +228,17 @@ pose (lean, settle); never jump between poses in one frame.
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
-    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
-  - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
-    spiky-hair pup): round, small and low, iris looking a little down, no lashes, `swoop` brows (2026-12-12, from the
-    user's golden dog picture). The shape is
-    `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
+    (`bearEye`). The taxi driver's higher brows and centered irises apply to all non-polar bears. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
+  - **Every puppy** inherits Hall kid 1's large round eyes (`ROUND_EYE.puppy`) and short comma brows
+    (`DOG_BROW`). A coat can override just `eye.color` or `eye.brow.color` and keep the same expression.
   - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant
     patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, fine `line` brows set high
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
-  - **Every monkey has the monkeys' eyes the same way** (tuned on Muay Thai's coach; 2026-12-13,
-    matched to the user's monkey picture, then sized in the lab by the user): round, sitting easily inside the
-    heart-shaped mask, a dark olive-brown iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
-    The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). Hou Hou
-    (his own sculpted eyes) and the bay's macaque (simple ink eyes) are the two that don't use them.
+  - **All 3D monkeys** share `MONKEY_EYE` in `eyes.ts`, including Hou Hou and the bay macaque through
+    `toyEyes.ts`. Keep the round brown eyes free of brows and lashes, and the blushed cheeks free of speckles.
+    New monkey looks inherit the preset automatically.
   - **Every moose has Monty's eyes, every pelican the captain's and every hornbill Aunt Sri's, with no `eye` of their
     own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
     `EYE_FOR`.

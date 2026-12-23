@@ -25,7 +25,7 @@ try {
   // different Bag passed into a builder, which a test of the builder alone cannot see.
   await page.evaluate(async () => {
     const dir = '/src/world/places/thailand/characters/'
-    await Promise.all(['model', 'mom-model', 'dad-model'].map(async (file, i) => {
+    await Promise.all(['kaylee-glb', 'mom-glb', 'dad-glb'].map(async (file, i) => {
       const module = await import(dir + file + '.ts')
       await module[['kayleeReady', 'momReady', 'dadReady'][i]]()
     }))
@@ -59,6 +59,38 @@ try {
       }
     }, level)
   }
+  // Keep a finger on the glass, then on the counter. Neither the camera turn
+  // nor the held input should send the family back into the kiosk.
+  await page.evaluate(async () => {
+    const { SametIsland } = await import('/src/world/places/thailand/activities/samet-trip/island/island.ts')
+    const events = new Proxy({}, { get: () => () => {} })
+    const island = new SametIsland({ info: { render: {} } }, { at: 'saikaew', counter: true, flags: [], time: null }, events)
+    try {
+      island.setSize(390, 700, 65)
+      const steps = n => { for (let i = 0; i < n; i++) island.update(0.05) }
+      steps(40)
+      island.pointerDown(195, 660)
+      steps(20)
+      island.pointerUp()
+      const away = island.qa()
+      island.pointerDown(195, 290, 'juice')
+      steps(100)
+      island.pointerUp()
+      const q = island.qa()
+      const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+      if (distance(away, q) < 1 || q.cafe.order !== 'juice' || q.cafe.served !== 1) throw Error('Missed juice order from the sand')
+      island.pointerDown(195, 260)
+      for (let i = 0; i < 12; i++) {
+        steps(5)
+        const end = island.qa()
+        if (end.cafe.served !== 1 || distance(q, end) > 0.1 || ['nick', 'ji'].some(id => distance(q.family[id], end.family[id]) > 0.1))
+          throw Error('Pacing against the café')
+      }
+      island.pointerUp()
+    } finally {
+      island.dispose()
+    }
+  })
   for (const country of ['canada', 'poles']) {
     await page.evaluate(async country => {
       const root = '/src/world/places/' + country + '/story/'

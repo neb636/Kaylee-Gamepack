@@ -25,7 +25,7 @@ export const places: PlaceEntry[] = Object.entries(metas)
   .filter((p): p is PlaceEntry => p !== null)
   .sort((a, b) => a.meta.createdAt.localeCompare(b.meta.createdAt))
 
-/** The places on the world map and the game shelf: every place except a `hidden` one (not ready to play) or one whose
+/** The places on the home screen: every place except a `hidden` one (not ready to play) or one whose
  *  feature flag is off (`src/flags.ts`), unless the link has `?all=1` (read once at startup). Hidden places still open
  *  from their links (#/world/canada). Re-renders when the flags load. */
 const showAll = [location.search, location.hash.split('?')[1] ?? ''].some((q) => new URLSearchParams(q).get('all') === '1')

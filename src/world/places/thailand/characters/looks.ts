@@ -1,10 +1,10 @@
 // How each of Kaylee's family looks as a toy animal: Dad's picks from the lineup (2026-10-17: column A, so kids share
 // their parent's animal); later Dad made Jum a chubby pink elephant and gave the big cousins (Gan, Ken, BB) phones they
-// never look up from. Kaylee, Mom and Dad are modelled vinyl toys instead (model.ts, mom-model.ts, dad-model.ts):
+// never look up from. Kaylee, Mom and Dad are modelled vinyl toys instead (kaylee-model.ts, mom-model.ts, dad-model.ts):
 // Kaylee's entry here is only the size her worn things are made for (buildWorn), and Mom and Dad have none. The concept lineup is in git history;
 // engine3d/characters/animal.ts builds them in 3D. The vet's patients at HarborLand (a puppy, a pony, a baby elephant) are toy
 // animals too (PATIENT_LOOKS). Pure data (no three.js).
-import type { Look, Wearable } from '../../../engine3d/characters/look'
+import { FOX_EYE, type Look, type Wearable } from '../../../engine3d/characters/look'
 import type { Slot } from './style'
 
 // The shapes a toy animal comes in live with the shared rig (engine3d/characters/look.ts): re-exported here, so the
@@ -40,7 +40,19 @@ export const HATS: readonly Wearable[] = ['sunhat', 'spare-hat', 'scrub-cap', 'c
 /** The Nan and Bangkok tigers share a coat. The shirt, cap and dress belong to their wearers. */
 export const TIGER = { species: 'tiger', fur: '#FF962E', light: '#FFF4DE', dark: '#422128', ear: '#FF958B', open: true } satisfies Omit<Look, 'height'>
 
-const FOX = { species: 'fox' as const, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC' }
+/** Hall kid 1 and the two reference coats. Size, clothes and accessories belong to each puppy. */
+export const PUPPIES = {
+  patch: { species: 'puppy', fur: '#FFE5C5', light: '#FFFAEC', dark: '#392526', ear: '#BD7140', open: true },
+  cream: {
+    species: 'puppy', puppyMarking: 'plain', fur: '#F9E8CE', light: '#FBF0DE', dark: '#562E24', ear: '#EBC5A0', open: true,
+    eye: { color: '#88462E', brow: { color: '#A36943' } },
+  },
+  blaze: {
+    species: 'puppy', puppyMarking: 'blaze', fur: '#E2A272', light: '#F6ECE3', dark: '#1E1311', ear: '#AC6B45', open: true,
+  },
+} satisfies Record<string, Omit<Look, 'height'>>
+
+const FAMILY_FOX = { species: 'fox' as const, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC' }
 const BUFFALO = { species: 'buffalo' as const, fur: '#94A0C8', light: '#DCD8EE', dark: '#4C4F6B', ear: '#FFB8CC' }
 const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640' }
 
@@ -76,13 +88,12 @@ export const LOOKS: Record<string, Look> = {
   jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
   // straight brown hair parted in the middle, with lighter strands round her face, her big smile and her white
-  // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
-  // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
-  // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
-  // The lab's original painted picks stay explicit. Other looks inherit their animal's eyes and brows.
-  joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { style: 'painted', width: 0.95, height: 0.85, iris: 0.94, irisX: 0.2, tilt: 10, spacing: 0.85, brow: { style: 'bold', color: '#744532', gap: 1.6, angle: -7 } } },
-  gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { style: 'painted', width: 0.95, height: 0.92, iris: 1.06, tilt: 6, spacing: 0.93 } },
-  ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { style: 'painted', width: 0.9, height: 0.9, iris: 1.06, tilt: 5, spacing: 0.9, brow: { gap: 1.94, angle: -7 } } },
+  // pleated blouse with a collar of pink lace roses. Bird has short spiky black hair and a black shirt with
+  // orange and red flowers. Joy's eyes and brows are the fox defaults. She also has lashes and pink cheeks.
+  // Gan wears a cap and Ken wears glasses. Both have phones.
+  joy: { ...FAMILY_FOX, foxMask: false, blush: 'puff', height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
+  gan: { ...FAMILY_FOX, height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
+  ken: { ...FAMILY_FOX, height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },
   bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true },
   ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true, eye: { style: 'painted', color: '#371606', width: 0.95, height: 0.785, iris: 1.12, irisX: 0.2, tilt: -4, spacing: 0.91 } },
@@ -91,10 +102,10 @@ export const LOOKS: Record<string, Look> = {
   sri: { species: 'hornbill', height: 1.5, fur: '#453D58', light: '#FFF7EC', dark: '#FF8A3D', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true },
 }
 
-/** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony
+/** The vet's patients (they don't talk: barks, whinnies, trumpets). A tan and white puppy with floppy ears, a caramel plush pony
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
-  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
+  puppy: { ...PUPPIES.blaze, height: 0.9, chub: 1.1 },
   pony: {
     species: 'pony', height: 0.98, fur: '#DD945E', light: '#FFF0D9', dark: '#503832', ear: '#9D5040',
     mane: ['#4B2D24', '#69402E'], hair: 'medium',

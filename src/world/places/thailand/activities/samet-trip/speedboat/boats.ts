@@ -2,6 +2,7 @@
 // and the flying fish. Each faces +z.
 import { Group } from 'three'
 import { buildAnimal, hipsOf, sitBack, type Rig } from '../../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../../engine3d/characters/face'
 import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -145,11 +146,11 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
 export const SEA_FOLK: Look[] = [
   { species: 'otter', height: 1.05, fur: '#B8805A', light: '#FBE9D0', dark: '#5E3A30', paws: '#8C5A40', ear: '#E8A58E', outfit: { kind: 'tee', color: '#FF9AC8', shorts: '#6FD6CE' }, extras: ['sunhat'], lashes: true },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#8FD3FF' }, extras: ['sunglasses'], open: true },
-  { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, lashes: true, open: true },
+  { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#9C6B4E', light: '#F6DCC0', dark: '#5E3E30', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#9EE6B8' }, extras: ['cap'], open: true },
-  { species: 'fox', sculpted: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], eye: { height: 0.71, width: 0.85, tilt: 4, brow: { gap: 1.8 } }, open: true },
+  { species: 'fox', blush: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], open: true },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB36B' }, open: true },
-  { species: 'bear', height: 1.15, chub: 1.2, fur: '#7A5A4E', light: '#FFD9A8', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#FFFFFF', shorts: '#3F6FB8' }, extras: ['cap'], open: true },
+  { species: 'bear', height: 1.15, chub: 1.2, fur: '#7A5A4E', light: '#FFD9A8', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#FFFFFF', shorts: '#3F6FB8' }, extras: ['cap'] },
 ]
 
 /** How far forward the arms reach to a wheel or a tiller (radians). */
@@ -161,6 +162,7 @@ interface Rider {
   /** Which arm waves (+1 right, -1 left) and when in the wave it starts. */
   arm: 1 | -1
   phase: number
+  waveLift: number
   /** Standing at a wheel or tiller: its arms stay forward when not waving. */
   holds: boolean
 }
@@ -190,7 +192,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     sitBack(rig, 0.5)
     g.add(rig.root)
     crew.add(g)
-    riders.push({ rig, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
     n++
     return rig
   }
@@ -202,7 +204,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     rig.root.rotation.y = face
     rig.armL.rotation.x = rig.armR.rotation.x = HOLD
     crew.add(rig.root)
-    riders.push({ rig, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
     n++
     return rig
   }
@@ -338,9 +340,9 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
         const waveR = waving && r.arm === 1
         const waveL = waving && r.arm === -1
         armR.rotation.x += ((waveR ? -0.2 : rest) - armR.rotation.x) * ease
-        armR.rotation.z += ((waveR ? 2.5 + flap : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
+        armR.rotation.z += ((waveR ? r.waveLift + flap : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
         armL.rotation.x += ((waveL ? -0.2 : rest) - armL.rotation.x) * ease
-        armL.rotation.z += ((waveL ? -2.5 - flap : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
+        armL.rotation.z += ((waveL ? -r.waveLift - flap : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
         head.rotation.y = Math.sin(t * 0.5 + r.phase * 9) * 0.3
       }
     },

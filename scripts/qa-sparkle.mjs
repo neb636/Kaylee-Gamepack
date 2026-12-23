@@ -21,12 +21,12 @@ try {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: true, isMobile: true })
     const page = await context.newPage()
     page.on('pageerror', (e) => errors.push(`${vp.name}: ${e.message}`))
-    await page.goto(base)
+    await page.goto(`${base}#/world/passport`)
     await page.waitForTimeout(700)
     await page.screenshot({ path: `${output}/${vp.name}-splash.png` })
     await page.getByRole('button', { name: /let's play/i }).click()
     for (const [name, route] of [
-      ['home', ''], ['world', '#/world'], ['passport', '#/world/passport'],
+      ['home', '#/world'], ['passport', '#/world/passport'],
       ['sparkle', '#/world/puppets/sparkle'], ['snorkel', '#/world/puppets/sparkle-snorkel'],
       ['australia', '#/world/australia/croc'], ['italy', '#/world/italy/pizzeria'],
       ['china', '#/world/china/dumplings'], ['egypt', '#/world/egypt/party'],

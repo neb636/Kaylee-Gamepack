@@ -48,13 +48,22 @@ export interface SpeciesKit {
     /** The top and sleeves are meshes of their own, named `<tailored>-top` and `<tailored>-sleeve`, and a shirt's
      *  buttons and pocket follow its taper. */
     tailored?: string
-    /** Fit the entire garment, including its trim, around a slimmer torso and arms. */
+    /** A fitted blouse can bring a collar and cuffs cut for its own neckline and arms. */
+    blouse?: {
+      trim(H: number, round: V3): Parts
+      sleeve(color: string, H: number, side: number): BufferGeometry
+    }
+    /** A skirt below a dress bodice or separate top. */
+    skirt?(color: string, H: number, round: V3, band?: string): Parts
+    /** A scarf fitted to the neckline, clear of the muzzle. */
+    scarf?(color: string, H: number, round: V3): Parts
+    /** Fit the entire garment, including its trim, around the torso and arms. */
     scale?: { top: V3; sleeve: number }
-    /** Its own skirt under a dress. */
-    skirt?(color: string, H: number, round: V3): Parts
     /** Its own top in place of all the rig's clothes, as a mesh named `<name>-top`. */
     top?: { name: string; build(look: Look, color: string): BufferGeometry }
   }
+  /** Its own `cap`, cut to its head, in place of the rig's round one. */
+  cap?(look: Look, f: Frame): KitParts
   /** A high brow: a cap tips back to stay above it. */
   highBrow?: boolean
   /** Glasses on wide cheeks: how far the rims stand off the face and the bridge (head radii), and their lean. */

@@ -6,10 +6,13 @@
  *  (eyes.ts SPECIES_EYE), then the standard eye's (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
  *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
 export interface EyeProps {
-  /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
+  /** How the eye is drawn: `painted`, the standard (a big iris pushed toward the nose, white only as an outer
    *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
    *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
-   *  side with a big shine and a glint, sunk into a soft socket). */
+   *  side with a big shine and a glint, sunk into a soft socket); `vinyl`, Mom's (2026-12-22, traced off the eyes baked
+   *  on her first Tripo model: a tall iris right against the nose's side, a soft brown pupil, one shine toward the nose in
+   *  each eye, a thin brown lid and three brown lashes); `doll`, Kaylee's (2026-12-22, traced the same way: a
+   *  taller, darker iris under a heavy lid, with three short flicks at its outer end). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
@@ -23,7 +26,7 @@ export interface EyeProps {
   /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
    *  More: less cross-eyed, more white shows on the nose's side. */
   irisX: number
-  /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
+  /** How big the pupil is, as a share of the iris. */
   pupil: number
   /** How far the iris sits up (more) or down (less) in the eye, in eye half-heights (0: where each style puts it: the
    *  painted eye's a touch low, the round eye's a touch high, its top under the lid). */
@@ -55,21 +58,25 @@ export interface EyeProps {
   /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
    *  line; 1: one outline all the way round). */
   rim?: number
-  /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
+  /** How big the shine is (round, vinyl and doll eyes; 1: the standard's big soft one with a glint; small: one crisp dot, and
    *  the glint fades out). */
   shine?: number
   /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
    *  the part of the eyeball the hood covers is drawn as a lid, the face's own color a shade darker with a fine crease
    *  along its top, like the user's hen picture: a big eye with its top covered reads cheerful, not starey). */
   lidShow?: number
+  /** How plainly the iris is painted (round eyes only; 0: the standard glossy ball; 1: a toy's flat disc, like the
+   *  modelled Dad's: one color with a thin darker edge, a crisp pupil, right up against the nose's side of the eye, and
+   *  one shine on the nose's side of each eye). */
+  plain?: number
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
    *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
 }
 
-/** The two ways an eye is drawn (EyeProps.style). */
-export type EyeStyle = 'painted' | 'round'
-export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
+/** The ways an eye is drawn (EyeProps.style). */
+export type EyeStyle = 'painted' | 'round' | 'vinyl' | 'doll'
+export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round', 'vinyl', 'doll']
 
 /** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
  *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at
@@ -139,7 +146,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'plain' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
@@ -160,7 +167,7 @@ export const WEARABLES: readonly Wearable[] = ['sunhat', 'spare-hat', 'sunglasse
 /** `mailbag`: a postman's satchel on a strap across the chest (Pao, the Nan Mountain Cup). `bun`: a little white bun
  *  of hair on top, with a pink pin (Grandma Taeng). */
 /** `eye-ring`: a penguin's face stays dark, with a white ring round each eye (an Adélie). */
-/** `lids`: heavy kind old eyelids and smile creases (Lung Kham, the rice farmer). `pakama`: the checked cloth a farmer
+/** `lids`: heavy kind old eyelids and smile creases. `pakama`: the checked cloth a farmer
  *  ties round his waist. */
 export type Extra = 'lids' | 'pakama' | 'cane' | 'mailbag' | 'bun' | 'glasses' | 'moustache' | 'cap' | 'officer-cap' | 'round-glasses' | 'scarf' | 'bib' | 'pigtails' | 'tuft' | 'phone' | 'eye-ring' | Exclude<Wearable, 'ngob'>
 
@@ -185,6 +192,8 @@ export interface Look {
   mane?: string[]
   /** A sculpted buffalo's horns and hair. A contrasting patch wraps around one eye and colors both ears. */
   calfCoat?: { horns: string; tuft: string; patch?: string }
+  /** Hall kid 1's single eye patch by default. A blaze runs from the crown to the white muzzle. */
+  puppyMarking?: 'patch' | 'plain' | 'blaze'
   /** A hen's wing and tail colors, from shoulder to flight feathers. Defaults to the body colors. */
   plumage?: [string, string, string]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */
@@ -193,8 +202,7 @@ export interface Look {
     kind: Outfit
     color: string
     shorts?: string
-    /** An otter's long skirt under its top (otter.ts): a phaa sin, the north's tube skirt, in `color` with fine pale
-     *  stripes and a hem band in `band` (Yai Nak). */
+    /** A separate skirt with a contrasting band (Yai Nak's phaa sin or the village fox's flared skirt). */
     skirt?: { color: string; band: string }
     /** A collar of lace roses in this color, trim on the sleeves and hem and a pleated front (Joy's white blouse). */
     lace?: string
@@ -205,11 +213,9 @@ export interface Look {
    *  past the shoulders, parted in the middle, with lighter strands (Joy: hair.ts), or short thick hair that sticks up
    *  in spikes (Bird). */
   hairdo?: { style: 'long' | 'spiky'; color: string }
-  /** A big smile showing the top teeth (Joy): it stretches when they talk. */
+  /** A big smile showing the top teeth. It stretches when they talk. */
   smile?: 'teeth'
-  /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox.
-   *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
+  /** A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
    *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
@@ -217,13 +223,14 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
-   *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
+   *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
-  cheeks?: 'white'
-  /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
+  /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
+  foxMask?: boolean
+  /** Paw color override. On bears, the front paws can differ from the hind feet. */
   paws?: string
+  feet?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
   ears?: 'short'
   extras?: Extra[]
@@ -232,13 +239,17 @@ export interface Look {
   /** Their eyes (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
    *  are the standard eye's; each number is kept in EYE_RANGE. Try them in the character lab's Eyes section. */
   eye?: Partial<EyeProps>
-  /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
-  plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** false: no pink blush on the cheeks. */
-  blush?: boolean
+  /** Female foxes have oval blush (true) or Joy's round cheek puffs. Set false to hide blush on other species. */
+  blush?: boolean | 'puff'
 }
+
+/** Joy's painted eyes and brows, shared with the village fox and the rest of the cubs. */
+export const FOX_EYE = {
+  style: 'painted', width: 0.95, height: 0.85, iris: 0.94, irisX: 0.2, tilt: 10, spacing: 0.85,
+  brow: { style: 'bold', color: '#744532', gap: 1.6, angle: -7 },
+} satisfies Look['eye']
 
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */
 export type PaintPart = 'dress' | 'hair' | 'fur'
@@ -247,4 +258,9 @@ export type PaintColor = 'pink' | 'lilac' | 'mint' | 'sky' | 'butter' | 'peach' 
 /** Keep the frame, coat and eye defaults on the same panda model. */
 export function isPandaCub(look: Look): boolean {
   return look.species === 'panda' && look.sculpted !== false
+}
+
+/** The scooter rider's head, eyes and seated pose go together. */
+export function isMacaque(look: Look): boolean {
+  return look.species === 'monkey' && look.sculpted !== false
 }

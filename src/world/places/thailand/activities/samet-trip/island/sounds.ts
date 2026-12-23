@@ -9,6 +9,8 @@
 // whistle, the hide-and-seek tree's notes, the banana boat's blip), and so do the whee (the wave spin, the kite, the
 // slide), her own toot when she's poked, the hammock's swish and the rocks' clack. The animals' sounds and the beach
 // clean's are the book's (../book/sounds.ts).
+import coin from '../../../../italy/activities/trevi/sfx/coin-up.mp3'
+import pour from '../../../../china/activities/hotpot/sfx/pour.mp3'
 import { clip, held, playClip } from '../../../../../kit/clips'
 import { noise as hiss, tone } from '../../../../../kit/sfx'
 import { sametSfx } from '../sfx/common'
@@ -78,6 +80,8 @@ const rustle = (rate: number, vol: number, fallback: () => void) => () => {
 export const islandSfx = {
   ...sametSfx,
   ...synth,
+  coin: clip(coin, synth.ding, { vol: 0.7 }),
+  pour: clip(pour, () => hiss(0.6, 0.05, 'bandpass', 550, 1200), { vol: 0.7 }),
   /** A hoof on the sand (or the paths), or on a deck's planks: no synth (the island had no footsteps before). */
   step: (wood: boolean) => playClip(c(wood ? 'island-step-wood' : 'island-step-sand'), { vol: wood ? 0.3 : 0.25, rate: 0.9 + Math.random() * 0.25 }),
   /** A paddle stroke in the sea (falls back to the shared splash). */

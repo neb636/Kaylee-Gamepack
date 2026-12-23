@@ -18,12 +18,15 @@ import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
 import { Profiler, profileOn } from './profile'
+import { finestDpr, SceneQuality } from './quality'
 import { acquireRenderer, dropRenderer, multisample, prime, releaseRenderer, warmUp } from './renderer'
 import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
 import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
 import { RoamPad, type RoamPadHandle } from './RoamPad'
+import { refreshHz } from '../../perf-log'
 import { useTimers, type Timers } from '../../sdk'
+import { savedKey } from '../../sdk/hooks'
 
 export type RenderMode = 'webgl' | 'lost'
 
@@ -117,11 +120,13 @@ interface Props<W extends World3D> {
   anchors: (input: AnchorInput, els: Map<string, HTMLElement>) => ReactNode
   /** Initial quality on large touch screens. Read once when mounting, before the first render target is allocated. */
   tabletStart?: { fxaa?: boolean; maxDpr?: number }
+  /** Slow thin lines (a floating map): keep edges smooth until there are no pixels left to give (quality.ts). */
+  edgesLast?: boolean
   /** Hold the world still and stop drawing it (a video over it). */
   paused?: boolean
 }
 
-export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, paused = false }: Props<W>) {
+export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, edgesLast, paused = false }: Props<W>) {
   const timers = useTimers()
   const pausedRef = useRef(paused)
   pausedRef.current = paused
@@ -172,14 +177,19 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    // iPhones and iPads normally draw at up to 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
-    // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
+    // How fine each kind of screen is drawn, and the level this scene settled on last time: quality.ts.
     const touchScreen = navigator.maxTouchPoints > 0
-    const start = touchScreen && Math.min(window.screen.width, window.screen.height) >= 600 ? tabletStart : undefined
-    const finest = touchScreen ? Math.min(1.75, start?.maxDpr ?? 1.75) : 2
-    let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
+    const shortSide = Math.min(window.screen.width, window.screen.height)
+    const start = touchScreen && shortSide >= 600 ? tabletStart : undefined
+    const finest = Math.min(finestDpr(touchScreen, shortSide), start?.maxDpr ?? Infinity)
+    const full = { msaa: !start?.fxaa, dpr: Math.min(window.devicePixelRatio || 1, finest), edgesLast }
+    // (A robot, or a link that fixes the picture or the frame rate, neither uses nor changes what's remembered.)
+    const remembers = !automated && ['dpr', 'aa', 'fps', 'cam', 'cine'].every((k) => flag(k) === null)
+    const place = location.hash.split('?')[0].split('/')[2] ?? ''
+    const quality = new SceneQuality(`${place}/${name}`, full, remembers ? { storage: () => localStorage, key: savedKey('scene-quality') } : null)
+    let dpr = fixedDpr || quality.now.dpr
     // Avoid a mid-play target rebuild on heavy views. The render pass still honors explicit aa overrides.
-    let msaa = multisample(renderer, world.scene, !start?.fxaa)
+    let msaa = multisample(renderer, world.scene, quality.now.msaa)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
@@ -224,12 +234,37 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     window.addEventListener('orientationchange', onOrient)
     window.visualViewport?.addEventListener('resize', onOrient)
 
-    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges, then a gentle pixel-ratio drop ----
+    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges and a gentle pixel-ratio drop ----
     const times: number[] = []
     const sorted: number[] = []
     let nTimes = 0
     let slow = 0
     let stop = () => {}
+    /** One step less picture: the cheaper way to smooth edges, or fewer pixels (which first: `edgesLast`, quality.ts). */
+    const stepDown = () => {
+      while (quality.drop()) {
+        const next = quality.now
+        if (msaa && !next.msaa && !msaaHeld) {
+          perf?.event('edges msaa→fxaa')
+          msaa = multisample(renderer, world.scene, next.msaa)
+          prof?.look(dpr, msaa)
+          prof?.event('quality', { what: 'msaa→fxaa', dpr })
+        } else if (next.dpr < dpr && !fixedDpr) {
+          perf?.event(`dpr ${dpr}→${next.dpr}`)
+          prof?.event('quality', { what: `dpr ${dpr}→${next.dpr}`, dpr: next.dpr })
+          dpr = next.dpr
+          measure()
+        } else continue // (this step is held by the link)
+        report?.quality(dpr)
+        slow = 0
+        return
+      }
+    }
+    const settle = () => quality.end(!refreshHz() || refreshHz() > 32)
+    const onHidden = () => {
+      if (document.hidden) settle()
+    }
+    document.addEventListener('visibilitychange', onHidden)
     // The feel lab shows the controls for this shot, including turn-only maps.
     let controls: string | undefined
     let unclaimRoam: (() => void) | null = null
@@ -283,23 +318,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           }
           // (Not in the Studio: its 30 fps cap would read as a slow device.)
           if (!automated && !idle && !world.calm) {
-            slow = slowFrame(dt) ? slow + 1 : Math.max(0, slow - 2)
-            if (slow > 90 && msaa && !msaaHeld) {
-              // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
-              perf?.event('edges msaa→fxaa')
-              msaa = multisample(renderer, world.scene, false)
-              report?.quality(dpr)
-              prof?.look(dpr, msaa)
-              prof?.event('quality', { what: 'msaa→fxaa', dpr })
-              slow = 0
-            } else if (slow > 90 && dpr > 1 && !fixedDpr) {
-              perf?.event(`dpr ${dpr}→${Math.max(1, dpr - 0.25)}`)
-              prof?.event('quality', { what: `dpr ${dpr}→${Math.max(1, dpr - 0.25)}`, dpr: Math.max(1, dpr - 0.25) })
-              dpr = Math.max(1, dpr - 0.25)
-              report?.quality(dpr)
-              slow = 0
-              measure()
-            }
+            const late = slowFrame(dt)
+            quality.frame(dt, late)
+            slow = late ? slow + 1 : Math.max(0, slow - 2)
+            if (slow > 90) stepDown()
           }
         },
         () => pausedRef.current || world.calm,
@@ -521,6 +543,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       stop()
       report?.end('gpu_lost')
       prof?.event('gpu_lost', {}, true)
+      quality.gpuLost()
       dropRenderer(renderer)
       modeRef.current('lost')
     }
@@ -540,6 +563,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
 
     return () => {
       stop()
+      settle()
+      document.removeEventListener('visibilitychange', onHidden)
       report?.dispose()
       prof?.dispose()
       perf?.dispose()

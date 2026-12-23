@@ -1,7 +1,7 @@
 // Use the production builders (including their seeds, bends and height maps) without a renderer.
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 
 globalThis.location = new URL('http://localhost/')
 const server = await createServer({
@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const load = p => server.ssrLoadModule('/src/world/' + p + '.ts')
   const { Bag } = await load('engine3d/dispose')
-  const { box, CollisionWorld } = await load('engine3d/collisions')
+  const { box, CollisionWorld, disc, WALK } = await load('engine3d/collisions')
   const { Driver } = await load('engine3d/drive')
   const { NavGrid } = await load('engine3d/nav')
   const grid = new NavGrid(-4, -4, 4, 4)
@@ -67,20 +67,85 @@ try {
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')
   const { buildProps } = await load(s + 'props')
-  const { at, FRAMES, TAXI_STOPS, bay, BEACH_BAR } = await load(s + 'layout')
+  const { Taxi } = await load(s + 'taxi')
+  const { at, FRAMES, TAXI_STOPS, spotStart, BEACH_BAR, TICKET_BOOTH, SNORKEL_HUT } = await load(s + 'layout')
   audit('Samet', bag => {
-    const { ground, root, blockers } = buildIsland(bag)
-    buildProps(bag, root, ground, blockers)
+    const { ground, root, blockers, cull, cullable } = buildIsland(bag)
+    const { pokes, cafe } = buildProps(bag, root, ground, blockers, cullable)
+    // Interactive trees always use their original single model, even across a camera cut.
+    for (const tree of ['palm:0', 'samet:0']) assert.equal(pokes.get(tree).g.children.length, 1, tree)
+    // Cross both detail boundaries, leave the draw radius and cut back as a film or photo does.
+    const bush = cullable.find(t => t.g.parent === pokes.get('bush:0').g)
+    const shop = cullable.find(t => !t.mid && t.far)
+    assert.ok(bush?.mid && bush.far && shop)
+    const triangles = group => {
+      let count = 0
+      group.traverse(o => {
+        if (o.isMesh) count += (o.geometry.index ?? o.geometry.attributes.position).count / 3
+      })
+      return count
+    }
+    assert.ok(triangles(bush.g) > triangles(bush.mid) && triangles(bush.mid) > triangles(bush.far))
+    assert.ok(triangles(shop.g) > triangles(shop.far))
+    cull(shop.x + 52, shop.z, 95, shop)
+    assert.ok(shop.g.visible && !shop.far.visible, 'Keep the subject detailed in a long shot')
+    for (const [distance, plantLevel, shopLevel] of [[0, 'g', 'g'], [24, 'mid', 'g'], [52, 'far', 'far'], [120], [1, 'g', 'g']]) {
+      for (const [tile, active] of [[bush, plantLevel], [shop, shopLevel]]) {
+        cull(tile.x + distance, tile.z, 95)
+        for (const key of ['g', 'mid', 'far'])
+          if (tile[key]) assert.equal(tile[key].visible, key === active, key + ' at ' + distance)
+      }
+    }
     const world = bag.collisions
     const routes = new Set(world.routes.map(r => r.name))
     for (const stop of TAXI_STOPS) for (const shot of ['parked', 'leaving', 'arriving'])
       assert.ok(routes.has(stop.id + ' ' + shot))
-    // A generated palm once trapped the family between this bar and the umbrella sets.
-    const v = BEACH_BAR.v + BEACH_BAR.depth / 2 + 1.85
-    for (let u = BEACH_BAR.u - 4; u <= BEACH_BAR.u + 4; u += 0.1) {
-      const p = bay(u, v)
-      const y = ground.heightAt(p.x, p.z)
-      assert.ok(!world.blocked(p.x, p.z, 0.3, y, y + 1.5), 'Blocked bar walkway at ' + u)
+    // The former palm in front of the snorkel stand must fail placement even with a new seed.
+    const old = at(FRAMES.wongduan, 11.61, -9.5)
+    assert.ok(!world.fits(disc('palm', old.x, old.z, 0.38, 0, 6)))
+    for (const [id, shop] of [['saikaew', BEACH_BAR], ['nadan', TICKET_BOOTH], ['wongduan', SNORKEL_HUT]]) {
+      const f = FRAMES[id]
+      const start = spotStart(id, true)
+      const y = ground.heightAt(start.x, start.z)
+      assert.ok(!world.blocked(start.x, start.z, 0.38, y, y + 1.6), id + ' counter start')
+      const v = shop.v + shop.depth / 2 + 2.2
+      const end = side => at(f, shop.u + side * (shop.width / 2 + 1.5), v)
+      assert.equal(world.sweep(end(-1), end(1), 0.3, y, y + 1.5, WALK), null, id + ' counter walkway')
+      if (id === 'saikaew') assert.equal(world.sweep(start, cafe.mat, 0.3, y, y + 1.5, WALK), null)
+    }
+    // The driver's whole face must fit in the opening between the door and the cab roof.
+    const taxi = new Taxi(bag)
+    taxi.root.updateMatrixWorld(true)
+    for (const part of [taxi.driver.eyes, taxi.driver.mouth]) {
+      const bounds = new Box3().setFromObject(part, true)
+      assert.ok(bounds.min.y > 1.13 && bounds.max.y < 1.96, 'Sun bear behind the door or roof')
+    }
+    // Follow the window-side paw through the wave in cab coordinates. It starts
+    // and ends touching the wheel, above the door wherever it reaches outside.
+    const { armL, head, face, height } = taxi.driver
+    const rim = new Vector3(1.51, 1.21, 0.44 + 0.188)
+    const point = new Vector3()
+    taxi.waveHello()
+    for (let frame = 0; frame <= 84; frame++) {
+      if (frame) taxi.update(1 / 60)
+      taxi.root.updateMatrixWorld(true)
+      const cab = taxi.st.body.matrixWorld.clone().invert()
+      const cheek = head.localToWorld(new Vector3(0, face.headY, 0)).applyMatrix4(cab)
+      let grip = Infinity
+      armL.traverse(part => {
+        if (!part.isMesh) return
+        const vertices = part.geometry.attributes.position
+        for (let i = 0; i < vertices.count; i++) {
+          point.fromBufferAttribute(vertices, i)
+          if (point.length() < 0.13 * height) continue // shoulder and sleeve
+          point.applyMatrix4(part.matrixWorld).applyMatrix4(cab)
+          assert.ok(point.z < 0.84 || point.y > 1.13, 'Waving paw through the door')
+          assert.ok(point.distanceTo(cheek) > face.R, 'Waving paw through the cheek')
+          grip = Math.min(grip, point.distanceTo(rim))
+        }
+      })
+      if (frame === 0 || frame === 84) assert.ok(grip < 0.024, 'Paw off the steering wheel')
+      if (frame === 42) assert.ok(grip > 0.15, 'Paw never left the wheel')
     }
     assert.equal(world.warnings.size, 0)
     return () => {
@@ -97,10 +162,24 @@ try {
   const { buildRoadScene } = await load(thai + 'trip/road/build')
   const nan = thai + 'activities/nan-trip/'
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
+  const { buildRaceground } = await load(nan + 'drive/raceground')
   const { TRACK_IDS, Track } = await load(nan + 'cup/track')
+  const { buildGroundSet } = await load(nan + 'cup/groundSet')
+  audit('Nan race ground', bag => {
+    buildGroundSet(bag)
+  })
   for (const id of ROAD_IDS) audit('Nan ' + id, bag => {
     const r = nanRoad(id)
-    buildRoadScene(r.road, r.look, bag, driveClearings(r))
+    const { field } = buildRoadScene(r.road, r.look, bag, driveClearings(r))
+    if (id === 'city') buildRaceground(r.road, field, bag)
+    // A banana's or bamboo's leaves arch over the car: at its height only the stems are solid, never an invisible wall.
+    // And no plant is solid where the Pajero can't get to it.
+    for (const q of bag.collisions.solids) {
+      if (q.id === 'banana') assert.ok(q.reach < 1, 'Banana solid past its stem: ' + q.reach)
+      if (q.id === 'bamboo') assert.ok(q.reach < 2, 'Bamboo solid past its canes: ' + q.reach)
+      if (/^(banana|bamboo|near|near2|shrub|canopy)$/.test(q.id))
+        assert.ok(r.road.locate(q.x, q.z).d - q.reach < r.road.half + 8, q.id + ' is solid out of reach')
+    }
   })
   for (const id of TRACK_IDS) audit('Cup ' + id, bag => {
     const r = new Track(id)
@@ -108,8 +187,21 @@ try {
   })
   const { Course } = await load('places/canada/activities/bike/trail')
   const { buildForest } = await load('places/canada/activities/bike/scenery')
+  const { Bear } = await load('places/canada/activities/bike/critters')
   audit('Canada bike', bag => {
     buildForest(new Course(), () => false, bag)
+    // The blueberry picker stays off the trail. Her heels roll on the ground through the whole wave.
+    const bear = new Bear(bag)
+    const bounds = new Box3()
+    bear.poke()
+    for (let frame = 0; frame <= 181; frame++) {
+      if (frame) bear.update(1 / 60, frame / 60)
+      bear.root.updateMatrixWorld(true)
+      bounds.setFromObject(bear.rig.body, true) // exclude the fixed blob shadow
+      assert.ok(Math.abs(bounds.min.y) < 0.011, 'Trail bear lost ground contact at frame ' + frame)
+      if (frame === 90) assert.ok(bounds.max.y > 1.8, 'Trail bear should stand up to wave')
+      if (frame === 181) assert.ok(bounds.max.y < 1.8, 'Trail bear should sit again')
+    }
   })
 } finally {
   await server.close()

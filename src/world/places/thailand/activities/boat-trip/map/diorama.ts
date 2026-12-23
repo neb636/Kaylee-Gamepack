@@ -7,8 +7,7 @@
 //
 // The places stand up like chunky toys (layout.ts PLACES `scale`): the airport (a pink-roofed terminal, its tower and
 // a little runway), Krabi Town (a row of pastel shophouses by the river between its twin rocks, the Thai flag), Baan
-// Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut,
-// the family's longtail with its ribbons at the end).
+// Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut).
 //
 // The pins (layout.ts PINS): over each place she can go to floats a pink pin, a toy of the place on its head (a baby
 // elephant with bananas, a longtail under a rock tower, the plane home on a cloud).
@@ -17,6 +16,8 @@
 // Island (a rock with a chicken's head) and its sandbar, Koh Phi Phi, Koh Lanta's lighthouse and Ko Tapu (the Nail
 // Island). And what moves, slowly: a tiny plane, a longtail among the rocks, dolphins, a yacht, clouds.
 import { Group, type BufferGeometry } from 'three'
+import { seatedMacaque } from '../../../characters/macaque'
+import { floatingPin, PIN, type FloatingPin } from '../../../trip/floating-pin'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -67,11 +68,7 @@ const SPOT_SCALE = 1.5
 /** The sea's top (the land stands up from it). */
 const LEVEL_SEA = 0
 
-/** A pin floating over a place: its point hangs just over the place, a toy of the place stands on its head. */
-export interface Pin {
-  root: Group
-  /** The toy on its head (it turns when the pin is poked). */
-  mini: Group
+export interface Pin extends FloatingPin {
   /** The baby elephant's ears and trunk (Baan Chang's pin). */
   elephant?: T.Elephant
   /** What goes round and round on it (the plane over its cloud). */
@@ -88,9 +85,8 @@ export interface Diorama {
   pins: Record<PinId, Pin>
   plane: Group
   clouds: Group[]
-  /** The longtail buzzing round (BOAT_LOOPS), the family's longtail at the pier. */
+  /** The longtail buzzing round (BOAT_LOOPS). */
   boats: Group[]
-  pierBoat: Group
   dolphins: Group[]
   yacht: Group
   elephants: T.Elephant[]
@@ -246,7 +242,7 @@ export function buildDiorama(bag: Bag): Diorama {
     places.chang.add(e.root)
   })
   // ---- Toys to poke ----
-  const monkey = new Group()
+  const monkey = seatedMacaque(bag, { height: 0.106, fur: WOOD, light: '#F2D3A8', dark: WOOD_DARK, ear: '#F69486' }, { shadow: false }).root
   const sailfish = new Group()
   const chicken = new Group()
   const beam = new Group()
@@ -276,13 +272,6 @@ export function buildDiorama(bag: Bag): Diorama {
     const [rx, rz] = SPOTS.railay
     const railay = towers(rx, y(rx, rz) - 0.02, rz, [[0, 0, 0.5, 1], [0.1, -0.05, 0.4, 2], [-0.1, 0.03, 0.3, 0]])
     spots.railay = toyAt(SPOTS.railay, railay.main, 1, railay.plain)
-    monkey.add(solid(merge([
-      P.sphere(0.03, '#C99A6E', { at: [0, 0.03, 0] }, 10),
-      P.sphere(0.024, '#C99A6E', { at: [0, 0.07, 0.01] }, 10),
-      P.sphere(0.016, '#F2D3A8', { at: [0, 0.066, 0.028] }, 8),
-      ...[-1, 1].map((s) => P.sphere(0.009, '#F2D3A8', { at: [s * 0.024, 0.074, 0.008] }, 6)),
-      P.cyl(0.005, 0.004, 0.06, '#C99A6E', { at: [0, 0.03, -0.04], rot: [-1, 0, 0] }, 5),
-    ]), bag))
     monkey.position.set(rx, y(rx, rz) + MONKEY_Y, rz)
     root.add(monkey)
     // Chicken Island: a rock out at sea with a chicken's head on top (its beak and red comb), sand at its foot.
@@ -337,20 +326,12 @@ export function buildDiorama(bag: Bag): Diorama {
     ], 1)
   }
 
-  // ---- The family's longtail at the end of the jetty, the boats buzzing round, the ferry ----
-  const boat = (s = 0.5) => {
+  // ---- The longtail buzzing round ----
+  const boats = BOAT_LOOPS.map(() => {
     const b = T.longtail(bag)
-    b.scale.setScalar(s)
+    b.scale.setScalar(0.5)
     return b
-  }
-  const pierBoat = boat(0.72)
-  {
-    const [mx, mz] = PLACES.pier.at
-    pierBoat.position.set(mx - 0.56, 0.004, mz + 0.1)
-    pierBoat.rotation.y = Math.PI / 2
-    root.add(pierBoat)
-  }
-  const boats = BOAT_LOOPS.map(() => boat())
+  })
   root.add(...boats)
   // ---- The tiny plane at the end of the runway ----
   const plane = new Group()
@@ -421,7 +402,7 @@ export function buildDiorama(bag: Bag): Diorama {
   ]), bag))
   yacht.scale.setScalar(1.3)
   root.add(yacht)
-  return { root, places, spots, stamps, pins, plane, clouds, boats, pierBoat, dolphins, yacht, elephants, monkey, sailfish, chicken, beam, sea, karsts }
+  return { root, places, spots, stamps, pins, plane, clouds, boats, dolphins, yacht, elephants, monkey, sailfish, chicken, beam, sea, karsts }
 }
 
 type Ground = (x: number, z: number) => number
@@ -644,25 +625,10 @@ function planeParts(): BufferGeometry[] {
   ]
 }
 
-/** How high a pin's head is over its point, and how wide. */
-export const PIN = { head: 0.2, r: 0.15, top: 0.5, size: 1.5 }
-
-/** A pin: a white point, a round pink head, and a toy of the place on top. */
 function buildPin(id: PinId, bag: Bag): Pin {
-  const root = new Group()
-  const c = PAL.hotpink
-  const top = PIN.head + 0.035
   const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : '#CDEFB0'
-  root.add(solid(merge([
-    P.cone(0.09, 0.19, c, { at: [0, 0.095, 0], rot: [Math.PI, 0, 0] }, 16),
-    P.sphere(0.016, '#FFFFFF', { at: [0, 0.004, 0] }, 6),
-    P.cyl(PIN.r, PIN.r * 0.8, 0.06, c, { at: [0, PIN.head, 0] }, 28),
-    P.cyl(PIN.r * 0.84, PIN.r * 0.84, 0.014, floor, { at: [0, top - 0.004, 0] }, 28),
-  ]), bag))
-  const mini = new Group()
-  mini.position.y = top
-  root.add(mini)
-  const pin: Pin = { root, mini }
+  const pin: Pin = floatingPin(bag, floor, PIN.size)
+  const { mini } = pin
   const add = (parts: BufferGeometry[]) => mini.add(solid(merge(parts), bag))
   if (id === 'chang') {
     // The baby elephant, a bunch of bananas at its feet.
@@ -694,6 +660,5 @@ function buildPin(id: PinId, bag: Bag): Pin {
     mini.add(spin)
     pin.spin = spin
   }
-  root.scale.setScalar(PIN.size)
   return pin
 }

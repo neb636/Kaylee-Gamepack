@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { isLabLink, useRoute } from './router'
+import { isHomeLink, isLabLink, useRoute } from './router'
 import { Splash } from './shell/Splash'
 import { World } from './world/World'
 import { ErrorCard } from './shell/ErrorCard'
@@ -9,11 +9,12 @@ import { unlockSpeech } from './sdk/speech'
 
 export default function App() {
   const route = useRoute()
-  // The splash's tap unlocks audio on the iPad, so every build starts there. Lab links skip it (a reload in DimSum keeps
-  // its place) and unlock audio on the first touch or click instead.
-  const [labStart] = useState(() => isLabLink(location.hash))
-  const [started, setStarted] = useState(labStart)
-  useEffect(() => (labStart ? unlockOnFirstGesture() : undefined), [labStart])
+  // Audio on the iPad needs a tap first. The home screen takes it from her first touch, which is usually already her pick
+  // (issue #864: the Splash and a globe home page were 40 seconds of the way in). A link straight into a game still starts at the
+  // Splash, whose button is that tap. Lab links skip it too (a reload in DimSum keeps its place).
+  const [noSplash] = useState(() => isLabLink(location.hash) || isHomeLink(location.hash))
+  const [started, setStarted] = useState(noSplash)
+  useEffect(() => (noSplash ? unlockOnFirstGesture() : undefined), [noSplash])
 
   return <>
     <HalloweenMusic started={started} route={route} />
@@ -51,7 +52,7 @@ function StartedApp({ route }: { route: ReturnType<typeof useRoute> }) {
     case 'world':
       return <World place={route.place} activity={route.activity} section={route.section} params={route.params} />
     default:
-      // Around the World is the home screen: "Let's play!" lands on the world map.
+      // Around the World is the home screen: every game as a big picture.
       return <World />
   }
 }

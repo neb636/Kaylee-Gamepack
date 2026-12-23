@@ -1,5 +1,5 @@
 // The labs' shared top bar: one strip across every lab (characters, camera, feel, dialogue) with a tab for each, so the
-// four feel like one place instead of four links. Each tab keeps your place: camera and feel open on the scene you're
+// four feel like one place instead of four links. On a phone the tabs fill the bar, each a picture over its name. Each tab keeps your place: camera and feel open on the scene you're
 // on (the game keeps running: World.tsx keeps its element), dialogue opens that game's script, characters the last one
 // you looked at. #/world/lab opens the lab you used last, #/world/lab/<tab> that one. In DimSum each lab is a tab of its
 // own, so there (`?lab=solo`) this draws nothing: it only remembers where you are and connects to DimSum. For you, not
@@ -10,35 +10,16 @@ import { isFeelParam } from '../kit/knobs'
 import { firstScene, sceneHere } from './ScenePicker'
 import { useLabHost } from './bridge/host'
 import { LAB_TABS, isSolo } from './bridge/protocol'
+import { Icon, type IconName } from './ui'
 import './lab.css'
 
 export type LabTab = 'characters' | 'camera' | 'feel' | 'dialogue'
 
-const TABS: { id: LabTab; icon: string; label: string; tip: string }[] = [
-  {
-    id: 'characters',
-    icon: '🦄',
-    label: 'Characters',
-    tip: 'Every 3D character on a turntable',
-  },
-  {
-    id: 'camera',
-    icon: '🎥',
-    label: 'Camera',
-    tip: 'Find the best camera for a scene',
-  },
-  {
-    id: 'feel',
-    icon: '🎛️',
-    label: 'Feel',
-    tip: 'Tune how a game feels while you play it',
-  },
-  {
-    id: 'dialogue',
-    icon: '💬',
-    label: 'Dialogue',
-    tip: "Read a game's script and hear it",
-  },
+const TABS: { id: LabTab; icon: IconName; label: string; tip: string }[] = [
+  { id: 'characters', icon: 'characters', label: 'Characters', tip: 'Every 3D character on a turntable' },
+  { id: 'camera', icon: 'shot', label: 'Camera', tip: 'Find the best camera for a scene' },
+  { id: 'feel', icon: 'knobs', label: 'Feel', tip: 'Tune how a game feels while you play it' },
+  { id: 'dialogue', icon: 'dialogue', label: 'Dialogue', tip: "Read a game's script and hear it" },
 ]
 
 /** The countries built in 3D: the camera lab only has a camera to move there. */
@@ -187,14 +168,14 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
     <header className={ws ? 'lab-bar framed' : 'lab-bar'}>
       <button
         className="lab-home"
-        aria-label="Back to the world map"
-        title="Back to the world map"
+        aria-label="Back to the home screen"
+        title="Back to the home screen"
         onClick={() => {
           if (active === 'camera' || active === 'feel') saveScene(place, activity)
           go.world()
         }}
       >
-        <span aria-hidden="true">🌍</span>
+        <Icon name="globe" size={18} />
       </button>
       <strong className="lab-name">Lab</strong>
       <nav className="lab-tabs" role="tablist" aria-label="Labs">
@@ -216,7 +197,7 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
               location.hash = labLink(t.id, here, active)
             }}
           >
-            <span aria-hidden="true">{t.icon}</span>
+            <Icon name={t.icon} size={18} />
             <span className="lab-tab-label">{t.label}</span>
           </a>
         ))}

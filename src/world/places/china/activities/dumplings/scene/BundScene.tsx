@@ -1,4 +1,5 @@
-// The Bund at dusk, where she lands in Shanghai: we stand on the riverside promenade and look across the Huangpu at
+// The Bund at dusk, where she lands in Shanghai (China's opening story, ../../../Place.tsx, and the Dumpling House's
+// arrival share this one drawing): we stand on the riverside promenade and look across the Huangpu at
 // Pudong's towers with the sun going down behind them. Drawn by hand in code (look.tsx), for the screen it is on.
 //
 // One camera: eye level on the promenade. Far to near: the sky, the towers, the river with its boats, the stone

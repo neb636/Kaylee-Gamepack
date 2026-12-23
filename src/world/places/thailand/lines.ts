@@ -603,7 +603,6 @@ export const L = {
       foggy: nick("I can't see a thing!"),
       sun: nick('Sunshine! Above the clouds!'),
       monkey: nick('A monkey on the rail!'),
-      waterfall: nick('Look! A waterfall!'),
       rain: nick('Swish, swish, go the wipers!'),
       // Silly driving (each list in turn): over the edge and tumbling down, dropped back on the road, bumping along the
       // grass, wiggling all over the road.
@@ -720,7 +719,6 @@ export const L = {
       count: ['Sahm.', 'Song.', 'Neung.', 'Go.'],
       // Sparkle, the first time each track's trick happens this visit.
       boing: 'Boing. A bouncy mushroom.',
-      mud: 'Splash. Mud makes you fast.',
       cloud: 'Follow the lanterns.',
       // Sparkle, after a while with her finger off the road.
       hint: onDevice('Hold your finger on the road.', 'Click and hold on the road.'),

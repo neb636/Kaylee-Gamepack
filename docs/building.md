@@ -16,7 +16,8 @@ src/world/labs/ui/       # the labs' UI kit: buttons, sliders, cards, menus, dra
 .dimsum/extensions/lab/  # the same labs as DimSum tabs: a wrapper per lab (views/) around one shell (shell/)
 src/sdk/                 # shared building blocks: say, sounds, puppets, drag and drop, math (below)
 src/shell/               # the app wrapper: splash, trophy ceremony, seasonal/
-src/world/shelf/         # the game shelf's banners and icons, hand-drawn SVG (shelf/STYLE.md)
+src/world/home/          # the home screen: wide banners, rows of games by kind of play (its tiles and rows: src/world/catalog.ts)
+src/world/shelf/         # the games' icons and the places' banners, hand-drawn SVG (shelf/STYLE.md)
 art/STYLE.md             # the prompt for the few pictures still generated; art/source/ holds originals
 scripts/                 # verify checks, QA robots, art and voice pipelines, review tools (scripts/README.md)
 review/                  # (not in git) review pages; published to the review-pages branch
@@ -37,6 +38,10 @@ review/                  # (not in git) review pages; published to the review-pa
   `scripts/check-hud.mjs`).
 - **Lab controls come from `src/world/labs/ui/`**, on the web and in DimSum. The kit imports only React and itself,
   because DimSum bundles it into its extension (`scripts/bake.test.mjs` checks).
+- **Every lab fits a phone the same way** (`labs/ui/layout.tsx`): `useLabLayout()` says `wide`, `side` or `sheet`,
+  and a lab's panel is a `<Sheet>`: a card beside the stage, or on a phone or an upright iPad a sheet under it with
+  three stops (peek, half, full). The stage ends at `--sheet-rest`, so the game or character is never under the
+  controls. Under a finger the kit's controls grow to 40 px and more (`@media (pointer: coarse)` in `ui.css`).
 - **Heavy libraries** (`three`, `perfect-freehand`) only inside a country folder or `src/world/engine3d/`, never from
   a file that loads at startup (`meta.ts`, `*sections.ts`, `puppets/index.ts`), so only that country downloads them
   (`scripts/check-heavy-imports.mjs`).
@@ -105,7 +110,7 @@ Pitfalls:
 
 ```
 src/world/places/<id>/
-  meta.ts          # PlaceMeta: name, emoji, flag, globe pin, friend, activities[], inTheWorks[], facts[], videos
+  meta.ts          # PlaceMeta: name, emoji, flag, friend, activities[], inTheWorks[], facts[], videos
   Place.tsx        # the hub, its activities and the finale; useStampFlow handles stamp → video → map
   lines.ts         # every phrase that can be spoken, tagged by speaker (docs/voices.md)
   cast.json        # the friends' voices
@@ -126,14 +131,13 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
 2. `meta.ts`: list it under `inTheWorks` (links and tests reach it; she can't) until the Ship check-in, then move it
    to `activities`.
 3. `Place.tsx`: add it to `ACTIVITIES`; it only calls `onDone`.
-4. Its lines in `lines.ts`, the sticker fact, and its shelf card's line in `src/world/lines.ts`
-   (`WORLD_LINES.shelf.games['<place>/<id>']`); then `node scripts/world-voice-lines.mjs`.
-5. A shelf icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`); its 2D art drawn by hand (`docs/art.md`).
+4. Its lines in `lines.ts`, the sticker fact, and its home screen card's name in `src/world/lines.ts`
+   (`WORLD_LINES.shelf.games['<place>/<id>']`); add it to `src/world/catalog.ts` with its tile and tags (they put it in its rows); then `node scripts/world-voice-lines.mjs`.
+5. Its card on the home screen: the game's friend cut out (`scripts/shelf-art.mjs`) and a color (`src/world/shelf/tones.ts`), both in `shelf/STYLE.md`; its 2D art drawn by hand (`docs/art.md`).
 6. A QA motion scenario for its core verb (`docs/qa.md`).
 7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
-**Adding a country:** the same, plus its pin on the globe (`globe` in `meta.ts`, its picture in `WINDOWS` in
-`src/world/globe/Medallion.tsx`), a shelf banner, its friends' puppets and voices.
+**Adding a country:** the same, plus its map card (`countryTile` in `src/world/catalog.ts`, `node scripts/map-shots.mjs`), its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
 
 ## Screens, scenes and deep links
 

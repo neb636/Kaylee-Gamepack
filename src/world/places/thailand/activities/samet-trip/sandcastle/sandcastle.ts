@@ -352,6 +352,7 @@ export class Sandcastle implements World3D {
     sinkGround(this.isl.fine, this.sand)
     const ax = this.sand.axes.a
     const mid = this.sand.world(0, (PATCH.v0 + CUT_V) / 2)
+    this.isl.cull(mid.x, mid.z, Infinity) // Keep the whole shore, with detail around the castle.
     this.isl.lagoon.setCut({ x: mid.x, z: mid.z, ax: ax.x, az: ax.z, along: (PATCH.a1 - PATCH.a0) / 2 - 0.05, across: (CUT_V - PATCH.v0) / 2 })
     this.isl.lagoon.tide.reach = 10
     this.isl.lagoon.waves.height = 0

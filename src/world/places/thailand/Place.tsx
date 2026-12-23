@@ -15,9 +15,9 @@ import { worldLink } from '../../../router'
 import { useSections } from '../../kit/sections'
 import type { PlaceProps } from '../../types'
 import { BoatTrip } from './activities/boat-trip/BoatTrip'
-import { kayleeReady } from './characters/model'
-import { dadReady } from './characters/dad-model'
-import { momReady } from './characters/mom-model'
+import { kayleeReady } from './characters/kaylee-glb'
+import { dadReady } from './characters/dad-glb'
+import { momReady } from './characters/mom-glb'
 import { Hub } from './activities/hub/Hub'
 import { BangkokMap } from './activities/hub/bangkok/BangkokMap'
 import { ThaiMap } from './activities/hub/map/ThaiMap'
@@ -44,6 +44,8 @@ export default function Place(props: PlaceProps) {
     layer: true,
     facts: (info) => (info.id === 'boat-trip' ? TRIP_FACTS : info.id === 'nan-trip' ? NAN_FACTS : info.id === 'samet-trip' ? SAMET_FACTS : MALL_FACTS),
     after: (info) => {
+      // Opened from the home screen: back there, to the next pick (PlaceFrame).
+      if (props.home) return backToMap()
       location.hash = info.id === 'mall-trip' ? worldLink(meta.id, 'hub', 'downstairs', { at: 'photos' }) : worldLink(meta.id, 'hub', 'map', { stamp: info.id })
     },
   })

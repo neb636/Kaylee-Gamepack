@@ -36,7 +36,7 @@ export interface Crew {
 // ---------------------------------------------------------------- the kids' longtail
 
 export function buildKidsBoat(bag: Bag): { v: Longtail; crew: Crew } {
-  const v = buildLongtail(bag, { hull: '#8EC9F5', hullDark: '#6FA9DA', inside: '#E3F2FF', stripe: PAL.butter, trim: '#FFFFFF' })
+  const v = buildLongtail(bag, { hull: '#8EC9F5', hullDark: '#6FA9DA', inside: '#E3F2FF', stripe: PAL.butter, trim: '#FFFFFF', bottom: '#5B86C4' })
   v.setRibbons(['butter', 'mint', 'sky'])
   v.setGarland(true)
   // The buffalo kid steers standing at the back; the fox kid rides in the front.

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { camLab } from '../../engine3d/camLab'
-import { Card, IconButton, Toast } from '../ui'
+import { Card, IconButton, Toast, useLabLayout, type Snap } from '../ui'
 import { Guides } from './Guides'
 import { frameById, freshCamera, STATE_KEYS, fromParams, toOverride, untouched, writeHash, type CamView, type Frame } from './link'
 import { CamPanel } from './Panel'
@@ -40,6 +40,11 @@ export default function CameraLab({ place, params, host }: { place: string; para
   const [panel, setPanel] = useState(true)
   const [toast, setToast] = useState<string | null>(null)
   const [room, setRoom] = useState({ w: 0, h: 0 })
+  // On a phone the panel is a sheet under the game (ui/layout.tsx): the game keeps the whole lab's size, scaled to
+  // fit above the sheet, so what you frame is what her screen shows.
+  const layout = useLabLayout()
+  const [snap, setSnap] = useState<Snap>('half')
+  const [whole, setWhole] = useState({ w: 0, h: 0 })
   const stage = useRef<HTMLDivElement>(null)
   const viewRef = useRef(view)
   viewRef.current = view
@@ -117,15 +122,23 @@ export default function CameraLab({ place, params, host }: { place: string; para
   useLayoutEffect(() => {
     const el = stage.current
     if (!el) return
-    const measure = () => setRoom({ w: el.clientWidth, h: el.clientHeight })
+    const lab = el.parentElement!
+    const measure = () => {
+      setRoom({ w: el.clientWidth, h: el.clientHeight })
+      setWhole({ w: lab.clientWidth, h: lab.clientHeight })
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    ro.observe(lab)
     return () => ro.disconnect()
   }, [])
 
-  const frame = frameById(view.frame)
-  const pad = 20
+  const picked = frameById(view.frame)
+  // "Fill" above a sheet: the whole lab's size, shown small (like an iPad's frame), not a squat strip.
+  const sheet = layout === 'sheet'
+  const frame: Frame = sheet && !(picked.w && picked.h) && whole.w ? { ...picked, w: whole.w, h: whole.h } : picked
+  const pad = sheet ? 8 : 20
   const scale = frame.w && frame.h && room.w ? Math.min((room.w - 2 * pad) / frame.w, (room.h - 2 * pad) / frame.h, 1) : 1
   const screen = frame.w && frame.h ? { w: frame.w, h: frame.h } : room
 
@@ -135,7 +148,7 @@ export default function CameraLab({ place, params, host }: { place: string; para
   useLayoutEffect(() => {
     if (!room.w || !room.h) return
     original.current ??= host.style.cssText
-    const vars = deviceVars(frame)
+    const vars = deviceVars(picked)
     const dev = !!(frame.w && frame.h)
     const w = dev ? frame.w! : room.w
     const h = dev ? frame.h! : room.h
@@ -155,7 +168,7 @@ export default function CameraLab({ place, params, host }: { place: string; para
       boxShadow: dev ? '0 0 0 1px rgba(20, 20, 30, 0.1), 0 14px 44px rgba(20, 20, 30, 0.2)' : '',
     })
     for (const [k, v] of Object.entries(vars)) host.style.setProperty(k, v)
-  }, [host, frame, room.w, room.h, scale])
+  }, [host, frame.id, frame.w, frame.h, room.w, room.h, scale])
   useEffect(
     () => () => {
       if (original.current !== null) host.style.cssText = original.current
@@ -202,7 +215,7 @@ export default function CameraLab({ place, params, host }: { place: string; para
   }
 
   return (
-    <div className={`cam-lab${panel ? '' : ' no-panel'}`}>
+    <div className={`cam-lab${panel || sheet ? '' : ' no-panel'}`} data-layout={layout}>
       <main className="cm-stage" ref={stage}>
         {createPortal(
           <>
@@ -213,14 +226,14 @@ export default function CameraLab({ place, params, host }: { place: string; para
           </>,
           host,
         )}
-        {!panel && (
+        {!panel && !sheet && (
           <Card className="cam-panel cm-open">
             <IconButton icon="panelR" label="Show the camera lab" onClick={() => setPanel(true)} />
           </Card>
         )}
         {toast && <Toast className="cm-toast">{toast}</Toast>}
       </main>
-      {panel && <CamPanel place={place} view={view} set={set} ab={ab} setAb={setAb} orbit={orbit} setOrbit={setOrbit} frozen={frozen} onHide={() => setPanel(false)} toast={showToast} screen={screen} />}
+      {(panel || sheet) && <CamPanel place={place} view={view} set={set} ab={ab} setAb={setAb} orbit={orbit} setOrbit={setOrbit} frozen={frozen} onHide={() => setPanel(false)} toast={showToast} screen={screen} layout={layout} snap={snap} setSnap={setSnap} />}
     </div>
   )
 }

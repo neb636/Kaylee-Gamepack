@@ -26,7 +26,7 @@ import { FAMILY } from '../characters/family'
 import { POLES_LOOKS } from '../../poles/characters/looks'
 import { L as canadaLines } from '../../canada/lines'
 import canadaCast from '../../canada/cast.json'
-import { CANADA_LOOKS } from '../../canada/characters/looks'
+import { CANADA_LOOKS, TRAIL_BEAR } from '../../canada/characters/looks'
 import { L as chinaLines } from '../../china/lines'
 import chinaCast from '../../china/cast.json'
 import { isToyFace, type ToyFace } from '../../../engine3d/characters/toyEyes'
@@ -79,6 +79,8 @@ export interface CastEntry {
   who: string
   group: CastGroup
   kind: 'kaylee' | 'member' | 'critter'
+  /** What animal they are (the look's species, or the hand-built toy's): the cast browser filters by it. */
+  species: string
   /** What they're built from (people and their pets). */
   look?: Look
   critter?: CritterId
@@ -97,24 +99,33 @@ export interface CastEntry {
 }
 
 const family: CastEntry[] = [
-  // Kaylee, Mom and Dad are modelled vinyl toys from Tripo3D (characters/model.ts, mom-model.ts, dad-model.ts), so they
+  // Kaylee, Mom and Dad are modelled vinyl toys (characters/kaylee-model.ts, mom-model.ts, dad-model.ts), so they
   // have no look of their own here.
-  { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'kaylee', src: 'characters/model.ts', color: '#C9B6F0' },
+  { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'kaylee', species: 'unicorn', src: 'characters/kaylee-model.ts', color: '#C9B6F0' },
   ...FAMILY.map((m): CastEntry =>
     m.id === 'ji'
-      ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
+      ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
       : m.id === 'nick'
-      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
-      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
+      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, rebuilt in Blender)', group: 'family', kind: 'member', species: 'unicorn', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
+      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', species: LOOKS[m.id].species, look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
 ]
 
+/** What animal each hand-built toy is (a toy has no Look to say). */
+const TOY_SPECIES: Record<ToyId, string> = {
+  mali: 'elephant', khanom: 'elephant', lamyai: 'elephant', jip: 'sparrow', buffalo: 'buffalo',
+  nari: 'narwhal', 'leopard-seal': 'seal', 'weddell-seal': 'seal', 'elephant-seal': 'seal', skua: 'skua', 'skua-chick': 'skua', humpback: 'whale',
+  gus: 'goose', goose: 'goose', lulu: 'loon', 'loon-chick': 'loon', tuque: 'snowman', porcupine: 'porcupine', peeper: 'frog', deer: 'deer', 'barred-owl': 'owl', bat: 'bat',
+  'snowy-owl': 'owl', bison: 'bison', beluga: 'whale', orca: 'whale',
+  houhou: 'monkey', yeye: 'monkey', fengfeng: 'cloud', baobao: 'panda', doudou: 'dragon',
+}
+
 const toy = (id: ToyId, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({
-  id, name, who, group, kind: 'critter', toy: id, voice, src, color, set,
+  id, name, who, group, kind: 'critter', species: TOY_SPECIES[id], toy: id, voice, src, color, set,
   ...(id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : isToyFace(id) ? { toyFace: id } : {}),
 })
 
-const person = (id: string, name: string, who: string, group: CastGroup, look: Look, src: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'member', look, voice, src, color: look.fur, set })
+const person = (id: string, name: string, who: string, group: CastGroup, look: Look, src: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'member', species: look.species, look, voice, src, color: look.fur, set })
 
 const trip: CastEntry[] = [
   person('officer', 'Officer', 'Airport passport check', 'trip', OFFICER, 'trip/legs/airport.ts', 'officer'),
@@ -143,6 +154,7 @@ const nan: CastEntry[] = [
   person('pao', 'Pao', 'Nan Mountain Cup: the hornbill postman', 'nan', RIVAL_LOOKS.pao, 'activities/nan-trip/cup/rivals.ts', 'pao', 'cup-rivals'),
   person('moon', 'Moon', 'Nan Mountain Cup: the tiger honey seller', 'nan', RIVAL_LOOKS.moon, 'activities/nan-trip/cup/rivals.ts', 'moon', 'cup-rivals'),
   toy('jip', 'Jip', 'Rice farm: the sparrow who lost the hat (the story film)', 'nan', 'activities/nan-trip/rice/jip.ts', '#B98A5E'),
+  toy('buffalo', 'Water buffalo', 'Nan: in the rice farm\'s wallow, on the valley road, by the cup\'s rice steps and on the map', 'nan', 'characters/waterBuffalo.ts', '#6B677F'),
   person('mushroom-farmer', 'The mushroom farmer', 'Mushroom farm: a buffalo aunty in a sun hat', 'nan', FARMER, 'activities/nan-trip/mushrooms/farm.ts', 'farmer'),
   person('pa-kluea', 'Pa Kluea', 'Bo Kluea: the salt aunty, a pony', 'nan', SALT_AUNTY, 'activities/nan-trip/salt/hut.ts', 'saltaunty', 'salt'),
   person('little-pa-kluea', 'Little Pa Kluea', 'Bo Kluea: Pa Kluea as a filly, in the memory', 'nan', FILLY, 'activities/nan-trip/salt/story.ts', undefined, 'salt'),
@@ -155,7 +167,8 @@ const nan: CastEntry[] = [
 const samet: CastEntry[] = [
   person('jetski-man', 'The jet ski man', 'Koh Samet: runs the jet skis on Sai Kaew, an otter', 'samet', JETSKI_MAN, 'activities/samet-trip/cast.ts', 'otter'),
   person('samet-captain', 'The captain', 'Koh Samet: drives the speedboat and the snorkel boat, a pelican', 'samet', CAPTAIN, 'activities/samet-trip/cast.ts', 'pelican'),
-  person('taxi-driver', 'The taxi driver', 'Koh Samet: drives the green taxi, a sun bear', 'samet', TAXI_DRIVER, 'activities/samet-trip/cast.ts', 'sunbear'),
+  person('taxi-driver', 'The taxi driver', 'Koh Samet: drives the green taxi, a sun bear', 'samet', TAXI_DRIVER, 'activities/samet-trip/cast.ts', 'sunbear', 'taxi-driver'),
+  person('taxi-driver-base', 'Sun bear · base', 'The taxi driver without his uniform', 'samet', { ...TAXI_DRIVER, outfit: undefined }, 'activities/samet-trip/cast.ts', undefined, 'taxi-driver'),
   person('beach-puppy', 'The beach puppy', 'Koh Samet: knows the way round the island, a cream beach dog in a pink bandana', 'samet', PUPPY, 'activities/samet-trip/cast.ts'),
   ...FIRE_DANCERS.map((look, i) => person(`fire-dancer-${i + 1}`, i ? 'Kae' : 'Tuk', i ? 'Koh Samet: a fire dancer on Sai Kaew, Tuk\'s little sister, a mint tokay gecko' : 'Koh Samet: a fire dancer on Sai Kaew, Kae\'s big brother, a blue tokay gecko', 'samet', look, 'activities/samet-trip/cast.ts', i ? 'kae' : 'tuk', 'fire-dancers')),
 ]
@@ -181,18 +194,18 @@ const polesWild: CastEntry[] = [
   toy('humpback', 'Humpback whale', 'Penguin Slide: the whale who sings', 'poles-wild', '../poles/activities/slide/critters.ts', '#5E6A8A'),
 ]
 
-const CRITTER_INFO: Record<CritterId, { name: string; color: string }> = {
-  needlefish: { name: 'Needlefish', color: '#B8E6D8' },
-  eagle: { name: 'Sea eagle', color: '#8E8AA8' },
-  macaque: { name: 'Macaque', color: '#B9A28E' },
-  cat: { name: 'Village cat', color: '#FFB66E' },
-  crab: { name: 'Fiddler crab', color: '#FF7F6E' },
-  mudskipper: { name: 'Mudskipper', color: '#9C8FA8' },
-  lizard: { name: 'Monitor lizard', color: '#6F7A8E' },
-  kingfisher: { name: 'Kingfisher', color: '#3FA8F0' },
-  porpoise: { name: 'Porpoise', color: '#A9B4CC' },
+const CRITTER_INFO: Record<CritterId, { name: string; color: string; species: string }> = {
+  needlefish: { name: 'Needlefish', color: '#B8E6D8', species: 'fish' },
+  eagle: { name: 'Sea eagle', color: '#8E8AA8', species: 'eagle' },
+  macaque: { name: 'Macaque', color: '#B9A28E', species: 'monkey' },
+  cat: { name: 'Village cat', color: '#FFB66E', species: 'cat' },
+  crab: { name: 'Fiddler crab', color: '#FF7F6E', species: 'crab' },
+  mudskipper: { name: 'Mudskipper', color: '#9C8FA8', species: 'fish' },
+  lizard: { name: 'Monitor lizard', color: '#6F7A8E', species: 'lizard' },
+  kingfisher: { name: 'Kingfisher', color: '#3FA8F0', species: 'kingfisher' },
+  porpoise: { name: 'Porpoise', color: '#A9B4CC', species: 'porpoise' },
 }
-const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', critter: id, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
+const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', species: CRITTER_INFO[id].species, critter: id, toyFace: isToyFace(id) ? id : undefined, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
 
 const canada: CastEntry[] = [
   person('maple', 'Maple', "Canada: the beaver who captains Maple's Team", 'canada', CANADA_LOOKS.maple, '../canada/characters/looks.ts', 'maple', 'beavers'),
@@ -209,6 +222,7 @@ const canada: CastEntry[] = [
 ]
 
 const canadaWild: CastEntry[] = [
+  person('trail-bear', 'Black bear', 'Canada: eating blueberries by the bike trail', 'canada-wild', TRAIL_BEAR, '../canada/characters/looks.ts'),
   toy('porcupine', 'Porcupine', 'Canada: sleepy on a branch; poked, he puffs up', 'canada-wild', '../canada/characters/critters.ts', '#8A6A55'),
   toy('peeper', 'Spring peeper', 'Canada: the little frog who peeps', 'canada-wild', '../canada/characters/critters.ts', '#C9A878'),
   toy('deer', 'White-tailed deer', 'Canada: grazing among the trees', 'canada-wild', '../canada/characters/critters.ts', '#B5895E'),
@@ -223,7 +237,7 @@ const canadaWild: CastEntry[] = [
 // China's friends are hand-built on the rig (their faces, Hou Hou's running legs, Ye Ye's beard, Feng Feng is a cloud):
 // toys, built by ../china/characters/lab.ts.
 const china: CastEntry[] = [
-  toy('houhou', 'Hou Hou', 'China: the golden snub-nosed monkey who lights the Great Wall (wiggle: he runs)', 'china', '../china/activities/wall/houhou.ts', CHINA_COLORS.monkeyFur, 'houhou'),
+  toy('houhou', 'Hou Hou', 'China: the golden snub-nosed monkey who lights the Great Wall (wiggle: he runs)', 'china', '../china/activities/wall/monkey/houhou.ts', CHINA_COLORS.monkeyFur, 'houhou'),
   toy('yeye', 'Ye Ye', "China: Hou Hou's great-grandpa, who keeps the Great Wall (wiggle: he holds out his lantern)", 'china', '../china/activities/wall/yeye.ts', CHINA_COLORS.oldFur, 'yeye'),
   toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
   toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
@@ -270,6 +284,8 @@ export function variantsFor(e: CastEntry): Variant[] {
   return CAST.filter((c) => c.set === e.set).map((c) => ({ label: c.name, entry: c.id }))
 }
 
+/** Each character's lines, once found (the cast browser asks for everyone's to tell who talks). */
+const LINES_OF = new WeakMap<CastEntry, Line[]>()
 const LINES: Record<Country, unknown> = { thailand: L, poles: polesLines, canada: canadaLines, china: chinaLines }
 const SPEAKERS: Record<Country, unknown> = { thailand: cast.speakers, poles: polesCast.speakers, canada: canadaCast.speakers, china: chinaCast.speakers }
 
@@ -277,7 +293,10 @@ const SPEAKERS: Record<Country, unknown> = { thailand: cast.speakers, poles: pol
 export function linesFor(e: CastEntry): Line[] {
   const voice = e.voice
   if (!voice) return []
+  const known = LINES_OF.get(e)
+  if (known) return known
   const out: Line[] = []
+  LINES_OF.set(e, out)
   const seen = new Set<string>()
   const walk = (v: unknown) => {
     if (!v || typeof v !== 'object') return
@@ -294,10 +313,11 @@ export function linesFor(e: CastEntry): Line[] {
   return out
 }
 
-/** Their OpenAI voice and pitch (cast.json), for the line bar's label. */
+/** Their voice and pitch (cast.json): "coral · +4 st", or "ElevenLabs" for a speaker moved there. */
 export function voiceLabel(e: CastEntry): string | null {
-  const s = e.voice ? (SPEAKERS[countryOf(e)] as Record<string, { voice: string; pitch?: number }>)[e.voice] : undefined
+  const s = e.voice ? (SPEAKERS[countryOf(e)] as Record<string, { voice: string; pitch?: number; provider?: string }>)[e.voice] : undefined
   if (!s) return null
+  if (s.provider === 'elevenlabs') return 'ElevenLabs'
   const p = s.pitch ?? 0
   return `${s.voice}${p ? ` · ${p > 0 ? '+' : ''}${p} st` : ''}`
 }

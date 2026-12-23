@@ -1,19 +1,14 @@
-// A fox sculpted in more detail for the shared chibi rig (`Look.sculpted`: Joy, Gan and Ken, and every other fox). The plain fox is a ball with two cones
-// and two cheek balls; this one has cupped pointed ears, a white snout that narrows to a little turned-up nose (only
-// the snout is white: white cheeks and chin read as a beard, 2026-11-23), low puffy pink cheeks, soft brows, and a big bushy tail that sweeps out to one side and up, so its white tip shows from the front.
+// All foxes share the village cub's tapered muzzle, cupped ears and sweeping white-tipped tail.
 // Head coordinates are in head radii R, the tail's in body heights H.
-import { Color, Vector3, type BufferGeometry } from 'three'
+import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
+import type { SpeciesKit } from './kit'
+import { bellyPatch, roundCoat, roundClothes } from './roundCoat'
+import { skin } from './otter'
 import type { Frame } from './animal'
 import type { Look } from './look'
 
-/** How the head ball is squashed: a little wide (the same as the plain fox, so hats and glasses fit both). */
-const HEAD: V3 = [1.1, 1, 1]
-/** A fox's dark paws: warm brown, not black, so they stay soft beside the pastels. */
-export const FOX_SOCK = '#6A4234'
 const NOSE = '#3A2A33'
-/** Her puffy cheeks: a softer pink than the cast's blush, so they read as fur (Joy; her boys' are white, `Look.cheeks`). */
-const CHEEK = '#FFB5C8'
 
 /** A sculpted ball painted before it's placed: `tint` gives point `i` of the shaped ball another color (or null).
  *  (`shape` meets the points in the same order, so it can note things down for `tint`.) */
@@ -37,43 +32,104 @@ const earShape = (p: Vector3) => {
   p.z = p.z * 0.3 * (1 - 0.45 * t) + 0.3 * p.x * p.x
 }
 
-export function foxHead(look: Look, f: Frame) {
-  const { R, headY } = f
+const bell = (x: number) => Math.exp(-x * x)
+const CUB_WIDTH = 0.96
+// Blend the round fox and the cub's flared cheeks at each height, including where the face details sit.
+function width(y: number) {
+  const cub = CUB_WIDTH * (1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35))
+  return MathUtils.lerp(1.1, cub, 0.5)
+}
+const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y))
+
+function foxHead(look: Look, { R, headY }: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
-  const plain: BufferGeometry[] = []
-  // Inside the ears, a paler shade of the fur; the Arctic fox's short ears keep their own (pink) color, which shows on
-  // its white winter coat.
-  const inner = look.ears === 'short' && look.ear ? look.ear : '#' + new Color(look.fur).lerp(new Color('#FFFFFF'), 0.45).getHexString()
-  for (const s of [-1, 1]) {
-    // Pointed ears set wide and leaning out.
-    const lean: V3 = [-0.12, s * 0.3, -s * 0.34]
-    // (Short ears, the Arctic fox's, keep their size across but stand lower: they keep the heat in.)
-    const tall = look.ears === 'short' ? 0.62 : 1
-    main.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9 - 0.54 * (1 - tall) * 0.6, -0.1), rot: lean, scale: [0.4 * R, 0.54 * tall * R, 0.4 * R] }))
-    plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83 - 0.54 * (1 - tall) * 0.6, -0.02), rot: lean, scale: [0.23 * R, 0.36 * tall * R, 0.24 * R] }))
-    // A puffy pink cheek: a low soft mound lying on the face (turned to face out where it sits), a little way out
-    // from the snout. Much flatter than the plain fox's cheek balls, and it is her blush too.
-    const n: V3 = [s * 0.5, -0.43, 0.75]
-    const r = 0.25
-    main.push(P.sphere(r * R, look.cheeks === 'white' ? look.light : CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
+  // Run one latitude along the cream edge. It lifts under the outer corners of the eyes,
+  // then sweeps down behind the cheeks. Double that row for a clean color change.
+  const rings: Vector3[][] = []
+  const mask = look.foxMask !== false
+  const edge = 24
+  for (let i = 1; i < 40; i++) {
+    const ring = Array.from({ length: 96 }, (_, j) => {
+      const turn = j * Math.PI / 48
+      const side = Math.min(turn, 2 * Math.PI - turn)
+      const seam = 1.94 - 0.212 * bell((side - 0.74) / 0.41) + 0.82 * MathUtils.smoothstep(side, 0.84, 1.97)
+      const down = i <= edge ? seam * i / edge : seam + (Math.PI - seam) * (i - edge) / (40 - edge)
+      const y = Math.cos(down)
+      const x = Math.sin(down) * Math.sin(turn) * width(y)
+      const z = Math.sin(down) * Math.cos(turn)
+      return new Vector3(x, y, z)
+    })
+    rings.push(ring)
+    if (mask && i === edge) rings.push(ring)
   }
-  // The snout: it narrows toward the nose and tips up a little at the end.
-  main.push(sculpt(look.light, 32, (p) => {
-    const t = (p.z + 1) / 2
-    p.x *= 1.15 - 0.3 * t
-    p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
-  }, { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] }))
-  // A little rounded nose with a shine.
-  main.push(sculpt(NOSE, 20, (p) => {
-    p.x *= 1 + 0.25 * p.y
-  }, { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
+  const skull = skin(rings, (_, i) => mask && i >= edge ? look.light : look.fur)
+  const main = [skull.scale(R, R, R).translate(0, headY, 0)]
+  const plain: BufferGeometry[] = []
+  const ear = 0.79 * R
+  // The Arctic fox keeps short, low ears with fur right to the tips in both seasons.
+  const short = look.ears === 'short'
+  const tall = short ? 0.62 : 1
+  // Gan's ears poke through the cap, which sits high to clear his raised brows.
+  const earY = (look.extras?.includes('cap') ? 0.17 : 0) - 0.64 * 0.79 * (1 - tall) * 0.6
+  for (const s of [-1, 1]) {
+    const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
+    main.push(painted(look.fur, 36, earShape, p => !short && p.y > 0.61 ? look.dark : null,
+      { at: at(s * 0.68 * CUB_WIDTH, 0.875 + earY, -0.1), rot, scale: [0.48 * ear, 0.64 * ear * tall, 0.42 * ear] }))
+    plain.push(sculpt(look.ear ?? look.light, 32, earShape,
+      { at: at(s * 0.67 * CUB_WIDTH, 0.865 + earY, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
+
+    if (look.blush === 'puff') {
+      // Keep Joy's original cheek puffs seated in the wider fox head.
+      const x = s * 0.605, y = -0.409
+      main.push(P.sphere(0.25 * R, '#FFB5C8', {
+        at: at(x, y, front(x, y) - 0.097),
+        rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42],
+      }, 32))
+    } else if (look.blush) plain.push(sculpt('#FF96A7', 24, p => {
+      const x = s * 0.63 + 0.161 * p.x
+      const y = -0.346 + 0.109 * p.y
+      p.set(x, y, front(x, y) + 0.06 * p.z)
+    }, { at: at(0, 0, 0), scale: [R, R, R] }))
+  }
+  return { main, plain }
+}
+
+// The rounded muzzle narrows toward the nose and tips up at the end.
+function taper(p: Vector3) {
+  const t = (p.z + 1) / 2
+  p.x *= 1.15 - 0.3 * t
+  p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
+}
+
+function addMuzzle(look: Look, { R, headY }: Frame, main: BufferGeometry[], plain: BufferGeometry[]) {
+  const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
+  const snout = { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] } satisfies PartOpts
+  main.push(sculpt(look.light, 32, taper, snout))
+  main.push(sculpt(NOSE, 20, p => { p.x *= 1 + 0.25 * p.y },
+    { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
   plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.195, 1.175), scale: [1.5, 0.6, 0.4] }))
-  return { main, plain, mouth: at(0, -0.5, 1.03) }
+  return { snout, mouth: at(0, -0.5, 1.03) }
+}
+
+// Trace the smile on the muzzle before tapering it, then shift it to the mouth pivot.
+function cubSmile(snout: PartOpts, mouth: V3) {
+  return sculpt('#602733', 32, p => {
+    const x = 0.47 * p.x
+    const y = -0.61 + 0.345 * p.x ** 2 + 0.088 * p.y
+    const lift = 0.041 * p.z
+    p.set(x, y, Math.sqrt(1 - x * x - y * y))
+    taper(p)
+    p.z += lift
+  }, snout).translate(-mouth[0], -mouth[1], -mouth[2])
+}
+
+function forelock(look: Look, { R, headY }: Frame) {
+  if (look.hairdo) return []
+  return [-0.2, 0.05, 0.28].map((x, i) => P.sphere((0.24 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.82 - i * 0.06) * R, 0.48 * R] }))
 }
 
 /** The tail: thin where it leaves the body, big and bushy, a point at the end; its tip is white, with a ragged edge. */
-export function foxTail(look: Look, root: V3) {
+function foxTail(look: Look, root: V3) {
   const H = look.height
   // It sweeps back and out to her left (our right, seen from the front) and curls up, clear of her hair.
   const middle = (t: number, out = new Vector3()) => out.set(0.03 + 0.3 * Math.sin(t * 1.35), -0.04 * Math.sin(t * Math.PI) + 0.34 * t ** 1.7, -0.02 - 0.2 * Math.sin(t * 1.9))
@@ -97,4 +153,39 @@ export function foxTail(look: Look, root: V3) {
     along.push(t - 0.045 * Math.sin(Math.atan2(p.z, p.x) * 5))
     p.set(c.x + a.x * x + b.x * z, c.y + a.y * x + b.y * z, c.z + a.z * x + b.z * z)
   }, (_, i) => (along[i] > 0.7 ? look.light : null), { at: root, scale: [H, H, H] })
+}
+
+export const foxCubKit: SpeciesKit = {
+  highBrow: true,
+  frame({ height: H, chub = 1 }, eye) {
+    const R = 0.23 * H
+    const headY = 0.92 * R
+    return {
+      H, R, headY, shoulder: [0.155 * H * chub, 0.47 * H, 0],
+      eyeX: 0.45 * R * eye.spacing, eyeY: (eye.y + 0.05) * R, eyeSize: 0.21 * R, lift: 0,
+      on: (x, y, lift = 0) => [x, headY + y, front(x / R, y / R) * R + lift],
+      turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
+    }
+  },
+  head(look, f) {
+    const { main, plain } = foxHead(look, f)
+    const { mouth, snout } = addMuzzle(look, f, main, plain)
+    main.push(...forelock(look, f))
+    if (look.open || look.smile) return { outlined: main, plain, mouth, smile: 'rig' }
+    return { outlined: main, plain, mouth, rest: [cubSmile(snout, mouth)], expressive: true }
+  },
+  // The open grin and talking mouth tuck back along the underside of the snout.
+  mouthTilt: look => ({ rest: look.open ? 0.41 : 0, talk: 0.41 }),
+  ...roundCoat,
+  body(look, round) {
+    const body = roundCoat.body(look, round)
+    if (!look.outfit) body.plain = [bellyPatch(look.height, round, look.light, 0.456, 0.076, 0.087)]
+    return body
+  },
+  tail(look) {
+    const H = look.height
+    const root: V3 = [0.02 * H, 0.25 * H, -0.12 * H]
+    return { root, parts: [foxTail(look, root)] }
+  },
+  clothes: roundClothes('fox'),
 }

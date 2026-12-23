@@ -15,6 +15,7 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { trayParts } from '../../../trip/sky'
 import { mountainParts, treeParts } from '../../hub/map/toys'
+import { buildWaterBuffalo, type WaterBuffalo } from '../../../characters/waterBuffalo'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import {
   BOARD,
@@ -56,7 +57,7 @@ export interface Diorama {
   plane: Group
   clouds: Group[]
   fish: Group
-  buffalo: { root: Group; head: Group }
+  buffalo: WaterBuffalo
   flags: { thai: Group; laos: Group }
   car: Pajero
   /** Where the salt pan's steam rises from (world). */
@@ -412,21 +413,9 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   fish.position.set(FISH[0], 0, FISH[1])
   fish.visible = false
   root.add(fish)
-  const buffalo = { root: new Group(), head: new Group() }
+  const buffalo = buildWaterBuffalo(bag, { size: 0.08, detail: 0.3 })
   buffalo.root.position.set(BUFFALO[0], y(...BUFFALO) + 0.012, BUFFALO[1])
   buffalo.root.rotation.y = 0.8
-  buffalo.root.add(solid(merge([
-    P.sphere(0.045, '#8E86A8', { at: [0, 0.055, 0], scale: [1.5, 1, 1] }),
-    ...[[-0.04, -0.025], [0.04, -0.025], [-0.04, 0.025], [0.04, 0.025]].map(([dx, dz]) => P.cyl(0.01, 0.01, 0.04, '#6E6880', { at: [dx, 0.02, dz] }, 6)),
-  ]), bag))
-  buffalo.head.position.set(0.07, 0.07, 0)
-  buffalo.head.add(solid(merge([
-    P.sphere(0.028, '#8E86A8', { at: [0.015, -0.005, 0] }),
-    P.sphere(0.018, '#C9C1D9', { at: [0.035, -0.012, 0] }),
-    // The horns point out to the sides (it faces +x), up and a little back.
-    ...[-1, 1].map((s) => P.cone(0.008, 0.035, '#FFF4E6', { at: [0.0, 0.02, s * 0.03], rot: [s * 0.9, 0, 0.4] }, 6)),
-  ]), bag))
-  buffalo.root.add(buffalo.head)
   root.add(buffalo.root)
 
   // ---- Flags: Thailand's in Nan town, Laos's past the border posts ----

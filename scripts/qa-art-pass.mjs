@@ -50,7 +50,7 @@ async function lab3d() {
   const ctx = await device(browser, { width: 1280, height: 860, desktop: true }, { deviceScaleFactor: FINAL ? 2 : 1 })
   const page = await ctx.newPage()
   await openApp(page, base)
-  const hide = () => page.addStyleTag({ content: '.cl-card { visibility: hidden !important; }' }).catch(() => {})
+  const hide = () => page.addStyleTag({ content: '.cl-card, .cl-foot { visibility: hidden !important; }' }).catch(() => {})
   const shot = async (label, params, wait = 1200) => {
     const q = Object.entries(params).map(([k, v]) => `${k}=${v}`).join('&')
     await page.goto(`${base}#/world/characters/${name}${q ? `?${q}` : ''}`)

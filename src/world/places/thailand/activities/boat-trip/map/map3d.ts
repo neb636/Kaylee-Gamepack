@@ -6,9 +6,8 @@
 //
 // The toy: pins. Over each place she can go to floats a pink pin with a toy of the place on its head: a baby elephant
 // over Baan Chang, a longtail under a rock tower over the pier. Tap one (or the place under it): the pin hops and
-// spins in a burst of sparkles, the camera dives in and that part of the trip opens (the pier: the family's longtail
-// revs off into the bay; Baan Chang: the elephants trumpet and spray). The places she's done wear a pink stamp instead;
-// the newest one lands with a ka-chunk when she comes back. After one place the way home opens: the plane's pin pops
+// spins in a burst of sparkles, the camera dives in and that part of the trip opens (at Baan Chang the
+// elephants trumpet and spray). The places she's done wear a pink stamp instead; the newest one lands with a ka-chunk when she comes back. After one place the way home opens: the plane's pin pops
 // up over the airport, and a tap sends the tiny plane down the runway and away.
 //
 // Things to poke, a few and calm (2026-11-14: the first board was too busy): Ao Nang's beach (the sailfish leaps),
@@ -32,7 +31,8 @@ import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage
 import { circuitAt, circuitEase, CIRCUIT_S, departAt } from '../../../trip/map-plane'
 import { boardShot, Entrance, mapCamKnobs, puffCloud, skyTexture, trayBox } from '../../../trip/sky'
 import { Floaters } from '../../nan-trip/mushrooms/fx'
-import { buildDiorama, MONKEY_Y, PIN, type Diorama } from './diorama'
+import { animatePin, PIN, pinPx, PinSizes } from '../../../trip/floating-pin'
+import { buildDiorama, MONKEY_Y, type Diorama } from './diorama'
 import { buildField, buildRocks, rockFoot, rockSide, straddle, type Field } from './ground'
 import {
   BOARD,
@@ -85,7 +85,6 @@ export const MAP_ANCHORS: AnchorInfo[] = [
   ...SPOT_IDS.map((id): AnchorInfo => ({ id: `spot:${id}`, label: SPOT_LABELS[id], kind: 'thing' })),
   ...PIN_IDS.map((id): AnchorInfo => ({ id: `pin:${id}`, label: PINS[id].label, kind: 'thing' })),
   { id: 'plane', label: 'Tiny plane', kind: 'thing' },
-  { id: 'pierboat', label: 'Our longtail boat', kind: 'thing' },
   ...BOAT_LOOPS.map((_, i): AnchorInfo => ({ id: `boat:${i}`, label: 'Longtail boat', kind: 'thing' })),
   { id: 'elephants', label: 'Elephants', kind: 'thing' },
   { id: 'dolphins', label: 'Dolphins', kind: 'thing' },
@@ -132,6 +131,8 @@ export class KrabiMap extends Stage {
   private done: Set<Stop>
   private fresh: Stop | null
   private arrived: { id: PlaceId; t: number } | null = null
+  /** The pins look the same size on every screen and board (floating-pin.ts). */
+  private pinSizes = new PinSizes()
   /** When each thing was last poked (seconds). */
   private pokeT = new Map<string, number>()
   /** The way home's pin popped up this long ago (-1: not yet). */
@@ -235,8 +236,8 @@ export class KrabiMap extends Stage {
     return Math.max(0, this.f.height(x, z))
   }
 
-  /** She picked a place: its pin hops and spins in sparkles, then the camera dives in (the pier: the longtail revs off
-   *  into the bay; Baan Chang: the elephants trumpet; the airport: the plane takes off for home). */
+  /** She picked a place: its pin hops and spins in sparkles, then the camera dives in (Baan Chang: the elephants
+   *  trumpet; the airport: the plane takes off for home). */
   private choose(id: PlaceId) {
     if (this.arrived || id === 'town') return
     this.arrived = { id, t: this.time }
@@ -244,7 +245,7 @@ export class KrabiMap extends Stage {
     if (pin) {
       this.poke(`pin:${pin}`)
       const p = this.d.pins[pin].root.position
-      this.sparkles.burst(tmp.set(p.x, p.y + PIN.top * PIN.size * 0.6, p.z), 26, 0.6, 0.8, 0.8, 0.03)
+      this.sparkles.burst(tmp.set(p.x, p.y + PIN.top * this.pinSizes.of(pin) * 0.6, p.z), 26, 0.6, 0.8, 0.8, 0.03)
     }
     sfx.zoom()
     sfx.chime()
@@ -260,7 +261,7 @@ export class KrabiMap extends Stage {
       return
     }
     this.after(HOP_S, () => sfx.dive())
-    this.after(HOP_S - 0.1, () => (id === 'pier' ? sfx.rev() : sfx.trumpet()))
+    if (id === 'chang') this.after(HOP_S - 0.1, () => sfx.trumpet())
     this.after(HOP_S + DIVE_S, () => this.ev.go(id))
   }
 
@@ -401,19 +402,17 @@ export class KrabiMap extends Stage {
       const hint = hintId === place
       const pop = place === 'airport' ? clamp(this.homeT / 0.4, 0, 1) : 1
       const picked = this.arrived?.id === place
-      g.position.y = this.ground(x, z) + info.lift + Math.sin(t * 2.2 + x * 3) * 0.03 + bell(k) * 0.14 + (hint ? Math.abs(Math.sin(t * 4)) * 0.09 : 0)
-      g.rotation.y = this.rig.yaw * DEG + Math.sin(t * 0.9 + x) * 0.25
-      const b = bell(k)
-      const size = PIN.size * (pop + bell(pop) * 0.25) * (picked ? 1 + 0.15 * clamp((this.time - this.arrived!.t) / HOP_S, 0, 1) : 1)
-      g.scale.set(size * (1 + 0.1 * b), size * (1 - 0.12 * b + (k > 0.5 ? 0.12 * b : 0)), size * (1 + 0.1 * b))
-      pin.mini.rotation.y = k < 1 ? k * k * (3 - 2 * k) * Math.PI * 2 : 0
+      const lift = this.ground(x, z) + info.lift
+      const base = this.pinSizes.update(id, this.rig.camera, tmp.set(x, lift, z), this.w, this.h, !!this.arrived)
+      const size = base * (pop + bell(pop) * 0.25) * (picked ? 1 + 0.15 * clamp((this.time - this.arrived!.t) / HOP_S, 0, 1) : 1)
+      animatePin(pin, t, this.rig.yaw * DEG, lift + (hint ? Math.abs(Math.sin(t * 4)) * 0.09 : 0), size, k)
       if (pin.spin) pin.spin.rotation.y = -t * (id === 'home' ? 1.6 : 2.4)
       const e = pin.elephant
       if (e) {
         const flap = Math.sin(t * 3 + x) * 0.3
         e.earL.rotation.y = -0.25 - flap
         e.earR.rotation.y = 0.25 + flap
-        e.trunk.rotation.x = Math.sin(t * 1.6) * 0.3 - 0.4 - b * 1.2
+        e.trunk.rotation.x = Math.sin(t * 1.6) * 0.3 - 0.4 - bell(k) * 1.2
       }
     }
     // ---- The stamps bob and turn; the newest one lands ----
@@ -467,16 +466,6 @@ export class KrabiMap extends Stage {
       const s = i ? -1 : 1
       b.rotation.set(-0.06 * fast, Math.atan2(-Math.sin(a) * rx * s, Math.cos(a) * rz * s), 0)
       if (Math.random() < dt * 7 * fast) this.foam.emit(tmp.set(b.position.x - Math.sin(b.rotation.y) * 0.1, 0.012, b.position.z - Math.cos(b.rotation.y) * 0.1), new Vector3(0, 0.05, 0), 0.8, 0.012)
-    }
-    // ---- The family's longtail at the pier rocks; at the dive (the pier picked) it roars off into the bay ----
-    {
-      const b = d.pierBoat
-      const [mx, mz] = PLACES.pier.at
-      const off = this.arrived?.id === 'pier' ? Math.max(0, this.time - this.arrived.t - HOP_S) : 0
-      const k = this.poked('pierboat', 0.6)
-      b.position.set(mx - 0.56 - off * off * 0.5, 0.004 + (k >= 0 ? bell(k / 0.6) * 0.04 : 0), mz + 0.1)
-      b.rotation.set(Math.sin(t * 1.7) * 0.04 - (off > 0 ? 0.08 : 0), -Math.PI / 2, Math.sin(t * 1.3) * 0.05)
-      if (off > 0 && Math.random() < dt * 30) this.foam.emit(tmp.set(b.position.x + 0.1, 0.012, b.position.z), new Vector3(0.1, 0.1, 0), 0.8, 0.014)
     }
     // ---- Dolphins: they bob and hop now and then; poked, both leap high with a splash ----
     {
@@ -607,11 +596,6 @@ export class KrabiMap extends Stage {
     switch (id) {
       case 'plane':
         return this.fly()
-      case 'pierboat':
-        // The boat still to go on: off to the pier. (Done: it just revs.)
-        if (this.open('pier')) return this.choose('pier')
-        this.poke('pierboat')
-        return sfx.rev()
       case 'elephants':
         if (this.open('chang')) return this.choose('chang')
         this.poke('elephants')
@@ -635,8 +619,8 @@ export class KrabiMap extends Stage {
         const p = this.d.plane.position
         return { center: p.clone(), half: new Vector3(0.5, 0.3, 0.5), yaw: KRABI_CAM.yaw, pitch: 40, minDist: 1.6 }
       }
-      // Diving in: the pier's longtail, or Baan Chang's yard.
-      const p = id === 'pier' ? this.d.pierBoat.position : this.d.places.chang.position
+      // Diving in: the pier, or Baan Chang's yard.
+      const p = this.d.places[id].position
       return { center: p.clone().setY(p.y + 0.05), half: new Vector3(0.24, 0.1, 0.24), yaw: id === 'pier' ? -30 : 0, pitch: 30, minDist: 0.7 }
     }
     // The entrance (as on the Thailand map): from the plain view, turned by KRABI_CAM.yaw, down and in to where it
@@ -710,7 +694,7 @@ export class KrabiMap extends Stage {
     const id = this.hintPlace()
     const pin = id && PLACE_PIN[id]
     if (!pin) return null
-    return this.d.pins[pin].root.position.clone().setY(this.d.pins[pin].root.position.y + PIN.top * PIN.size * 0.7)
+    return this.d.pins[pin].root.position.clone().setY(this.d.pins[pin].root.position.y + PIN.top * this.pinSizes.of(pin) * 0.7)
   }
 
   protected anchorAt(id: string): AnchorSpot | null {
@@ -728,7 +712,8 @@ export class KrabiMap extends Stage {
       const info = PINS[pid]
       if (!g.visible) return null
       // (Over the toys under it: the pin is what she taps.)
-      return { at: g.position.clone().setY(g.position.y + PIN.top * PIN.size * 0.5), r: 0.26, prio: 6, max: 150, glow: glow(info.place) }
+      const size = this.pinSizes.of(pid)
+      return { at: g.position.clone().setY(g.position.y + PIN.top * size * 0.5), r: 0.26 * (size / PIN.size), prio: 6, max: 150, glow: glow(info.place) }
     }
     if (id.startsWith('spot:')) {
       const s = id.slice(5) as SpotId
@@ -741,8 +726,6 @@ export class KrabiMap extends Stage {
     switch (id) {
       case 'plane':
         return { at: d.plane.position.clone(), r: 0.1, prio: 5, max: 100 }
-      case 'pierboat':
-        return { at: d.pierBoat.position.clone().setY(0.05), r: 0.11, prio: 4, max: 110 }
       case 'elephants':
         return { at: d.places.chang.position.clone().add(tmp.set(0.24, 0.12, 0.06)), r: 0.12, prio: 4, max: 110 }
       case 'dolphins':
@@ -773,6 +756,8 @@ export class KrabiMap extends Stage {
       plane: this.planeT >= 0 || this.departT >= 0,
       touches: this.touches,
       points: { places, pins },
+      /** How tall each pin looks (px, tip to deck): the same on every board and screen. */
+      pinPx: Object.fromEntries(PIN_IDS.filter((id) => this.d.pins[id].root.visible).map((id) => [id, pinPx(this.rig.camera, this.d.pins[id].root, this.w, this.h)])),
       /** Which way the camera faces (degrees): her drag swings it round. */
       yaw: Math.round(this.rig.yaw * 10) / 10,
       /** Rocks and sea toys that straddle the shore (should be none): which, and by how much (m). */

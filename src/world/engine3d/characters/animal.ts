@@ -1,6 +1,6 @@
 import type { ExpressionPose } from './expressions'
 // Toy animals built from simple shapes in the toon look: Kaylee's family in Thailand (places/thailand/characters/looks.ts
-// says who is what), and any country's 3D friends (the Nan Mountain Cup's tortoise, hornbill and sun bear, the Poles'
+// says who is what), and any country's 3D friends (the Nan Mountain Cup's tortoise, hornbill and tiger, the Poles'
 // polar bear cub, emperor chick and Arctic tern, Canada's beaver, moose and raccoon too).
 //
 // Every character is the same chibi rig: a root at the feet (facing +z), a `body` group that squashes and leans, and
@@ -14,16 +14,17 @@ import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
 import type { Gait, WalkStyle } from './gait'
-import { beginLeg, bindLegs } from './legs'
+import { bindLegs } from './legs'
+import { seaBirdBody, seaBirdWing } from './seaBird'
 import { expressiveMouth } from './mouth'
+import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
 import { kitFor } from './kits'
-import { roundSleeve, roundTop, topRadius } from './roundBody'
+import { ARM_ANGLE, roundSleeve, roundTop, topRadius } from './roundBody'
 import { mooseAntler } from './moose'
-import { bellyPatch, beaverTail } from './beaver'
-import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
+import { beaverTail } from './beaver'
+import { raccoonHead, raccoonTail } from './raccoon'
 import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillSatchel, hornbillTail, hornbillWing, STRAP_SINK } from './hornbill'
 import { buffaloHead } from './buffalo'
-import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterTail } from './seaOtter'
@@ -82,7 +83,7 @@ export interface Rig {
   /** Allocated on the first step, including for legs skinned into the torso. */
   gait?: Gait
   walkStyle?: WalkStyle
-  /** Legs on their own hip pivots (the modelled toys, and a kit with a `leg`): they stride as she walks and reach forward when she sits. */
+  /** Legs on their own hip pivots (models, round coats and kits with a `leg`): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
   /** Things to wear made for this rig's own shape, when it isn't the code-built one (the modelled Kaylee). */
@@ -108,10 +109,9 @@ export interface Rig {
   spots?: { crown: V3; hat: number; nose: V3; eyes: V3 }
   /** A modelled toy's own ears (the modelled Mom's stick out at her temples): a hat tucks them under it. */
   ears?: Object3D[]
-  /** A modelled head the barber can work on (the modelled Dad's, dad-model.ts; games/barber/mane.ts wears it). His own
-   *  hair is the outside of his head painted brown, so the barber swaps `own` (his face and hair as they come) for
-   *  `bald` (the same face with a scalp) and `cap` (his hair as a surface whose points move between its own shape and
-   *  the `down` morph target, sunk under the scalp: games/barber/cap.ts). `colors`: his hair's browns (the strands and
+  /** A modelled head the barber can work on (the modelled Dad's, dad-head.ts; games/barber/mane.ts wears it). The barber
+   *  swaps `own` (his hair as it comes) for `bald` (the scalp under it) and `cap` (his hair as a surface whose points
+   *  move between its own shape and the `down` morph target, sunk under the scalp: games/barber/cap.ts). `colors`: his hair's browns (the strands and
    *  the cap start out in them). `dome`: the hair's middle and half-sizes (head-local meters). `brows`: the middle of
    *  each eyebrow on his face (left, right). `horn`: his horn on a pivot at its root, +y along it, `tip` meters long
    *  (a snip makes it boing). */
@@ -144,8 +144,6 @@ const TONGUE = '#FF8FA8'
 /** A beaver's front teeth: warm white, not orange (2026-11-21). */
 const BEAVER_TEETH = '#FFF6E6'
 const WHITE = '#FFFFFF'
-/** The dark grey ends of a tern's wings. */
-const WING_TIP = '#7E88A0'
 
 type Parts = BufferGeometry[]
 
@@ -184,7 +182,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
   const bird = look.species === 'hornbill' || look.species === 'tern'
   /** The sculpted gecko (gecko.ts): a whole build of its own, like the pelican. */
   const lizard = look.species === 'gecko' && !!look.sculpted
-  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
+  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   // (A pelican's head is high on its neck: the pivot is the neck's bottom.)
   // (An otter's is round on a thick neck: otter.ts.)
@@ -193,7 +191,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     H,
     R,
     headY,
-    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.249 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
     eyeX: (lizard ? GECKO.eyeX : look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
     eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
@@ -334,6 +332,13 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
     // white cuff at the wrist. They follow the arm pivots, so a punch is the arm swinging forward.
     const c = look.species === 'unicorn' ? '#FF4F9A' : '#E8403F'
     for (const [side, s] of [['armL', -1], ['armR', 1]] as const) {
+      if (look.species === 'monkey') {
+        // The fist curves forward from the sleeve. Fit the glove and its cuff along that same arc.
+        out[side].push(P.sphere(0.086 * H, c, { at: [s * 0.07 * H, -0.154 * H, 0.036 * H], scale: [1, 1.08, 1.12] }))
+        out[side].push(P.sphere(0.034 * H, c, { at: [s * 0.018 * H, -0.14 * H, 0.091 * H], scale: [0.9, 1.4, 0.9] }))
+        out[side].push(P.cyl(0.068 * H, 0.071 * H, 0.033 * H, WHITE, { at: [s * 0.044 * H, -0.096 * H, 0.015 * H], rot: [-0.21, 0, s * ARM_ANGLE], order: 'ZYX' }))
+        continue
+      }
       out[side].push(P.sphere(0.082 * H, c, { at: [s * 0.054 * H, -0.158 * H, 0.012 * H], scale: [1, 1.08, 1.12] }))
       out[side].push(P.sphere(0.034 * H, c, { at: [s * 0.012 * H, -0.15 * H, 0.06 * H], scale: [0.9, 1.4, 0.9] }))
       out[side].push(P.cyl(0.058 * H, 0.062 * H, 0.04 * H, '#FFFFFF', { at: [s * 0.036 * H, -0.098 * H, 0.004 * H], rot: [0, 0, s * 0.35] }))
@@ -424,9 +429,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const hatted = !!look.extras?.some((e) => e === 'cap' || e === 'officer-cap' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap')
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
-  /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
-  const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'bear' || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
-
   const torso: Parts = []
   const torsoPlain: Parts = []
   const head: Parts = []
@@ -468,26 +470,16 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const neck = 0.52 * H
 
   // ---- Body ----
+  let buildLeg = kit?.leg
+  let cut = kit?.clothes
   if (kit) {
     const b = kit.body(look, round)
     torso.push(...b.outlined)
     torsoPlain.push(...(b.plain ?? []))
     tail.push(...(b.tail ?? []))
     if (b.tailRoot) tailRoot = b.tailRoot
-  } else if (penguin) {
-    // The body stays below the face (its top at the chin), so the cream face mask shows whole. An emperor chick (a
-    // `cap` on the head) is grey fluff all over, with tufts sticking out round its middle.
-    if (look.cap) for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3
-      torso.push(P.sphere(0.07 * H, look.fur, { at: [Math.sin(a) * 0.28 * H, (0.24 + (i % 2) * 0.05) * H, Math.cos(a) * 0.26 * H], rot: [0, a, 0.5], scale: [0.7, 1, 0.7] }))
-    }
-    torso.push(P.sphere(0.31 * H, look.fur, { at: [0, 0.33 * H, 0], scale: [1, 1.02, 0.95] }, 24))
-    torso.push(P.sphere(0.25 * H, look.light, { at: [0, 0.3 * H, 0.12 * H], scale: [1, 1.08, 0.66] }, 20))
-    for (const s of [-1, 1]) {
-      const endLeg = beginLeg(s, torso)
-      torso.push(P.sphere(0.09 * H, look.dark, { at: [s * 0.11 * H, 0.025 * H, 0.13 * H], scale: [1, 0.42, 1.45] }))
-      endLeg()
-    }
+  } else if (penguin || tern) {
+    torso.push(...seaBirdBody(look))
   } else if (pelican) {
     // (pelican.ts: the pear body, legs and webbed feet, in clothes cut to fit them.)
     const b = pelicanBody(look)
@@ -498,18 +490,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = hornbillBody(look)
     torso.push(...b.main)
     torsoPlain.push(...b.plain)
-  } else if (tern) {
-    // A tern is a pale grey back with a white chest that wraps right round the front, on short red legs.
-    torso.push(P.sphere(0.17 * H, look.fur, { at: [0, 0.36 * H, -0.015 * H], scale: [1, 1.2, 1] }, 20))
-    torso.push(P.sphere(0.16 * H, look.light, { at: [0, 0.34 * H, 0.035 * H], scale: [1, 1.15, 0.9] }, 20))
-    const leg = look.dark
-    for (const s of [-1, 1]) {
-      const endLeg = beginLeg(s, torso, torsoPlain)
-      const x = s * 0.07 * H
-      torso.push(P.capsule(0.025 * H, 0.12 * H, leg, { at: [x, 0.1 * H, 0] }))
-      for (const a of [-0.5, 0, 0.5]) torso.push(P.capsule(0.017 * H, 0.06 * H, leg, { at: [x + Math.sin(a) * 0.04 * H, 0.015 * H, Math.cos(a) * 0.04 * H], rot: [Math.PI / 2, a, 0] }))
-      endLeg()
-    }
   } else if (otter) {
     // (otter.ts: the pear body with its cream chest and tummy, the legs and bare feet, and clothes cut to fit.)
     const b = otterBody(look, round)
@@ -526,23 +506,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
   } else {
-    const legColor = look.species === 'panda' ? look.dark : look.fur
-    const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' ? look.fur : look.light
-    const legX = 0.085 * H * (1 + (c - 1) * 0.7)
-    const legR = 0.07 * H * (1 + (c - 1) * 0.6)
-    for (const s of [-1, 1]) {
-      const endLeg = beginLeg(s, torso, torsoPlain)
-      torso.push(P.capsule(legR, 0.06 * H, legColor, { at: [s * legX, 0.1 * H, 0] }))
-      torso.push(P.sphere(0.075 * H * (1 + (c - 1) * 0.6), feetColor, { at: [s * legX, 0.035 * H, 0.02 * H], scale: [1, 0.6, 1.3] }))
-      // (A tortoise's stumpy feet have three little cream toenails.)
-      if (look.species === 'tortoise') for (const t of [-1, 0, 1]) torsoPlain.push(P.sphere(0.018 * H * c, look.light, { at: [s * legX + t * 0.036 * H * c, 0.03 * H, 0.02 * H + 0.0975 * H * (1 + (c - 1) * 0.6) - 0.008 * H - Math.abs(t) * 0.012 * H], scale: [1, 0.8, 0.9] }, 10))
-      endLeg()
-    }
-    torso.push(P.capsule(0.155 * H, 0.1 * H, look.fur, { at: [0, 0.34 * H, 0], scale: round }))
-    if ((look.species === 'fox' || look.species === 'puppy') && !look.outfit?.lace) torso.push(P.sphere(0.075 * H, look.light, { at: [0, 0.5 * H, 0.11 * H * round[2]], scale: [1.1, 0.8, 0.7] }))
-    if (look.species === 'beaver') torsoPlain.push(bellyPatch(H, c, round[2], look.light))
-    if (look.species === 'raccoon' && !look.outfit) torsoPlain.push(raccoonTummy(H, c, round[2], look.light))
-    if (look.species === 'buffalo' && !look.outfit) torso.push(P.sphere(0.11 * H, look.light, { at: [0, 0.27 * H, 0.1 * H], scale: [1, 1.1, 0.55] }))
+    // The standard head and its markings stay with the character. Share the village
+    // fox's shoulder, fitted clothes and hip pivots underneath them.
+    buildLeg = roundCoat.leg
+    cut = roundClothes(look.species)
+    torso.push(...roundCoat.body(look, round).outlined)
+    if (look.species === 'beaver' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.314, 0.10, 0.111))
+    if (look.species === 'raccoon' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.33, 0.098, 0.15))
+    if (look.species === 'buffalo' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.27, 0.11, 0.121))
     if (look.species === 'tortoise') {
       // A big domed shell on the back (like a backpack), built like a real one: raised six-sided plates (scutes) down
       // the middle and along each side, a scalloped rim of little edge plates where it meets the body, and a cream
@@ -588,91 +559,77 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         }
       }
     }
-    if (look.species === 'bear' && !look.plainChest) {
-      // The sun bear's cream crescent on the chest: a "U" under the chin.
-      const y = 0.445 * H
-      const z = Math.sqrt(Math.max(0, (0.155 * H) ** 2 - (y - 0.39 * H) ** 2)) * round[2]
-      torso.push(P.torus(0.07 * H * c, 0.026 * H, look.light, { at: [0, y + 0.03 * H, z - 0.008 * H], rot: [-0.45, 0, Math.PI], scale: [1.15, 1, 1] }, Math.PI))
-    }
   }
 
   // ---- Clothes ----
   const o = look.outfit
-  const cut = kit?.clothes
   // A tailored top and its sleeves stay on meshes of their own (the calf's and the tiger's).
   const outfit: { torso: Parts; torsoPlain: Parts; arm: typeof arm } = cut?.tailored && o
     ? { torso: [], torsoPlain: [], arm: { L: [], R: [] } }
     : { torso, torsoPlain, arm }
   const fittedTop = !!o && !!cut?.fitted?.includes(o.kind)
-  // A kit's own top goes on at assembly (the hen's). The pelican, hornbill, otter and sculpted gecko dress in their own builders.
-  if (o && !cut?.top && !pelican && !otter && !lizard && look.species !== 'hornbill') {
+  // The hen's top goes on at assembly. Other birds, otters and sculpted geckos dress in their own builders.
+  if (o && !cut?.top && !penguin && !pelican && !otter && !lizard && look.species !== 'hornbill') {
     const { torso, torsoPlain } = outfit
-    if (penguin) torso.push(frustum(0.3 * H, 0.335 * H, 0.18 * H, o.color, { at: [0, 0.43 * H, 0] }))
-    else {
-      const long = o.kind === 'shirt'
-      if (fittedTop) torso.push(roundTop(o.color, H, round))
-      else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
-      if (cut?.skirt && o.kind === 'dress') torso.push(...cut.skirt(o.color, H, round))
-      else if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
-      if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
-      if (o.kind === 'polo') {
-        for (const s of [-1, 1]) torso.push(P.box(0.08 * H, 0.012 * H, 0.06 * H, o.color, { at: [s * 0.045 * H, 0.535 * H, 0.1 * H], rot: [0.5, 0, s * -0.4] }))
-        torsoPlain.push(...[0.47, 0.42].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, (fittedTop ? topRadius(y) : 0.162) * H * round[2]] })))
+    const long = o.kind === 'shirt'
+    if (fittedTop) torso.push(roundTop(o.color, H, round))
+    else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
+    if (cut?.skirt && (o.skirt || o.kind === 'dress')) torso.push(...cut.skirt(o.skirt?.color ?? o.color, H, round, o.skirt?.band))
+    else if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
+    if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
+    if (o.kind === 'polo') {
+      for (const s of [-1, 1]) torso.push(P.box(0.08 * H, 0.012 * H, 0.06 * H, o.color, { at: [s * 0.045 * H, 0.535 * H, 0.1 * H], rot: [0.5, 0, s * -0.4] }))
+      torsoPlain.push(...[0.47, 0.42].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, (fittedTop ? topRadius(y) : 0.162) * H * round[2]] })))
+    }
+    if (o.kind === 'blouse' && o.lace) {
+      // A collar of lace roses round the neck (each a flat pink round with a pale heart), fine pleats down the front,
+      // and a little flared hem with a pink edge.
+      for (let i = 0; i < 11; i++) {
+        const a = -1.5 + (i / 10) * 3
+        const n: V3 = [Math.sin(a) * 0.9, 0.44, Math.cos(a) * 0.9]
+        const at: V3 = [Math.sin(a) * 0.152 * H * round[0], (0.476 + Math.abs(a) * 0.024) * H, Math.cos(a) * 0.152 * H * round[2]]
+        torso.push(P.sphere(0.031 * H, o.lace, { at, rot: [-0.5, a, 0], scale: [1, 0.9, 0.38] }, 14))
+        torsoPlain.push(P.sphere(0.012 * H, '#FFD9E6', { at: [at[0] + n[0] * 0.009 * H, at[1] + n[1] * 0.009 * H, at[2] + n[2] * 0.009 * H], rot: [-0.5, a, 0], scale: [1, 0.9, 0.5] }, 10))
       }
-      if (o.kind === 'blouse' && o.lace) {
-        // A collar of lace roses round the neck (each a flat pink round with a pale heart), fine pleats down the front,
-        // and a little flared hem with a pink edge.
-        for (let i = 0; i < 11; i++) {
-          const a = -1.5 + (i / 10) * 3
-          const n: V3 = [Math.sin(a) * 0.9, 0.44, Math.cos(a) * 0.9]
-          const at: V3 = [Math.sin(a) * 0.152 * H * round[0], (0.476 + Math.abs(a) * 0.024) * H, Math.cos(a) * 0.152 * H * round[2]]
-          torso.push(P.sphere(0.031 * H, o.lace, { at, rot: [-0.5, a, 0], scale: [1, 0.9, 0.38] }, 14))
-          torsoPlain.push(P.sphere(0.012 * H, '#FFD9E6', { at: [at[0] + n[0] * 0.009 * H, at[1] + n[1] * 0.009 * H, at[2] + n[2] * 0.009 * H], rot: [-0.5, a, 0], scale: [1, 0.9, 0.5] }, 10))
-        }
-        torsoPlain.push(...[-0.09, -0.06, -0.03, 0, 0.03, 0.06, 0.09].map((x) => P.capsule(0.004 * H, 0.11 * H, '#EBD3DE', { at: [x * H, 0.385 * H, Math.sqrt(0.1645 ** 2 - x * x) * H * round[2]], rot: [0, Math.asin(x / 0.1645), 0] })))
-        torso.push(frustum(0.16 * H, 0.184 * H, 0.07 * H, o.color, { at: [0, 0.283 * H, 0], scale: round }))
-        torso.push(P.torus(0.183 * H, 0.008 * H, o.lace, { at: [0, 0.25 * H, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
-      } else if (o.kind === 'blouse') {
-        torso.push(P.torus((fittedTop ? 0.1 : 0.075) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, (fittedTop ? 0.02 : 0.04) * H * round[2]], rot: [Math.PI / 2 - (fittedTop ? 0.2 : 0.35), 0, 0] }))
-        for (const y of [0.46, 0.4]) {
-          // The top button follows the blouse's rounded shoulder above the straight section.
-          const z = fittedTop ? topRadius(y) : shelled ? Math.sqrt(0.163 ** 2 - (y - 0.4) ** 2) : 0.163
-          torsoPlain.push(P.sphere(0.009 * H, '#FFE7A8', { at: [0, y * H, z * H * round[2]] }))
-        }
+      torsoPlain.push(...[-0.09, -0.06, -0.03, 0, 0.03, 0.06, 0.09].map((x) => P.capsule(0.004 * H, 0.11 * H, '#EBD3DE', { at: [x * H, 0.385 * H, Math.sqrt(0.1645 ** 2 - x * x) * H * round[2]], rot: [0, Math.asin(x / 0.1645), 0] })))
+      torso.push(frustum(0.16 * H, 0.184 * H, 0.07 * H, o.color, { at: [0, 0.283 * H, 0], scale: round }))
+      torso.push(P.torus(0.183 * H, 0.008 * H, o.lace, { at: [0, 0.25 * H, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
+    } else if (o.kind === 'blouse' && cut?.blouse) {
+      torsoPlain.push(...cut.blouse.trim(H, round))
+    } else if (o.kind === 'blouse') {
+      torso.push(P.torus((fittedTop ? 0.1 : 0.075) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, (fittedTop ? 0.02 : 0.04) * H * round[2]], rot: [Math.PI / 2 - (fittedTop ? 0.2 : 0.35), 0, 0] }))
+      for (const y of [0.46, 0.4]) {
+        // The top button follows the blouse's rounded shoulder above the straight section.
+        const z = fittedTop ? topRadius(y) : shelled ? Math.sqrt(0.163 ** 2 - (y - 0.4) ** 2) : 0.163
+        torsoPlain.push(P.sphere(0.009 * H, '#FFE7A8', { at: [0, y * H, z * H * round[2]] }))
       }
-      if (o.kind === 'shirt' && o.print) {
-        // A party shirt: an open camp collar, white buttons, and big flowers with leaves all round it.
-        for (const s of [-1, 1]) torso.push(P.box(0.085 * H, 0.012 * H, 0.07 * H, o.color, { at: [s * 0.05 * H, 0.53 * H, 0.1 * H], rot: [0.55, 0, s * -0.45] }))
-        torsoPlain.push(...[0.44, 0.37, 0.3].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, 0.165 * H * round[2]] })))
-        const r = 0.165 * H
-        const spots = [[-0.6, 0.47], [0.62, 0.46], [-0.2, 0.38], [0.3, 0.33], [1.05, 0.38], [-1.1, 0.36], [-0.55, 0.28], [0.75, 0.26], [1.6, 0.46], [-1.7, 0.44], [2.3, 0.36], [-2.4, 0.33], [3.1, 0.42], [2.8, 0.27], [-2.9, 0.26]]
-        spots.forEach(([a, y], i) => {
-          flower(torsoPlain, [Math.sin(a) * r * round[0], y * H, Math.cos(a) * r * round[2]], [0, a, 0], 0.032 * H, o.print![i % o.print!.length], i)
-        })
-      } else if (cut?.tailored && o.kind === 'shirt') {
-        // Follow the taper of the shirt up to the shoulders.
-        for (const [y, z] of [[0.453, 0.151], [0.38, 0.162], [0.307, 0.166]]) {
-          torsoPlain.push(P.sphere(0.011 * H, '#E8B85C', { at: [0, y * H, z * H * round[2]] }))
-        }
-        torso.push(P.rbox(0.054 * H, 0.052 * H, 0.012 * H, 0.006 * H, o.color, { at: [0.07 * H * c, 0.417 * H, 0.144 * H * round[2]], rot: [-0.16, 0.45, 0] }))
-      } else if (o.kind === 'shirt') {
-        torsoPlain.push(...[0.47, 0.4, 0.33, 0.26].map((y) => P.sphere(0.011 * H, '#E8B85C', { at: [0, y * H, 0.164 * H * round[2]] })))
-        torso.push(P.box(0.06 * H, 0.06 * H, 0.01 * H, o.color, { at: [0.07 * H, 0.44 * H, 0.15 * H], rot: [0, 0.45, 0] }))
+    }
+    if (o.kind === 'shirt' && o.print) {
+      // A party shirt: an open camp collar, white buttons, and big flowers with leaves all round it.
+      for (const s of [-1, 1]) torso.push(P.box(0.085 * H, 0.012 * H, 0.07 * H, o.color, { at: [s * 0.05 * H, 0.53 * H, 0.1 * H], rot: [0.55, 0, s * -0.45] }))
+      torsoPlain.push(...[0.44, 0.37, 0.3].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, (fittedTop ? topRadius(y) : 0.165) * H * round[2]] })))
+      const spots = [[-0.6, 0.47], [0.62, 0.46], [-0.2, 0.38], [0.3, 0.33], [1.05, 0.38], [-1.1, 0.36], [-0.55, 0.28], [0.75, 0.26], [1.6, 0.46], [-1.7, 0.44], [2.3, 0.36], [-2.4, 0.33], [3.1, 0.42], [2.8, 0.27], [-2.9, 0.26]]
+      spots.forEach(([a, y], i) => {
+        const r = (fittedTop ? topRadius(y) : 0.165) * H
+        flower(torsoPlain, [Math.sin(a) * r * round[0], y * H, Math.cos(a) * r * round[2]], [0, a, 0], 0.032 * H, o.print![i % o.print!.length], i)
+      })
+    } else if (cut?.tailored && o.kind === 'shirt') {
+      // Follow the taper of the shirt up to the shoulders.
+      for (const [y, z] of [[0.453, 0.151], [0.38, 0.162], [0.307, 0.166]]) {
+        torsoPlain.push(P.sphere(0.011 * H, '#E8B85C', { at: [0, y * H, z * H * round[2]] }))
       }
+      torso.push(P.rbox(0.054 * H, 0.052 * H, 0.012 * H, 0.006 * H, o.color, { at: [0.07 * H * c, 0.417 * H, 0.144 * H * round[2]], rot: [-0.16, 0.45, 0] }))
+    } else if (o.kind === 'shirt') {
+      torsoPlain.push(...[0.47, 0.4, 0.33, 0.26].map((y) => P.sphere(0.011 * H, '#E8B85C', { at: [0, y * H, 0.164 * H * round[2]] })))
+      torso.push(P.box(0.06 * H, 0.06 * H, 0.01 * H, o.color, { at: [0.07 * H, 0.44 * H, 0.15 * H], rot: [0, 0.45, 0] }))
     }
   }
 
   // ---- Arms (flippers, wings), each on its own shoulder pivot ----
   for (const [side, s] of [['L', -1], ['R', 1]] as const) {
     const parts = arm[side]
-    if (penguin) {
-      parts.push(P.capsule(0.07 * H, 0.14 * H, look.fur, { at: [s * 0.015 * H, -0.12 * H, 0], rot: [0, 0, s * 0.3], scale: [0.45, 1, 1] }))
-      if (o) parts.push(P.sphere(0.06 * H, o.color, { at: [s * 0.0, -0.02 * H, 0], scale: [0.8, 1, 1] }))
-    } else if (tern) {
-      // Long pointed wings folded along the body, the tips crossing behind it: they hang from the shoulder, so a
-      // wave or a cheer spreads them out.
-      parts.push(P.sphere(0.1 * H, look.fur, { at: [s * 0.025 * H, -0.12 * H, -0.03 * H], rot: [0.35, 0, s * 0.1], scale: [0.34, 1.6, 0.85] }))
-      parts.push(P.sphere(0.06 * H, WING_TIP, { at: [s * 0.035 * H, -0.25 * H, -0.08 * H], rot: [0.45, 0, s * 0.1], scale: [0.36, 1.7, 0.7] }))
+    if (penguin || tern) {
+      parts.push(...seaBirdWing(look, s))
     } else if (pelican) {
       parts.push(...pelicanWing(look, s))
     } else if (look.species === 'hornbill') {
@@ -694,21 +651,17 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     } else if (cut?.top) {
       parts.push(...kit!.arm(look, s).outlined)
     } else {
-      if (kit) {
-        const a = kit.arm(look, s)
-        parts.push(...a.outlined)
-        armPlain[side].push(...(a.plain ?? []))
-      } else {
-        const armColor = look.species === 'panda' ? look.dark : look.fur
-        const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
-        parts.push(P.capsule(0.052 * H, 0.09 * H, armColor, { at: [s * 0.025 * H, -0.075 * H, 0], rot: [0, 0, s * 0.35] }))
-        parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H] }))
-      }
+      const a = (kit ?? roundCoat).arm(look, s)
+      parts.push(...a.outlined)
+      armPlain[side].push(...(a.plain ?? []))
       const sleeve = outfit.arm[side]
-      if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s))
+      if (o?.kind === 'blouse' && cut?.blouse && !o.lace) sleeve.push(cut.blouse.sleeve(o.color, H, s))
+      else if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s))
       else if (o) sleeve.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
-      if (o?.lace) sleeve.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
+      if (o?.lace) sleeve.push(fittedTop
+        ? P.torus(0.071 * H, 0.007 * H, o.lace, { at: [s * 0.035 * H, -0.076 * H, 0.01 * H], rot: [Math.PI / 2 - 0.09, 0, s * ARM_ANGLE], order: 'ZYX' })
+        : P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
       if (o?.print) flower(sleeve, [s * 0.035 * H, -0.01 * H, 0.058 * H], [0, s * 0.55, 0], 0.024 * H, o.print[side === 'L' ? 1 : 0], 0)
     }
   }
@@ -834,20 +787,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       tailRoot = [0, 0.26 * H, -0.17 * H * round[2]]
       break
     }
-    case 'puppy': {
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
-      head.push(P.sphere(0.44 * R, look.light, { at: [0, headY - 0.36 * R, 0.66 * R], scale: [1.15, 0.72, 0.75] }))
-      head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.18 * R, 1.0 * R], scale: [1.35, 0.9, 0.8] }))
-      mouth(mouthPoint(-0.52 * R, 0.92 * R))
-      // Long floppy ears down the sides of the head, a shade darker, and a little tuft on top.
-      for (const s of [-1, 1]) head.push(P.sphere(0.38 * R, look.ear ?? look.fur, { at: [s * 0.94 * R, headY - 0.02 * R, -0.04 * R], rot: [0, 0, s * 0.22], scale: [0.58, 1.38, 0.55] }))
-      head.push(...[-0.12, 0.1].map((x, i) => P.sphere((0.2 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.94 - i * 0.04) * R, 0.2 * R], scale: [0.8, 1.2, 0.8] })))
-      // A feathery tail that curls up (it wags from its root).
-      tailRoot = [0, 0.24 * H, -0.15 * H * round[2]]
-      tail.push(P.sphere(0.05 * H, look.fur, { at: [0, 0.3 * H, -0.2 * H * round[2]], rot: [-0.7, 0, 0], scale: [0.8, 1.7, 0.8] }))
-      tail.push(P.sphere(0.04 * H, look.light, { at: [0, 0.38 * H, -0.24 * H * round[2]] }))
-      break
-    }
     case 'monkey': {
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
       // A big cream heart-shaped face (the eyes sit on it, like a penguin's mask): two rounds over the eyes, meeting in
@@ -888,32 +827,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         const len = Math.hypot(y1 - y0, z1 - z0) * H
         tail.push(P.capsule(r0 * H, len, look.fur, { at: [0, ((y0 + y1) / 2) * H, ((z0 + z1) / 2) * H], rot: [Math.atan2(z1 - z0, y1 - y0), 0, 0] }))
       }
-      break
-    }
-    case 'fox': {
-      if (look.sculpted) {
-        const face = foxHead(look, f)
-        head.push(...face.main)
-        headPlain.push(...face.plain)
-        mouth(face.mouth)
-        // Without a hairdo (Gan, Ken), the same little tuft of fur on top as the plain fox, between the ears.
-        if (!look.hairdo) head.push(...[-0.2, 0.05, 0.28].map((x, i) => P.sphere((0.24 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.82 - i * 0.06) * R, 0.48 * R] })))
-        tailRoot = [0.02 * H, 0.25 * H, -0.12 * H]
-        tail.push(foxTail(look, tailRoot))
-        break
-      }
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.1, 1, 1] }, 26))
-      for (const s of [-1, 1]) {
-        head.push(P.cone(0.36 * R, 0.98 * R, look.fur, { at: [s * 0.58 * R, headY + 0.95 * R, -0.08 * R], rot: [-0.1, 0, -s * 0.38] }))
-        headPlain.push(P.cone(0.2 * R, 0.6 * R, look.ear ?? look.light, { at: [s * 0.56 * R, headY + 0.88 * R, 0.06 * R], rot: [-0.1, 0, -s * 0.38] }))
-        head.push(P.sphere(0.34 * R, look.light, { at: [s * 0.52 * R, headY - 0.42 * R, 0.55 * R] }))
-      }
-      head.push(P.sphere(0.3 * R, look.light, { at: [0, headY - 0.36 * R, 0.8 * R], scale: [1.1, 0.8, 0.8] }))
-      head.push(P.sphere(0.08 * R, look.dark, { at: [0, headY - 0.22 * R, 1.03 * R], scale: [1.3, 0.85, 0.9] }))
-      mouth(mouthPoint(-0.48 * R, 1.0 * R))
-      if (!look.hairdo) head.push(...[-0.2, 0.05, 0.28].map((x, i) => P.sphere((0.24 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.82 - i * 0.06) * R, 0.48 * R] })))
-      tail.push(P.sphere(0.13 * H, look.fur, { at: [0.05 * H, 0.27 * H, -0.2 * H], rot: [-0.6, 0, 0.25], scale: [0.78, 1.38, 0.78] }))
-      tail.push(P.sphere(0.085 * H, look.light, { at: [0.09 * H, 0.42 * H, -0.29 * H] }))
       break
     }
     case 'buffalo': {
@@ -992,20 +905,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       mouth(mouthPoint(-0.44 * R, 0.92 * R))
       tailRoot = [0, 0.16 * H, -0.2 * H * round[2]]
       tail.push(P.sphere(0.034 * H, look.fur, { at: [0, 0.15 * H, -0.225 * H * round[2]], rot: [-0.6, 0, 0], scale: [0.8, 0.8, 1.7] }, 12))
-      break
-    }
-    case 'bear': {
-      // Small round ears on top, a big cream muzzle with a dark round nose (a sun bear's honey-colored face), a stubby tail.
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
-      for (const s of [-1, 1]) {
-        head.push(P.sphere(0.3 * R, look.fur, { at: [s * 0.74 * R, headY + 0.7 * R, -0.08 * R], scale: [1, 1, 0.7] }))
-        headPlain.push(P.sphere(0.17 * R, look.ear ?? look.light, { at: [s * 0.74 * R, headY + 0.69 * R, 0.07 * R], scale: [1, 1, 0.4] }))
-      }
-      head.push(P.sphere(0.5 * R, look.light, { at: [0, headY - 0.33 * R, 0.6 * R], scale: [1.25, 0.8, 0.78] }))
-      head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.16 * R, 0.99 * R], scale: [1.4, 0.9, 0.8] }))
-      mouth(mouthPoint(-0.52 * R, 0.92 * R))
-      tailRoot = [0, 0.2 * H, -0.15 * H * round[2]]
-      tail.push(P.sphere(0.05 * H, look.fur, { at: [0, 0.2 * H, -0.17 * H * round[2]] }))
       break
     }
     case 'polarbear': {
@@ -1171,7 +1070,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       }
       const spot = look.ear ?? '#FF9A3C'
       for (const [x, y] of [[0, 0.78], [-0.51, 0.65], [0.52, 0.64], [-0.78, 0.19], [0.78, 0.14], [0.1, 0.45]]) headPlain.push(P.sphere(0.09 * R, spot, { at: [x * R * 1.12, headY + y * R * 0.9, Math.sqrt(Math.max(0.05, 1 - x * x - y * y)) * R * 1.05], scale: [1, 1, 0.4] }))
-      for (const [a, y] of [[0.9, 0.4], [-0.9, 0.42], [2.4, 0.36], [-2.4, 0.3], [3.14, 0.42], [0.5, 0.28], [-0.4, 0.24]]) torsoPlain.push(P.sphere(0.022 * H, spot, { at: [Math.sin(a) * 0.158 * H * round[0], y * H, Math.cos(a) * 0.158 * H * round[2]], scale: [1, 1, 0.45] }))
+      if (!look.outfit) for (const [a, y] of [[0.9, 0.4], [-0.9, 0.42], [2.4, 0.36], [-2.4, 0.3], [3.14, 0.42], [0.5, 0.28], [-0.4, 0.24]]) torsoPlain.push(P.sphere(0.022 * H, spot, { at: [Math.sin(a) * coatRadius(y) * H * round[0], y * H, Math.cos(a) * coatRadius(y) * H * round[2]], rot: [0, a, 0], scale: [1, 1, 0.45] }))
       mouthAt = on(0, -0.32 * R, 0.02 * R)
       rest.push(P.torus(0.2 * R, 0.02 * R, MOUTH, { rot: [0, 0, Math.PI] }, Math.PI))
       tailRoot = [0, 0.16 * H, -0.15 * H * round[2]]
@@ -1292,9 +1191,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const cap = otterCap(look, f)
       head.push(...cap.outlined)
       headPlain.push(...cap.plain)
+    } else if (e === 'cap' && kit?.cap) {
+      const cap = kit.cap(look, f)
+      head.push(...cap.outlined)
+      headPlain.push(...(cap.plain ?? []))
     } else if (e === 'cap') {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
-      // The beaver, calf and tiger have high brows. Tip the cap back to keep the edge above the brows.
+      // Tip the cap back on high-browed animals to keep their expressions visible.
       const high = look.species === 'beaver' || !!kit?.highBrow
       head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
@@ -1304,7 +1207,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // A small navy peaked cap high on the crown (the face stays clear).
       head.push(...officerCap(R, headY))
     }
-    if (e === 'scarf' && look.species === 'beaver') {
+    if (e === 'scarf' && cut?.scarf) {
+      torso.push(...cut.scarf('#FF8FB8', H, round))
+    } else if (e === 'scarf' && look.species === 'beaver') {
       // Close around the neck with the loose end over her sternum. Her raised
       // paws sweep outside the collar on either side.
       torso.push(P.torus(0.15 * H, 0.032 * H, '#FF8FB8', { at: [0, 0.521 * H, 0], rot: [1.71, 0, 0], scale: [1, 1.10, 1] }))
@@ -1377,9 +1282,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   let legL: Group | undefined
   let legR: Group | undefined
-  if (kit?.leg) {
+  if (buildLeg) {
+    const makeLeg = buildLeg
     const leg = (s: number) => {
-      const { outlined, plain, pivot } = kit.leg!(look, s)
+      const { outlined, plain, pivot } = makeLeg(look, s)
       return pivoted(outlined, pivot, bag, plain)
     }
     legL = leg(-1)
@@ -1498,7 +1404,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // On a wide-cheeked animal the wave goes out to the side and a little forward, clear of them, and
   // the other arm lifts a touch to balance.
   const armLiftScale = kit?.armLiftScale ?? 1
-  const wide = kit ? (kit.wave ?? {}) : otter ? {} : undefined
+  const wide = kit ? (kit.wave ?? {}) : otter || buildLeg ? {} : undefined
   const wave: Rig['wave'] = wide
     ? (p) => {
         const { pitch = -0.35, lift = 1.72, flap = 0.3 } = wide

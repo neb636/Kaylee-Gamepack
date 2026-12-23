@@ -152,15 +152,16 @@ export class Narwhal {
   /** Dives under (meters down, eased by the caller). */
   dive = 0
 
-  constructor(bag: Bag, size = 1) {
+  /** `detail`: more triangles in her body, for a close-up picture (the home screen's card). */
+  constructor(bag: Bag, size = 1, detail = 1) {
     const s = size
     this.length = 3.4 * s
     const skin = '#AFC3DE'
     const belly = '#F4F8FF'
     const parts = [
-      P.sphere(0.8 * s, skin, { scale: [0.92, 0.86, 1.75] }, 20),
+      P.sphere(0.8 * s, skin, { scale: [0.92, 0.86, 1.75] }, 20 * detail),
       // The pale tummy shows along her sides and chin.
-      P.sphere(0.74 * s, belly, { at: [0, -0.16 * s, 0.1 * s], scale: [0.9, 0.78, 1.7] }, 18),
+      P.sphere(0.74 * s, belly, { at: [0, -0.16 * s, 0.1 * s], scale: [0.9, 0.78, 1.7] }, 18 * detail),
     ]
     const plain = []
     // Freckles on her back.
@@ -191,7 +192,7 @@ export class Narwhal {
     this.talk.visible = false
     this.body.add(this.smile, this.talk)
     // The tusk: a long thin cone with a spiral of gold beads, like a unicorn's horn.
-    parts.push(P.cone(0.075 * s, 1.5 * s, '#FFF7E0', { at: [0, 0.3 * s, 2.02 * s], rot: [Math.PI / 2 - 0.16, 0, 0] }, 10))
+    parts.push(P.cone(0.075 * s, 1.5 * s, '#FFF7E0', { at: [0, 0.3 * s, 2.02 * s], rot: [Math.PI / 2 - 0.16, 0, 0] }, 10 * detail))
     for (let i = 0; i < 9; i++) {
       const k = i / 9
       const a = k * Math.PI * 5

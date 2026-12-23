@@ -13,8 +13,9 @@
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry } from 'three'
 import { bell, clamp } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../engine3d/characters/face'
-import type { Look } from '../../../../engine3d/characters/look'
+import { isMacaque, type Look } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -29,15 +30,18 @@ const WICKER = '#D9A066'
 
 /** Nan folk on the road (toy animals, nobody in the family). */
 export const FOLK: Look[] = [
-  { species: 'monkey', height: 1.05, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
+  {
+    species: 'monkey', height: 1.05, fur: '#905233', light: '#FFCCA6', dark: '#813D2A', ear: '#F68E83',
+    outfit: { kind: 'shirt', color: '#8FC9F5' },
+  },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },
-  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' }, open: true },
+  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' } },
 ]
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
-  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, lashes: true, open: true },
+  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, open: true },
   { species: 'raccoon', height: 0.75, fur: '#B9B3C8', light: '#F8F5FC', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FE3C8' }, open: true },
 ]
 
@@ -47,8 +51,11 @@ interface Seat {
   life: FaceLife
   /** Holding on: the arms reach forward to the handlebar (the driver) or round the one in front (pillion), or rest. */
   hold: 'bar' | 'hug' | 'rest'
+  /** A fitted reach to the grips for a rider sitting upright on the cushion. */
+  grip?: { pitch: number; spread: number; reach: number; lift: number }
   /** Waves first with this arm when they wave (+1 right, -1 left: the side toward her as they pass). */
   phase: number
+  waveLift: number
 }
 
 export interface Local {
@@ -72,7 +79,7 @@ function sit(body: Group, look: Look, at: [number, number, number], hold: Seat['
   // (Sunk into the seat: the chibi legs have no knees to bend, so they go down into the seat and the body under it.)
   rig.root.position.set(at[0], at[1] - 0.3 * rig.height, at[2])
   body.add(rig.root)
-  return { rig, life: new FaceLife(rig), hold, phase }
+  return { rig, life: new FaceLife(rig), hold, phase, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5 }
 }
 
 /** A round open-face helmet on a rider's head, tipped back so the face shows, with a little peak. */
@@ -116,18 +123,20 @@ function animate(seats: Seat[], self: { wave: number }, dt: number, t: number) {
     body.scale.set(1 / Math.sqrt(breath), breath, 1 / Math.sqrt(breath))
     head.rotation.y = Math.sin(t * 0.5 + i * 2.1) * 0.35 * clamp(Math.sin(t * 0.23 + i) * 3, 0, 1)
     head.rotation.z = Math.sin(t * 1.6 + i) * 0.05
-    const set = (g: Group, x: number, z: number) => {
-      g.rotation.x += (x - g.rotation.x) * ease
-      g.rotation.z += (z - g.rotation.z) * ease
-    }
-    const [lx, lz, rx, rz] = s.hold === 'bar' ? [-1.25, 0.28, -1.25, -0.28] : s.hold === 'hug' ? [-1.0, 0.75, -1.0, -0.75] : [-0.25, -0.15, -0.25, 0.15]
     // The driver waves with one paw (the other stays on the bar); everyone else with both, hopping in the seat.
     const waving = self.wave > 0
     const flap = Math.sin(t * 12 + i) * 0.35
-    const wavesL = waving && (s.hold !== 'bar' || s.phase < 0)
-    const wavesR = waving && (s.hold !== 'bar' || s.phase > 0)
-    set(armL, wavesL ? -0.2 : lx, wavesL ? -2.5 - flap : lz)
-    set(armR, wavesR ? -0.2 : rx, wavesR ? 2.5 + flap : rz)
+    const [pitch, spread] = s.hold === 'bar' ? [-1.25, -0.28] : s.hold === 'hug' ? [-1, -0.75] : [-0.25, 0.15]
+    const set = (g: Group, side: number) => {
+      const wave = waving && (s.hold !== 'bar' || s.phase * side > 0)
+      const x = wave ? -0.2 : s.grip?.pitch ?? pitch
+      const z = wave ? (s.grip?.lift ?? s.waveLift) + flap : s.grip?.spread ?? spread
+      if (s.grip) g.scale.y += ((wave ? 1 : s.grip.reach) - g.scale.y) * ease
+      g.rotation.x += (x - g.rotation.x) * ease
+      g.rotation.z += (side * z - g.rotation.z) * ease
+    }
+    set(armL, -1)
+    set(armR, 1)
     s.rig.root.position.y += ((waving && s.hold !== 'bar' ? bell((t * 2.5 + i * 0.4) % 1) * 0.06 : 0) - (s.rig.root.userData.bob ?? 0))
     s.rig.root.userData.bob = waving && s.hold !== 'bar' ? bell((t * 2.5 + i * 0.4) % 1) * 0.06 : 0
   })
@@ -226,7 +235,21 @@ export function buildScooter(i: number, bag: Bag): Local {
     body.add(w)
     return w
   })
-  const rider = sit(body, FOLK[i % FOLK.length], [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
+  const look = FOLK[i % FOLK.length]
+  const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
+  if (isMacaque(look) || look.species === 'bear') {
+    rider.grip = look.species === 'bear'
+      ? { pitch: -1.86, spread: 0.18, reach: 1.96, lift: BEAR_WAVE.lift }
+      : { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
+    const { root, body, head, legL, legR, tail } = rider.rig
+    // Sit astride the front of the cushion, leaning into the bar with the head upright.
+    root.position.set(0, 0.72, -0.063)
+    body.rotation.x = 0.21
+    head.rotation.x = -body.rotation.x
+    legL?.rotation.set(-0.72, 0, -0.84)
+    legR?.rotation.set(-0.72, 0, 0.84)
+    if (tail) tail.visible = false // Tucked behind the cushion, clear of the pillion.
+  }
   helmet(rider.rig, [PAL.hotpink, '#FFFFFF', PAL.gold, '#8FC9F5'][i % 4], bag)
   const seats = [rider]
   if (i % 2 === 0) {

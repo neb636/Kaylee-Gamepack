@@ -18,6 +18,8 @@
   --lab-hover: #f0f0f2;
   --lab-active: #e9e9ec;
   --lab-accent: #2b2b30;
+  --lab-hi: #d6336c;
+  --lab-hi-soft: #ffe3ee;
   --lab-on-accent: #fff;
   --lab-tip: #1f1f23;
   --lab-on-tip: #fff;
@@ -47,6 +49,8 @@
   --lab-hover: var(--wb-bg-hover);
   --lab-active: var(--wb-bg-selected);
   --lab-accent: var(--wb-accent);
+  --lab-hi: var(--wb-accent);
+  --lab-hi-soft: var(--wb-bg-selected);
   --lab-on-accent: var(--wb-accent-text);
   --lab-tip: var(--wb-tooltip-bg);
   --lab-on-tip: var(--wb-tooltip-text);
@@ -589,4 +593,178 @@
   flex: 1;
   min-height: 0;
   display: flex;
+}
+
+
+/* ---------------------------------------------------------------- key and value rows */
+.cl-kv {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 6px 8px;
+  align-items: center;
+}
+.cl-kv > span:nth-child(odd) {
+  color: var(--lab-muted);
+}
+
+/* ---------------------------------------------------------------- a panel's tabs (layout.tsx Tabs) */
+.cl-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--lab-line);
+}
+.cl-tabs-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cl-tabs-row::-webkit-scrollbar {
+  display: none;
+}
+.cl-tab {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 50px;
+  padding: 7px 5px 8px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--lab-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cl-tab:hover {
+  color: var(--lab-text);
+}
+.cl-tab[aria-selected='true'] {
+  color: var(--lab-hi);
+}
+.cl-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--lab-hi);
+}
+.cl-tab > b {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--lab-hi);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- a lab's panel: beside the stage, or a bottom sheet
+   (layout.tsx Sheet). The lab's root gets --sheet-h and --sheet-rest; its stage sits above --sheet-rest. */
+.lab-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  border-radius: 20px 20px 0 0;
+  border-bottom: 0;
+  box-shadow: 0 -8px 30px rgba(20, 20, 30, 0.14);
+  transition: height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+.lab-sheet.dragging {
+  transition: none;
+}
+.lab-sheet-grip {
+  flex: none;
+  height: 26px;
+  margin-bottom: -6px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.lab-sheet-grip > i {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--lab-track);
+}
+.lab-sheet-grip:focus-visible > i {
+  background: var(--lab-hi);
+}
+
+/* ---------------------------------------------------------------- fingers: bigger things to press */
+@media (pointer: coarse) {
+  .cl-chip {
+    min-height: 40px;
+    padding: 7px 14px;
+    border-radius: 11px;
+  }
+  .cl-seg > button {
+    min-height: 38px;
+  }
+  .cl-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+  .cl-icon.sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .cl-btn {
+    min-height: 42px;
+  }
+  .cl-select > button {
+    min-height: 42px;
+  }
+  .cl-menu > button {
+    min-height: 44px;
+  }
+  .cl-toggle {
+    width: 46px;
+    height: 28px;
+  }
+  .cl-toggle::after {
+    width: 22px;
+    height: 22px;
+  }
+  .cl-toggle[aria-checked='true']::after {
+    transform: translateX(18px);
+  }
+  .cl-field {
+    min-height: 44px;
+  }
+  .cl-slider {
+    min-height: 44px;
+    grid-template-columns: 76px 1fr 40px;
+  }
+  .cl-slider input[type='range'] {
+    height: 32px;
+  }
+  .cl-sub {
+    font-size: 12.5px;
+  }
+  .cl-section-head {
+    font-size: 13.5px;
+  }
 }

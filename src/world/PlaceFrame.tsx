@@ -5,15 +5,15 @@ import { go } from '../router'
 import { motion } from 'motion/react'
 import { Mascot, sounds, StarProgress, stopSpeaking, useOnline } from '../sdk'
 import { WinCeremony, type TrophyWin } from '../shell/WinCeremony'
-import { DOCK, DockGlyph, MapIcon, ShelfIcon, worldBack, type DockKind } from './HomeIcons'
+import { DOCK, DockGlyph, homeBack, MapIcon, type DockKind } from './HomeIcons'
 import { BarPill, TopBar } from './kit/Chrome'
 import { hushActivity } from './kit/clips'
+import { cameFromHome } from './home/from-home'
 import { Flag } from './kit/Flag'
 import { HUB, SectionLinkProvider, type SectionLink } from './kit/sections'
 import { Theater } from './kit/Theater'
 import { useTopLeftOverride } from './kit/topLeft'
 import { findPlace, type PlaceEntry } from './registry'
-import { FROM_SHELF } from './Shelf'
 import { addStamp, markVisited, resetPassport, setStamps, usePassport } from './stamps'
 import type { PlaceMeta } from './types'
 
@@ -71,21 +71,21 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   const setProgress = useCallback((done: number, total: number, parts?: { done: number; total: number }) => setProgressState({ done, total, parts, of: showing.current }), [])
   // An activity can take over the top-left button while it's open (kit/topLeft.ts: a Koh Samet stop's way back to the beach).
   const topLeft = useTopLeftOverride()
-  const backToMap = useCallback(() => go.world(meta.id), [meta.id])
-  // Opened from the game shelf (Shelf.tsx): the top bar's back button goes back to the shelf, not the country map.
-  const fromShelf = useMemo(() => {
-    try {
-      return sessionStorage.getItem(FROM_SHELF) === meta.id
-    } catch {
-      return false
-    }
-  }, [meta.id])
+  // Opened from a card on the home screen (home/Home.tsx): the way back, and the end of a game, bring her home to the next
+  // pick, not to a country's map she never came through. Except when this game's stamp was the country's last: its map
+  // then has the finale waiting.
+  const fromHome = useMemo(() => cameFromHome(meta.id), [meta.id])
+  const [filled, setFilled] = useState(false)
+  const home = fromHome && !filled
+  const backToMap = useCallback(() => (home ? go.world() : go.world(meta.id)), [home, meta.id])
   const openActivity = useCallback((id: string) => go.world(meta.id, id), [meta.id])
   const earnStamp = useCallback(
     (id: string) => {
-      if (addStamp(meta.id, id)) capture('world_activity_completed', { place_id: meta.id, activity_id: id, stamp_count: stamps.length + 1 })
+      if (!addStamp(meta.id, id)) return
+      capture('world_activity_completed', { place_id: meta.id, activity_id: id, stamp_count: stamps.length + 1 })
+      if (stamps.length + 1 >= meta.activities.length) setFilled(true)
     },
-    [meta.id, stamps.length],
+    [meta, stamps.length],
   )
   const onWin = useCallback(() => {
     capture('world_trophy_won', { place_id: meta.id })
@@ -140,7 +140,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           // Leaving an activity must discard its pending stamp/video before another one opens, and a new section link
           // (#/world/<place>/<activity>/<section>?<state>) starts the activity again from there.
           <SectionLinkProvider value={link}>
-            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />
+            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} home={home} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />
           </SectionLinkProvider>
         )}
       </Suspense>
@@ -148,9 +148,9 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
       {/* The theater draws its own top bar (its back button goes to the shelf while a video plays). */}
       {activity === 'theater' ? null : activity || (meta.hubHome && section && section !== meta.hubHome) ? (
         <TopBar
-          icon={topLeft ? topLeft.icon : <span style={{ width: '58%', height: '58%' }}>{fromShelf ? <ShelfIcon color="var(--lavender-dark)" /> : <MapIcon color="var(--lavender-dark)" />}</span>}
-          label={topLeft ? topLeft.label : fromShelf ? 'Back to the games' : 'Back to the map'}
-          onBack={topLeft ? () => topLeft.onBack() : fromShelf ? () => (location.hash = '#/world?view=list') : backToMap}
+          {...(!topLeft && home ? homeBack : { icon: topLeft ? topLeft.icon : <span style={{ width: '58%', height: '58%' }}><MapIcon color="var(--lavender-dark)" /></span> })}
+          label={topLeft ? topLeft.label : home ? 'Back to the games' : 'Back to the map'}
+          onBack={topLeft ? () => topLeft.onBack() : backToMap}
         >
           {progress.total > 0 && (
             <BarPill>
@@ -159,7 +159,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           )}
         </TopBar>
       ) : (
-        <TopBar {...worldBack} label="World map" onBack={() => go.world()}>
+        <TopBar {...homeBack} label="Back to the games" onBack={() => go.world()}>
           {!!meta.puzzles?.length && (
             <motion.button aria-label="Puzzle book" whileTap={{ scale: 0.88, y: 3 }}
               onClick={() => { sounds.pop(); go.world('puzzles', meta.id) }}

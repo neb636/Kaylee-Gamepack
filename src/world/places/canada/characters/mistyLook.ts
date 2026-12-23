@@ -15,6 +15,8 @@
 //   - the white team sweater with the red maple leaf and her berry paw print on the tummy.
 // It is built the first time it's asked for, once per actor (`mistyCoat`), on the actor's own bag.
 import { Color, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferAttribute, type BufferGeometry } from 'three'
+import { bearHeadPoint } from '../../../engine3d/characters/bear'
+import { coatRadius } from '../../../engine3d/characters/roundCoat'
 import type { FilmActor } from '../../../engine3d/characters/actor'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solidMix, type V3 } from '../../../engine3d/geo'
@@ -39,7 +41,7 @@ export const SWEATER_RED = '#E8443F'
 const PLAIN_PRINT = '#E6DDD3'
 
 /** The rig's parts the coat works on (each a pivot with one merged mesh in it). */
-export type CoatPart = 'body' | 'head' | 'armL' | 'armR' | 'tail'
+export type CoatPart = 'body' | 'head' | 'armL' | 'armR' | 'legL' | 'legR' | 'tail'
 
 interface PartMesh {
   part: CoatPart
@@ -153,6 +155,8 @@ export class MistyCoat {
     add('head', rig.head, rig.head.children[0])
     add('armL', rig.armL, rig.armL.children[0])
     add('armR', rig.armR, rig.armR.children[0])
+    if (rig.legL) add('legL', rig.legL, rig.legL.children[0])
+    if (rig.legR) add('legR', rig.legR, rig.legR.children[0])
     if (rig.tail) add('tail', rig.tail, rig.tail.children[0])
     for (const p of this.parts) this.dots(p)
   }
@@ -176,9 +180,12 @@ export class MistyCoat {
     const base = new Float32Array(col.array as Float32Array)
     const zone = new Int8Array(n).fill(-1)
     const kind = new Uint8Array(n)
-    const same = (i: number, c: Color) => Math.abs(base[i * 3] - c.r) + Math.abs(base[i * 3 + 1] - c.g) + Math.abs(base[i * 3 + 2] - c.b) < 0.004
+    const same = (i: number, c: Color, shade = 1) => Math.abs(base[i * 3] - c.r * shade) + Math.abs(base[i * 3 + 1] - c.g * shade) + Math.abs(base[i * 3 + 2] - c.b * shade) < 0.004
     for (let i = 0; i < n; i++) {
-      const k = same(i, this.fur) ? 1 : same(i, this.light) ? 2 : same(i, this.dark) && part !== 'head' ? 3 : 0
+      // The muzzle darkens towards its rim. Match its hue all the way out to the seam.
+      const shade = base[i * 3] / this.light.r
+      const muzzle = part === 'head' && shade > 0.8 && same(i, this.light, shade)
+      const k = same(i, this.fur) ? 1 : muzzle ? 2 : same(i, this.dark) && part !== 'head' ? 3 : 0
       if (!k) continue
       kind[i] = k
       zone[i] = ZONE_INDEX[this.zoneAt(part, tmpV.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), k)]
@@ -189,14 +196,13 @@ export class MistyCoat {
   /** Which zone a point on a part is in (part-local meters). `kind` 2: the cream muzzle on the head. */
   zoneAt(part: CoatPart, p: Vector3, kind = 1): MistyZone {
     const { H, R, headY } = this
-    if (part === 'armL' || part === 'armR') return part
+    if (part === 'armL' || part === 'armR' || part === 'legL' || part === 'legR') return part
     if (part === 'tail') return 'back'
     if (part === 'head') {
       if (kind === 2) return 'muzzle'
-      if (Math.hypot(Math.abs(p.x) - 0.74 * R, p.y - headY - 0.7 * R, (p.z + 0.08 * R) / 0.7) < 0.33 * R) return p.x < 0 ? 'earL' : 'earR'
+      if (Math.hypot(Math.abs(p.x) - 0.7 * R, p.y - headY - 0.638 * R, (p.z + 0.128 * R) / 0.75) < 0.33 * R) return p.x < 0 ? 'earL' : 'earR'
       return 'head'
     }
-    if (p.y < 0.2 * H && Math.abs(p.x) > 0.03 * H) return p.x < 0 ? 'legL' : 'legR'
     if (p.z < -0.07 * H) return 'back'
     return p.y > 0.42 * H ? 'chest' : 'tummy'
   }
@@ -218,7 +224,7 @@ export class MistyCoat {
       const nz = p.nrm[i * 3 + 2]
       const ny = p.nrm[i * 3 + 1]
       // Only on the outside of the shape (not where one part sits inside another: the top of a leg in the body).
-      if (p.part === 'body' && (v.y < 0.04 * H || (v.y < 0.2 * H && Math.abs(v.x) < 0.04 * H))) continue
+      if ((p.part === 'legL' || p.part === 'legR') && (v.y + p.pivot.position.y > 0.2 * H || Math.abs(v.x + p.pivot.position.x) < 0.04 * H)) continue
       if (p.part === 'body' && ny < -0.5) continue
       if (p.part === 'head' && v.y < headY - 0.75 * R && nz < 0.6) continue
       if (picked.some((j) => Math.hypot(p.pos[j * 3] - v.x, p.pos[j * 3 + 1] - v.y, p.pos[j * 3 + 2] - v.z) < gap)) continue
@@ -480,16 +486,18 @@ export class MistyCoat {
     this.setWorn([...this.worn.filter((w) => w.at !== at), { id, at }])
     return this.decos[this.worn.findIndex((w) => w.at === at)]
   }
+  /** The head surface shared by hair roots and decorations, in head-local metres. */
+  private onHead(x: number, y: number, lift: number) {
+    const p = bearHeadPoint(x, y)
+    const n = p.clone().normalize()
+    p.multiplyScalar(this.R).y += this.headY
+    return { pivot: this.actor.rig.head, p: p.addScaledVector(n, lift * this.R), n }
+  }
+
   /** Where a spot is: its pivot, the point on her (pivot-local) and the way out of her there. */
   spot(at: DecoSpot, id?: Deco): { pivot: Object3D; p: Vector3; n: Vector3 } {
     const { H, R, headY } = this
     const rig = this.actor.rig
-    const onHead = (x: number, y: number, lift = 0) => {
-      const z = Math.sqrt(Math.max(0, 1 - (x / 1.08) ** 2 - y * y))
-      const p = new Vector3(x * R, headY + y * R, z * R)
-      const n = new Vector3(x / (1.08 * 1.08), y, z).normalize()
-      return { pivot: rig.head, p: p.addScaledVector(n, lift * R), n }
-    }
     // (Out past her fluff, so a crown or a flower sits on top of a puffball instead of sinking into it.)
     const out = (zone: MistyZone) => 0.15 * Math.pow(this.zones[zone].puff, 0.7)
     if (at === 'crown') {
@@ -497,11 +505,11 @@ export class MistyCoat {
       // top of the topknot, where it shows from the front, instead of inside it.
       const style = this.hairNow && this.hairShown ? this.hair.style : null
       const hair = !style ? 0 : id === 'crown' ? CROWN_LIFT[style] : TOPKNOT[style]
-      return onHead(0, 0.97, -0.02 + out('head') + hair)
+      return this.onHead(0, 0.97, -0.02 + out('head') + hair)
     }
-    if (at === 'earL') return onHead(-0.6, 0.62, -0.02 + out('earL'))
-    if (at === 'earR') return onHead(0.6, 0.62, -0.02 + out('earR'))
-    if (at === 'nose') return { pivot: rig.head, p: new Vector3(0, headY - 0.14 * R, 1.1 * R), n: new Vector3(0, 0.15, 1).normalize() }
+    if (at === 'earL') return this.onHead(-0.6, 0.62, -0.02 + out('earL'))
+    if (at === 'earR') return this.onHead(0.6, 0.62, -0.02 + out('earR'))
+    if (at === 'nose') return { pivot: rig.head, p: new Vector3(0, headY - 0.177 * R, 1.11 * R), n: new Vector3(0, 0.15, 1).normalize() }
     // The chest: on the sweater if she has it on, on her fur if not.
     const y = 0.47 * H
     const z = this.frontZ(0.075 * H, y) + (this.sweaterOn ? 0.036 * H : 0.045 * H * Math.pow(this.zones.chest.puff, 0.7))
@@ -667,7 +675,7 @@ export class MistyCoat {
       const hidden = this.sweaterOn && p.part === 'body'
       for (const [j, f] of p.fluff.entries()) {
         const zone = MISTY_ZONES[f.zone]
-        const want = hidden && zone !== 'legL' && zone !== 'legR' ? 0 : this.zones[zone].puff
+        const want = hidden ? 0 : this.zones[zone].puff
         f.k += snap ? want - f.k : (want - f.k) * Math.min(1, dt * 6)
         const s = f.size * Math.pow(Math.max(0, f.k), 0.7) * (1 + 0.04 * Math.sin(t * 3 + j))
         // (Index order is kept, so each tuft keeps its color slot.)
@@ -681,37 +689,27 @@ export class MistyCoat {
 
   // ---------------------------------------------------------------- her things
 
-  /** How far forward the front of her body is at (x, y), body-local (her round capsule of a tummy). */
+  /** Front of the bare coat, in body-local metres. */
   frontZ(x: number, y: number) {
-    const { H } = this
-    const r = 0.155 * H
-    const dy = Math.max(0, Math.abs(y - 0.34 * H) - 0.05 * H)
-    const rr = Math.max(0, r * r - dy * dy)
-    return this.rz * Math.sqrt(Math.max(0, rr - (x / this.c) ** 2))
+    const r = coatRadius(y / this.H) * this.H
+    return this.rz * Math.sqrt(Math.max(0, r * r - (x / this.c) ** 2))
   }
 
   /** The hairdo: a topknot on the crown and a tuft on each cheek, in one of four styles. Every tuft grows out of a point
    *  on her head, along the way out of it there (tipped as the style says), so it sits on her. */
   private buildHair(style: HairStyle, color: Berry | null): Group {
-    const { R, headY } = this
+    const { R } = this
     const c = color ? BERRIES[color] : CANADA_COLORS.spiritLight
     const parts: BufferGeometry[] = []
-    /** A point on her head (x, y in R from the head's middle), its way out, and the base sunk a little into it. */
-    const on = (x: number, y: number, sink = 0.06) => {
-      const z = Math.sqrt(Math.max(0, 1 - (x / 1.08) ** 2 - y * y))
-      const n = new Vector3(x / 1.17, y, z).normalize()
-      const p = new Vector3(x * R, headY + y * R, z * R).addScaledVector(n, -sink * R)
-      return { p, n }
-    }
     /** A cone tuft `len` long from (x, y), tipped by `tip` (added to the way out). */
     const spike = (x: number, y: number, len: number, r: number, tip: [number, number, number]) => {
-      const { p, n } = on(x, y)
+      const { p, n } = this.onHead(x, y, -0.06)
       const d = n.clone().add(new Vector3(...tip)).normalize()
       parts.push(P.cone(r * R, len * R, c, { at: add([p.x, p.y, p.z], d, (len * R) / 2), rot: rotTo(d) }, 12))
     }
     /** A soft round puff (an ellipsoid) from (x, y), stretched along the way out (plus `tip`). */
     const puff = (x: number, y: number, r: number, stretch: number, tip: [number, number, number], out = 0.55) => {
-      const { p, n } = on(x, y)
+      const { p, n } = this.onHead(x, y, -0.06)
       const d = n.clone().add(new Vector3(...tip)).normalize()
       parts.push(P.sphere(r * R, c, { at: add([p.x, p.y, p.z], d, r * R * out * stretch), rot: rotTo(d), scale: [1, stretch, 1] }, 14))
     }

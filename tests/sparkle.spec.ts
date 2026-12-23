@@ -55,14 +55,14 @@ for (const id of ['sparkle', 'sparkle-snorkel']) {
 
 test('Sparkle fits the narrow puppet lab and short splash screen', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 })
-  await page.goto('./')
+  // (A link into the labs' puppets starts at the splash; the home screen has none.)
+  await page.goto('./#/world/puppets/sparkle')
   await page.waitForTimeout(900)
   const splash = (await page.locator('[data-sparkle="puppet"]').boundingBox())!
   expect(splash.y).toBeGreaterThanOrEqual(0)
   expect(splash.y + splash.height).toBeLessThanOrEqual(390)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: /let's play/i }).click()
-  await page.goto('./#/world/puppets/sparkle')
   const lab = (await page.locator('[data-sparkle="puppet"]').boundingBox())!
   expect(lab.x).toBeGreaterThanOrEqual(0)
   expect(lab.x + lab.width).toBeLessThanOrEqual(390)

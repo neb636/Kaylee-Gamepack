@@ -10,17 +10,17 @@
 //   over a stream (it bounces under the karts); scarecrows in the paddies in farmer's hats that wave when she goes by;
 //   and water buffalo grazing in the next fields, who look up and moo.
 // - ☁️ The Cloud Top Climb: a ring of pennant flags on tall poles round the summit, just past the finish, flying in
-//   the wind (the cloud, the lanterns, the blossom trees and the mirrors are the race's own, race.ts).
+//   the wind (the cloud, the lanterns, the blossom trees are the race's own, race.ts).
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
-import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
+import { PUPPIES, type Look } from '../../../characters/looks'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { rng, type HeightField } from '../../../trip/road/build'
-import { buildBuffaloToy } from '../../../trip/road/traffic'
+import { buildWaterBuffalo, type WaterBuffalo } from '../../../characters/waterBuffalo'
 import { BRIDGE_LEN, LOG_LEN, LOG_R, type Track } from './track'
 
 /** Where a kart is (meters along the road and across it). */
@@ -39,8 +39,8 @@ export interface SceneryEvents {
 /** The people on Stop Time Cafe's deck (and the crowd at the race ground): Nan folk out for the race, as toy animals
  *  (not family). */
 export const CROWD: Look[] = [
-  { species: 'puppy', height: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
-  { species: 'fox', sculpted: true, height: 1.25, fur: '#FFB07A', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } },
+  { ...PUPPIES.blaze, height: 1.1, outfit: { kind: 'tee', color: '#8FC9F5' } },
+  { species: 'fox', blush: true, height: 1.25, fur: '#FFB07A', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true, open: true },
   { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#FBE78A' }, open: true },
   { species: 'panda', height: 1.3, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#A7EBD0' }, extras: ['sunhat'], open: true },
   { species: 'pony', height: 1.124, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', outfit: { kind: 'dress', color: '#FF9CC8' }, lashes: true, open: true },
@@ -83,7 +83,7 @@ interface Scarecrow {
 }
 
 interface Grazer {
-  head: Group
+  toy: WaterBuffalo
   s: number
   look: number
   mooed: boolean
@@ -523,12 +523,11 @@ export class Scenery {
   private grazer(s: number, side: number) {
     const lat = side * (this.track.edge + 5.5)
     const c = this.groundAt(s, lat)
-    const b = buildBuffaloToy(this.bag)
+    const b = buildWaterBuffalo(this.bag, { size: 1.3, detail: 0.6 })
     b.root.position.set(c.x, c.y, c.z)
-    b.root.scale.setScalar(1.3)
     const t = this.road.sampleAt(s)
     b.root.rotation.y = Math.atan2(t.tx, t.tz) + side * 0.9
-    this.grazers.push({ head: b.head, s, look: 0, mooed: false })
+    this.grazers.push({ toy: b, s, look: 0, mooed: false })
     return b.root
   }
 
@@ -648,7 +647,8 @@ export class Scenery {
         ev.moo()
       }
       g.look += ((near ? 1 : 0) - g.look) * Math.min(1, dt * 3)
-      g.head.rotation.x = (1 - g.look) * (0.7 + Math.sin(t * 2.2 + g.s) * 0.08) - g.look * 0.15
+      g.toy.update(dt, t)
+      g.toy.head.rotation.x = (1 - g.look) * (0.7 + Math.sin(t * 2.2 + g.s) * 0.08) - g.look * 0.15
     }
   }
 

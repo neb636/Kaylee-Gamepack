@@ -9,16 +9,16 @@
 // vanishes in a poof, and drops back onto the road where it left ("We're back!"). Wiggling all over the road gets a
 // "Wibbly wobbly!". Mom never drives off by herself: only her finger takes it over the edge.
 //
-// The family rides inside, seen through the windows: Mom at the wheel on the right, Dad beside her (tap him: he
-// hops and says something, in turn), Kaylee behind Mom, and the pink elephant toy nodding on the back seat (tap it:
-// it nods like mad and squeaks). The wipers swish by themselves in the rain; tap them and they go faster.
+// The family rides inside, seen through the windows: Mom at the wheel on the right, Dad beside her (tap him: the
+// car bounces and he says something, in turn), Kaylee behind Mom, and the pink elephant toy nodding on the back seat (tap
+// it: it nods like mad and squeaks). The riders sit still: you can hardly see them, and a hop put Dad through the roof. The wipers swish by themselves in the rain; tap them and they go faster.
 //
 // Every drive rolls its weather (rain, sun or cloud; a link can say which) and who's on the road (roads.ts rollDrive).
-// The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road with
-// puddles that splash when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
+// The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road
+// when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
 // that pull over and toot a tune if she drifts onto their side (Mom: "Keep left!"); chickens that flap off the road;
-// on the sky road, round mirrors on the blind bends (one flashes when a car is coming round, and it beeps hello), a
-// waterfall, a monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
+// on the sky road, blind bends where a hidden car beeps back hello, a
+// monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
 // over a sea of clouds; on the 3 road, the bends she counts with Sparkle, and from the viewpoint the road below is a
 // giant 3 (section `three`): the camera lifts over the hill and the bends pop one, two, three by themselves (nothing
 // to draw: Dad took the crayon out, 2026-10-26), then the fanfare. Each road ends at its stop
@@ -45,13 +45,16 @@ import { applyBands, makeLights } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
-import { buildMirror, buildRoadScene, buildWet, rng, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
-import { buildCloudLayer, buildCloudSea, buildPuffs, seaShows } from '../../../trip/road/clouds'
-import { buildMist, buildSky } from '../../../trip/road/far'
+import { buildRoadScene, buildWet, rng, type RoadScene } from '../../../trip/road/build'
+import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
+import { buildSky, buildWisps, LANE_AIR, MIST_ON_RANGES } from '../../../trip/road/far'
+import { LAND_HAZE } from '../../../trip/road/land'
+import { WIND } from '../../../../../engine3d/foliage'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
-import { buildFalls, buildLandmark, buildMarket } from './landmarks'
+import { buildLandmark } from './landmarks'
+import { buildRaceground } from './raceground'
 import { driveClearings, LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
 import { roadBed, roadSfx as sfx } from './sounds'
 import { smoothstep, wrapAngle } from '../../../../../../sdk/math'
@@ -112,6 +115,8 @@ const SCREECH_COOL = 3
  *  much slower it goes there. */
 const GRASS = 4.6
 const GRASS_CAP = 0.6
+/** Stuck against something off the road this long (s), over it goes. */
+const WEDGED_S = 2
 /** Over the edge: the hop over the rail (m/s up, m/s out), gravity, the longest tumble (s), the poof before she's back
  *  (s), and the drop back onto the road (s, from this high in m). */
 const HOP_UP = 6.5
@@ -139,8 +144,6 @@ export function driveAnchors(id: RoadId, traffic?: TrafficPlan, to = ''): Anchor
     ...t.buffalo.map((_, i): AnchorInfo => ({ id: `buffalo:${i}`, label: 'Water buffalo', kind: 'thing' })),
     ...t.chickens.map((_, i): AnchorInfo => ({ id: `chickens:${i}`, label: 'Chickens', kind: 'thing' })),
     ...t.monkeys.map((_, i): AnchorInfo => ({ id: `monkey:${i}`, label: 'Monkey', kind: 'thing' })),
-    ...r.blind.map((_, i): AnchorInfo => ({ id: `mirror:${i}`, label: 'Round mirror', kind: 'thing' })),
-    ...(r.falls !== undefined ? [{ id: 'falls', label: 'Waterfall', kind: 'thing' } as AnchorInfo] : []),
     { id: 'landmark', label: id === 'sky' && to === 'salt' ? 'Bo Kluea salt village' : id === 'city' ? 'The race ground' : { market: 'The market', mushrooms: 'The mushroom farm', cafe: 'Stop Time Cafe', salt: 'Bo Kluea salt village', viewpoint: 'The viewpoint', raceground: 'The race ground' }[r.landmark], kind: 'thing' },
   ]
 }
@@ -162,6 +165,8 @@ const AIR = {
 }
 /** How much mist lies in the valleys and on the hills (the Nan look). */
 const MIST: Record<Weather, number> = { sun: 0.15, cloud: 0.7, rain: 1 }
+/** How much cloud there is in the sky. */
+const CLOUDY: Record<Weather, number> = { sun: 0.45, cloud: 0.8, rain: 1 }
 /** How bright the sun is in each weather (the toon bands stay; the light just softens). */
 const SUNNY: Record<Weather, number> = { sun: 1, cloud: 0.86, rain: 0.74 }
 
@@ -171,7 +176,7 @@ const STUCK_S = 8
 const HINT_EVERY = 14
 const HINT_MAX = 2
 const GAP_S = 8
-/** What Sparkle has already shown her this visit (the first mirror, the first cloud): said once, not every drive. */
+/** What Sparkle has already shown her this visit (the first rain, the first cloud): said once, not every drive. */
 const heard = new Set<string>()
 /** Mom's "Steer for me!" is for the first drive only. */
 let drives = 0
@@ -190,9 +195,7 @@ export class NanDrive implements World3D {
   private traffic: Traffic
   private car: Pajero
   private d = new Driver({ ...PAJERO_FEEL }, this.collisions, { r: 1.05, at: [-1.4, 0, 1.4], height: 2.15 }, () => this.carY())
-  private mirrors: Mirror[] = []
   private landmark: Group
-  private falls: Group | null = null
   private dust: Particles
   private grass: Particles
   private rain: Particles
@@ -223,6 +226,8 @@ export class NanDrive implements World3D {
   private finger: { x: number; y: number; ox: number; oy: number; steering: boolean; t: number; id?: string } | null = null
   /** Where across the road she's steering to (m): the wheel slides it; let go and it eases back into her lane. */
   private steerLat = LANE_LAT
+  /** Where it last got anywhere off the road, and how long ago (s). */
+  private wedge = { x: 0, z: 0, t: 0 }
   /** The wheel's push, -1..1 across the road (+ toward +lat), for QA. */
   private stick = 0
   private unwatch: () => void
@@ -257,18 +262,14 @@ export class NanDrive implements World3D {
   private anchorEls = new Map<string, HTMLElement>()
   private hintEl: HTMLElement | null = null
   private stickEl: HTMLElement | null = null
-  private counts = { hops: 0, boings: 0, pokes: 0, steered: 0, keptLeft: 0, wipes: 0, splashes: 0, overs: 0, grass: 0, wiggles: 0, screeches: 0 }
+  private counts = { hops: 0, boings: 0, pokes: 0, steered: 0, keptLeft: 0, wipes: 0, overs: 0, grass: 0, wiggles: 0, screeches: 0 }
   private ev: TrafficEvents
   /** This drive's weather (rolled, or the link's). */
   readonly weather: Weather
-  private kaylee: Avatar
   private nick: Member
-  private ji: Member
   // ---- The wipers (their sweep 0..1 and how fast they go), the elephant's nod, the wet road ----
   private wipe = { a: 0, fast: 0, dry: 0, lastK: 0, up: false }
   private nod = { x: 0, v: 0, crazy: 0 }
-  private puddles: Puddle[] = []
-  private nextPuddle = 0
   private hissT = 0
   private sea: Group | null = null
   private lowCloud: Group | null = null
@@ -306,76 +307,60 @@ export class NanDrive implements World3D {
     applyBands()
     this.rig.fov = 55
     this.rig.camera.far = 1500
-    const air = AIR[this.weather]
+    const air = this.airNow
     scene.background = this.air.set(air.bg)
     this.fog = scene.fog = new Fog(air.fog, air.near, air.far)
+    scene.userData.fogHidesShade = true
 
-    // ---- The road and everything along it (kept clear of trees round the stop, the waterfall and the market) ----
+    // ---- The road and everything along it (kept clear of trees round the stop and the market) ----
     const half = r.road.half
     const clear = driveClearings(r)
     this.world = buildRoadScene(r.road, r.look, bag, clear)
     scene.add(this.world.root)
     const field = this.world.field
-    // The sky (deep overhead, the haze at the horizon) and the mist in the valleys.
-    this.sky = buildSky(bag)
+    // The sky (deep overhead, the haze at the horizon) and the mist on the far ranges.
+    this.sky = buildSky(bag, !!r.look.lane && this.weather !== 'sun')
     scene.add(this.sky.mesh)
-    scene.add(buildMist(this.world.drawn, field, this.world.drawn.bounds(150), MIST[this.weather], r.look.seed, bag))
+    MIST_ON_RANGES.value = MIST[this.weather]
+    LAND_HAZE.value = r.look.lane ? 0.4 : 0.7
     // A monkey with side 0 sits on whichever side has the rail.
     const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
     this.traffic = new Traffic(r.road, field, traffic, bag)
     scene.add(this.traffic.root)
-    for (const s of r.blind) {
-      const m = buildMirror(r.road, field, s, -Math.sign(r.road.bendAhead(s - 10, 20)) || 1, bag)
-      this.mirrors.push(m)
-      scene.add(m.root)
-    }
-    if (r.market) scene.add(buildMarket(r.road, field, r.market[0], r.market[1], bag))
-    if (r.falls !== undefined) {
-      // Down the hillside on the high side of the road.
-      const up = (side: number) => {
-        const p = r.road.spotAt(r.falls!, side * (half + 7))
-        return field.at(p.x, p.z)
-      }
-      const side = up(1) > up(-1) ? 1 : -1
-      const p = r.road.spotAt(r.falls, side * (half + 5.5))
-      const y = field.at(p.x, p.z)
-      const height = clamp(up(side) - y + 6, 7, 14)
-      this.falls = buildFalls(height, bag)
-      this.falls.position.set(p.x, y, p.z)
-      const t = r.road.sampleAt(r.falls)
-      this.falls.rotation.y = Math.atan2(-side * t.lx, -side * t.lz)
-      scene.add(this.falls)
-    }
     // The stop at the end, on the left, facing the road.
-    const end = r.road.spotAt(r.road.length - 16, half + 9)
-    const et = r.road.sampleAt(r.road.length - 16)
-    this.landmark = buildLandmark(r.id === 'sky' && to === 'salt' ? 'salt' : r.id === 'city' ? 'raceground' : r.landmark, bag)
-    this.landmark.position.set(end.x, field.at(end.x, end.z), end.z)
-    this.landmark.rotation.y = Math.atan2(-et.lx, -et.lz)
+    if (r.id === 'city') this.landmark = buildRaceground(r.road, field, bag)
+    else {
+      const end = r.road.spotAt(r.road.length - 16, half + 9)
+      const et = r.road.sampleAt(r.road.length - 16)
+      this.landmark = buildLandmark(r.id === 'sky' && to === 'salt' ? 'salt' : r.landmark, bag)
+      this.landmark.position.set(end.x, field.at(end.x, end.z), end.z)
+      this.landmark.rotation.y = Math.atan2(-et.lx, -et.lz)
+    }
     scene.add(this.landmark)
-    // Clouds: the layer the sky road drives into, or puffs resting on the far hills.
+    // The cloud the sky road drives into: banks of it among the trees either side.
+    // (None over the road itself: the ground would cut a flat bank off in a line. The haze does that part.)
     const b = r.road.bounds(220)
+    const rand = rng(r.look.seed * 5 + 11 + (this.weather === 'rain' ? 1 : 0))
     if (r.cloud) {
-      scene.add(buildCloudLayer(b, r.cloud.y0, r.cloud.y1, 300, r.look.seed, bag, 0.45))
+      const banks: [number, number, number, number][] = []
+      for (let s = 0; s < r.road.length; s += 4) {
+        const y = r.road.sampleAt(s).y
+        if (y < r.cloud.y0 - 5 || y > r.cloud.y1 - 1) continue
+        const p = r.road.spotAt(s, (rand() < 0.5 ? -1 : 1) * (13 + rand() * rand() * 40))
+        const w = 26 + rand() * 30
+        banks.push([p.x, Math.max(y, field.at(p.x, p.z)) + w * 0.17 + rand() * 4, p.z, w])
+      }
+      scene.add(buildWisps(banks, 0.75, bag))
       // From above it: a sea of clouds out to the horizon (only once she's up there).
-      // (Low in the layer, so its lumps are below the road by the time the camera is up where the sea shows.)
       this.seaY = r.cloud.y0 + (r.cloud.y1 - r.cloud.y0) * 0.3
       this.sea = buildCloudSea(b, this.seaY, r.look.seed, bag)
       this.sea.visible = false
       scene.add(this.sea)
-    } else {
-      const top = r.road.bounds().y1
-      const puffs: [number, number, number][] = [0, 1, 2, 3, 4, 5].map((i) => {
-        const a = i * 1.1 + r.look.seed
-        return [(b.x0 + b.x1) / 2 + Math.cos(a) * 240, top + 55 + (i % 3) * 12, (b.z0 + b.z1) / 2 + Math.sin(a) * 260]
-      })
-      scene.add(buildPuffs(puffs, 14, r.look.seed, bag))
     }
-    // Grey or rainy: low cloud hanging on the hills either side of the road (drifting slowly).
+    // Grey or rainy: wisps of cloud hanging on the hills either side of the road (drifting slowly).
     if (this.weather !== 'sun') {
-      const rand = rng(r.look.seed * 5 + 11 + (this.weather === 'rain' ? 1 : 0))
-      const low: [number, number, number][] = []
-      for (let i = 0; i < 40 && low.length < 9; i++) {
+      const low: [number, number, number, number][] = []
+      for (let i = 0; i < 80 && low.length < (this.weather === 'rain' ? 22 : 15); i++) {
         const s = rand() * r.road.length
         const side = rand() < 0.5 ? -1 : 1
         const p = r.road.spotAt(s, side * (45 + rand() * 90))
@@ -383,33 +368,33 @@ export class NanDrive implements World3D {
         // (Not in the 3's view from above, nor inside the sky road's own cloud.)
         if (r.cloud && y + 10 > r.cloud.y0 - 8) continue
         if (r.road.locate(p.x, p.z).d < 42) continue
-        low.push([p.x, y + 7 + rand() * 8, p.z])
+        low.push([p.x, y + 9 + rand() * 7, p.z, 38 + rand() * 40])
       }
-      if (low.length) scene.add((this.lowCloud = buildPuffs(low, 8, r.look.seed + 2, bag)))
+      if (low.length) scene.add((this.lowCloud = buildWisps(low, 0.8, bag)))
     }
-    // Rain: the road goes darker, with puddles.
-    if (this.weather === 'rain') {
-      // (Wet all the way along, past the ends too; the puddles she can splash in are the ones on her part of it.)
-      const wet = buildWet(this.world.drawn, r.look.seed, bag)
-      scene.add(wet.root)
-      this.puddles = wet.puddles.map((p) => ({ ...p, s: p.s - this.world.s0 })).filter((p) => p.s > 10 && p.s < r.road.length - 20)
-    }
+    // Rain: the road goes darker (all the way along, past the ends too).
+    if (this.weather === 'rain') scene.add(buildWet(this.world.drawn, bag))
 
     // ---- The Pajero and the particles ----
     this.car = buildPajero(bag)
     this.car.root.userData.pick = 'car'
     scene.add(this.car.root)
-    // The family inside: Mom at the wheel, Dad beside her, Kaylee behind Mom.
-    this.kaylee = new Avatar(bag)
+    // The family inside: Mom at the wheel, Dad beside her, Kaylee behind Mom. They never move (no hops, waves or
+    // breathing, never updated): the car does the bouncing.
+    const kaylee = new Avatar(bag)
     const member = (id: string) => new Member({ ...FAMILY.find((f) => f.id === id)!, spot: null }, bag)
     this.nick = member('nick')
-    this.ji = member('ji')
-    for (const [c, seat] of [[this.ji, this.car.seats.driver], [this.nick, this.car.seats.nick], [this.kaylee, this.car.seats.kaylee]] as const) {
+    const ji = member('ji')
+    for (const [c, seat] of [[ji, this.car.seats.driver], [this.nick, this.car.seats.nick], [kaylee, this.car.seats.kaylee]] as const) {
       seat.add(c.root)
       put(c, 0, 0, 0, 'sit', 0)
     }
     // Mom's hooves on the wheel (a modelled Mom's would go out through the door).
-    this.ji.drive()
+    ji.drive()
+    // Dad's arms reach forward the same way: hanging wide, a hoof poked out through his door.
+    this.nick.drive()
+    // (She eases into sitting as she updates: one long step sits her all the way down, wings folded.)
+    kaylee.update(1, 0)
     this.dust = new Particles({ kind: 'spray', count: 260, colors: ['#FFFFFF', '#F1E4D6', '#EDE7F7'], gravity: 3 }, bag)
     this.grass = new Particles({ kind: 'spray', count: 160, colors: ['#9BD37E', '#7CC46A', '#C9A77C', '#B8E39A'], gravity: 9 }, bag)
     this.rain = new Particles({ kind: 'spray', count: 700, color: '#E7EEFF', gravity: 0 }, bag)
@@ -429,6 +414,15 @@ export class NanDrive implements World3D {
     const atView = start === 'view' && r.id === 'three'
     const p = atView ? r.road.spotAt(r.road.length - 14, half - 1.4) : r.road.spotAt(fromS, LANE_LAT)
     this.d.place(p.x, p.z, p.heading)
+    // A tree, a wall, a parked car: the same boing as the rail (a gentle brush along it stays quiet).
+    this.d.onHit = (x, z, speed) => {
+      if (speed <= 1 || this.boingCool > 0) return
+      // (And the rail's kick, away from what it hit, or its nose stays wedged between two trees.)
+      const away = Math.hypot(this.d.x - x, this.d.z - z) || 1
+      this.d.vx += ((this.d.x - x) / away) * 2.2
+      this.d.vz += ((this.d.z - z) / away) * 2.2
+      this.bonk(x, z, Math.sign(this.loc.lat) || 1)
+    }
     if (!atView) {
       this.d.vx = Math.sin(p.heading) * 3
       this.d.vz = Math.cos(p.heading) * 3
@@ -498,17 +492,16 @@ export class NanDrive implements World3D {
     this.counts.pokes++
     if (id === 'car') return this.bounce()
     if (id === 'family:nick') {
-      // Dad hops in his seat and says something (in turn); not over Sparkle.
-      this.nick.react('hop')
+      // The car bounces and Dad says something (in turn); not over Sparkle.
+      this.bounce()
       if (speakingVoice() === 'sparkle') return
       return this.every('nick-tap', 2.5, () => this.speak(L.nan.drive.tap[this.nickTap++ % L.nan.drive.tap.length]))
     }
     if (id === 'elephant') {
-      // It nods like mad and squeaks; Kaylee wiggles.
+      // It nods like mad and squeaks.
       this.nod.crazy = 1.6
       this.nod.v += 14
       sfx.squeak()
-      this.kaylee.react('wiggle')
       const p = this.car.elephant.root.getWorldPosition(new Vector3())
       this.sparkle.burst(p.x, p.y + 0.3, p.z, 10, 1.2, 1.6, 0.12)
       return
@@ -521,18 +514,6 @@ export class NanDrive implements World3D {
       if (this.weather === 'rain') this.once('rain', L.nan.drive.rain, true)
       return
     }
-    if (id.startsWith('mirror:')) {
-      const m = this.mirrors[Number(id.slice(7))]
-      sfx.chime()
-      this.sparkle.burst(m.at.x, m.at.y, m.at.z, 14, 2, 3, 0.18)
-      return
-    }
-    if (id === 'falls' && this.falls) {
-      sfx.splash(1.2)
-      const p = this.falls.position
-      this.dust.burst(p.x, p.y + 1, p.z, 22, 3, 4, 0.24)
-      return
-    }
     if (id === 'landmark') {
       sfx.chime()
       const p = this.landmark.position
@@ -542,14 +523,13 @@ export class NanDrive implements World3D {
     this.traffic.poke(id, this.ev)
   }
 
-  /** A tap on the Pajero: it hops on its springs, boing, the lights wink, and Kaylee wiggles inside. */
+  /** A tap on the Pajero: it hops on its springs, boing, and the lights wink. */
   private bounce() {
     if (this.fall) return
     this.counts.hops++
     sfx.boing()
     this.flash = 0.6
     this.hop = 1
-    this.kaylee.react('wiggle')
     const p = this.car.root.position
     this.dust.burst(p.x, p.y + 0.2, p.z, 10, 1.6, 2, 0.16)
   }
@@ -587,19 +567,19 @@ export class NanDrive implements World3D {
       this.d.step(dt)
       this.edges()
       this.locate()
+      this.wedged(dt)
     }
     if (this.fall) this.tumble(dt)
     else this.poseCar(dt)
+    WIND.value = t
     this.traffic.update(dt, t, this.her(), this.ev)
     this.updateAir(dt)
-    this.mirrorsFlash(t)
     this.countBends()
     this.updateView(dt)
     this.engine(dt)
     this.wipers(dt)
     this.wet(dt)
     this.nodding(dt)
-    for (const c of [this.kaylee, this.nick, this.ji]) c.update(dt, t)
     this.talk(t)
     for (const p of [this.dust, this.grass, this.rain, this.sparkle]) p.update(dt)
     if (this.lowCloud) this.lowCloud.position.x = Math.sin(t * 0.04) * 6
@@ -608,11 +588,6 @@ export class NanDrive implements World3D {
     if (steam && this.r.road.length - this.loc.s < 120 && Math.random() < dt * 14) {
       const p = this.landmark.localToWorld(tmp.set(...steam))
       this.dust.emit(p.x + (Math.random() - 0.5) * 2.4, p.y, p.z + (Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 0.4, 2.5 + Math.random() * 1.5, (Math.random() - 0.5) * 0.4, 1.6, 0.35)
-    }
-    if (this.falls && Math.abs(this.r.falls! - this.loc.s) < 160) this.falls.userData.update(t)
-    if (this.falls && Math.abs(this.r.falls! - this.loc.s) < 90 && Math.random() < dt * 20) {
-      const p = this.falls.position
-      this.dust.emit(p.x + (Math.random() - 0.5) * 3, p.y + 0.5, p.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 0.8, 0.3)
     }
 
     // ---- The camera: behind, looking ahead along the road (higher on hairpins) ----
@@ -701,7 +676,6 @@ export class NanDrive implements World3D {
       this.told.add('arrive')
       // (At the Cup's race ground, Dad: "Look! A race!")
       this.speak(this.r.id === 'city' ? L.nan.cup.arrive : line)
-      this.ji.react('wave')
     }
     if (this.phase !== 'drive') {
       // Into the side of the road by the stop, and stopped.
@@ -744,6 +718,22 @@ export class NanDrive implements World3D {
     if (a > half + GRASS) this.boing(loc, side, half + GRASS - 0.15)
   }
 
+  /** Nose stuck between two trees (or a wall and a scooter) off the road: it only rolls forward, so it could sit there for
+   *  good. After a moment over it tumbles, like at the rail, and it's back in her lane. */
+  private wedged(dt: number) {
+    const { loc, d, wedge } = this
+    // (Going nowhere, whatever its speed says: pushing on into a tree, it bounces on the spot.)
+    const held = this.fall || this.phase !== 'drive' || this.drop > 0 || d.cap < 0.2 || Math.abs(loc.lat) < this.r.road.half - 0.4
+    if (held || Math.hypot(d.x - wedge.x, d.z - wedge.z) > 2.5) {
+      this.wedge = { x: d.x, z: d.z, t: 0 }
+      return
+    }
+    wedge.t += dt
+    if (wedge.t < WEDGED_S) return
+    wedge.t = 0
+    this.goOver(loc.s, Math.sign(loc.lat) || 1)
+  }
+
   /** Boings her back toward the road from `lim` meters out (the rail, the hillside, the trees). */
   private boing(loc: { s: number; lat: number }, side: number, lim: number) {
     const { road } = this.r
@@ -757,20 +747,24 @@ export class NanDrive implements World3D {
     const nz = -side * sm.lz
     const hit = d.bounce(nx, nz, 0.9)
     if (hit > 0.5 && this.boingCool <= 0) {
-      this.boingCool = 0.5
-      this.counts.boings++
-      // A pinball kick back toward the middle, and the whole car wobbles.
+      // A pinball kick back toward the middle.
       d.vx += nx * 2.2
       d.vz += nz * 2.2
-      this.roll.v += side * 3
-      this.squash = 1
-      sfx.rail()
-      this.kaylee.react('wiggle')
-      // (Dad's "Whoa!" when she steered into it.)
-      if (this.finger?.steering) this.silly('whoa', [L.nan.drive.whoa], 7)
       const at = road.spotAt(loc.s, side * (lim + 0.9))
-      this.sparkle.burst(at.x, this.y + 0.7, at.z, 12, 2.5, 3, 0.18)
+      this.bonk(at.x, at.z, side)
     }
+  }
+
+  /** The bump itself (the rail, a tree, a wall): the boing, the whole car wobbling, sparkles where it hit. */
+  private bonk(x: number, z: number, side: number) {
+    this.boingCool = 0.5
+    this.counts.boings++
+    this.roll.v += side * 3
+    this.squash = 1
+    sfx.rail()
+    // (Dad's "Whoa!" when she steered into it.)
+    if (this.finger?.steering) this.silly('whoa', [L.nan.drive.whoa], 7)
+    this.sparkle.burst(x, this.y + 0.7, z, 12, 2.5, 3, 0.18)
   }
 
   /** Over the edge: the Pajero hops the rail (boing!) and sails out, tumbling, and the family shout "Oh no!". */
@@ -786,8 +780,6 @@ export class NanDrive implements World3D {
     sfx.rail()
     sounds.whoosh()
     this.sparkle.burst(d.x + ox, this.y + 1, d.z + oz, 20, 3, 4, 0.2)
-    this.nick.react('hop')
-    this.kaylee.react('wiggle')
     // (Always: it's the funniest moment of the drive. Not over Sparkle.)
     if (speakingVoice() !== 'sparkle') this.speak(this.next('over', L.nan.drive.over))
   }
@@ -866,8 +858,6 @@ export class NanDrive implements World3D {
     const p = this.car.root.position
     this.sparkle.burst(p.x, p.y + 1, p.z, 30, 4, 5, 0.24)
     this.dust.burst(p.x, p.y + 0.2, p.z, 16, 2.4, 2, 0.2)
-    this.kaylee.react('wiggle')
-    this.ji.react('wave')
     // Rolling on again.
     this.d.vx = Math.sin(this.d.heading) * 3
     this.d.vz = Math.cos(this.d.heading) * 3
@@ -908,7 +898,6 @@ export class NanDrive implements World3D {
     this.flips.length = 0
     this.counts.wiggles++
     this.roll.v += side * 2.5
-    this.kaylee.react('wiggle')
     this.silly('wiggle', L.nan.drive.wiggle, 6)
   }
 
@@ -1007,19 +996,24 @@ export class NanDrive implements World3D {
     }
   }
 
+  /** The sky and haze of this road's weather. */
+  private get airNow() {
+    return this.r.look.lane && this.weather !== 'sun' ? LANE_AIR[this.weather] : AIR[this.weather]
+  }
+
   /** The cloud on the sky road: the haze closes in to white as she climbs into it, then she pops out above into the
    *  sunshine. Rain below it. */
   private updateAir(dt: number) {
     const r = this.r
     const y = this.carY()
-    const base = r.cloud && y > r.cloud.y1 ? AIR.above : AIR[this.weather]
+    const base = r.cloud && y > r.cloud.y1 ? AIR.above : this.airNow
     const k = r.cloud ? smoothstep(r.cloud.y0 - 3, r.cloud.y0 + 6, y) * (1 - smoothstep(r.cloud.y1 - 5, r.cloud.y1 + 3, y)) : 0
     this.cloudK += (k - this.cloudK) * (1 - Math.exp(-dt * 2))
     const c = this.cloudK
     this.air.set(base.bg).lerp(tmpColor.set(AIR.inside.bg), c)
     this.top.set(base.top).lerp(tmpColor.set(AIR.inside.top), c)
     this.fogColor.set(base.fog).lerp(tmpColor.set(AIR.inside.fog), c)
-    this.sky.set(this.top, this.fogColor)
+    this.sky.set(this.top, this.fogColor, this.wasAbove ? 0.3 : CLOUDY[this.weather])
     this.fog.color.copy(this.fogColor)
     this.fog.near = base.near + (AIR.inside.near - base.near) * c
     this.fog.far = base.far + (AIR.inside.far - base.far) * c
@@ -1036,13 +1030,12 @@ export class NanDrive implements World3D {
     this.inCloudT = inside ? this.inCloudT + dt : 0
     // (Dad only after Sparkle has said they're driving into a cloud.)
     if (this.inCloudT > 3.5 && heard.has('cloud')) this.once('foggy', L.nan.drive.foggy, true)
-    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY)
+    if (this.sea) this.sea.visible = seaShows(this.rig.camera.position.y, this.seaY, this.carY())
     if (above && !this.wasAbove) {
       sfx.cloudOut()
       const p = this.car.root.position
       this.sparkle.burst(p.x, p.y + 3, p.z, 40, 5, 6, 0.26)
       this.aboveAt = this.time
-      this.nick.react('hop')
     }
     this.wasIn = inside
     this.wasAbove = above
@@ -1057,15 +1050,6 @@ export class NanDrive implements World3D {
         this.rain.emit(cam.x + Math.cos(a) * rr, cam.y + 6 + Math.random() * 3, cam.z + Math.sin(a) * rr, 0, -16, 0, 0.7, 0.11)
       }
       if (Math.random() < dt * 6) sfx.patter()
-    }
-  }
-
-  /** A mirror shows the car coming round its blind bend: it flashes till the car has beeped hello. */
-  private mirrorsFlash(t: number) {
-    const warn = this.traffic.blindWarning(this.her())
-    for (const m of this.mirrors) {
-      const on = warn !== null && Math.abs(m.s - warn) < 1 && m.s - this.loc.s < 70
-      m.face.color.set(on && Math.sin(t * 9) > 0 ? '#FF8FB8' : '#CFE8FF')
     }
   }
 
@@ -1148,7 +1132,7 @@ export class NanDrive implements World3D {
     e.head.rotation.z = Math.sin(this.time * 2.2) * 0.06 + (n.crazy > 0 ? Math.sin(this.time * 9) * 0.15 : 0)
   }
 
-  /** Rain: the tyres hiss, and the puddles splash as she drives through them. */
+  /** Rain: the tyres hiss on the wet road. */
   private wet(dt: number) {
     if (this.weather !== 'rain' || this.wasAbove) return
     const sp = Math.abs(this.d.speed)
@@ -1156,20 +1140,6 @@ export class NanDrive implements World3D {
     if (sp > 2 && this.hissT <= 0) {
       this.hissT = 0.45
       sfx.hiss(clamp(sp / 8, 0.3, 1))
-    }
-    while (this.nextPuddle < this.puddles.length && this.puddles[this.nextPuddle].s < this.loc.s - 3) this.nextPuddle++
-    const p = this.puddles[this.nextPuddle]
-    if (!p || Math.abs(p.s - this.loc.s) > p.r * 1.6 + 1 || Math.abs(p.lat - this.loc.lat) > p.r + 1) return
-    this.nextPuddle++
-    this.counts.splashes++
-    sfx.puddle()
-    this.squash = Math.max(this.squash, 0.4)
-    const c = this.car.root
-    const sm = this.r.road.sampleAt(this.loc.s)
-    for (const side of [-1, 1]) {
-      const x = c.position.x + sm.lx * side * 1.1
-      const z = c.position.z + sm.lz * side * 1.1
-      for (let i = 0; i < 14; i++) this.dust.emit(x, c.position.y + 0.2, z, sm.lx * side * (1 + Math.random() * 2) + (Math.random() - 0.5), 2 + Math.random() * 2.5, sm.lz * side * (1 + Math.random() * 2) + (Math.random() - 0.5), 0.7, 0.16)
     }
   }
 
@@ -1180,11 +1150,6 @@ export class NanDrive implements World3D {
     this.lastLine = this.time
     this.quietFrom = this.time + 3
     this.events.say?.(l)
-    const v = typeof l === 'string' ? 'sparkle' : l.voice
-    if (v === 'nick') {
-      this.nick.react('hop')
-      this.nick.lookAt(this.d.x + Math.sin(this.d.heading) * 12, this.carY() + 1.5, this.d.z + Math.cos(this.d.heading) * 12)
-    } else if (v === 'ji') this.ji.react('wave')
   }
   /** A family reaction: dropped while someone's talking or just after a line (nothing stacks up, nothing comes late). */
   private family(l: Line) {
@@ -1260,9 +1225,8 @@ export class NanDrive implements World3D {
       if (this.traffic.blockAhead(her) < 40) this.once('buffalo', D.buffalo, true)
       // The first sharp bend (not on the 3 road, where Sparkle counts them).
       if (r.id !== 'three' && t > 6 && Math.abs(r.road.bendAhead(her.s, 22)) > 0.8 && this.d.speed > 3) this.once('bend', D.bend, true)
-      // Things to see: the monkey on the rail, the waterfall.
+      // Things to see: the monkey on the rail.
       if (this.traffic.monkeys.some((m) => m.s - her.s < 24 && m.s - her.s > 2)) this.once('monkey', D.monkey, true)
-      if (r.falls !== undefined && r.falls - her.s < 40 && r.falls - her.s > 0) this.once('waterfall', D.waterfall, true)
       // The rain: Dad loves the wipers.
       if (this.weather === 'rain' && !this.wasAbove && t > 7) this.once('rain', D.rain, true)
     }
@@ -1296,7 +1260,6 @@ export class NanDrive implements World3D {
     if (this.viewT < VIEW_POP + VIEW_GAP * bends.length) return
     sounds.fanfare()
     this.speak(L.nan.drive.drew)
-    for (const [k, c] of [this.kaylee, this.nick, this.ji].entries()) this.timers.later(() => c.react('hop'), k * 120)
     const b = road.bounds()
     for (const k of [0.2, 0.5, 0.8]) {
       const q = road.sampleAt(road.length * k)
@@ -1352,7 +1315,8 @@ export class NanDrive implements World3D {
       center: new Vector3((d.x + ahead.x) / 2, (y + ahead.y) / 2 + 1.1, (d.z + ahead.z) / 2),
       half: new Vector3(5.2 + 1.5 * bend, 2.2, 7 + 3 * bend + 2 * tall),
       yaw: this.unwrap(this.camHeading / deg + 180),
-      pitch: 17 + 12 * bend + 8 * tall,
+      // (Lower in the village lane: its big sky and the hills in their cloud.)
+      pitch: (this.r.look.lane ? 10 : 17) + 12 * bend + (this.r.look.lane ? 5 : 8) * tall,
       minDist: 7,
       maxDist: 40,
       follow: true,
@@ -1457,14 +1421,6 @@ export class NanDrive implements World3D {
       if (id === 'family:nick') return { at: this.nick.root.getWorldPosition(new Vector3()).add(tmp2.set(0, this.nick.height * 0.85, 0)), r: 0.3, prio: 3, max: 80 }
       if (id === 'elephant') return { at: this.car.elephant.root.getWorldPosition(new Vector3()).add(tmp2.set(0, 0.32, 0)), r: 0.2, prio: 4, max: 72 }
       return { at: this.car.body.localToWorld(new Vector3(...this.car.rearWiper).add(tmp2.set(0, -0.22, 0))), r: 0.28, prio: 4, max: 72 }
-    }
-    if (id.startsWith('mirror:')) {
-      const m = this.mirrors[Number(id.slice(7))]
-      return m && m.s - her.s > -10 && m.s - her.s < 80 ? { at: m.at, r: 0.7, prio: 1 } : null
-    }
-    if (id === 'falls') {
-      if (!this.falls || Math.abs(this.r.falls! - her.s) > 80) return null
-      return { at: this.falls.position.clone().setY(this.falls.position.y + 4), r: 2, prio: 0 }
     }
     if (id === 'landmark') {
       if (this.r.road.length - her.s > 120) return null

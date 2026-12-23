@@ -1,7 +1,7 @@
 # 🦄 Kaylee's Gamepack
 
-A pink, unicorn-filled learning app made just for Kaylee. In **Around the World** she flies Sparkle's hot-air balloon
-from country to country, helps a friend in each one, collects passport stamps and stickers, and wins a gold trophy
+A pink, unicorn-filled learning app made just for Kaylee. In **Around the World** she goes
+from country to country with Sparkle, helps a friend in each one, collects passport stamps and stickers, and wins a gold trophy
 with its achievement title on it. **Thailand**, the family's country, is in 3D: she flies a toy plane around a map of
 Thailand to Agong's house, where she walks around as a unicorn, and to the places the family loves.
 
@@ -12,9 +12,10 @@ Thailand to Agong's house, where she walks around as a unicorn, and to the place
 ([HTML source](docs/game-sections.html)), to test what is built without playing through earlier stories. It is generated from
 each activity's `sections.ts` by `npm run sections-readme`.
 
-**The world map** comes in two views (the two buttons in its top bar; she keeps the one she used last):
-- [The globe](https://neb636.github.io/Kaylee-Gamepack/#/world?view=map) (spin it, tap a country's pin and Sparkle's balloon flies there; tap the land to hear its continent)
-- [The game shelf](https://neb636.github.io/Kaylee-Gamepack/#/world?view=list) (every game as a picture card, a row per country and per Thailand trip; ❤️ favorites, 🎁 surprise)
+**The home screen** is every game as a big picture; one tap plays. (The old globe home page is kept at the git tag
+`archive/globe-home`.)
+- [The games](https://neb636.github.io/Kaylee-Gamepack/#/world) (big banners for where she left off, what she plays most and something new, then a row per kind of play; 🎁 surprise)
+
 
 **The lab** (development tools, one bar with a tab for each lab below: Characters, Camera, Feel, Dialogue; each tab keeps
 your scene, and this link opens the one you used last):
@@ -70,15 +71,15 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 - Spoken lines are pre-recorded with OpenAI text-to-speech, one voice per character (`src/sdk/cast.json` plus a
   `cast.json` per country). `node scripts/generate-voice.mjs` records the clips from each folder's `voice-lines.json`
   and they're committed; the iPad plays bundled audio files. On a PR the preview workflow records new lines by itself
-  (the `OPENAI_API_KEY` repository secret); locally, put the key in `.env`.
+  (the `OPENAI_API_KEY` repository secret); locally, use [Keychain](#local-keys).
 - Characters are live: SVG puppets in the 2D countries (`src/sdk/puppet/`, try them at `#/world/puppets`), and a toon
   3D family in Thailand (`src/world/places/thailand/characters/`, inspect them all at `#/world/characters`). They blink, watch her finger, talk with moving
   mouths, and act things out.
 - `src/world/`: **Around the World**, a map Kaylee explores in Sparkle's balloon, with a passport, a coloring book,
   and one folder per country in `src/world/places/<id>/`. Thailand is 3D (three.js); the others are 2D.
 - `src/sdk/`: shared building blocks: speech (`say`), sounds, confetti, puppets, drag and drop, puzzles, math helpers.
-- `src/shell/`: the app wrapper (splash, trophy ceremony, the Halloween theme in `seasonal/`); the world map is the
-  home screen.
+- `src/shell/`: the app wrapper (splash, trophy ceremony, the Halloween theme in `seasonal/`); the home
+  screen is `src/world/home/`.
 - `docs/code-map.md` (generated): where every country's and activity's code, sections, QA and notes live.
 - `AGENTS.md`: how we work and the rules AI agents follow (read this to change how toys are made).
   `docs/play-design.md` says what makes an activity fun; `docs/building.md` is the technical guide.
@@ -101,10 +102,36 @@ npm run dev                  # http://localhost:5173 (#/world, #/world/sections,
 npm run verify               # every check before a PR (the list is in AGENTS.md), typecheck, build
                              # (npm run check = verify + the Playwright specs; CI runs it, agents don't locally)
 node scripts/generate-voice.mjs --check  # verify that every listed line has audio
-node scripts/generate-voice.mjs          # record missing/changed lines (OPENAI_API_KEY in .env, needs ffmpeg)
+node scripts/generate-voice.mjs          # record missing/changed lines (needs local keys and ffmpeg)
 node scripts/voice-audition.mjs pip nova coral  # hear a character in a few voices
 npm run art -- world         # generated PNGs -> cut-out webp
 npm run icons                # rebuild app icons from art/source/icon-1024.png
 node scripts/world-voice-lines.mjs       # Around the World: lines.ts -> voice-lines.json
 node scripts/qa-screens.mjs              # screenshots at 4 iPad + 3 iPhone sizes -> qa-output/ (build first)
 ```
+
+## Local keys
+
+Development, verification and free plans work without keys. On macOS with the Xcode Command Line Tools,
+run these from a trusted checkout. All Gamepack worktrees share the same entries in your default Keychain.
+
+```bash
+npm run keys -- status
+npm run keys -- set OPENAI_API_KEY       # hidden prompt, repeat to update
+npm run keys -- set ELEVENLABS_API_KEY
+npm run keys -- set TYPESAFE_API_KEY
+npm run keys -- set VITE_POSTHOG_KEY     # optional public phc_ project token
+npm run keys -- remove TYPESAFE_API_KEY  # prompts before removal
+```
+
+- Voice recording, auditions and the catalog use the selected providers. OpenAI also checks speech.
+  Sound effects and their MCP use ElevenLabs. Jev screenshot checks use TypeSafe.
+- Choose **Allow Once** when macOS asks for a private key you expect. A tool can use the value once approved.
+  **Always Allow** trusts future requests from the same helper across worktrees. Restart running tools after rotation.
+- Analytics stays off locally unless you set `VITE_POSTHOG_ENABLED=true` or `perf`. The project token is
+  visible to browsers. Override the US ingestion URL with `VITE_POSTHOG_HOST` if needed. Keep the personal
+  source-map key in GitHub Secrets.
+- Explicit environment variables take precedence. GitHub Actions and DimSum tasks use their own injected
+  values exclusively. Update voice and sound keys separately in **DimSum → Settings → Secrets** and GitHub.
+  Other operating systems can inject keys into individual tools.
+- Removing a local key leaves it active at the provider. Revoke old keys there when you rotate them.

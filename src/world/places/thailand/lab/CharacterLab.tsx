@@ -1,14 +1,18 @@
-// #/world/characters/<id>?<state>: the character lab, for Dad and for whoever builds the next character. Every 3D
-// character in every 3D country (Thailand's family, trips' extras, crowds and critters; the Poles and Canada's friends
-// and wildlife), switched by country (`country=`, default All), on a turntable in a plain studio:
-// pick one or line several up, pose them, play their actions in slow motion and film them, play any line they say in
-// their own voice, dress Kaylee, change the light, the backdrop and the lens, and export a PNG. Everything you set is
-// in the address bar, so a link opens the same view. Not something Kaylee plays: World.tsx loads it lazily, so only
-// this route downloads three.js.
+// #/world/characters/<id>?<state>: the character lab, for you and for whoever builds the next character. Every 3D
+// character in every 3D country, browsed by portrait: search, pick a country, and filter by scene, species, who they
+// are, how they're made, whether they talk and what they wear (facets.ts). Whoever you pick stands on a turntable in a
+// plain studio: pose them, play their actions in slow motion and film them, try the nine faces, hear any line they
+// say in their own voice, dress Kaylee, line several up, change the light, the backdrop and the lens, and export a PNG.
+// Everything you set (the filter too) is in the address bar, so a link opens the same view.
 //
-// Inside DimSum (M5, src/world/labs/bridge/): Export becomes Save (a PNG in qa-output/lab) and Attach (on the lab
-// agent's prompt); Ask agent fills that prompt with who's on stage and attaches the studio's picture; Contact sheet runs
-// `qa.art-pass` for the selected character. When a modelled character's GLB changes (an agent's turn, Dad's recolor),
+// One layout for every screen (labs/ui/layout.tsx): on a wide one the cast is a column on the left and the inspector
+// (Move, Face, Look, Voice, Studio) one on the right; on a narrower one the cast is the inspector's first tab; and on a
+// phone or an iPad held upright the inspector is a sheet that slides up under the stage, so who you're working on
+// stays in view above it. Not something Kaylee plays: World.tsx loads it lazily, so only this route downloads three.js.
+//
+// Inside DimSum (src/world/labs/bridge/): Export becomes Save (a PNG in qa-output/lab) and Attach (on the lab agent's
+// prompt); Ask agent fills that prompt with who's on stage and attaches the studio's picture; Contact sheet runs
+// `qa.art-pass` for the selected character. When a modelled character's GLB changes (an agent's turn),
 // the studio is built again in the same pose and camera with the old model on the left of the new one. A change to
 // the lab's own code or a look (a hot update) builds it again too.
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -18,20 +22,26 @@ import { COMPOSER, LAB_EVENTS, LAB_METHODS, type LabTurn, type RunResult, type S
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
-import { kayleeReady } from '../characters/model'
-import { dadReady } from '../characters/dad-model'
-import { momReady } from '../characters/mom-model'
+import { kayleeReady } from '../characters/kaylee-glb'
+import { dadReady } from '../characters/dad-glb'
+import { momReady } from '../characters/mom-glb'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
-import { castById, castIn, countryOf, COUNTRIES, sourceOf, type Country } from './catalog'
-import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Shown } from './models'
+import { Card, IconButton, Sheet, Tabs, Toast, useLabLayout, type IconName, type Snap } from '../../../labs/ui'
+import { BACKDROPS, type LabApi } from './api'
+import { CastBrowser } from './Browser'
+import { CAST, castById, sourceOf } from './catalog'
 import { DadColorsStore } from './dadColors'
-import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
+import { castFor, filterFromLink, filterToLink, type CastFilter } from './facets'
+import { Inspector, INSPECTOR_TABS, type InspectorTab } from './Inspector'
+import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Befores, type Shown } from './models'
+import { Portraits } from './portraits'
+import { LineupStrip, NamePlate, StageTools } from './Stage'
 import { Studio, type Action, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
-import { Card, IconButton, Toast } from '../../../labs/ui'
 import '../../../labs/lab.css'
+import './characters.css'
 
 const DEFAULTS: StudioView = {
   ids: ['kaylee'],
@@ -57,7 +67,6 @@ const DEFAULTS: StudioView = {
   fov: 30,
   bg: BACKDROPS[0].color,
   hide: [],
-  country: 'all',
 }
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== '' && !isNaN(+v) ? +v : d)
@@ -92,12 +101,11 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     fov: num(p.fov, DEFAULTS.fov),
     bg: BACKDROPS.find((b) => b.id === p.bg)?.color ?? DEFAULTS.bg,
     hide: list(p.hide) as Hideable[],
-    country: (COUNTRIES.find((c) => c.id === p.country)?.id ?? DEFAULTS.country) as Country | 'all',
   }
 }
 
-/** The link for a view: only what differs from the defaults. */
-function toLink(v: StudioView) {
+/** The link for a view and the cast's filter: only what differs from the defaults. */
+function toLink(v: StudioView, f: CastFilter) {
   const p: Record<string, string> = {}
   if (v.ids.length > 1) p.lineup = v.ids.join(',')
   if (v.pose !== DEFAULTS.pose) p.pose = v.pose
@@ -121,17 +129,21 @@ function toLink(v: StudioView) {
   if (v.fov !== DEFAULTS.fov) p.fov = String(v.fov)
   if (v.bg !== DEFAULTS.bg) p.bg = BACKDROPS.find((b) => b.color === v.bg)?.id ?? 'studio'
   if (v.hide.length) p.hide = v.hide.join(',')
-  if (v.country !== DEFAULTS.country) p.country = v.country
+  Object.assign(p, filterToLink(f))
   const q = Object.entries(p)
     .map(([k, val]) => `${k}=${encodeURIComponent(val).replace(/%2C/g, ',')}`)
     .join('&')
   return `#/world/characters/${encodeURIComponent(v.selected)}${q ? `?${q}` : ''}`
 }
 
-const wide = () => typeof window === 'undefined' || window.matchMedia('(min-width: 901px)').matches
+/** The panel's pages: the cast (where it isn't a column of its own), then the inspector's. */
+type PanelTab = 'cast' | InspectorTab
+const CAST_TAB: { id: PanelTab; label: string; icon: IconName } = { id: 'cast', label: 'Cast', icon: 'users' }
 
 /** New each time this file runs again (a hot update of it or of anything it uses: a look, the studio, a model). */
 const GENERATION = Symbol('character lab code')
+/** The portraits outlive the lab's own re-renders (and a studio built again); new code shoots them again. */
+let portraits = { store: new Portraits(), generation: GENERATION }
 
 /** DimSum's `files.changed` and a run's end, as the page hears them. */
 interface FileChanges {
@@ -146,13 +158,16 @@ interface RunEvent {
   changedFiles?: (string | { path: string })[]
 }
 
+const coarse = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
 export default function CharacterLab({ id, params = {} }: { id?: string; params?: Record<string, string> }) {
-  // Kaylee and Mom are modelled vinyl toys: their GLBs load before the studio builds anyone (World.tsx's Suspense).
+  // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before the studio builds anyone (World.tsx's Suspense).
   const timers = useTimers()
   use(kayleeReady())
   use(momReady())
   use(dadReady())
   const [view, setView] = useState(() => fromLink(id, params))
+  const [filter, setFilterState] = useState(() => filterFromLink(params))
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [film, setFilm] = useState<string[]>([])
   const [loop, setLoopState] = useState(false)
@@ -164,12 +179,19 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     lastAction.current = studio.current?.lastAction
     setStudioKey((k) => k + 1)
   }
-  const [left, setLeft] = useState(wide)
-  const [right, setRight] = useState(() => wide() || view.expression !== 'neutral')
+  // How the lab fits this screen, and what its panel shows.
+  const layout = useLabLayout()
+  const [tab, setTab] = useState<PanelTab>(() => (view.expression !== 'neutral' ? 'face' : 'cast'))
+  const [snap, setSnap] = useState<Snap>('half')
+  const [left, setLeft] = useState(true)
+  const [right, setRight] = useState(true)
+  const [lineup, setLineup] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const studio = useRef<Studio | null>(null)
   const viewRef = useRef(view)
   viewRef.current = view
+  const filterRef = useRef(filter)
+  filterRef.current = filter
   const written = useRef('')
   const searchRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -180,37 +202,51 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const canSheet = framed && offers(LAB_METHODS.run)
   // A new key builds the studio again (a model reloaded, the code changed); the models from before a change stand beside.
   const [studioKey, setStudioKey] = useState(0)
-  const [befores, setBefores] = useState<Map<string, GLTF>>(() => new Map())
+  const [befores, setBefores] = useState<Befores>(() => new Map())
   const beforesRef = useRef(befores)
   beforesRef.current = befores
-  const shown = useRef(new Map<string, Shown>())
+  const shown = useRef(new Map<string, Shown[]>())
   const generation = useRef(GENERATION)
   /** Models no longer shown (a before replaced or hidden): their textures go once the studio has let them go. */
   const retired = useRef<GLTF[]>([])
   // Dad's colors: one store for as long as the lab is open, fed the events here (the panel comes and goes).
   const toastRef = useRef<(text: string) => void>(() => undefined)
   const [dadColors] = useState(() => new DadColorsStore((text) => toastRef.current(text)))
-
+  if (portraits.generation !== GENERATION) portraits = { store: new Portraits(), generation: GENERATION }
+  const pictures = portraits.store
+  useEffect(() => {
+    pictures.use(() => studio.current)
+    return () => pictures.stop()
+  }, [pictures])
 
   // (Picking someone else drops the eyes being tried on the last one.)
   const set = useCallback((patch: Partial<StudioView>) => setView((v) => ({ ...v, ...(patch.selected && patch.selected !== v.selected ? { eye: '' } : {}), ...patch })), [])
+  const setFilter = useCallback((patch: Partial<CastFilter>) => setFilterState((f) => ({ ...f, ...patch })), [])
+  const cast = useMemo(() => castFor(filter), [filter])
+  const castRef = useRef(cast)
+  castRef.current = cast
 
-  // The address bar follows the view (replaceState: no hashchange, so the route doesn't remount).
+  // The address bar follows the view and the filter (replaceState: no hashchange, so the route doesn't remount).
   useEffect(() => {
     studio.current?.apply(view)
-    const hash = toLink(view)
+  }, [view])
+  useEffect(() => {
+    const hash = toLink(view, filter)
     if (location.hash !== hash) history.replaceState(history.state, '', hash)
     written.current = location.hash
-  }, [view])
+  }, [view, filter])
   // The agent's `lab` chip names the selected character's source file.
-  const source = sourceOf(castById(view.selected) ?? castIn('all')[0])
+  const source = sourceOf(castById(view.selected) ?? CAST[0])
   useEffect(() => {
     if (framed) setHereFile(source)
   }, [framed, source])
   useEffect(() => () => setHereFile(undefined), [])
   // A link opened while the lab is up (typed, or from another tab): start over from it.
   useEffect(() => {
-    if (written.current && location.hash !== written.current) setView(fromLink(id, params))
+    if (written.current && location.hash !== written.current) {
+      setView(fromLink(id, params))
+      setFilterState(filterFromLink(params))
+    }
   }, [id, JSON.stringify(params)])
   useEffect(() => () => stopSpeaking(), [])
 
@@ -240,12 +276,12 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
         if (!now) continue
         shown.current.set(id, now)
         // The before it replaces (two changes in a row) is no longer shown.
-        const gone = next.get(id)
-        if (gone) retired.current.push(gone)
-        if (was) next.set(id, was.gltf)
+        retired.current.push(...(next.get(id) ?? []))
+        if (was) next.set(id, was.map((s) => s.gltf))
         changed.push(id)
       }
       if (!changed.length) return
+      pictures.forget(changed)
       setBefores(next)
       rebuild()
       showToast(`${changed.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${changed.length > 1 ? 's' : ''}, beside the one before`)
@@ -267,19 +303,18 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   useLabEvent<RunEvent>(LAB_EVENTS.taskFinished, (run) => {
     const ids = run.state === 'succeeded' ? modelsIn((run.changedFiles ?? []).map((f) => (typeof f === 'string' ? f : f.path))) : []
     if (ids.length) reloadModels(ids)
-    if (run.taskId === 'dad.texture') dadColors.recolored(run)
   })
   useLabSaved((n: SavedNote) => {
     if (n.method === LAB_METHODS.saveColors) dadColors.saved(n.result)
   })
   const hideBefore = () => {
-    retired.current.push(...befores.values())
+    retired.current.push(...[...befores.values()].flat())
     setBefores(new Map())
     studio.current?.setBefore(new Map())
   }
   // Once the studio has let them go (built again, or the befores hidden), retired models free their textures.
   useEffect(() => {
-    const shownNow = new Set([...befores.values(), ...[...shown.current.values()].map((s) => s.gltf)])
+    const shownNow = new Set([...[...befores.values()].flat(), ...[...shown.current.values()].flat().map((s) => s.gltf)])
     for (const gltf of retired.current.splice(0)) if (!shownNow.has(gltf)) releaseModel(gltf)
   }, [befores, studioKey])
 
@@ -313,30 +348,51 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       }),
     [],
   )
-  // ← → step through the country's cast (all of it on All).
+  // ← → walk the filtered cast (someone the filter leaves out steps to its first).
   const step = useCallback(
     (dir: 1 | -1) => {
-      const cast = castIn(viewRef.current.country)
-      const i = cast.findIndex((c) => c.id === viewRef.current.selected)
-      select(cast[i < 0 ? 0 : (i + dir + cast.length) % cast.length].id)
+      const list = castRef.current.length ? castRef.current : CAST
+      const i = list.findIndex((c) => c.id === viewRef.current.selected)
+      select(list[i < 0 ? 0 : (i + dir + list.length) % list.length].id)
     },
     [select],
   )
-  const setCountry = useCallback(
-    (to: Country | 'all') => {
-      const sel = castById(viewRef.current.selected)
-      set({ country: to })
-      if (to !== 'all' && sel && countryOf(sel) !== to) select(castIn(to)[0].id)
-    },
-    [set, select],
-  )
+  const recenter = useCallback(() => {
+    studio.current?.recenter()
+    set({ yaw: 0, pitch: 8, zoom: 1 })
+  }, [set])
   const setLoop = (on: boolean) => {
     setLoopState(on)
     if (studio.current) studio.current.loop = on
   }
+  const copy = useCallback((text: string, what: string) => void shareLab(text, what).then(showToast, (error) => showToast(String(error))), [showToast])
+  // Inside DimSum, "copy this for an agent" becomes "ask the agent to save it" (the lab agent's prompt; you press Send).
+  const ask = useMemo(
+    () => (canAsk ? (text: string) => void askAgent(text).then(() => showToast('In the agent’s prompt: add to it, then Send'), (error: unknown) => showToast(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`)) : undefined),
+    [canAsk, showToast],
+  )
 
-  const entry = castById(view.selected) ?? castIn('all')[0]
-  const lab: LabApi = useMemo(() => ({ view, set, select, toggleLineup, step, setCountry, entry, studio, toast: showToast, dadColors }), [view, set, select, toggleLineup, step, setCountry, entry, showToast, dadColors])
+  const entry = castById(view.selected) ?? CAST[0]
+  const lab: LabApi = useMemo(
+    () => ({ view, set, select, toggleLineup, step, recenter, filter, setFilter, shown: cast, entry, studio, portraits: pictures, toast: showToast, copy, ask, dadColors }),
+    [view, set, select, toggleLineup, step, recenter, filter, setFilter, cast, entry, pictures, showToast, copy, ask, dadColors],
+  )
+
+  // Where the cast is: its own column on a wide screen, the panel's first tab otherwise.
+  const column = layout === 'wide'
+  const page: PanelTab = column && tab === 'cast' ? 'move' : tab
+  const openCast = useCallback(() => {
+    if (layout === 'wide') setLeft(true)
+    else {
+      setTab('cast')
+      setRight(true)
+      setSnap((s) => (s === 'peek' ? 'half' : s))
+    }
+  }, [layout])
+  const openTab = (to: PanelTab) => {
+    setTab(to)
+    setSnap((s) => (s === 'peek' ? 'half' : s))
+  }
 
   // Keys: ⌘K searches, ← → step through the cast.
   useEffect(() => {
@@ -344,39 +400,47 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       const typing = e.target instanceof HTMLInputElement
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setLeft(true)
-        searchRef.current?.focus()
-        searchRef.current?.select()
+        openCast()
+        // (Once the cast has drawn.)
+        requestAnimationFrame(() => {
+          searchRef.current?.focus()
+          searchRef.current?.select()
+        })
       } else if (!typing && e.key === 'ArrowLeft') step(-1)
       else if (!typing && e.key === 'ArrowRight') step(1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [step])
+  }, [step, openCast])
 
-  // Two fingers pinch to zoom, a mouse wheel or trackpad zooms too.
+  // Two fingers pinch to zoom and slide to move; a mouse wheel or trackpad zooms; shift-drag moves the view sideways
+  // instead of turning it (View3D follows only the main button, so the others have no drag).
   useEffect(() => {
     const el = canvasRef.current
     if (!el) return
     const pts = new Map<number, { x: number; y: number }>()
-    let start = 0
-    const gap = () => {
+    let start: { gap: number; x: number; y: number } | null = null
+    const two = () => {
       const [a, b] = [...pts.values()]
-      return Math.hypot(a.x - b.x, a.y - b.y)
+      return { gap: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
     }
     const down = (e: PointerEvent) => {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      if (pts.size === 2) start = gap()
+      if (studio.current) studio.current.panHeld = e.pointerType === 'mouse' && e.shiftKey
+      if (pts.size === 2) start = two()
     }
     const move = (e: PointerEvent) => {
       if (!pts.has(e.pointerId)) return
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      if (pts.size === 2 && start > 0) studio.current?.pinchZoom(gap() / start)
+      if (pts.size === 2 && start && start.gap > 0) {
+        const now = two()
+        studio.current?.pinchZoom(now.gap / start.gap, now.x - start.x, now.y - start.y)
+      }
     }
     const up = (e: PointerEvent) => {
       if (!pts.delete(e.pointerId)) return
-      if (pts.size < 2 && start > 0) {
-        start = 0
+      if (pts.size < 2 && start) {
+        start = null
         studio.current?.pinchZoom(null)
       }
     }
@@ -436,7 +500,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     const angle = view.yaw ? `, turned ${Math.round(view.yaw)}°` : ''
     const lines = [
       `Character lab: ${who.length > 1 ? `${who.map((e) => `${e.name} (${e.id})`).join(', ')}, ${sel ? `${sel.name} selected` : ''}` : sel ? `${sel.name} (${sel.id})` : view.selected}, ${view.pose}${view.expression === 'neutral' ? '' : `, ${view.expression} (${Math.round(view.strength * 100)}%)`}${angle}${view.shot === 'face' ? ', the face' : ''}.`,
-      `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].file}` : ''}`,
+      `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].map((m) => m.file).join(', ')}` : ''}`,
       `Lab link: ${location.origin}${location.pathname}${location.hash}`,
       ...(url ? ['(The studio as it is now is attached.)'] : []),
     ]
@@ -467,11 +531,30 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     void shareLab(location.href, 'Link').then(showToast, error => showToast(String(error)))
   }
 
-  const hint = view.tool === 'pan' ? 'Drag to pan · pinch or scroll to zoom' : view.tool === 'look' ? 'Move the pointer: they look at it' : 'Tap someone to say hi · drag to orbit · pinch or scroll to zoom'
+  const hint = view.tool === 'look' ? 'Move over them: they look at it' : coarse() ? 'Tap them to say hi · drag to turn · two fingers to zoom and move' : 'Click them to say hi · drag to turn · scroll to zoom · shift-drag to move'
+
+  const panel = (
+    <Sheet layout={layout} snap={snap} onSnap={setSnap} label="Controls" className="cl-inspector" peek={74}>
+      <Tabs label="Controls" value={page} onChange={openTab} options={column ? INSPECTOR_TABS : [{ ...CAST_TAB, badge: view.ids.length > 1 ? view.ids.length : undefined }, ...INSPECTOR_TABS]}>
+        {layout !== 'sheet' && <IconButton icon="panelR" label="Hide the controls" small onClick={() => setRight(false)} />}
+      </Tabs>
+      {page === 'cast' ? (
+        <CastBrowser lab={lab} lineup={lineup} setLineup={setLineup} onPicked={() => layout === 'sheet' && setSnap('half')} searchRef={searchRef} />
+      ) : (
+        <div className="cl-panel-scroll" role="tabpanel">
+          <Inspector lab={lab} tab={page} film={film} loop={loop} setLoop={setLoop} />
+        </div>
+      )}
+    </Sheet>
+  )
 
   return (
-    <div className={`cast-lab${left ? '' : ' no-left'}${right ? '' : ' no-right'}`}>
-      <LeftPanel lab={lab} onClose={() => setLeft(false)} onPicked={() => !wide() && setLeft(false)} searchRef={searchRef} />
+    <div className="cast-lab" data-layout={layout} data-left={column && left ? 'on' : 'off'} data-right={layout === 'sheet' || right ? 'on' : 'off'}>
+      {column && left && (
+        <Card as="aside" className="cl-panel cl-cast" aria-label="Cast">
+          <CastBrowser lab={lab} lineup={lineup} setLineup={setLineup} onPicked={() => undefined} searchRef={searchRef} onClose={() => setLeft(false)} />
+        </Card>
+      )}
       <main className="cl-stage">
         <div className="cl-canvas" ref={canvasRef} style={{ background: view.bg }}>
           {mode === 'webgl' ? (
@@ -480,28 +563,38 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
             <div className="cl-empty">The 3D view stopped (the iPad took the GPU back). Reload the page to wake it.</div>
           )}
         </div>
-        {!left && (
-          <Card style={{ position: 'absolute', top: 0, left: 0, zIndex: 6 }}>
-            <IconButton icon="panel" label="Show the cast" onClick={() => setLeft(true)} />
-          </Card>
-        )}
-        <Toolbar lab={lab} onExport={onExport} framed={canSave ? { onSave, onAttach: canAsk ? onAttach : undefined, onSheet: canSheet ? onSheet : undefined } : undefined} />
-        <TopRight lab={lab} onShare={onShare} onAsk={canAsk ? onAsk : undefined} panelHidden={!right} openPanel={() => setRight(true)} />
-        {befores.size > 0 && (
-          <Card className="cl-before" role="status">
-            <span>
-              <b>Before</b> on the left · <b>now</b> on the right
-            </span>
-            <button className="cl-sub" onClick={hideBefore}>
-              Hide before
-            </button>
-          </Card>
-        )}
+        <div className="cl-top">
+          {column && !left && (
+            <Card className="cl-open">
+              <IconButton icon="panel" label="Show the cast" onClick={() => setLeft(true)} />
+            </Card>
+          )}
+          <NamePlate lab={lab} onOpen={column && left ? undefined : openCast} />
+          <span className="cl-top-gap" />
+          <StageTools lab={lab} onExport={onExport} onShare={onShare} onAsk={canAsk ? onAsk : undefined} framed={canSave ? { onSave, onAttach: canAsk ? onAttach : undefined, onSheet: canSheet ? onSheet : undefined } : undefined} />
+          {layout !== 'sheet' && !right && (
+            <Card className="cl-open">
+              <IconButton icon="panelR" label="Show the controls" onClick={() => setRight(true)} />
+            </Card>
+          )}
+        </div>
         {toast && <Toast>{toast}</Toast>}
-        <div className="cl-hint">{hint}</div>
-        <LineBar lab={lab} />
+        <div className="cl-foot">
+          {befores.size > 0 && (
+            <Card className="cl-before" role="status">
+              <span>
+                <b>Before</b> on the left · <b>now</b> on the right
+              </span>
+              <button className="cl-sub" onClick={hideBefore}>
+                Hide before
+              </button>
+            </Card>
+          )}
+          <LineupStrip lab={lab} />
+          <div className="cl-hint">{hint}</div>
+        </div>
       </main>
-      <RightPanel lab={lab} film={film} loop={loop} setLoop={setLoop} onClose={() => setRight(false)} />
+      {(layout === 'sheet' || right) && panel}
     </div>
   )
 }
