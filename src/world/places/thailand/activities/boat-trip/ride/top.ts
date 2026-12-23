@@ -403,7 +403,7 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   for (let i = 0; i < 34; i++) {
     const a = i * 2.4
     const out = 0.7 - i * 0.012
-    grow('shrub', IVY.x + Math.sin(a) * out, IVY.z + Math.cos(a) * out, 0.46 + wob(i) * 0.12, 0, -0.1 + i * 0.26)
+    grow('shrub', IVY.x + Math.sin(a) * out, IVY.z + Math.cos(a) * out, 0.56 + wob(i) * 0.12, 0, -0.1 + i * 0.26)
   }
   for (const [i, [x, z]] of ([[29.6, -2.6], [29.8, -0.9], [29.4, -4.6], [30.6, -3.6], [32.6, 0.4], [31.4, -1.4]] as const).entries()) {
     grow('shrub', x, z, 0.75, 0, 0)

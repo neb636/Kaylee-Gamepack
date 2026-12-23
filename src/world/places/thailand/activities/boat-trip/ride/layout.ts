@@ -214,6 +214,7 @@ export function hillLook(road: Road): RoadLook {
     signs: false,
     oneLane: '#8D8A94',
     plantTile: PLANT_TILE,
+    rootedLeaves: true,
     // (The slope below the patio, seen over the restaurant's roofs. The first row past the patio keeps its leaves.)
     farOff: (x, z) => {
       const p = top.local(x, z)

@@ -174,9 +174,10 @@ export const LEAF_STYLES = {
 
 /**
  * A crown of leaves over a few round lobes, in a shared leaf style or the place's own look. `inset`: tuck leaf bases into the
- * core by this fraction of the radius, for open silhouettes seen from below.
+ * core by this fraction of the radius, for open silhouettes seen from below. `rooted`: every leaf starts on the core's own
+ * flat faces, so none hovers off the crown against the sky (the core is a little bigger, to keep the crown's size).
  */
-export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook, o: { seed: number; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
+export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook, o: { seed: number; sway?: number; inset?: number; leafBacks?: boolean; rooted?: boolean }): BufferGeometry {
   const { size, cover, core, fine } = typeof style === 'string' ? LEAF_STYLES[style] : style
   const leaf = (size * lobes.reduce((sum, l) => sum + l.r, 0)) / lobes.length
   const rand = rng(o.seed)
@@ -197,6 +198,23 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook,
   const along = new Vector3()
   const face = new Vector3()
   const v = new Vector3()
+  const inner = o.rooted ? 0.93 : 0.86
+  // (A rooted leaf's foot sways with the core.)
+  const root = o.rooted ? sway * 0.6 : sway
+  /** How far out the core's flat faces are in direction `d` (1: the ball they're cut from). */
+  const facet = (d: Vector3) => {
+    const [RINGS, SEG] = core
+    const wide = (Math.PI * 2) / SEG
+    const turn = (Math.atan2(d.z, d.x) + Math.PI * 2) % wide
+    const out = Math.hypot(d.x, d.z) * Math.cos(turn - wide / 2)
+    let t = 1
+    for (let j = 0; j < RINGS; j++) {
+      const [a, b] = [j, j + 1].map((k) => ({ r: Math.sin((k / RINGS) * Math.PI) * Math.cos(wide / 2), y: Math.cos((k / RINGS) * Math.PI) }))
+      const toward = (a.y - b.y) * out + (b.r - a.r) * d.y
+      if (toward > 1e-6) t = Math.min(t, ((a.y - b.y) * a.r + (b.r - a.r) * a.y) / toward)
+    }
+    return t
+  }
   for (const l of lobes) {
     const sc = new Vector3(...(l.s ?? [1, 1, 1]))
     const C = new Vector3(...l.at)
@@ -208,7 +226,7 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook,
         const th = (j / RINGS) * Math.PI
         const ph = (i / SEG) * Math.PI * 2
         n.set(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph))
-        p.copy(n).multiplyScalar(l.r * 0.86).multiply(sc).add(C)
+        p.copy(n).multiplyScalar(l.r * inner).multiply(sc).add(C)
         first.push(s.corner(p, n, shade(p.y, n.y, 0.7), sway * 0.6))
       }
     for (let j = 0; j < RINGS; j++)
@@ -228,7 +246,8 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook,
       const a = i * 2.3999632 + rand() * 0.5
       const r = Math.sqrt(1 - y * y)
       n.set(r * Math.cos(a), y, r * Math.sin(a))
-      p.copy(n).multiplyScalar(l.r * (0.9 + rand() * 0.16 - (o.inset ?? 0))).multiply(sc).add(C)
+      const depth = rand()
+      p.copy(n).multiplyScalar(l.r * (o.rooted ? inner * facet(n) * (0.92 + depth * 0.07) : 0.9 + depth * 0.16 - (o.inset ?? 0))).multiply(sc).add(C)
       // (None inside another lobe, and few right underneath, where nobody looks.)
       if (lobes.some((m) => m !== l && v.copy(p).sub(side.set(...m.at)).divide(face.set(...(m.s ?? [1, 1, 1]))).length() < m.r * 0.84)) continue
       if (n.y < -0.75) continue
@@ -251,7 +270,7 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook,
       // (Its middle line sits lower than its edges: a soft fold.)
       const at = (along_: number, side_: number, lift: number) => v.copy(p).addScaledVector(along, along_ * L).addScaledVector(side, side_ * W).addScaledVector(face, lift * L)
       if (fine) {
-        const a0 = s.corner(at(0, 0, 0), nn, base, sway)
+        const a0 = s.corner(at(0, 0, 0), nn, base, root)
         const l1 = s.corner(at(0.32, 0.92, 0.08), nn, tip, sway)
         const l2 = s.corner(at(0.7, 0.8, 0.06), nn, tip, sway)
         const t = s.corner(at(1, 0, -0.04), nn, tip, sway)
@@ -262,7 +281,7 @@ export function crown(lobes: Lobe[], style: keyof typeof LEAF_STYLES | LeafLook,
         s.tri(a0, t, r2)
         s.tri(a0, r2, r1)
       } else {
-        const a0 = s.corner(at(0, 0, 0), nn, base, sway)
+        const a0 = s.corner(at(0, 0, 0), nn, base, root)
         const l1 = s.corner(at(0.46, 0.95, 0.08), nn, tip, sway)
         const l2 = s.corner(at(0.94, 0.42, 0), nn, tip, sway)
         const r2 = s.corner(at(0.94, -0.42, 0), nn, tip, sway)

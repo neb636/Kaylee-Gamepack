@@ -71,6 +71,8 @@ export interface RoadLook {
   farOff?: (x: number, z: number) => boolean
   /** The most meters of ground the plants that cast shadows are drawn by at a time (none: greens.ts's own sizes; smallTiles). */
   plantTile?: number
+  /** Every leaf grows out of its crown (foliage.ts, `rooted`): for a place whose trees stand against the sky. */
+  rootedLeaves?: boolean
 }
 
 const ASPHALT = '#8E88A3'
