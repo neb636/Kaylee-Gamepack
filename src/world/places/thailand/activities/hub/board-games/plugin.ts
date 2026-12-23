@@ -1,5 +1,6 @@
 // The house owns walking, sitting, leaving and the cut to the tabletop. A game's React
 // component owns its own clock, input and rules. Even a simultaneous game can sit here.
+import { ends } from '../../../../../ends'
 import { Timers, sounds, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { sfx } from '../../../sfx'
@@ -117,12 +118,16 @@ export class TablePlugin implements HousePlugin {
     if (!this.view.open || this.view.curtain) return
     const box = this.games.find(g => g.id === this.view.game)
     if (!box) return
+    // (After a win, any box off the shelf is another go at the table.)
+    ends.again()
     fx.box()
     this.enter(this.view.section === 'table' && box.setup ? box.setup : box.id)
   }
 
   again(params?: TableParams) {
-    if (this.view.open && !this.view.curtain) this.enter(this.view.game, params)
+    if (!this.view.open || this.view.curtain) return
+    ends.again()
+    this.enter(this.view.game, params)
   }
 
   shelf() {

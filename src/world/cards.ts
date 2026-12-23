@@ -4,13 +4,15 @@
 // with the game's own friend cut out on it, breaking out of the top: shelf/covers/<place>/<card>.webp, made by
 // scripts/shelf-art.mjs (style: shelf/STYLE.md).
 import type { FeatureFlag } from '../flags'
-import { CATALOG, itemsIn, LISTS, type CatalogItem, type RowId, type TilePath } from './catalog'
+import { CATALOG, itemsIn, LISTS, type CatalogItem, type Kind, type RowId, type TilePath } from './catalog'
 import { WORLD_LINES } from './lines'
 import type { PlaceEntry } from './registry'
 
 export interface Game {
   /** `<place>/<card>`: its spoken name is WORLD_LINES.shelf.games[key]; her plays are remembered by it (home/plays.ts). */
   key: string
+  /** What it is for her: a `place` (a hall, a map, the house) isn't a game that ends. */
+  kind: Kind
   /** Short name on the card, for the grown-ups. */
   name: string
   weight?: number
@@ -48,11 +50,11 @@ export const mapShot = (place: string): string | undefined => picture(CATALOG.co
 
 export const SURPRISE_ART = picture('./shelf/covers/surprise.webp')
 
-function toGame({ card, id, name, link, sections, tile, featureTile, weight, featureFlag }: CatalogItem): Game {
+function toGame({ card, id, kind, name, link, sections, tile, featureTile, weight, featureFlag }: CatalogItem): Game {
   const [path, query] = link.split('?')
   const [place, activity, section] = path.split('/')
   const plays = section ? [query ? `${section}?${query}` : section, ...(sections ?? [])] : undefined
-  return { key: card ?? id, name, weight, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays, featureFlag }
+  return { key: card ?? id, kind, name, weight, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays, featureFlag }
 }
 
 export interface KindRow {

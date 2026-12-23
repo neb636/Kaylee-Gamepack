@@ -116,12 +116,39 @@ test('a Thailand trip opened from the home screen ends there too, stamp and all'
   await page.locator('.home-cover').first().click()
   await expect(page).toHaveURL(/#\/world\/thailand\/mall-trip\/barber/)
   // (A stamp earned while the 3D scene is still loading is lost with it: finish again until the stamp shows.)
-  const onward = page.getByRole('button', { name: 'Back to the map' })
+  // The stamp's button joins the top bar's: both go home.
+  const onward = page.getByRole('button', { name: 'Back to the games' })
   await expect(async () => {
     await page.evaluate(() => window.__kayleeWorld?.finish?.())
-    await expect(onward).toBeVisible({ timeout: 5000 })
+    await expect(onward).toHaveCount(2, { timeout: 5000 })
   }).toPass({ timeout: 40_000 })
-  await onward.click({ force: true })
+  await onward.first().click({ force: true })
+  await expect(page.getByTestId('home')).toBeVisible()
+})
+
+test('a game picked on a country\'s map ends on that map', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.home-tile[aria-label="Italy"]').click()
+  await expect(page).toHaveURL(/#\/world\/italy$/)
+  await page.getByRole('button', { name: 'Skip' }).click({ force: true, timeout: 3000 }).catch(() => {})
+  await page.getByRole('button', { name: 'Pizzeria in Naples', exact: true }).click({ force: true })
+  await expect(page).toHaveURL(/#\/world\/italy\/pizzeria/)
+  await page.getByRole('button', { name: 'Back to the map' }).click()
+  await expect(page).toHaveURL(/#\/world\/italy$/)
+  await page.getByRole('button', { name: 'Back to the games' }).click()
+  await expect(page.getByTestId('home')).toBeVisible()
+  // What her play data says about it (docs/play-data.md).
+  const ended = await page.evaluate(() => window.__kayleeEnds?.filter((e) => e.event === 'world_game_ended'))
+  expect(ended).toMatchObject([{ game: 'italy/pizzeria', via: 'map', how: 'top-left' }])
+})
+
+test('the puzzles card goes back to the puzzle book, then home', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.home-tile[href="#/world/puzzles"]').first().click()
+  await page.getByRole('button', { name: 'Outback Kangaroos', exact: true }).click()
+  await page.getByRole('button', { name: 'Back to puzzles' }).click()
+  await expect(page).toHaveURL(/#\/world\/puzzles$/)
+  await page.getByRole('button', { name: 'All the games' }).click()
   await expect(page.getByTestId('home')).toBeVisible()
 })
 

@@ -35,7 +35,7 @@ try {
       const { [name]: World } = await import('/src/world/places/' + path + '.ts')
       const renderer = { info: { render: {} } }
       const events = new Proxy({}, { get: () => () => {} })
-      const reverse = ['Hall', 'BigFrame', 'SaltHut'].includes(name)
+      const reverse = ['Arrive', 'Hall', 'BigFrame', 'SaltHut'].includes(name)
       const world = reverse ? new World(renderer, events, start) : new World(renderer, start, events)
       try {
         world.setSize(820, 1180, 80)
@@ -81,6 +81,8 @@ try {
         const c = world.collisions
         if (['WallWorld', 'SaltHut', 'Hall'].includes(name) && !c.filmSteps) throw Error('Missing scripted movement in ' + name)
         console.log(name, c.solids.length, 'solids,', c.filmSteps, 'steps')
+        if (name === 'Arrive' && c.routes.length < 4) throw Error('The car and the three hops need their paths kept clear')
+        c.assertClear()
         if (!c.solids.length) throw Error('No solids for ' + name)
       } finally {
         world.dispose()

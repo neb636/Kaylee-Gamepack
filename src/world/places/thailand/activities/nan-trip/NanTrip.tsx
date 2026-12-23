@@ -28,6 +28,7 @@ import { useSections } from '../../../../kit/sections'
 import { flag } from '../../../../engine3d/flags'
 import { useInnerBack } from '../../../../kit/innerBack'
 import { useTopLeft } from '../../../../kit/topLeft'
+import { useOnCard } from '../../../../home/from-home'
 import { MapIcon } from '../../../../HomeIcons'
 import { BoardingPass, type PassChoice } from '../../trip/legs/BoardingPass'
 import { formatPacked, parsePacked } from '../../trip/packing'
@@ -99,6 +100,8 @@ function doneBefore(next: NanSection, stops: Stop[], punch: string | null) {
 }
 
 interface Props {
+  /** She came by a card on the home screen: the way back is there. */
+  home?: boolean
   /** ✋ Not yet on Mom's card. */
   onExit?: () => void
   /** Another trip on Mom's card (🚤, 🛝🍕): that one instead. */
@@ -107,7 +110,7 @@ interface Props {
   onDone?: () => void
 }
 
-export function NanTrip({ onExit, onTrip, onDone }: Props = {}) {
+export function NanTrip({ home, onExit, onTrip, onDone }: Props = {}) {
   const timers = useTimers()
   const { start, param, enter } = useSections(NAN_SECTIONS)
   const first: NanSection = start ?? 'invite'
@@ -174,7 +177,9 @@ export function NanTrip({ onExit, onTrip, onDone }: Props = {}) {
   // Away from the Nan map (on a road, at a stop, at the Cup, at the viewpoint): the browser's Back and the top-left map
   // button both go back to the Nan map, not off to the Thailand map. (Before the enter effect below: the map's entry
   // is kept behind the first away section's.)
-  const away = !isLoop(at.section) && at.section !== 'map'
+  // (Still in the part her card on the home screen opened: both go home instead.)
+  const onCard = useOnCard(home, first, at.section === 'map')
+  const away = !isLoop(at.section) && at.section !== 'map' && !onCard
   // (From the Cup's ground with the Cup won, its stamp lands on Nan town on the way.)
   const toMap = () => (CUP_SECTIONS.includes(state.current.at.section) ? leaveCup() : setAt({ section: 'map' }))
   useInnerBack(away, toMap)
@@ -308,6 +313,8 @@ export function NanTrip({ onExit, onTrip, onDone }: Props = {}) {
     if (!cupDone(cup) && cupDone(next)) awardTrophy({ gameId: 'world-thailand-nan-cup', gameTitle: 'Thailand', trophyTitle: CUP_TROPHY, emoji: '🏆' })
     setCup(next)
     saveCup(next, lose)
+    // (The trip keeps the won Cup's stop now: from its card on the home screen she can go home without crossing the map.)
+    if (cupDone(next)) setSaved((p) => ({ ...p, at: 'map', stops: [...new Set([...stops, 'cup'])].join(',') }))
     setRacedHere((n) => n + 1)
     setAt({ section: 'podium', track, place, last: !cupDone(cup) && cupDone(next) })
   }

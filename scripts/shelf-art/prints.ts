@@ -106,7 +106,7 @@ async function stamped() {
   g.fillRect(0, 0, W, H)
   // Each: the sticker, where, how its face sits in the ring (its middle, and how much of the sticker's height shows).
   const stamps: [string, number, number, string, string, number, number, number][] = [
-    [koko, 306, 224, '#8B63EA', '#DCCFFF', 0.5, 0.3, 0.64],
+    [koko, 306, 224, '#8B63EA', '#DCCFFF', 0.5, 0.33, 0.76],
     [shelly, 288, 638, '#1FA58A', '#C9F3E3', 0.68, 0.3, 0.62],
     [lupa, 896, 222, '#3A8FE8', '#CBE7FF', 0.5, 0.3, 0.66],
     [baobao, 914, 636, '#F9508F', '#FFD0E2', 0.48, 0.3, 0.64],

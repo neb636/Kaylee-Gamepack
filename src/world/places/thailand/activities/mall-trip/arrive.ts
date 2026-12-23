@@ -12,7 +12,7 @@
 //    member (the hall's buffalo in a red polo) stands behind the counter. Once her socks are on, the gate into the hall
 //    glows: tap it and in they go (`hall?from=in`).
 // No voices yet: the lines (words.ts) show in the guide's bubble.
-import { Color, Group, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { Color, Group, Vector3, type Object3D, type Texture, type WebGLRenderer } from 'three'
 import { bell, clamp, sounds, spendHint, wobble } from '../../../../../sdk'
 import type { Avatar } from '../../characters/avatar'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
@@ -21,14 +21,20 @@ import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Member } from '../../characters/member'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import type { Shot } from '../../../../engine3d/camera'
+import { skyTexture } from '../../../../engine3d/board'
+import { disc, WALK } from '../../../../engine3d/collisions'
+import { planted, WIND } from '../../../../engine3d/foliage'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { Particles } from '../../../../engine3d/particles'
 import { PAL } from '../../../../engine3d/toon'
 import { sfx } from '../../sfx'
 import { Stage, type AnchorSpot, type LegEvents } from '../../trip/legs/stage'
+import { spiky } from '../../trip/road/greens'
+import { FOLK, KIDS } from '../../trip/vehicles/locals'
 import { buildVeloz, type Veloz } from '../../trip/vehicles/veloz'
 import { STAFF_LOOKS } from './hall/kids'
 import { buildDropOff, buildIconsiam, ICON } from './iconsiam'
+import { buildRiverside, type Riverside } from './riverside'
 import { SOCK_COLORS, wearSocks } from './socks'
 import { W } from './words'
 
@@ -68,6 +74,9 @@ const CX = 200
 /** The drop-off: the car stops at STOP in its lane (ROAD_Z); the glass front is at ICON.frontZ (iconsiam.ts). */
 const STOP = 0.6
 const ROAD_Z = 1.3
+/** Out of the car: who hops first, and where each lands on the plaza. */
+const HOP_OUT: readonly Who[] = ['kaylee', 'ji', 'nick']
+const hopSpot = (i: number) => ({ x: STOP - 1.0 + i, z: -1.6 - (i % 2) * 0.4 })
 /** In the lift: where they stand, the button panel by the doors. */
 const LIFT = { w: 2.6, d: 2.0, h: 2.7, button: new Vector3(LX + 0.95, 1.15, -0.93) }
 const LIFT_AT: Record<Who, [number, number]> = { kaylee: [LX + 0.38, 0.3], ji: [LX - 0.8, 0.0], nick: [LX - 0.15, -0.35] }
@@ -79,7 +88,23 @@ const RACK = { x: CX - 3.3, z: -2.55, w: 1.5, h: 1.2, cols: 3, rows: 2 }
 const CHART = { x: CX + 2.55, z: -2.82, top: 1.62 }
 const GATE = { x: CX + 4.3, z: -2.4 }
 
+const INDOORS = new Color('#BFE6FF')
 const tmp = new Vector3()
+
+/** Past the counter on either side, for a wide window: HarborLand's soft blocks on the left, a tub of balls on the
+ *  right by the gate, and big dots on the wall. */
+function sideToys() {
+  const out = [
+    ...[[-6.3, 0.45, PAL.butter], [-7.3, 0.45, PAL.hotpink], [-8.3, 0.45, PAL.mint], [-6.8, 1.35, '#FF9A4D'], [-7.8, 1.35, PAL.lavenderDark]].map(([x, y, c]) => P.rbox(0.92, 0.88, 0.92, 0.14, c as string, { at: [CX + (x as number), y as number, -2.3] })),
+    P.prism([[-0.5, 0], [0.5, 0], [0, 0.75]], 0.9, PAL.hotpink, { at: [CX - 7.3, 1.8, -2.3] }),
+    P.rbox(2.6, 0.7, 1.3, 0.2, '#FFFFFF', { at: [CX + 7.3, 0.35, -2.1] }),
+    P.rbox(2.64, 0.16, 1.34, 0.06, PAL.hotpink, { at: [CX + 7.3, 0.36, -2.1] }),
+  ]
+  const colors = [PAL.hotpink, PAL.gold, PAL.mint, '#6FC0F5', PAL.lavenderDark]
+  for (let i = 0; i < 40; i++) out.push(P.sphere(0.19, colors[(i * 3) % 5], { at: [CX + 6.2 + (i % 8) * 0.31, 0.72 + ((i * 7) % 5) * 0.035, -2.55 + Math.floor(i / 8) * 0.22] }, 10))
+  for (const [i, [x, y, r]] of [[-5.2, 2.2, 0.26], [-9.6, 1.9, 0.38], [-10.6, 2.5, 0.22], [6.2, 2.3, 0.24], [8.4, 2.1, 0.36], [10.2, 1.5, 0.28], [-1.6, 2.45, 0.2]].entries()) out.push(P.cyl(r, r, 0.03, i % 2 ? '#FFFFFF' : PAL.butter, { at: [CX + x, y, -2.98], rot: [Math.PI / 2, 0, 0] }, 24))
+  return out
+}
 
 export class Arrive extends Stage {
   private phase: Phase = 'glimpse'
@@ -94,6 +119,11 @@ export class Arrive extends Stage {
   private staffLife: FaceLife
   private staffHop = 1
   private mall: Group
+  /** The drop-off, the mall, the city and the river: only there for the glimpse. */
+  private outside: Group
+  private river: Riverside
+  private daySky: Texture
+  private shoppers: { rig: Rig; life: FaceLife; phase: number }[] = []
   /** The sign's letters, popping up one by one as the car pulls in. */
   private letters: Group[] = []
   private liftBox: Group
@@ -128,37 +158,43 @@ export class Arrive extends Stage {
   constructor(renderer: WebGLRenderer, private ev: ArriveEvents, start: { socks?: string; skipGlimpse?: boolean } = {}) {
     super(renderer, ev, 'sunny')
     const { scene, bag } = this
-    scene.background = new Color('#BFE6FF')
     this.rig.fov = 34
     // ---------------------------------------------------------------- the glimpse
-    // The drop-off road, the plaza and the river walk (iconsiam.ts).
-    scene.add(buildDropOff(bag))
-    scene.add(
-      solid(merge([
-        // The river on the right (the Chao Phraya), its far bank, and a little longtail on it.
-        P.box(30, 0.06, 50, '#7CC7F0', { at: [31, -0.08, 7] }),
-        P.box(30, 0.6, 3, '#8FD49A', { at: [31, 0.2, -18] }),
-        P.rbox(2.2, 0.35, 0.6, 0.15, '#E8434F', { at: [20.5, 0.12, 1.5] }),
-        P.box(0.08, 0.7, 0.08, PAL.ink, { at: [19.6, 0.5, 1.5] }),
-      ]), bag),
-    )
-    // Palms: a trunk and a fan of leaves (one on the turning circle's island).
-    for (const [x, z] of [[-14.6, -2.2], [12.8, -2.4], [11.6, 4.0], [15.4, 9]]) {
-      const p = solid(merge([P.cyl(0.13, 0.18, 4.2, '#C99A6E', { at: [0, 2.1, 0], rot: [0, 0, 0.08] }), ...Array.from({ length: 7 }, (_, i) => P.capsule(0.16, 1.5, '#5FCB8F', { at: [0.17 + Math.cos((i * Math.PI * 2) / 7) * 0.7, 4.15, Math.sin((i * Math.PI * 2) / 7) * 0.7], rot: [Math.sin((i * Math.PI * 2) / 7) * 1.1, 0, -Math.cos((i * Math.PI * 2) / 7) * 1.1], scale: [1, 1, 0.5] }))]), bag)
-      p.position.set(x, 0, z)
-      scene.add(p)
+    // Everything out of doors is in one group: the lift and the counter never draw the city.
+    const outside = (this.outside = new Group())
+    scene.add(outside)
+    // (Mom's car keeps its lane: nothing may be put in its way. Its path is reserved before anything is built.)
+    bag.collisions.corridor("Mom's car", { x: -26, y: 0, z: ROAD_Z }, { x: STOP + 2.6, y: 0, z: ROAD_Z }, 1.1, 2.2)
+    for (const [i, id] of HOP_OUT.entries()) bag.collisions.corridor(`${id} hops out`, { x: STOP, y: 0, z: ROAD_Z - 1 }, { ...hopSpot(i), y: 0 }, 0.35, 2, WALK)
+    // The drop-off road, the plaza, the palms (iconsiam.ts), and the city and the river round them (riverside.ts).
+    outside.add(buildDropOff(bag))
+    this.river = buildRiverside(bag)
+    outside.add(this.river.root)
+    this.daySky = skyTexture(bag, ['#ACDDFB', '#D2ECFC', '#F6F1F6'], false)
+    // Shoppers on the plaza: they wave as the family hops out.
+    for (const [i, [x, z, face]] of ([[-10.6, -1.75, 35], [-9.6, -1.9, -15]] as const).entries()) {
+      const rig = buildAnimal([FOLK[4], KIDS[0]][i], bag)
+      rig.root.position.set(x, 0, z)
+      rig.root.rotation.y = (face * Math.PI) / 180
+      // A shopping bag each.
+      const bagged = solid(merge([P.rbox(0.26, 0.3, 0.14, 0.03, [PAL.hotpink, PAL.butter][i], { at: [0, 0.16, 0] }), P.torus(0.07, 0.014, '#FFFFFF', { at: [0, 0.32, 0] }, Math.PI)]), bag)
+      bagged.position.set(-0.42 * rig.height, 0, 0.08)
+      rig.root.add(bagged)
+      outside.add(rig.root)
+      bag.collisions.add(disc('shopper', x, z, 0.4, 0, rig.height))
+      this.shoppers.push({ rig, life: new FaceLife(rig, `shopper${i}`), phase: i * 1.7 })
     }
     // ICONSIAM itself (iconsiam.ts): the folded glass tiers, the wooden roof over the doors, the sign, the gold crown.
     const mall = buildIconsiam(bag)
     this.mall = mall.root
     this.letters = mall.letters
     this.mall.userData.pick = 'mall'
-    scene.add(this.mall)
+    outside.add(this.mall)
     this.car = buildVeloz(bag)
     this.car.root.position.set(this.carX, 0, ROAD_Z)
     this.car.root.rotation.y = Math.PI / 2
     this.car.root.userData.pick = 'veloz'
-    scene.add(this.car.root)
+    outside.add(this.car.root)
 
     // ---------------------------------------------------------------- the lift
     this.liftBox = new Group()
@@ -204,19 +240,27 @@ export class Arrive extends Stage {
         P.box(ow * 2 + 0.28, 0.16 + lip, frameD, '#C9C3D8', { at: [0, oh + (0.16 - lip) / 2, frameZ] }),
         // The sill, over the gap between the lift's floor and the marble.
         P.box(ow * 2, 0.06, 0.08, '#C9C3D8', { at: [0, -0.018, fz - 0.03] }),
+        // The lower wall: rose panels under a gold rail.
+        ...[-1, 1].flatMap((s) => [
+          P.box(skirt, 0.92, 0.04, '#FFDDE6', { at: [s * (12 - skirt / 2), 0.46, fz + 0.07] }),
+          P.box(skirt, 0.05, 0.08, PAL.gold, { at: [s * (12 - skirt / 2), 0.94, fz + 0.09] }),
+          ...Array.from({ length: 7 }, (_, i) => P.box(0.05, 0.72, 0.03, '#FFEFF3', { at: [s * (ow + 0.75 + i * 0.85), 0.52, fz + 0.1] })),
+          // A round lamp on the wall.
+          P.cyl(0.13, 0.13, 0.05, PAL.gold, { at: [s * (ow + 1.7), 1.95, fz + 0.09], rot: [Math.PI / 2, 0, 0] }, 20),
+          P.sphere(0.17, '#FFF3B8', { at: [s * (ow + 1.7), 1.95, fz + 0.2] }, 16),
+        ]),
         // The call buttons outside, by the frame.
         P.rbox(0.2, 0.36, 0.04, 0.03, '#C9C3D8', { at: [ow + 0.45, 1.15, fz + 0.08] }),
         ...[1.22, 1.08].map((y) => P.sphere(0.045, '#FFFFFF', { at: [ow + 0.45, y, fz + 0.1], scale: [1, 1, 0.4] })),
         // Potted palms either side of the lift.
         ...[-1, 1].flatMap((s) => [
-          P.cyl(0.17, 0.13, 0.34, '#FFB5C9', { at: [s * (ow + 1.0), 0.17, fz + 0.3] }, 20),
-          ...Array.from({ length: 6 }, (_, i) => {
-            const a = (i * Math.PI * 2) / 6
-            return P.capsule(0.055, 0.42, '#5FCB8F', { at: [s * (ow + 1.0) + Math.cos(a) * 0.16, 0.6, fz + 0.3 + Math.sin(a) * 0.16], rot: [Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7] })
-          }),
+          P.cyl(0.21, 0.15, 0.36, '#FFB5C9', { at: [s * (ow + 1.0), 0.18, fz + 0.34] }, 24),
+          P.torus(0.21, 0.025, '#FFFFFF', { at: [s * (ow + 1.0), 0.36, fz + 0.34], rot: [Math.PI / 2, 0, 0] }),
+          P.cyl(0.18, 0.18, 0.02, '#8A6A52', { at: [s * (ow + 1.0), 0.35, fz + 0.34] }, 20),
         ]),
       ]), bag),
     )
+    this.liftBox.add(planted(spiky(), [-1, 1].map((s) => ({ at: [s * (ow + 1.0), 0.34, fz + 0.34], s: 0.3, turn: s * 1.2, c: '#7CC36A' })), bag))
     // The marble floor (checks of two creams, so it stays calm).
     this.liftBox.add(
       solid(merge([
@@ -247,11 +291,14 @@ export class Arrive extends Stage {
     counter.add(
       solid(merge([
         // The mats (flowers on pink), the back wall in HarborLand's sky blue with stripes and dots.
-        P.box(13, 0.1, 7, '#FFD6E7', { at: [CX, -0.05, 0] }),
-        ...Array.from({ length: 12 }, (_, i) => P.sphere(0.32, i % 2 ? '#FFFFFF' : '#FFE27A', { at: [CX - 5.5 + i * 1.0, 0.0, 1.6 + (i % 3) * 0.7], scale: [1, 0.05, 0.7] })),
-        P.box(16, 9, 0.2, PAL.sky, { at: [CX, 4.5, -3.1] }),
+        // (Far wider than an iPad sees: a wide window must not find the end of the room.)
+        P.box(44, 0.1, 14, '#FFD6E7', { at: [CX, -0.05, 3.5] }),
+        ...Array.from({ length: 24 }, (_, i) => P.sphere(0.32, i % 2 ? '#FFFFFF' : '#FFE27A', { at: [CX - 11.5 + i * 1.0, 0.0, 1.6 + (i % 3) * 0.7], scale: [1, 0.05, 0.7] })),
+        P.box(44, 9, 0.2, PAL.sky, { at: [CX, 4.5, -3.1] }),
         P.box(1.2, 0.22, 0.6, '#E6E0F2', { at: [DESK.x + 0.15, 0.11, DESK.z - 0.65] }),
-        ...[PAL.hotpink, PAL.butter, PAL.mint].map((c, i) => P.box(13, 0.2, 0.22, c, { at: [CX, 3.0 + i * 0.3, -3.08] })),
+        ...[PAL.hotpink, PAL.butter, PAL.mint].map((c, i) => P.box(44, 0.2, 0.22, c, { at: [CX, 3.0 + i * 0.3, -3.08] })),
+        P.box(44, 0.24, 0.08, '#FFFFFF', { at: [CX, 0.12, -2.98] }),
+        ...sideToys(),
         // The counter: red with a yellow top and a stripe.
         P.rbox(DESK.w, DESK.h, DESK.d, 0.08, '#FF6F6F', { at: [DESK.x, DESK.h / 2, DESK.z] }),
         P.rbox(DESK.w + 0.12, 0.08, DESK.d + 0.12, 0.04, PAL.butter, { at: [DESK.x, DESK.h + 0.04, DESK.z] }),
@@ -352,6 +399,11 @@ export class Arrive extends Stage {
   private setPhase(p: Phase) {
     this.phase = p
     this.phaseT = 0
+    // Out of doors for the glimpse only: its sky, and the sun's shadows kept to the drop-off so they're sharp there.
+    const out = p === 'glimpse'
+    this.outside.visible = out
+    this.scene.background = out ? this.daySky : INDOORS
+    this.scene.userData.sunReach = out ? { at: new Vector3(0, 0, -2), r: 34 } : undefined
   }
 
   private toGlimpse() {
@@ -376,9 +428,9 @@ export class Arrive extends Stage {
     if (this.phase !== 'glimpse') return
     this.doorGoal = 1
     sfx.creak()
-    const order: Who[] = ['kaylee', 'ji', 'nick']
-    order.forEach((id, i) => {
-      const to = new Vector3(STOP - 1.0 + i * 1.0, 0, -1.6 - (i % 2) * 0.4)
+    HOP_OUT.forEach((id, i) => {
+      const { x, z } = hopSpot(i)
+      const to = new Vector3(x, 0, z)
       this.hop(this.riders[id], this.scene, to, { face: 180, delay: 0.25 + i * 0.25, arc: 0.5, dur: 0.5, done: () => {
         if (i === 2) this.timers.later(() => this.cutToLift(), 900)
       } })
@@ -635,6 +687,20 @@ export class Arrive extends Stage {
     }
   }
 
+  /** The world outside: the wind, the boats, the shoppers waving as the family arrives. */
+  private stroll(dt: number, t: number) {
+    WIND.value = t
+    this.river.update(dt, t)
+    for (const s of this.shoppers) {
+      s.life.update(dt)
+      const b = 1 + Math.sin(t * 2.6 + s.phase) * 0.018
+      s.rig.body.scale.set(1 / Math.sqrt(b), b, 1 / Math.sqrt(b))
+      const wave = clamp((this.phaseT - 1.1 - s.phase * 0.2) / 0.3)
+      s.rig.armR.rotation.z = 0.35 + wave * (1.75 + Math.sin(t * 9 + s.phase) * 0.28)
+      s.rig.root.position.y = wave * Math.abs(Math.sin(t * 5 + s.phase)) * 0.07
+    }
+  }
+
   protected step(dt: number, t: number) {
     this.phaseT += dt
     const ph = this.phase
@@ -652,6 +718,7 @@ export class Arrive extends Stage {
       l.visible = k > 0
       l.scale.setScalar(Math.max(0.001, 1 - wobble(k, 1.25)))
     }
+    if (ph === 'glimpse') this.stroll(dt, t)
     this.car.root.position.x = this.carX
     for (const w of this.car.wheels) w.rotation.x = this.carX / 0.4
     this.car.body.position.y = ph === 'glimpse' && this.phaseT < 1.8 ? Math.abs(Math.sin(this.carX * 2.2)) * 0.012 : 0

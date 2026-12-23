@@ -2,6 +2,7 @@
 // the board's dark screen, never in a picture), a "+1" floating up from each light she gets and the 👆 after a while
 // with nothing touched. After the finale the way on (bottom right) takes her back to the hall
 // (the wall stays open to play).
+import { ends } from '../../../../../../ends'
 import { HudButton } from '../../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -68,7 +69,10 @@ export function SkyPod({ round, socks, onRound, onSticker, onPlay }: Props) {
           setPluses((p) => [...p.slice(-6), { id, x, y, who }])
           timers.later(() => setPluses((p) => p.filter((q) => q.id !== id)), 900)
         },
-        allDone: () => setAllDone(true),
+        allDone: () => {
+          ends.finished()
+          setAllDone(true)
+        },
       },
       { round: now.current, socks },
     )

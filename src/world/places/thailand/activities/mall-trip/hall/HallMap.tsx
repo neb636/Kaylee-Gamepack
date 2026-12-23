@@ -90,6 +90,7 @@ export function HallMap({ open, done, here, fresh, nudge, hidden, onOpen, onPick
         {open && (
           <motion.div
             key="map"
+            // (Under the top bar: the way back stays in reach.)
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -97,7 +98,7 @@ export function HallMap({ open, done, here, fresh, nudge, hidden, onOpen, onPick
               sounds.pop()
               onOpen(false)
             }}
-            style={{ position: 'absolute', inset: 0, background: 'rgba(46,39,72,.55)', display: 'grid', placeItems: 'center', padding: 'calc(var(--top-clear, 104px) - 20px) 16px calc(var(--safe-bottom, 0px) + 12px)', zIndex: 55 }}
+            style={{ position: 'absolute', inset: 0, background: 'rgba(46,39,72,.55)', display: 'grid', placeItems: 'center', padding: 'calc(var(--top-clear, 104px) - 20px) 16px calc(var(--safe-bottom, 0px) + 12px)', zIndex: 48 }}
           >
             <motion.div
               role="dialog"

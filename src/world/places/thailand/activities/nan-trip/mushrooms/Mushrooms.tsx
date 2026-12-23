@@ -2,6 +2,7 @@
 // touched, and at the end (every slice shared) the video of real mushrooms growing (skippable: ⏭ 🍄 to the end card; the
 // 3D world holds still under it), then the end card: 🔁 the farm again, or 🗺️ back to the Nan map (its stamp
 // lands there). Sparkle sits in the corner (trip/legs/Guide.tsx) and everyone talks out loud in their own voice.
+import { ends } from '../../../../../ends'
 import { EndCard, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -51,7 +52,10 @@ export function Mushrooms({ round, basket, onRound, onBasket, onMap }: Props) {
           now.current = { ...now.current, basket: b }
           cb.current.onBasket(b)
         },
-        allDone: () => setVideo(true),
+        allDone: () => {
+          ends.finished()
+          setVideo(true)
+        },
       },
       now.current,
     )
@@ -60,6 +64,7 @@ export function Mushrooms({ round, basket, onRound, onBasket, onMap }: Props) {
   }
 
   const again = () => {
+    ends.again()
     setDone(false)
     setVideo(false)
     now.current = { round: '1', basket: '' }

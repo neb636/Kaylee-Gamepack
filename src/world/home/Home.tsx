@@ -60,6 +60,8 @@ const cardLink = (href: string, onTap: (el: HTMLElement) => void) => ({
 /** A card on its way to filling the screen. */
 interface Opening {
   hash: string
+  /** A game's link: its end brings her back here. None for a country's tile, whose games end on its map. */
+  link?: string
   place: string
   name: string
   /** The card that grows (a game's key, or `places/<id>`) and its picture. */
@@ -108,7 +110,7 @@ export function Home({ halloween }: { halloween: boolean }) {
   const leave = (o: Opening) => {
     if (gone.current) return
     gone.current = true
-    leaveHome(o.place)
+    leaveHome(o.link ?? null)
     location.hash = o.hash
   }
 
@@ -130,7 +132,7 @@ export function Home({ halloween }: { halloween: boolean }) {
     if (opening) return
     cameFrom(from)
     if (isPostHogEnabled) posthog.capture('world_shelf_play', { game: game.key, from })
-    open({ hash: gameLink(game), place: game.place, name: game.name, card: game }, nameLine(game.key), el)
+    open({ hash: gameLink(game), link: game.link, place: game.place, name: game.name, card: game }, nameLine(game.key), el)
   }
 
   const visit = ({ meta }: PlaceEntry, el: Element) => open({ hash: placeLink(meta.id), place: meta.id, name: meta.name, card: placeCard(meta) }, (L.places as Record<string, string>)[meta.id], el)
