@@ -1320,24 +1320,18 @@ const hillTap = async (page, id) => {
 }
 const hillQa = (page) => page.evaluate(() => window.__thaiBoatQA())
 motion.push(
-  // The truck up the hill: into the back, then a finger steering from side to side, all the way to the turnaround.
-  changMoment('hill-truck', 46, 'truck', async (page) => {
+  // The truck up the hill: a tap and they hop in the back, then the film all the way to the deck; and skipped halfway.
+  changMoment('hill-truck', 30, 'truck', async (page) => {
     await page.waitForTimeout(2600)
     await hillTap(page, 'truck')
-    await page.waitForFunction(() => window.__thaiBoatQA().mode === 'drive', null, { timeout: 25000 })
-    const [ox, oy] = [vp.width * 0.5, vp.height * 0.74]
-    await page.mouse.move(ox, oy)
-    await page.mouse.down()
-    for (let i = 0; i < 600; i++) {
-      const q = await page.evaluate(() => window.__thaiBoatQA?.())
-      if (!q || q.mode !== 'drive') break
-      const want = Math.floor(q.s / 45) % 2 ? -1.6 : 1.6
-      await page.mouse.move(ox + Math.max(-1, Math.min(1, (q.lat - want) * 0.8)) * 74, oy, { steps: 2 })
-      await page.waitForTimeout(110)
-    }
-    await page.mouse.up()
-    await page.waitForFunction(() => window.__thaiBoatQA().mode === 'top', null, { timeout: 20000 })
-    await page.waitForTimeout(4000)
+    await page.waitForFunction(() => window.__thaiBoatQA().pui, null, { timeout: 90000 })
+  }),
+  changMoment('hill-skip-truck', 14, 'truck', async (page) => {
+    await page.waitForTimeout(2600)
+    await hillTap(page, 'truck')
+    await page.waitForFunction(() => window.__thaiBoatQA().film?.beat === 'inside', null, { timeout: 60000 })
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => window.__thaiBoatQA().pui, null, { timeout: 30000 })
   }),
   changMoment('hill-pui', 14, 'hill', async (page) => {
     await page.waitForTimeout(2600)

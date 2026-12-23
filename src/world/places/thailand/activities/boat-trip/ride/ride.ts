@@ -4,24 +4,24 @@
 //
 //   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. She taps it, they hop in the open back and it
 //            pulls out past the parked cars
-//   drive    she steers it like a sled (engine3d/wheel.ts): it always rolls uphill by itself, and her finger slides it
-//            across the road. Let go and it eases back to the left. The edge of the road brushes the wet leaves;
-//            everyone slides about on the benches round the bends; truck number 3 comes down and waves; chickens, a
-//            monkey
-//   top      along the cafe's deck, the bay below on the right: everyone hops down and up onto the planks, and it's on to
-//            the table by the rail (hill.ts)
+//   the film the way up, about a third of the whole road (layout.ts, CLIMB): the lot's camera watches it pull out; a chase
+//            camera zooms up the bends behind it (chickens scatter, truck number 3 comes down and waves); then from
+//            inside, looking out of the open back at the road dropping away to the sea, on hard old leaf springs that
+//            throw everyone off the benches; then it pulls up at the top
+//   top      still the film: along the cafe's deck, the bay below on the right, everyone hops down and up onto the
+//            planks, and it's on to the table by the rail (hill.ts)
 //
-// Nothing can go wrong: it can't leave the road or hit anything, and with no finger down it gets there by itself. The
-// road and the hill are the real ones (layout.ts). Its position is just how far along the road it is and how far across.
+// The film can be skipped (hold ⏭, FilmOverlay.tsx): that goes straight on to the cafe. The road and the hill are the
+// real ones (layout.ts).
 import { Color, Fog, Vector3, type WebGLRenderer } from 'three'
-import { clamp, sounds, speakingVoice, type Line } from '../../../../../../sdk'
-import { wrapAngle } from '../../../../../../sdk/math'
+import { clamp, sounds } from '../../../../../../sdk'
+import { lerp, wrapAngle } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
+import { Letterbox } from '../../../../../engine3d/cinema'
 import { buildSky } from '../../../../../engine3d/far'
+import { FilmPlayer, type Beat, type FilmHooks } from '../../../../../engine3d/film'
 import { Particles } from '../../../../../engine3d/particles'
-import { FingerWheel } from '../../../../../engine3d/wheel'
-import { knobs, watch } from '../../../../../kit/knobs'
 import type { Avatar } from '../../../characters/avatar'
 import type { Member } from '../../../characters/member'
 import { L } from '../../../lines'
@@ -30,42 +30,36 @@ import { wearing } from '../../../trip/packing'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { DOWN, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, SWAY, topOf, viewOf, WAIT, type Who } from './layout'
+import { CHASE, CLIMB, DOWN, DOWN_LANE, exitRoad, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
-import { buildHillTruck, DOORWAY, type HillTruck } from './truck'
+import { buildHillTruck, DOORWAY, SEAT, type HillTruck } from './truck'
 
-const FILE = 'src/world/places/thailand/activities/boat-trip/ride/ride.ts'
-const STEER = knobs('truckSteer', 'Steering the truck', FILE, {
-  slide: { value: 7, min: 3, max: 12, step: 0.25, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides the truck across the road', main: true },
-  reach: { value: 1.1, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  top: { value: 27, min: 7, max: 34, step: 0.5, label: 'Speed', unit: 'm/s', note: 'on the straights (it slows for the bends)', main: true },
-  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'the nose turns toward a push this much straight away', main: true },
-  sway: { value: 1, min: 0, max: 2.5, step: 0.1, label: 'Sliding on the benches', unit: '×', note: 'how much everyone leans round the bends', main: true },
-  dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.2, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
-  back: { value: 0.8, min: 0.2, max: 3, step: 0.1, label: 'Back to the left', unit: '/s', note: 'how quickly it eases back after she lets go' },
-}, { sections: ['truck'] })
-
-type Phase = 'lot' | 'board' | 'out' | 'drive' | 'arrive' | 'top'
+type Phase = 'lot' | 'board' | 'out' | 'climb' | 'top'
 const WHO: Who[] = ['kaylee', 'ji', 'nick']
 const deg = Math.PI / 180
 /** At the top the camera stands this many degrees round to the left of straight behind the truck. */
 const VIEW = 28
-const STUCK_S = 8
-/** Where the chickens peck and the monkey sits (shares of the road). */
-const CHICKENS = [0.2, 0.66]
-const MONKEY = 0.4
+/** Where the chickens peck (in the chase) and the monkey sits (seen out of the back), meters along the road. Truck number
+ *  3 meets them at MEET: past the chickens, so they're off the road before it gets to them. */
+const CHICKENS = [150]
+const MONKEY = 244
+const MEET = 170
+/** The bumps under the back view: seconds into it, and how hard (1: everyone leaves the bench). */
+const BUMPS: [at: number, hard: number][] = [[0.15, 0.7], [0.6, 1], [0.95, 0.5], [1.45, 0.8], [1.75, 1.1], [2.3, 0.6], [2.6, 0.9], [3.1, 1.2], [3.5, 0.5], [3.9, 1], [4.35, 0.7]]
+/** The body on its leaf springs: stiff, and hardly damped, so a bump is a slam and a few quick rattles after it. */
+const LEAF = { k: 620, damp: 8, kick: 1.9 }
+/** While the camera is inside: which way each faces (in, and toward it), and where they sit (across, along), pressed out to
+ *  the sides so the road shows between them, Kaylee nearest. */
+const FACE_IN: Record<Who, number> = { kaylee: -42, ji: -50, nick: 46 }
+const SEAT_IN: Record<Who, [number, number]> = { kaylee: [0.66, -0.75], ji: [0.7, -1.75], nick: [-0.7, -1.5] }
+/** That camera stands up in the cab, and starts seeing just behind the wall between (its near plane, far enough
+ *  in that a bump never brings the wall's foot into the picture): there's no room for it among the benches. */
+const CABIN = { z: 1.5, near: 1.5 }
 
 export const TRUCK_ANCHORS: AnchorInfo[] = [
   { id: 'truck', label: 'The truck, number 4', kind: 'thing' },
   { id: 'mural', label: 'The painted sunset', kind: 'thing' },
-  { id: 'sign', label: "The cafe's sign", kind: 'thing' },
-  { id: 'other', label: 'Truck number 3', kind: 'thing' },
-  { id: 'chickens:0', label: 'Chickens', kind: 'thing' },
-  { id: 'chickens:1', label: 'Chickens', kind: 'thing' },
-  { id: 'monkey:0', label: 'Monkey', kind: 'thing' },
-  ...Array.from({ length: 7 }, (_, i): AnchorInfo => ({ id: `lamp:${i}`, label: 'Rattan lamp', kind: 'thing' })),
+  ...Array.from({ length: 4 }, (_, i): AnchorInfo => ({ id: `lamp:${i}`, label: 'Rattan lamp', kind: 'thing' })),
   { id: 'family:ji', label: 'Mom', kind: 'family' },
   { id: 'family:nick', label: 'Dad', kind: 'family' },
   { id: 'family:kaylee', label: 'You', kind: 'family' },
@@ -86,44 +80,47 @@ export class TruckRide extends Stage {
   private spray: Particles
   private leaves: Particles
   private sky: ReturnType<typeof buildSky>
-  private wheel = new FingerWheel()
+  private films: FilmPlayer
+  private bars = new Letterbox()
   private phase: Phase = 'lot'
   private since = 0
   /** Along the way out of the lot, then along the hill's road; across it (+ is left); how fast. */
   private s = 0
-  private lat = LANE
   private speed = 0
   private x = PARKED[0]
   private y = LOT_Y
   private z = PARKED[1]
   private heading = -Math.PI / 2
   private grade = 0
-  /** The nose's own turn on top of the road's, the body's lean and rock, and the camera's way. */
-  private nose = 0
+  /** The body's lean and rock, its leaf springs (meters and m/s), and how far each one is off the bench. */
   private roll = { x: 0, v: 0 }
   private pitch = { x: 0, v: 0 }
+  private leaf = { x: 0, v: 0 }
+  private air: Record<Who, { y: number; v: number }> = { kaylee: { y: 0, v: 0 }, ji: { y: 0, v: 0 }, nick: { y: 0, v: 0 } }
   private camHeading = -Math.PI / 2
   private lastTurn = 0
   private bounce = 0
-  private otherS: number
+  private otherS = 0
   private otherState: 'wait' | 'go' | 'gone' = 'wait'
   private lampSwing: number[] = []
-  private down: { x: number; y: number } | null = null
-  private wheelEl: HTMLElement | null = null
-  private steerHint: HTMLElement | null = null
-  private lastSteer = 0
-  private hintSaid = 0
-  private lastBrush = 0
+  private inside = false
+  private near = this.rig.camera.near
+  /** Where each one's seat is in the truck (across, along), when the camera isn't inside. */
+  private benches: Record<Who, [number, number]>
+  /** The next frame's camera jumps to its shot (a cut). */
+  private cutNow = false
   private lastEngine = 0
   private lastPuff = 0
   private told = new Set<string>()
-  private counts = { brushes: 0, pokes: 0, steered: 0 }
-  private unwatch: () => void
+  private counts = { pokes: 0, bumps: 0 }
   private left = false
+  private hooks: FilmHooks
 
-  constructor(renderer: WebGLRenderer, events: LegEvents, packed: string[]) {
+  constructor(renderer: WebGLRenderer, events: LegEvents, packed: string[], hooks: FilmHooks) {
     super(renderer, events, 'andaman')
     const { scene, bag, road } = this
+    this.films = new FilmPlayer(hooks)
+    this.hooks = hooks
     bag.add({ dispose: rideBed() })
     this.rig.fov = 52
     this.rig.camera.far = 2600
@@ -138,17 +135,16 @@ export class TruckRide extends Stage {
     scene.add(this.world.root)
     this.set = buildRideSet(road, this.world.field, bag)
     scene.add(this.set.root)
-    const L_ = road.length
     scene.add(buildWet(road, bag))
-    this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS.map((k) => k * L_), monkeys: [{ s: L_ * MONKEY, side: this.world.railed(L_ * MONKEY, -1) ? -1 : 1 }] }, bag)
+    this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS, monkeys: [{ s: MONKEY, side: this.world.railed(MONKEY, -1) ? -1 : 1 }] }, bag)
     scene.add(this.traffic.root)
 
     this.truck = buildHillTruck(bag, '4', 2)
     this.truck.root.userData.pick = 'truck'
+    const spot = (id: Who): [number, number] => [this.truck.seats[id].position.x, this.truck.seats[id].position.z]
+    this.benches = { kaylee: spot('kaylee'), ji: spot('ji'), nick: spot('nick') }
     this.other = buildHillTruck(bag, '3', 3)
-    this.other.root.userData.pick = 'other'
     this.other.root.visible = false
-    this.otherS = L_ * 0.62
     scene.add(this.truck.root, this.other.root)
     const { kaylee, members } = this.makeFamily(['ji', 'nick'])
     kaylee.wear(wearing(packed))
@@ -163,7 +159,6 @@ export class TruckRide extends Stage {
     this.leaves = new Particles({ kind: 'spray', count: 60, colors: ['#74BA5E', '#5FA855', '#A9D37A', '#DDF2FF'], gravity: 5 }, bag)
     scene.add(this.spray.mesh, this.leaves.mesh)
     this.set.lamps.forEach(() => this.lampSwing.push(0))
-    this.unwatch = watch('truckSteer', () => ({ 'push': [this.wheel.k, 1], 'speed (m/s)': [this.speed, 34] }))
     this.pose(0)
     this.later(700, () => this.events.say(L.hill.truck.start))
     this.later(3200, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
@@ -178,13 +173,6 @@ export class TruckRide extends Stage {
   private later(ms: number, fn: () => void) {
     this.timers.later(() => !this.disposed && fn(), ms)
   }
-  /** Someone says something, once a ride (dropped if someone else is talking). */
-  private once(key: string, l: Line) {
-    if (this.told.has(key) || speakingVoice()) return
-    this.told.add(key)
-    this.events.say(l)
-  }
-
   private board() {
     if (this.phase !== 'lot') return
     this.go('board')
@@ -202,7 +190,7 @@ export class TruckRide extends Stage {
           done: () => {
             this.bounce = 1
             sfx.clunk()
-            if (i === 2) this.later(450, () => this.go('out'))
+            if (i === 2) this.later(350, () => this.films.play({ id: 'climb', beats: this.climb(), finish: () => {} }, () => this.leave()))
           },
         }),
       })
@@ -211,9 +199,8 @@ export class TruckRide extends Stage {
 
   private arrive() {
     this.go('top')
-    this.wheel.up()
+    this.cutNow = true
     sounds.sparkle()
-    sfx.brake()
     // Down onto the gravel, then up onto the deck on the right, the bay behind them.
     const at = (ds: number, lat: number) => this.road.spotAt(this.top.stop + ds, lat)
     this.scene.updateMatrixWorld()
@@ -232,48 +219,202 @@ export class TruckRide extends Stage {
         }),
       })
     })
-    this.later(1300, () => this.events.say(L.hill.truck.top))
     this.later(3400, () => WHO.forEach((id) => this.riders[id].react(id === 'kaylee' ? 'hop' : 'wave')))
-    this.later(5600, () => this.leave())
   }
 
-  /** On to the cafe (also the ⏭ button, once she has been up before). */
+  /** On to the cafe: the film is over or skipped (also the ⏭ button in the lot, once she has been up before). */
   leave() {
     if (this.left) return
     this.left = true
     this.events.done('hill')
   }
 
+  // ---------------------------------------------------------------- the film
+
+  /** The way up, shot by shot. */
+  private climb(): Beat[] {
+    const say = L.hill.truck
+    const at = new Vector3()
+    const eye = new Vector3()
+    const { chase, inside, arrive } = CLIMB
+    let k = 0
+    const welcome = (p: { x: number; z: number; up: number }): [number, number, number] => {
+      const q = this.top.at(p.x, p.z)
+      return [q.x, this.top.y + p.up, q.z]
+    }
+    /** Looking down the benches and out of the back: rattled with the truck, a bit less than it is. */
+    const cabin = (x: number, y: number, z: number) => () => this.truck.root.localToWorld(eye.set(x, y + this.leaf.x * 0.6, z))
+    const cabinLook = (y: number) => () => this.truck.root.localToWorld(at.set(0.02, y + this.leaf.x * 0.25, -0.8))
+    return [
+      {
+        // The lot's own camera watches it pull out (no shot of its own).
+        id: 'off', dur: 1.5,
+        start: () => {
+          this.go('out')
+          this.s = 0
+          sfx.rev()
+        },
+        tick: (_k, _t, dt) => this.driveOut(dt),
+      },
+      {
+        id: 'chase', say: say.steep, sayAt: 2.3, hold: 0.3, dur: chase.dur,
+        shot: {
+          eye: () => {
+            const [a, b] = [CHASE.from, CHASE.to]
+            const p = this.road.spotAt(this.s - lerp(a.back, b.back, k), lerp(a.lat, b.lat, k))
+            return eye.set(p.x, p.y + lerp(a.up, b.up, k) + this.leaf.x * 0.3, p.z)
+          },
+          look: () => {
+            const p = this.road.spotAt(this.s + 3, LANE * 0.6)
+            return at.set(p.x, p.y + 1.5, p.z)
+          },
+          fov: 54, to: { fov: 64 }, sway: 0.05,
+        },
+        start: () => {
+          this.go('climb')
+          this.jump(chase.from, LANE)
+          this.speed = chase.speed
+          this.otherState = 'go'
+          this.otherS = MEET + 22
+          this.other.root.visible = true
+        },
+        tick: (kk, _t, dt) => {
+          k = kk * kk * (3 - 2 * kk)
+          // (Slower round the bends.)
+          const bend = Math.abs(this.road.bendAhead(this.s, 16))
+          this.speed += (chase.speed * (1 - clamp((bend - 0.25) * 0.42, 0, 0.5)) - this.speed) * (1 - Math.exp(-dt * 3))
+          this.along(dt, LANE)
+        },
+        cues: [[0.5, () => this.jolt(0.5)], [1.6, () => this.jolt(0.6)], [3.2, () => this.jolt(0.7)], [3.9, () => this.jolt(0.5)]],
+      },
+      {
+        id: 'inside', say: say.turn, sayAt: 1.0, dur: inside.dur,
+        shot: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 46, sway: 0, tall: { eye: cabin(0, 2.12, CABIN.z), look: cabinLook(1.72), fov: 60 } },
+        start: () => {
+          this.setInside(true)
+          this.other.root.visible = false
+          this.otherState = 'gone'
+          this.jump(inside.from, LANE)
+          this.speed = inside.speed
+        },
+        tick: (_k, _t, dt) => this.along(dt, LANE),
+        cues: BUMPS.map(([when, hard]) => [when, () => this.jolt(hard)]),
+      },
+      {
+        id: 'arrive', dur: arrive.dur,
+        shot: { eye: welcome(WELCOME.from), look: () => at.set(this.x, this.y + 1.5, this.z), fov: 42, to: { eye: welcome(WELCOME.to) } },
+        start: () => {
+          this.setInside(false)
+          this.jump(this.top.stop - arrive.back, STOP_LAT)
+        },
+        tick: (kk, _t, dt) => {
+          const before = this.s
+          this.s = this.top.stop - arrive.back * (1 - kk) ** 1.8
+          if (dt > 0) this.speed = (this.s - before) / dt
+          this.along(0, STOP_LAT)
+          this.pose(dt)
+        },
+        cues: [[0.5, () => this.jolt(0.5)], [arrive.dur - 1.3, () => sfx.brake()], [arrive.dur - 0.25, () => (this.pitch.v += 1.6)]],
+      },
+      // Everyone hops down (the game's own camera, behind on the left, looking over the deck at the bay).
+      { id: 'top', say: say.top, sayAt: 1.3, dur: 5.6, start: () => this.arrive() },
+    ]
+  }
+
+  /** A cut to another piece of the road: the truck is there, its springs at rest. */
+  private jump(s: number, lat: number) {
+    this.s = s
+    this.along(0, lat)
+    this.camHeading = this.heading
+    this.lastTurn = 0
+    for (const o of [this.roll, this.pitch, this.leaf]) o.x = o.v = 0
+    for (const id of WHO) this.air[id].y = this.air[id].v = 0
+    this.pose(0)
+  }
+
+  /** On along the hill's road by its speed, `lat` meters left of the middle. */
+  private along(dt: number, lat: number) {
+    this.s = Math.min(this.top.stop, this.s + this.speed * dt)
+    const p = this.road.spotAt(this.s, lat)
+    this.x = p.x
+    this.y = p.y
+    this.z = p.z
+    this.turnTo(p.heading, dt)
+    this.grade = this.road.sampleAt(this.s).grade
+    if (dt > 0) this.pose(dt)
+  }
+
+  /** The camera goes in with them, or out again (under a cut). */
+  private setInside(on: boolean) {
+    this.inside = on
+    const { seats, face } = this.truck
+    for (const id of WHO) {
+      const [x, z] = on ? SEAT_IN[id] : this.benches[id]
+      seats[id].position.x = x
+      seats[id].position.z = z
+      this.put(this.riders[id], 0, 0, 0, 'sit', (on ? FACE_IN : face)[id])
+    }
+    const cam = this.rig.camera
+    cam.near = on ? CABIN.near : this.near
+    cam.updateProjectionMatrix()
+  }
+
+  /** A hole in the road: the leaf springs slam, the box rocks, and everyone leaves the bench. */
+  private jolt(hard: number) {
+    this.counts.bumps++
+    const side = this.counts.bumps % 2 ? 1 : -1
+    this.leaf.v += LEAF.kick * hard
+    this.roll.v += side * 0.85 * hard
+    this.pitch.v -= 1.1 * hard
+    WHO.forEach((id, i) => (this.air[id].v = Math.max(this.air[id].v, (1.5 + 0.25 * ((this.counts.bumps + i) % 3)) * hard)))
+    sfx.jolt(hard * (this.inside ? 1 : 0.55))
+  }
+
   // ---------------------------------------------------------------- the frame
 
   protected step(dt: number, t: number) {
-    if (this.phase === 'out') this.driveOut(dt)
-    else if (this.phase === 'drive' || this.phase === 'arrive') this.drive(dt)
-    else this.speed = 0
-    this.pose(dt)
+    // (A film's beats drive the truck and pose it themselves, before the camera looks.)
+    const cine = this.films.update(dt, this.w / this.h)
+    if (cine && this.inside) cine.roll = -this.roll.x * 0.5
+    // At the top the game's own shot takes over, with a cut. (Skipped: the last shot holds till the boarding pass is up.)
+    if (cine || !this.left) this.rig.setCine(this.phase === 'top' ? null : cine)
+    if (this.cutNow) this.rig.refit()
+    this.bars.update(dt, this.films.on)
+    if (this.films.on) this.lastTouch = this.time
+    if (this.left || (this.phase !== 'climb' && this.phase !== 'out')) {
+      this.speed = 0
+      this.pose(dt)
+    }
     this.life(dt, t)
   }
 
-  /** Out of the lot by itself: along the shelter, past the cars, onto the hill's road. */
+  protected snap() {
+    return this.cutNow
+  }
+
+  render() {
+    this.bars.render(this.renderer, this.scene, this.rig.camera, this.w, this.h)
+    this.stats.calls = this.renderer.info.render.calls
+    this.stats.tris = this.renderer.info.render.triangles
+  }
+
+  /** The screen's hold-to-skip. */
+  skipFilm() {
+    this.films.skip()
+  }
+
+  /** Out of the lot, along the shelter. */
   private driveOut(dt: number) {
-    const { path, joins } = this.out
+    const { path } = this.out
     this.speed += (12.4 - this.speed) * (1 - Math.exp(-dt * 1.6))
-    this.s += this.speed * dt
-    if (this.s >= path.length) {
-      this.s = joins + (this.s - path.length)
-      this.lat = LANE
-      this.go('drive')
-      this.lastSteer = this.time
-      this.events.say(L.hill.truck.steer)
-      this.hintSaid = 1
-      return
-    }
+    this.s = Math.min(path.length, this.s + this.speed * dt)
     const p = path.spotAt(this.s)
     this.x = p.x
     this.y = p.y
     this.z = p.z
     this.turnTo(p.heading, dt)
     this.grade = path.sampleAt(this.s).grade
+    this.pose(dt)
   }
 
   private turnTo(h: number, dt: number) {
@@ -282,109 +423,42 @@ export class TruckRide extends Stage {
     this.lastTurn = dt > 0 ? d / dt : 0
   }
 
-  private drive(dt: number) {
-    const { road } = this
-    const L_ = road.length
-    const k = this.phase === 'drive' ? this.wheel.update(dt, this.time, STEER) : 0
-    if (Math.abs(k) > 0.05) {
-      this.lastSteer = this.time
-      this.counts.steered += dt
-    }
-    // Across the road: her push slides it (a push to the right is toward -lat); let go, and it eases back to the left.
-    const before = this.lat
-    if (this.wheel.steering) this.lat -= k * STEER.slide * dt
-    else this.lat += (LANE - this.lat) * (1 - Math.exp(-dt * STEER.back))
-    // Truck number 3 coming down: the driver keeps to their own half until it's gone by.
-    const gap = this.otherState === 'go' ? this.otherS - this.s : -99
-    const low = gap > -7 && gap < 52 ? 0.55 : -SWAY
-    // (A push toward it doesn't count while it passes.)
-    this.lat = Math.max(this.lat, Math.min(before, low))
-    if (this.lat < low) this.lat += (low - this.lat) * (1 - Math.exp(-dt * 7))
-    if (this.phase === 'arrive') this.lat += (STOP_LAT - this.lat) * (1 - Math.exp(-dt * 2))
-    const edge = Math.abs(this.lat) >= SWAY - 0.02 && Math.abs(k) > 0.2
-    this.lat = clamp(this.lat, -SWAY, SWAY)
-    // How fast: slower round the bends (the hairpin most), and in to the stop.
-    const bend = Math.abs(road.bendAhead(this.s, 16))
-    let want = STEER.top * (1 - clamp((bend - 0.25) * 0.42, 0, 0.5))
-    const togo = this.top.stop - this.s
-    want = Math.min(want, 0.6 + togo * 0.62)
-    this.speed += (want - this.speed) * (1 - Math.exp(-dt * (want < this.speed ? 3.4 : 1.3)))
-    this.s = Math.min(this.top.stop, this.s + Math.max(0.4, this.speed) * dt)
-    if (this.phase === 'drive' && togo < 20) {
-      this.go('arrive')
-      this.wheel.up()
-    }
-    if (this.phase === 'arrive' && togo < 0.25) {
-      this.speed = 0
-      this.arrive()
-    }
-    const p = road.spotAt(this.s, this.lat)
-    this.x = p.x
-    this.y = p.y
-    this.z = p.z
-    // The nose: along the road, the way it's sliding, and toward her push at once.
-    const across = dt > 0 ? (this.lat - before) / dt : 0
-    const aim = Math.atan2(across * 0.8 - k * STEER.lead * (edge ? 0.2 : 1), Math.max(5, this.speed))
-    this.nose += (clamp(aim, -0.42, 0.42) - this.nose) * (1 - Math.exp(-dt / 0.06))
-    this.turnTo(p.heading + this.nose, dt)
-    this.grade = road.sampleAt(this.s).grade
-    if (edge && this.time - this.lastBrush > 0.55) this.brush()
-    this.story(L_, bend)
-  }
-
-  /** What's new along the way. */
-  private story(L_: number, bend: number) {
-    const u = this.s / L_
-    const say = L.hill.truck
-    if (this.grade > 0.2) this.once('steep', say.steep)
-    if (bend > 1.1 && u > 0.5) this.once('turn', say.turn)
-    if (this.otherState === 'wait' && u > 0.33) {
-      this.otherState = 'go'
-      this.other.root.visible = true
-    }
-    // Not steering for a while: how to (Sparkle), twice at most.
-    if (this.hintSaid < 2 && this.time - this.lastSteer > STUCK_S && !speakingVoice()) {
-      this.hintSaid++
-      this.lastSteer = this.time
-      this.events.say(say.steer)
-    }
-  }
-
-  /** Along the wet leaves at the edge: they shake their drops over everyone. */
-  private brush() {
-    this.lastBrush = this.time
-    this.counts.brushes++
-    sfx.leaves()
-    const side = Math.sign(this.lat)
-    const p = this.road.spotAt(this.s + 1, side * (HALF - 0.1))
-    for (let i = 0; i < 12; i++) this.leaves.emit(p.x, p.y + 1 + Math.random() * 1.4, p.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.9, 0.12 + Math.random() * 0.12)
-    this.roll.v -= side * 1.4
-    this.riders.kaylee.react('wiggle')
-  }
-
   /** The truck on the road: its slope, its lean out of the bends, its springs. */
   private pose(dt: number) {
     const { truck } = this
     this.bounce = Math.max(0, this.bounce - dt * 2.6)
     truck.root.position.set(this.x, this.y + 0.02, this.z)
     truck.root.rotation.set(0, this.heading, 0)
-    truck.body.position.y = Math.sin(this.bounce * Math.PI) * 0.09 + Math.abs(Math.sin(this.time * 13)) * 0.018 * clamp(this.speed / 6, 0, 1)
+    truck.body.position.y = Math.sin(this.bounce * Math.PI) * 0.09 + this.leaf.x + Math.abs(Math.sin(this.time * 13)) * (this.inside ? 0.03 : 0.018) * clamp(this.speed / 6, 0, 1)
     truck.root.rotateX(-Math.atan(this.grade))
-    const spring = (o: { x: number; v: number }, goal: number, k: number, damp: number) => {
-      o.v += (goal - o.x) * k * dt
-      o.v *= Math.exp(-damp * dt)
-      o.x += o.v * dt
+    const spring = (o: { x: number; v: number }, goal: number, k: number, damp: number, h: number) => {
+      o.v += (goal - o.x) * k * h
+      o.v *= Math.exp(-damp * h)
+      o.x += o.v * h
     }
-    if (dt > 0) {
-      spring(this.roll, clamp(this.lastTurn * this.speed * 0.008, -0.09, 0.09), 70, 6)
-      spring(this.pitch, 0, 90, 7)
+    // (In small steps: the leaf springs are stiff.)
+    const n = Math.max(1, Math.ceil(dt / (1 / 120)))
+    for (let i = 0, h = dt / n; dt > 0 && i < n; i++) {
+      spring(this.roll, clamp(this.lastTurn * this.speed * 0.008, -0.09, 0.09), 160, 7, h)
+      spring(this.pitch, 0, 200, 8, h)
+      spring(this.leaf, 0, LEAF.k, LEAF.damp, h)
+      for (const id of WHO) {
+        const a = this.air[id]
+        a.v -= 13 * h
+        a.y += a.v * h
+        if (a.y > 0) continue
+        if (a.v < -1.1) this.riders[id].react('wiggle')
+        a.y = a.v = 0
+      }
     }
     truck.body.rotation.set(this.pitch.x * 0.4, 0, this.roll.x)
-    // Everyone slides about on the benches.
-    for (const id of WHO) truck.seats[id].rotation.z = clamp(this.roll.x * 2.6 * STEER.sway, -0.3, 0.3)
+    // Everyone slides about on the benches, and flies off them.
+    for (const id of WHO) {
+      truck.seats[id].rotation.z = clamp(this.roll.x * 2.6, -0.3, 0.3)
+      truck.seats[id].position.y = SEAT + this.air[id].y
+    }
+    truck.root.updateMatrixWorld(true)
     for (const w of truck.wheels) w.rotation.x += (this.speed * dt) / 0.4
-    const want = this.heading - (this.phase === 'drive' ? this.nose * 0.75 : 0)
-    this.camHeading += wrapAngle(want - this.camHeading) * (1 - Math.exp(-dt / 0.38))
   }
 
   private life(dt: number, t: number) {
@@ -401,12 +475,13 @@ export class TruckRide extends Stage {
       this.lampSwing[i] = Math.max(0, this.lampSwing[i] - dt * 0.5)
       l.rotation.z = Math.sin(t * 1.3 + i) * 0.04 + Math.sin(t * 7) * 0.5 * this.lampSwing[i] ** 2
     })
-    const her = { s: this.phase === 'drive' || this.phase === 'arrive' || this.phase === 'top' ? this.s : 0, lat: this.lat, speed: this.speed }
+    const her = { s: this.phase === 'climb' || this.phase === 'top' ? this.s : 0, lat: LANE, speed: this.speed }
     this.traffic.update(dt, t, her, this.trafficEvents)
     if (moving && t - this.lastEngine > 0.12) {
       this.lastEngine = t
-      sfx.engine(clamp(this.speed / 28, 0, 1), clamp(this.grade / 0.24, 0, 1))
+      sfx.engine(clamp(this.speed / 28, 0, 1), this.inside ? 1.4 : clamp(this.grade / 0.24, 0, 1))
       if (this.phase !== 'out') sfx.hiss(clamp(this.speed / 28, 0, 1))
+      if (this.inside) sfx.rattle()
     }
     if (moving && t - this.lastPuff > 0.09) {
       // A little spray off the back wheels all the way: the road is wet.
@@ -425,11 +500,6 @@ export class TruckRide extends Stage {
     const o = this.other
     const gap = this.otherS - this.s
     this.otherS -= 8 * dt
-    if (this.otherS < this.s - 45 || this.otherS < 20) {
-      this.otherState = 'gone'
-      o.root.visible = false
-      return
-    }
     if (gap < 22 && !this.told.has('toot')) {
       this.told.add('toot')
       sfx.toot()
@@ -441,7 +511,7 @@ export class TruckRide extends Stage {
       this.told.add('pass')
       sfx.pass()
     }
-    const p = this.road.spotAt(this.otherS, -(HALF - 1.2))
+    const p = this.road.spotAt(this.otherS, DOWN_LANE)
     o.root.position.set(p.x, p.y + 0.02, p.z)
     o.root.rotation.set(0, p.heading + Math.PI, 0)
     o.root.rotateX(Math.atan(this.road.sampleAt(this.otherS).grade))
@@ -459,53 +529,19 @@ export class TruckRide extends Stage {
     puff: (x, y, z) => this.leaves.burst(x, y, z, 8, 1.6, 2, 0.12),
   }
 
-  // ---------------------------------------------------------------- her finger
-
-  /** The screen's steering circle and its 👆 (BoatTrip.tsx). */
-  setSteerElements(wheel: HTMLElement | null, hint: HTMLElement | null) {
-    this.wheelEl = wheel
-    this.steerHint = hint
-  }
-  setSize(w: number, h: number, top: number) {
-    super.setSize(w, h, top)
-    this.wheel.setSize(w, h)
-  }
-  // (View3D says where the finger is with every move; `id` is the tap target it went down on.)
-  pointerDown(x = 0, y = 0, id?: string) {
-    super.pointerDown()
-    this.down = { x, y }
-    if (this.phase === 'drive') this.wheel.down(x, y, this.time, id)
-  }
-  pointerMove(x: number, y: number, _dx: number, _dy: number, held: boolean) {
-    if (this.phase !== 'drive' || !held) return
-    // (She was already holding when it pulled onto the road: the circle starts under her finger.)
-    if (!this.wheel.finger) {
-      this.wheel.down(x, y, this.time)
-      this.down = { x, y }
-    }
-    this.wheel.move(x, y, this.down?.x ?? x, this.down?.y ?? y, held)
-  }
-  pointerUp() {
-    this.wheel.up()
-    this.down = null
-  }
+  // ---------------------------------------------------------------- her finger (in the lot)
 
   protected pickRoots() {
-    return [this.truck.root, this.other.root, ...WHO.map((id) => this.riders[id].root), ...this.set.lamps]
+    return this.films.on ? [] : [this.truck.root, ...WHO.map((id) => this.riders[id].root), ...this.set.lamps]
   }
 
   protected anchorAt(id: string): AnchorSpot | null {
+    if (this.films.on) return null
     const at = new Vector3()
-    const near = this.phase === 'lot' || this.phase === 'board'
     if (id === 'truck') return this.phase === 'lot' ? { at: at.set(this.x + 0.2, this.y + 1.5, this.z), r: 1.7, max: 230, glow: this.time - this.since > 2.5, prio: 3 } : null
     if (id === 'mural') return this.phase === 'lot' ? { at: at.copy(this.set.mural), r: 1.1 } : null
-    if (id === 'sign') return this.phase === 'top' ? { at: at.copy(this.set.sign), r: 1.1 } : null
-    if (id === 'other') return this.otherState === 'go' && this.otherS - this.s < 45 && this.otherS > this.s ? { at: at.copy(this.other.root.position).setY(this.other.root.position.y + 1.5), r: 1.6 } : null
-    if (id.startsWith('chickens') || id.startsWith('monkey')) return this.phase === 'drive' ? this.traffic.anchorAt(id, { s: this.s, lat: this.lat, speed: this.speed }) : null
     if (id.startsWith('lamp:')) {
-      const i = Number(id.slice(5))
-      if (i < 4 ? !near : this.phase !== 'top') return null
-      this.set.lamps[i]?.getWorldPosition(at)
+      this.set.lamps[Number(id.slice(5))]?.getWorldPosition(at)
       return { at: at.setY(at.y - 0.74), r: 0.45 }
     }
     if (id.startsWith('family:')) {
@@ -521,30 +557,24 @@ export class TruckRide extends Stage {
   }
 
   protected onTap(id: string | null) {
-    if (this.phase === 'lot' && (id === 'truck' || !id)) {
-      if (id) this.board()
-      return
-    }
-    if (!id) return
+    if (this.films.on || !id) return
+    if (this.phase === 'lot' && id === 'truck') return this.board()
     this.counts.pokes++
     if (id === 'truck') {
       this.bounce = 1
       sfx.toot()
       this.truck.driver.wave = 2
-    } else if (id === 'other') {
-      this.other.driver.wave = 3
-      sfx.toot()
-    } else if (id === 'mural' || id === 'sign') {
+    } else if (id === 'mural') {
       sounds.sparkle()
-      const at = id === 'sign' ? this.set.sign : this.set.mural
+      const at = this.set.mural
       this.leaves.burst(at.x, at.y, at.z, 10, 2, 2.4, 0.12)
     } else if (id.startsWith('lamp:')) {
       this.lampSwing[Number(id.slice(5))] = 1
       sfx.boing()
     } else if (id.startsWith('family:')) {
-      this.riders[id.slice(7) as Who].react(this.phase === 'drive' ? 'wiggle' : 'hop')
+      this.riders[id.slice(7) as Who].react('hop')
       sfx.boing()
-    } else this.traffic.poke(id, this.trafficEvents)
+    }
   }
 
   // ---------------------------------------------------------------- the camera
@@ -553,30 +583,12 @@ export class TruckRide extends Stage {
     const tall = clamp((1 - this.w / this.h) / 0.4, 0, 1)
     // It opens on the whole lot, the parked cars and the shelter, then comes in to the truck by itself.
     if (this.phase === 'lot' && this.time < 1.7) return { center: new Vector3(11, LOT_Y + 1.5, -27), half: new Vector3(11 - 3 * tall, 3, 7), yaw: this.unwrap(-34), pitch: 21, minDist: 9, maxDist: 60 }
-    if (this.phase === 'lot' || this.phase === 'board')
+    // (It turns to watch the truck pull out. The film has the camera from there to the top.)
+    if (this.phase !== 'top')
       return { center: new Vector3(this.x + 2.3, this.y + 1.5, this.z), half: new Vector3(5.2 - 0.6 * tall, 2.1, 1.5), yaw: this.unwrap(-9), pitch: 9, minDist: 7, maxDist: 40 }
-    if (this.phase === 'top') {
-      // From behind on the left, looking over the deck at the bay.
-      const c = this.road.spotAt(this.top.stop - 0.5, -3)
-      return { center: new Vector3(c.x, this.y + 1.7, c.z), half: new Vector3(5.6 - 1.8 * tall, 2.6, 3), yaw: this.unwrap(this.camHeading / deg + 180 - VIEW), pitch: 11, minDist: 9, maxDist: 24, follow: true }
-    }
-    const sp = clamp(this.speed / 14, 0, 1)
-    const fx = Math.sin(this.camHeading)
-    const fz = Math.cos(this.camHeading)
-    const on = this.phase !== 'out'
-    const bend = on ? clamp(Math.abs(this.road.bendAhead(this.s, 26)) / 2, 0, 1) : 0.35
-    const ahead = 3 + 2.4 * sp
-    // (Looking up the slope with the truck, so the road ahead stays in the picture.)
-    const rise = this.grade * ahead
-    return {
-      center: new Vector3(this.x + fx * ahead, this.y + rise + 1.5, this.z + fz * ahead),
-      half: new Vector3(3.9 + 1.5 * bend, 2.2, 4.6 + 2.4 * bend + 1.6 * tall),
-      yaw: this.unwrap(this.camHeading / deg + 180),
-      pitch: 15 + 11 * bend + 7 * tall - 20 * clamp(this.grade, 0, 0.24),
-      minDist: 7,
-      maxDist: 36,
-      follow: true,
-    }
+    // From behind on the left, looking over the deck at the bay.
+    const c = this.road.spotAt(this.top.stop - 0.5, -3)
+    return { center: new Vector3(c.x, this.y + 1.7, c.z), half: new Vector3(5.6 - 1.8 * tall, 2.6, 3), yaw: this.unwrap(this.camHeading / deg + 180 - VIEW), pitch: 11, minDist: 9, maxDist: 24, follow: true }
   }
   private unwrap(yaw: number) {
     const d = (((yaw - this.rig.yaw) % 360) + 540) % 360 - 180
@@ -585,8 +597,9 @@ export class TruckRide extends Stage {
 
   update(dt: number) {
     super.update(dt)
-    this.wheel.draw(this.wheelEl, this.phase === 'drive', STEER.reach)
-    this.wheel.hint(this.steerHint, this.phase === 'drive' && this.time - this.lastSteer > 2.5 && !this.wheel.steering, this.time, STEER.reach)
+    const cut = this.cutNow
+    this.cutNow = false
+    if (this.rig.cinema) return
     // The camera never sits inside the hill: it rises over it.
     const cam = this.rig.camera
     const p = cam.position
@@ -598,21 +611,24 @@ export class TruckRide extends Stage {
       const yy = p.y + lift + (target.y - p.y - lift) * k
       if (g > yy) lift += (g - yy) / (1 - k)
     }
-    this.lift += (lift - this.lift) * (dt > 0 ? 1 - Math.exp(-dt * 8) : 1)
+    this.lift += (lift - this.lift) * (dt > 0 && !cut ? 1 - Math.exp(-dt * 8) : 1)
     if (this.lift > 0.02) p.y += Math.min(this.lift, 14)
   }
   private lift = 0
 
   dispose() {
-    this.unwatch()
+    // (Left in the middle of the film: its words and bars go with it.)
+    this.hooks.line(null)
+    this.hooks.state(null)
     this.traffic.dispose()
     super.dispose()
   }
 
   qa() {
     return {
-      mode: this.phase, s: Math.round(this.s), of: Math.round(this.road.length), lat: Math.round(this.lat * 100) / 100, speed: Math.round(this.speed * 10) / 10,
-      heading: Math.round(this.heading / deg), grade: Math.round(this.grade * 100) / 100, touches: this.touches, ...this.counts, wheel: this.wheel.k,
+      mode: this.phase, s: Math.round(this.s), of: Math.round(this.road.length), speed: Math.round(this.speed * 10) / 10,
+      heading: Math.round(this.heading / deg), grade: Math.round(this.grade * 100) / 100, touches: this.touches, ...this.counts,
+      film: this.films.now, films: { done: this.films.done, skipped: this.films.skipped },
       other: this.otherState, traffic: this.traffic.qa(), stats: this.stats, yaw: Math.round(this.rig.yaw),
     }
   }

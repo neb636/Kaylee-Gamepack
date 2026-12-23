@@ -30,8 +30,6 @@ export interface RideSet {
   water: Water
   /** The rattan lamps (a tap: they swing). */
   lamps: Group[]
-  /** The cafe's sign at the top. */
-  sign: Vector3
   mural: Vector3
 }
 
@@ -226,7 +224,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   const { path } = exitRoad(road)
   for (let i = 1; i < path.samples.length; i++) solids.corridor('the way out of the lot', path.samples[i - 1], path.samples[i], path.half, 3)
 
-  return { root, water, lamps, sign: top.sign, mural: muralAt }
+  return { root, water, lamps, mural: muralAt }
 }
 
 /** The land going on past the ground she drives over: the coast north and south, and the hills rising inland, forest

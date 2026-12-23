@@ -6,7 +6,7 @@
 // the stone path on.
 //
 // Everything is laid out in the top's own axes (layout.ts, topOf): x on along the lane, z to its right.
-import { BufferAttribute, BufferGeometry, Color, Group, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Color, Group } from 'three'
 import { box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
@@ -297,5 +297,5 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   }
 
   root.add(solid(merge(out), bag))
-  return { root, lamps, sign: new Vector3(SIGN.x, 1.75, SIGN.z).applyMatrix4(root.matrixWorld) }
+  return { root, lamps }
 }
