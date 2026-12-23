@@ -1,6 +1,6 @@
 // The Poles' hub: a toy globe she grabs and spins, and a sun she drags. It is the map of the story (Pebble's Long Way
-// Home): a dotted trail runs down it from pole to pole with a flag at each stop and Sparkle's balloon over the next one
-// (trail.ts), and when she arrives it turns by itself to show where the balloon is. Spin it down and the Arctic comes to
+// Home): a ribbon winds down it with a snow globe at each chapter and Sparkle's balloon on the next one (trail.ts), and
+// it always turns back to show them once she lets go of it for a while. Spin it down and the Arctic comes to
 // the front: thin sea ice floating on the ocean, Pola with Pebble, the lost chick, beside her. Spin it up and it's
 // Antarctica: a thick white land with mountains, and Papa looking up at the sky for him. Then the sun pops out beside the globe; drag it up and the north gets summer (daylight all
 // the way round, the floes melt back, the snow line climbs) while the south goes dark (stars, southern lights), and the
@@ -10,7 +10,7 @@
 // stars and the auroras; `spin` turns inside it about the Earth's axis (her finger left and right: day and night go
 // round). Spinning up or down is like the camera flying over the top or the bottom, so the seasons don't change when she
 // does; only the sun does that. Built for engine3d/View3D.tsx; nothing here comes from Thailand.
-import { CanvasTexture, Color, CylinderGeometry, DoubleSide, Euler, Group, LatheGeometry, Mesh, MeshBasicMaterial, Object3D, Plane, Quaternion, Raycaster, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
+import { BackSide, CanvasTexture, Color, CylinderGeometry, DoubleSide, Euler, Group, LatheGeometry, Mesh, MeshBasicMaterial, Object3D, Plane, Quaternion, Raycaster, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
 import { bell, clamp, smooth, sounds, span, wobble } from '../../../../sdk'
 import { knobs, watch } from '../../../kit/knobs'
 import { sfx, tone } from '../../../kit/sfx'
@@ -20,14 +20,16 @@ import { buildAnimal, type Rig } from '../../../engine3d/characters/animal'
 import { FaceLife } from '../../../engine3d/characters/face'
 import { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P } from '../../../engine3d/geo'
+import { radialAlpha, softTexture } from '../../../engine3d/softTexture'
 import { makeLights, PAL } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
 import { POLES_LOOKS } from '../characters/looks'
-import { earthTexture, ll } from './earth'
+import { coastTexture, earthTexture, ll } from './earth'
 import { GlobeExtras, type GlobeHost, type PokeId } from './extras'
 import { globeMaterials } from './material'
 import { hubSfx } from './sounds'
-import { GlobeTrail, TRAIL_LON, type TrailStop } from './trail'
+import { GlobeSky } from './sky'
+import { GlobeTrail, STOP_R, TRAIL_LON, type TrailStop } from './trail'
 import { DEG } from '../../../../sdk/math'
 
 const FILE = 'src/world/places/poles/globe/globe.ts'
@@ -58,11 +60,11 @@ export interface GlobeStart {
   sun: boolean
   /** Where the sun shines. */
   summer: Side
-  /** The story's trail: each stop's latitude and whether its stamp is in (trail.ts). */
+  /** The story's trail: each stop, where it stands and whether it's done, next or still frosted (trail.ts). */
   stops: TrailStop[]
-  /** The stop the balloon floats over. */
+  /** The stop the balloon sits on. */
   next: number
-  /** She has just arrived (not a link to a view): the globe turns by itself to show where the balloon is. */
+  /** She has just arrived (not a link to a view): the globe swings the trail round to her and the balloon flies on. */
   arrive: boolean
 }
 export interface GlobeEvents {
@@ -73,7 +75,7 @@ export interface GlobeEvents {
   /** Summer moved: north, south, or in between. */
   summer(s: Side): void
   /** She tapped something: a poke (`marker`, `seal`, `station`, `whale`, `ship`, `terry`), a friend (`pola`, `pebble`,
-   *  `papa`), the `balloon`, or the night sky so the lights flared (`lightsNorth`, `lightsSouth`). */
+   *  `papa`), the `balloon`, a chapter's snow globe (`stop:<id>`), or the night sky so the lights flared (`lightsNorth`, `lightsSouth`). */
   poke(id: string): void
 }
 
@@ -100,9 +102,10 @@ const TRAIL_YAW = (() => {
   const p = ll(0, TRAIL_LON, 1)
   return Math.atan2(-p.x, p.z)
 })()
-/** Arriving: the globe starts turned this far away and swings round to the trail, then (after `wait` seconds of the
- *  whole world, if she hasn't touched it) rolls to the balloon's pole. */
-const ARRIVE = { from: 1.3, wait: 1.5 }
+/** Arriving: the globe starts turned this far away and swings round to the trail. */
+const ARRIVE_FROM = 1.3
+/** Left alone this long after she spun it, the globe brings the trail back to the front (so she never loses the way on). */
+const COME_BACK_S = 5
 
 const UP = new Vector3(0, 1, 0)
 /** The sun's distance from the Earth's center (a little closer on a tall screen, so the globe can be bigger), and how
@@ -114,8 +117,6 @@ const PITCH_MAX = 90 * DEG
 /** Antarctica's ice dome: how far from the pole it reaches, and how high it stands (the Earth is 1). */
 const DOME_DEG = 22
 const DOME_H = 0.085
-/** The pastel sky around the globe on each side, and the night it fades into. */
-const BG = { middle: new Color('#F6EEFF'), north: new Color('#D3EEFF'), south: new Color('#E4DDFF'), night: new Color('#3D3B70') }
 const ICE = '#F4FBFF'
 const LAND_ICE = '#FFF7F0'
 /** No touch for this long: the globe or the sun gives a little nudge ("grab me"). */
@@ -126,7 +127,6 @@ const tmp2 = new Vector3()
 const tq = new Quaternion()
 const tq2 = new Quaternion()
 const toCam = new Vector3()
-const skyGoal = new Color()
 
 /** A little seeded random, so the floes are in the same places every time. */
 function rng(seed: number) {
@@ -375,8 +375,10 @@ export class PolesGlobe implements World3D {
   private yaw = 0
   /** Where the globe turns to by itself (the trail to the front), until she spins it sideways herself. */
   private yawGoal: number | null = TRAIL_YAW
-  private arriveIn = -1
-  private arrivePole: Side = 'middle'
+  /** She has turned or tapped it since the trail last came back (a link to one of its views holds still until then). */
+  private touched = false
+  /** The pole the next chapter is on. */
+  private nextPole: Side
   private spinVel = 0
   private quarter = 0
   private side: Side = 'middle'
@@ -424,7 +426,9 @@ export class PolesGlobe implements World3D {
   private auroraS: ShaderMaterial
   /** A tap on the night sky: the lights flare up and ripple faster for a moment. */
   private flare = { n: 0, s: 0, tN: 0, tS: 0 }
-  private bg = BG.middle.clone()
+  private sky: GlobeSky
+  /** The chapter she picked: the camera flies in to it. */
+  private diving: string | null = null
   /** The pokes (extras.ts) and the story's trail with the balloon (trail.ts). */
   private extras: GlobeExtras
   private trail: GlobeTrail
@@ -436,16 +440,18 @@ export class PolesGlobe implements World3D {
   ) {
     // The friends' toon rigs (characters/looks.ts) need the engine's ambient and sun; the globe draws its own light.
     makeLights(this.scene)
-    this.scene.background = this.bg
+    this.sky = new GlobeSky(this.bag, start.side)
+    this.scene.add(this.sky.mesh)
     this.rig.fov = 32
     this.rig.lag = 0.55
-    this.mats = this.bag.add(globeMaterials(this.bag.add(earthTexture())))
+    this.mats = this.bag.add(globeMaterials(this.bag.add(earthTexture()), this.bag.add(coastTexture())))
     this.scene.add(this.roll)
     this.roll.add(this.tilt)
     this.tilt.add(this.spin)
 
     const sphere = this.bag.add(new SphereGeometry(1, 96, 64))
     this.spin.add(new Mesh(sphere, this.mats.land))
+    this.scene.add(this.makeAir(sphere))
 
     const kit: EarthKit = { spin: this.spin, bag: this.bag, prop: (g) => this.prop(g) }
     ;({ cap: this.capN, floes: this.floesN } = buildNorth(kit))
@@ -473,7 +479,9 @@ export class PolesGlobe implements World3D {
       ground: (lat) => (lat < -68 ? domeR(90 + lat) : lat > 77 ? 1.022 : 1),
     }
     this.extras = new GlobeExtras(host)
-    this.trail = new GlobeTrail(host, start.stops, start.next)
+    this.trail = new GlobeTrail(host, start.stops, start.next, start.arrive)
+
+    this.nextPole = (start.stops[start.next]?.lat ?? 0) >= 0 ? 'north' : 'south'
 
     // Where the link starts.
     this.side = start.side
@@ -484,12 +492,8 @@ export class PolesGlobe implements World3D {
     this.sunOut = start.sun
     this.sunT = start.sun ? 9 : 0
     this.sunLight = start.sun ? 1 : 0
-    // The trail faces her. Arriving, the globe swings round to it, then rolls to the balloon's pole.
-    this.yaw = TRAIL_YAW - (start.arrive ? ARRIVE.from : 0)
-    if (start.arrive && start.stops[start.next]) {
-      this.arriveIn = ARRIVE.wait
-      this.arrivePole = start.stops[start.next].lat >= 0 ? 'north' : 'south'
-    }
+    // The trail faces her. Arriving, the globe swings round to it.
+    this.yaw = TRAIL_YAW - (start.arrive ? ARRIVE_FROM : 0)
     const tilt = SUN.tilt * DEG
     this.decl = this.declGoal = start.summer === 'north' ? tilt : start.summer === 'south' ? -tilt : 0
     this.season = this.decl / tilt
@@ -512,6 +516,36 @@ export class PolesGlobe implements World3D {
     const g = new Group()
     g.add(new Mesh(this.bag.add(geometry), this.mats.props))
     return g
+  }
+
+  /** The air round the world: a soft glow hugging its edge. */
+  private makeAir(sphere: SphereGeometry) {
+    const mat = this.bag.add(
+      new ShaderMaterial({
+        vertexShader: /* glsl */ `
+          varying float vEdge;
+          void main() {
+            vec4 at = modelViewMatrix * vec4(position, 1.0);
+            vEdge = dot(normalize(normalMatrix * normal), normalize(at.xyz));
+            gl_Position = projectionMatrix * at;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          varying float vEdge;
+          void main() {
+            gl_FragColor = vec4(1.0, 0.93, 0.99, 0.5 * pow(smoothstep(0.0, 0.62, vEdge), 1.6));
+            #include <colorspace_fragment>
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        side: BackSide,
+      }),
+    )
+    const air = new Mesh(sphere, mat)
+    air.scale.setScalar(1.14)
+    air.renderOrder = -10
+    return air
   }
 
   /** Stars over one pole (`y` = 1 north, -1 south), shown when it's night there. */
@@ -590,21 +624,37 @@ export class PolesGlobe implements World3D {
 
   // ---------------------------------------------------------------- the camera
 
-  // (Shallow boxes: the globe's round, so only its outline has to fit. Room at the bottom for the line that says where
-  // she is.) A pole is always framed at the top of the screen: the south gets there by the world's roll. `withSun` is
+  // (Shallow boxes: the globe's round, so only its outline has to fit.) A pole is always framed at the top of the screen: the south gets there by the world's roll. `withSun` is
   // the globe and the sun's whole path beside it; set for the screen's shape in setSize.
   private shots = {
-    middle: { center: new Vector3(0, -0.08, 0), half: new Vector3(1.04, 1.24, 0.2), yaw: 0, pitch: 4 },
-    withSun: { center: new Vector3(0.48, -0.08, 0.2), half: new Vector3(1.5, 1.24, 0.2), yaw: 0, pitch: 4 },
-    pole: { center: new Vector3(0, 0.62, 0.3), half: new Vector3(0.8, 0.46, 0.3), yaw: 0, pitch: 6 },
+    middle: { center: new Vector3(0, -0.06, 0), half: new Vector3(1.04, 1.2, 0.2), yaw: 0, pitch: 4 },
+    withSun: { center: new Vector3(0.48, -0.06, 0.2), half: new Vector3(1.5, 1.2, 0.2), yaw: 0, pitch: 4 },
+    pole: { center: new Vector3(0, 0.27, 0.3), half: new Vector3(0.95, 0.94, 0.3), yaw: 0, pitch: 6 },
+    /** In close on the chapter she picked (centered on it every frame). */
+    dive: { center: new Vector3(), half: new Vector3(STOP_R * 0.9, STOP_R * 0.9, 0.02), yaw: 0, pitch: 2 },
   } satisfies Record<string, Shot>
 
-  /** Turns the globe by itself to show a pole with the trail in front (a picture on the trail was picked). */
-  showPole(pole: 'north' | 'south') {
-    this.arriveIn = -1
+  /** Brings the way on back to the front (nothing to do when she can see it). */
+  private showTrail() {
+    this.touched = false
     this.yawGoal = TRAIL_YAW
-    this.spinVel = 0
-    if (this.grab !== 'globe') this.rest = this.restFor(pole)
+    if (this.nextPole !== this.side) this.rest = 0
+  }
+
+  /** She picked a chapter: its snow globe rattles and the camera flies in to it. */
+  dive(id: string) {
+    this.trail.land()
+    this.trail.globe(id)?.shake()
+    this.diving = id
+    this.grab = null
+    this.spinVel = this.pitchVel = 0
+    this.rest = this.pitch
+    this.yawGoal = this.yaw
+  }
+
+  /** She picked one that is still frosted over: it rattles, and the balloon jumps on the one that's next. */
+  notYet(id: string) {
+    this.trail.notYet(id)
   }
 
   /** A friend hops and waves (Papa, when home is picked before he can be found). */
@@ -617,6 +667,7 @@ export class PolesGlobe implements World3D {
   }
 
   private shot(): Shot {
+    if (this.diving && this.trail.spot(this.diving, this.shots.dive.center)) return this.shots.dive
     if (this.side === 'middle') return this.sunOut ? this.shots.withSun : this.shots.middle
     return this.shots.pole
   }
@@ -632,21 +683,13 @@ export class PolesGlobe implements World3D {
     this.w = w
     this.h = h
     this.tall = h > w
-    // On a wide screen the trail's pictures run down the right edge: room for them beside the globe (and the sun).
-    const pad = this.tall ? 0 : 0.34
     // The sun's right edge (its rays) and the globe's left edge.
-    const right = this.sunD * Math.cos(SUN_TOWARD) + 0.32 + pad
+    const right = this.sunD * Math.cos(SUN_TOWARD) + 0.32
     this.shots.withSun.center.x = (right - 1.04) / 2
     this.shots.withSun.half.x = (right + 1.04) / 2
-    this.shots.middle.center.x = pad / 2
-    this.shots.middle.half.x = 1.04 + pad / 2
-    // On a tall one they run along the bottom, above Sparkle: the whole globe sits over them.
-    const under = this.tall ? 0.85 : 0
-    this.shots.middle.center.y = this.shots.withSun.center.y = -0.08 - under / 2
-    this.shots.middle.half.y = this.shots.withSun.half.y = 1.24 + under / 2
     // A tall screen gets closer to the pole (the wide box would make it tiny).
-    this.shots.pole.center.set(pad / 3, this.tall ? 0.6 : 0.62, 0.3)
-    this.shots.pole.half.set(this.tall ? 0.52 : 0.8 + pad / 3, this.tall ? 0.42 : 0.46, 0.3)
+    this.shots.pole.half.x = this.tall ? 0.86 : 0.95
+    this.sky.setSize(w, h)
     this.rig.setSize(w, h, top)
     this.rig.setShot(this.shot(), true)
   }
@@ -656,7 +699,7 @@ export class PolesGlobe implements World3D {
   }
 
   get calm() {
-    return !this.grab && Math.abs(this.spinVel) < 0.02 && Math.abs(this.pitchVel) < 0.01 && Math.abs(this.roll.rotation.z - (this.side === 'south' ? Math.PI : 0)) < 0.01 && this.arriveIn < 0 && !this.pola.busy && !this.pebble.busy && !this.papa.busy && !this.extras.busy && !this.trail.busy && (!this.sunOut || this.sunT > 2)
+    return !this.grab && Math.abs(this.spinVel) < 0.02 && Math.abs(this.pitchVel) < 0.01 && Math.abs(this.roll.rotation.z - (this.side === 'south' ? Math.PI : 0)) < 0.01 && !this.diving && !this.pola.busy && !this.pebble.busy && !this.papa.busy && !this.extras.busy && !this.trail.busy && (!this.sunOut || this.sunT > 2)
   }
 
   update(dt: number) {
@@ -670,6 +713,8 @@ export class PolesGlobe implements World3D {
     this.pola.update(dt, t, cam)
     this.pebble.update(dt, t, cam)
     this.papa.update(dt, t, cam)
+    // (Only once she turns to the south: from the front he'd hang upside down under the world, below his own snow globe.)
+    this.papa.root.visible = this.pitch < -6 * DEG
     this.trail.tick(dt, t)
     this.bobFloes(this.floesN, t)
     this.bobFloes(this.floesS, t)
@@ -690,9 +735,9 @@ export class PolesGlobe implements World3D {
     this.auroraN.uniforms.uOpacity.value = this.nightN * (1 + 0.8 * f.n)
     this.auroraS.uniforms.uOpacity.value = this.nightS * (1 + 0.8 * f.s)
 
-    // The sky: the side's pastel, fading toward night when the pole in front of her is in the dark.
+    // The sky: the side's tint, deepening toward night when the pole in front of her is in the dark.
     const night = this.side === 'north' ? this.nightN : this.side === 'south' ? this.nightS : 0
-    this.bg.lerp(skyGoal.copy(BG[this.side]).lerp(BG.night, night * 0.8), 1 - Math.exp(-dt * 3))
+    this.sky.tick(dt, t, this.side, night)
 
     this.rig.setShot(this.shot())
     this.rig.update(dt)
@@ -700,8 +745,9 @@ export class PolesGlobe implements World3D {
 
   private updateGlobe(dt: number) {
     // The Earth's own slow turn, and a flick's spin dying away.
-    // Arriving: once she has seen the whole trail, the globe rolls to where the balloon is (unless she took it first).
-    if (this.arriveIn >= 0 && (this.arriveIn -= dt) < 0 && this.touches === 0 && !this.grab && this.arrivePole !== 'middle') this.rest = this.restFor(this.arrivePole)
+    // Left alone after she turned it: the trail comes back round to the front, and the whole globe with it if the next
+    // chapter is out of sight at the other pole.
+    if (this.touched && !this.grab && !this.diving && this.time - this.lastTouch > COME_BACK_S) this.showTrail()
     if (this.grab !== 'globe') {
       if (this.yawGoal !== null) {
         // The trail swings round to the front and stays there until she spins the globe herself.
@@ -729,7 +775,7 @@ export class PolesGlobe implements World3D {
       if (this.wobbleT > 0.6) this.wobbleT = -1
     }
     this.spin.scale.setScalar(s)
-    if (!this.grab && this.time - this.lastTouch > this.inviteAt && (!this.sunOut || this.sunDragged)) {
+    if (!this.grab && !this.diving && this.time - this.lastTouch > this.inviteAt && (!this.sunOut || this.sunDragged)) {
       this.inviteAt = this.time - this.lastTouch + INVITE_S
       this.pitchVel += (this.side === 'north' ? -1 : 1) * 1.6
     }
@@ -889,20 +935,22 @@ export class PolesGlobe implements World3D {
   }
 
   pointerDown(x: number, y: number, id?: string) {
+    // (The camera is on its way into a snow globe: the world holds still.)
+    if (this.diving) return
+    this.touched = true
     this.lastTouch = this.time
     this.inviteAt = INVITE_S
     this.last = { x, y, t: performance.now() }
     this.vYaw = this.vPitch = this.fingerVy = 0
     this.down = { x, y }
     const g = this.globeOnScreen()
-    this.arriveIn = -1
     if (id === 'sun' || (!id && this.nearSun(x, y))) {
       this.grab = 'sun'
       this.sunDragged = true
       // Back to the whole globe, so she sees both poles while she moves the sun.
       this.rest = 0
       sounds.pickup()
-    } else if (id === 'globe' || id === 'balloon' || isFriend(id) || (id && POKES.has(id)) || (!id && Math.hypot(x - g.x, y - g.y) < g.r * 1.15)) {
+    } else if (id === 'globe' || id === 'balloon' || id?.startsWith('stop:') || isFriend(id) || (id && POKES.has(id)) || (!id && Math.hypot(x - g.x, y - g.y) < g.r * 1.15)) {
       this.grab = 'globe'
       this.pulled = this.pitch
       this.spinVel = 0
@@ -978,7 +1026,9 @@ export class PolesGlobe implements World3D {
   tap(x: number, y: number, id?: string) {
     this.lastTouch = this.time
     this.touches++
+    this.touched = true
     const hit = id ?? (this.nearSun(x, y) ? 'sun' : Math.hypot(x - this.globeOnScreen().x, y - this.globeOnScreen().y) < this.globeOnScreen().r ? 'globe' : null)
+    if (this.diving) return
     if (hit && hit !== 'globe' && hit !== 'sun') this.events.poke(hit)
     if (hit && POKES.has(hit)) this.extras.poke(hit as PokeId)
     else if (isFriend(hit)) this[hit].hop(true)
@@ -986,9 +1036,12 @@ export class PolesGlobe implements World3D {
     else if (hit === 'sun') {
       this.sunJiggle = 0
       sounds.sparkle()
-    } else if (hit === 'globe') {
+    } else if (hit?.startsWith('stop:')) return
+    else if (hit === 'globe') {
       this.wobbleT = 0
       sfx.pop()
+      // A tap on the Earth itself turns back to the way on, if it's out of sight (the keyboard's way back too).
+      this.showTrail()
     } else this.skyTap(x, y)
   }
 
@@ -1011,11 +1064,11 @@ export class PolesGlobe implements World3D {
     const g = this.globeOnScreen()
     const cam = this.rig.camera.position
     for (const [id, el] of this.anchorEls) {
-      let spot: { x: number; y: number; size: number; z: number; glow?: boolean } | null = null
+      let spot: { x: number; y: number; size: number; z: number } | null = null
       if (id === 'globe') spot = { x: g.x, y: g.y, size: Math.max(min, g.r * 2.04), z: 1 }
       else if (id === 'sun' && this.sunOut && this.sunT > 0.3) {
         const s = this.toScreen(this.sunGroup.getWorldPosition(tmp))
-        if (s.z < 1) spot = { x: s.x, y: s.y, size: Math.max(min, g.r * 0.62), z: 9000, glow: !this.sunDragged }
+        if (s.z < 1) spot = { x: s.x, y: s.y, size: Math.max(min, g.r * 0.62), z: 9000 }
       } else if (POKES.has(id)) {
         const s = this.extras.spot(id as PokeId, tmp)
         if (s && s.facing > 0.2) {
@@ -1024,25 +1077,30 @@ export class PolesGlobe implements World3D {
           if (p.z < 1) spot = { x: p.x, y: p.y, size: Math.max(min, g.r * s.size), z: 6000 }
         }
       } else if (id === 'balloon') {
-        const s = this.trail.spot(tmp)
+        const s = this.trail.balloonSpot(tmp)
         const p = this.toScreen(tmp)
-        // Above everything on the globe: it's the next step.
         if (s.facing > 0.05 && p.z < 1) spot = { x: p.x, y: p.y, size: Math.max(min, g.r * s.size), z: 7000 }
-      } else if (isFriend(id)) {
+      } else if (id.startsWith('stop:')) {
+        // The way on: above everything else on the globe (and the nearer of two that overlap on top).
+        const s = this.trail.spot(id.slice(5), tmp)
+        if (s) {
+          const p = this.toScreen(tmp)
+          // (It floats off the ground, so past the Earth's edge it still shows against the sky until the Earth hides it.)
+          if (p.z < 1 && (s.facing > 0 || Math.hypot(p.x - g.x, p.y - g.y) > g.r * 1.05)) spot = { x: p.x, y: p.y, size: Math.max(min, g.r * STOP_R * 2.5), z: 8000 + Math.round(s.facing * 100) }
+        }
+      } else if (isFriend(id) && this[id].root.visible) {
         const c = this[id]
         const at = c.center(tmp)
-        // Only when it stands on the side of the globe facing her.
+        // Only when she can see it: on the side of the globe facing her, or standing up past its edge against the sky.
         const facing = c.up(tmp2).dot(toCam.subVectors(cam, at).normalize())
         const s = this.toScreen(at)
-        if (facing > 0.2 && s.z < 1) spot = { x: s.x, y: s.y, size: Math.max(min, g.r * (id === 'papa' ? 0.36 : 0.3)), z: id === 'pebble' ? 5001 : 5000 }
+        if ((facing > 0.2 || Math.hypot(s.x - g.x, s.y - g.y) > g.r * 1.02) && s.z < 1) spot = { x: s.x, y: s.y, size: Math.max(min, g.r * (id === 'papa' ? 0.36 : 0.3)), z: id === 'pebble' ? 5001 : 5000 }
       }
       const show = !!spot && spot.x > -spot.size / 2 && spot.x < this.w + spot.size / 2 && spot.y > -spot.size / 2 && spot.y < this.h + spot.size / 2
       if (show && spot) {
         el.style.transform = `translate3d(${(spot.x - spot.size / 2).toFixed(1)}px, ${(spot.y - spot.size / 2).toFixed(1)}px, 0)`
         el.style.width = el.style.height = `${spot.size.toFixed(0)}px`
         el.style.zIndex = String(spot.z)
-        const shadow = spot.glow ? '0 0 0 6px rgba(255,79,154,.55), 0 0 26px 10px rgba(255,200,61,.7)' : ''
-        if (el.style.boxShadow !== shadow) el.style.boxShadow = shadow
       }
       const want = show ? '' : 'none'
       if (el.style.display !== want) el.style.display = want
@@ -1103,16 +1161,5 @@ function starTexture() {
   return new CanvasTexture(c)
 }
 
-/** The sun's soft glow. */
-function haloTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const g = c.getContext('2d')!
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  grad.addColorStop(0, 'rgba(255,234,154,0.9)')
-  grad.addColorStop(0.45, 'rgba(255,216,77,0.45)')
-  grad.addColorStop(1, 'rgba(255,216,77,0)')
-  g.fillStyle = grad
-  g.fillRect(0, 0, 128, 128)
-  return new CanvasTexture(c)
-}
+/** The sun's soft glow (pixels by hand, not a canvas gradient: softTexture.ts says why). */
+const haloTexture = () => softTexture(128, 128, [255, 236, 170], (x, y) => radialAlpha(Math.hypot(x - 64, y - 64), 64, [[0, 0.95], [0.5, 0.55], [1, 0]]))

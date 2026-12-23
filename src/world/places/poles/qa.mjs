@@ -3,7 +3,7 @@
 // (activities/<id>/qa.mjs); sections no screen reaches get a plain screenshot anyway. Not part of the app: Node runs it, Vite never sees it.
 import { vp } from '../../../../scripts/qa-lib.mjs'
 
-/** The first two chapters' stamps in the passport (the balloon has moved on down the trail). */
+/** The first two chapters' stamps in the passport (the balloon has moved on to the third snow globe). */
 const twoStamps = () => localStorage.setItem('kaylee-gamepack:/:world', JSON.stringify({ visited: ['poles'], stamps: { poles: ['floe', 'narwhal'] } }))
 
 /** The whole story told: every stamp (the ending's too) and the Polar Explorer trophy (the movie ticket ends the trail). */
@@ -15,10 +15,10 @@ const told = () => {
 
 /** Screenshots (scripts/qa-screens.mjs): how to get to each screen from a fresh start. */
 export const screens = [
-  // The Poles: the globe hub, the map of the story. With no stamps (the balloon over the first stop): the whole globe
+  // The Poles: the globe hub, the map of the story. With no stamps (the balloon on the first snow globe, the rest frosted): the whole globe
   // and its trail, each pole (Pola and Pebble up north, Papa down south), the sun out with summer up north, and the
-  // north in its winter night. Then the trail with two stamps in, arriving from the map (the globe has turned by
-  // itself to the balloon), and with every stamp (home glows).
+  // north in its winter night. Then the trail with two stamps in, arriving from the map (the balloon has flown
+  // on), and with every stamp (home glows).
   ...['globe', 'globe?side=north', 'globe?side=south', 'sun?summer=north', 'sun?side=north&summer=south', 'sun?side=south&summer=south'].map((to) => ({
     name: `poles-${to.replace(/[?=&]/g, '-')}`,
     hash: `#/world/poles/hub/${to}`,
@@ -41,9 +41,14 @@ export const motion = []
 
 // The Poles' globe: grab it and pull down so the Arctic rolls to the front (Pola and Pebble hop), flick it up past the
 // middle to Antarctica (the world rolls over so Papa stands up), back to the middle; the sun dragged from summer up north
-// down to summer in the south (the north goes dark: stars and the northern lights); a picture on the trail picked from
-// the whole globe (it rolls to that stop's pole, then the chapter opens); arriving with two stamps (the globe swings the
-// trail round and rolls to the balloon) and poking who is there.
+// down to summer in the south (the north goes dark: stars and the northern lights); a frosted snow globe
+// tapped (it rattles), then the glowing one (the camera flies in, then the chapter opens); arriving with two stamps (the
+// globe swings the trail round, the balloon flies on and the frost melts) and poking who is there.
+/** Loads the page again (the passport is read once, at the start) and taps the start screen away. */
+const restart = async (page) => {
+  await page.reload()
+  await page.getByRole('button', { name: /let's play/i }).click({ timeout: 8000 }).catch(() => {})
+}
 let arriveBase = ''
 const polesDrag = async (page, path) => {
   const [x0, y0] = path[0]
@@ -91,36 +96,38 @@ motion.push(
     },
   },
   {
-    // A picture on the trail: from the whole globe she picks the slide (a southern stop, the next one once the north's
-    // three are done; the story goes in order the first time): the globe rolls over to Antarctica with the trail in
-    // front, then the chapter opens (its way-in film).
+    // A snow globe: she tries home (still frosted over: it rattles and the balloon jumps), then the slide, the next one
+    // once the north's three are done: the camera flies in, then the chapter opens (its way-in film).
     name: 'poles-stop',
-    seconds: 6,
+    seconds: 8,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/poles/hub/globe`)
       await page.evaluate(() => localStorage.setItem('kaylee-gamepack:/:world', JSON.stringify({ visited: ['poles'], stamps: { poles: ['floe', 'narwhal', 'coats'] } })))
-      await page.reload()
+      await restart(page)
       await page.waitForFunction(() => window.__polesGlobeQA?.().mode, null, { timeout: 20000 })
       await page.waitForTimeout(1200)
     },
     act: async (page) => {
+      await page.locator('[data-activity="night"]').click({ force: true })
+      await page.waitForTimeout(1600)
       await page.locator('[data-activity="slide"]').click({ force: true })
       await page.waitForTimeout(4000)
     },
   },
   {
-    // Arriving with two stamps: the globe swings the trail to the front, then rolls to the balloon's pole by itself.
+    // Arriving with two stamps: the globe swings the trail to the front, the balloon flies on and the frost melts.
     // Then she pokes who is there: Pebble, Pola, the balloon, and a tap on the sky for snowflakes.
     name: 'poles-arrive',
     seconds: 10,
     setup: async (page, base) => {
-      await page.goto(`${base}#/blank`)
+      await page.goto(`${base}#/world/passport`)
       await page.evaluate(twoStamps)
+      await restart(page)
       arriveBase = base
     },
     act: async (page) => {
       await page.goto(`${arriveBase}#/world/poles`)
-      await page.waitForFunction(() => window.__polesGlobeQA?.().side === 'north', null, { timeout: 20000 })
+      await page.waitForFunction(() => window.__polesGlobeQA?.().balloonAt === 2, null, { timeout: 20000 })
       await page.waitForTimeout(1500)
       for (const id of ['pebble', 'pola', 'balloon']) {
         await page.locator(`[data-anchor="${id}"]`).click({ force: true })

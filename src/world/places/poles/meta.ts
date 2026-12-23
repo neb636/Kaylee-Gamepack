@@ -9,13 +9,13 @@ import { art } from './art'
 import { L } from './lines'
 
 // Each activity says in its own info.ts whether it's ready for Kaylee, so one can go into the game without touching
-// the others. The rest stay in the works: their links open them, but there's no spot for them on its globe yet.
+// the others. The rest stay in the works: their links open them, but there's no snow globe for them on the trail yet.
 const ALL: [ActivityInfo, boolean][] = [
   [floe, floeReady],
   [narwhal, narwhalReady],
   [coats, coatsReady],
   [slide, slideReady],
-  // The ending (poles-ending.md in git history): home, the last picture on the trail.
+  // The ending (poles-ending.md in git history): home, the last stop on the trail.
   [night, nightReady],
   // The old last chapter, off the trail now (its links still open it).
   [huddle, huddleReady],
@@ -25,8 +25,7 @@ export const ACTIVITY_POLE: Record<string, 'north' | 'south' | 'both'> = { floe:
 
 // The Poles: the top and the bottom of the world in one place. The hub is a
 // 3D globe she spins (top = the Arctic's sea ice, bottom = Antarctica's land) and a sun she drags, so day and night swap
-// between the poles. Its activities' spots show on the globe's sides (the floes, the narwhal ride and the coats up
-// north, the slide and the huddle down south).
+// between the poles. Each activity is a snow globe on the trail down it (activities/hub/stops.ts).
 const meta: PlaceMeta = {
   id: 'poles',
   name: 'The Poles',
@@ -50,7 +49,7 @@ const meta: PlaceMeta = {
   ],
   coloringPages: [],
   // Real-world videos for the Theater (button in the place's top bar). None plays after a chapter (it broke up the
-  // story): once the whole story is told, the trail ends in a movie ticket that opens them all (activities/hub/Hub.tsx).
+  // story): once the whole story is told, a movie ticket pops up that opens them all (activities/hub/Hub.tsx).
   videos: [
     { id: 'bears', youtubeId: 'mIGpzhADMC4', icon: '🐻‍❄️', title: 'Polar bear cubs on the ice', say: L.videos.bears },
     { id: 'fox', youtubeId: '5FnJ70WwCXw', icon: '🦊', title: 'White for winter', say: L.videos.fox },

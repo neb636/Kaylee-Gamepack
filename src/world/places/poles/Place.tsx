@@ -1,7 +1,7 @@
 // The Poles: the top and the bottom of the world in one place, told as one
 // story, "Pebble's Long Way Home". A penguin chick wakes up at the North Pole; Pola the polar bear cub, Terry the tern
 // and Sparkle's balloon take him home to Papa at the South Pole. The home base is the 3D globe (activities/hub/,
-// globe/) with the story's pictures along the way down it. Each picture is a chapter: a film (story/, on its own film
+// globe/) with a snow globe for each chapter along the way down it. A chapter is a film (story/, on its own film
 // stage), the game, a film, then its stamp and sticker. The first visit opens with the way-in film. The last chapter
 // is the finale, The Longest Night (activities/night/, meta.finale): its stamp brings the trophy.
 // Snow Coats is 2D and loaded on its own, so it brings no three.js; Emperor Huddle (3D) loads on its own too, the last

@@ -1,32 +1,35 @@
-// The story's trail on the globe: a dotted line down the Atlantic from the North Pole to the South Pole (the way the
-// red ship came up, story/stage.ts `sail`), a little flag at each stop, and Sparkle's balloon (story/props.ts, the one
-// in the films) floating over the next stop. The dots she has already travelled are gold, like a finished stop's flag;
-// the way ahead is pink. As stamps come in the balloon is further down the world.
-import { Euler, Group, Quaternion, Vector3, type BufferGeometry } from 'three'
-import { bell, wobble } from '../../../../sdk'
+// The story's way round the world, as she sees it: one winding ribbon from the top of the globe to the bottom, a snow
+// globe (snowGlobe.ts) at each chapter, all five from the start, and Sparkle's balloon (story/props.ts, the one in the
+// films) sitting on the next one. Behind her the ribbon is solid pink; ahead it's white with pink dots. When she comes
+// back with a new stamp the balloon flies the ribbon from the chapter she finished to the next, and that one's frost melts.
+import { CatmullRomCurve3, CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, Quaternion, Vector3, BufferGeometry, Float32BufferAttribute } from 'three'
+import { bell, clamp, smooth, wobble } from '../../../../sdk'
 import { merge, P } from '../../../engine3d/geo'
+import { radialAlpha, softTexture } from '../../../engine3d/softTexture'
 import { PAL } from '../../../engine3d/toon'
 import { Balloon } from '../story/props'
 import { ll } from './earth'
 import type { GlobeHost } from './extras'
+import { SnowGlobe, type StopState } from './snowGlobe'
 import { hubSfx } from './sounds'
 
-/** The trail's meridian. */
+/** The middle of the trail (the globe turns this to the front). */
 export const TRAIL_LON = -28
-/** The line runs between these latitudes (just short of each pole). */
-const TOP = 80
-const BOTTOM = -80
-/** The balloon's size on the globe (story/props.ts builds it about 6 m tall), and how high it floats over a stop. */
-const BALLOON = { scale: 0.034, lift: 0.075, bob: 0.012 }
-/** The balloon's envelope stays at least this far from the Earth's center (so it never dips into the globe when its
- *  stop is on the globe's edge). */
-const CLEAR = 1.17
+/** A snow globe's glass (the Earth is 1 round): big enough for a finger on the smallest iPhone. */
+export const STOP_R = 0.21
+/** How far its middle floats off the ground, so its foot clears the round Earth. */
+const STOP_OFF = 1.235
+/** The balloon's size on the globe (story/props.ts builds it about 6 m tall) and how long it flies to the next stop. */
+const BALLOON = { scale: 0.047, wait: 0.9, fly: 2.4, bob: 0.01 }
+const RIBBON = { half: 0.021, r: 1.012 }
+const BETWEEN = 34
 
 export interface TrailStop {
+  id: string
   lat: number
-  done: boolean
-  /** The last stop: home, near the South Pole. */
-  home?: boolean
+  /** Degrees east of the trail's middle. */
+  east: number
+  state: StopState
 }
 
 const UP = new Vector3(0, 1, 0)
@@ -34,70 +37,102 @@ const tmp = new Vector3()
 const tmp2 = new Vector3()
 const tq = new Quaternion()
 
-/** Euler angles that turn +y to point along `dir`. */
-function upTo(dir: Vector3): [number, number, number] {
-  const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(UP, tmp2.copy(dir).normalize()))
-  return [e.x, e.y, e.z]
-}
-
 export class GlobeTrail {
+  readonly globes: SnowGlobe[]
+  private at: Vector3[]
   private balloon: Balloon
   private holder = new Group()
   private pokeT = -1
-  private at: number
+  private jumpT = -1
+  /** The balloon's way along the ribbon, in stops (1.5: half way from the second to the third). */
+  private k: number
+  private flyT: number
+  private from: number
+  private curve: CatmullRomCurve3
 
   constructor(
     private host: GlobeHost,
     stops: TrailStop[],
-    /** The stop the balloon floats over. */
-    next: number,
+    /** The stop the balloon sits on. */
+    private next: number,
+    /** She has just come back: it flies there from the stop before. */
+    arrive: boolean,
   ) {
-    const nextLat = stops[next]?.lat ?? TOP
-    this.at = nextLat
-    // The dotted line: flat round dots lying on the sea and the ice.
-    const dots: BufferGeometry[] = []
-    for (let lat = TOP; lat >= BOTTOM; lat -= 3.4) {
-      // (Not under a flag.)
-      if (stops.some((s) => Math.abs(s.lat - lat) < 1.6)) continue
-      const p = ll(lat, TRAIL_LON, this.top(lat))
-      dots.push(P.cyl(0.0115, 0.0115, 0.006, lat > nextLat ? PAL.gold : PAL.hotpink, { at: [p.x, p.y, p.z], rot: upTo(p) }, 10))
-    }
-    host.spin.add(host.prop(merge(dots)))
+    const dirs = stops.map((s) => ll(s.lat, TRAIL_LON + s.east, 1))
+    this.at = dirs.map((d) => d.clone().multiplyScalar(STOP_OFF))
+    this.curve = new CatmullRomCurve3(dirs, false, 'centripetal')
 
-    // A flag at each stop: on a little cake of ice, gold once its stamp is in, pink until then; home's is taller, with
-    // a heart on top.
-    const flags: BufferGeometry[] = []
-    stops.forEach((s) => {
-      const h = s.home ? 0.105 : 0.075
-      const color = s.done ? PAL.gold : s.home ? '#FF6B8A' : PAL.hotpink
-      const parts = [
-        P.cyl(0.03, 0.034, 0.012, '#F4FBFF', { at: [0, 0.006, 0] }, 9),
-        P.cyl(0.0045, 0.0045, h, '#FFFFFF', { at: [0, 0.012 + h / 2, 0] }, 6),
-        P.prism([[0, 0], [0.05, -0.015], [0, -0.03]], 0.005, color, { at: [0.004, 0.012 + h, 0] }),
-      ]
-      if (s.home) parts.push(P.sphere(0.012, '#FF4F7B', { at: [-0.007, h + 0.026, 0] }), P.sphere(0.012, '#FF4F7B', { at: [0.007, h + 0.026, 0] }), P.cone(0.0165, 0.02, '#FF4F7B', { at: [0, h + 0.012, 0], rot: [Math.PI, 0, 0] }, 8))
-      else parts.push(P.sphere(0.009, s.done ? PAL.gold : '#FFFFFF', { at: [0, 0.012 + h + 0.006, 0] }))
-      const p = ll(s.lat, TRAIL_LON, this.top(s.lat) - 0.004)
-      const flag = merge(parts)
-      // Its flag flies along the screen when the trail faces her (the pennant points east).
-      flag.rotateY(-Math.PI / 2)
-      const [x, y, z] = upTo(p)
-      flag.applyQuaternion(new Quaternion().setFromEuler(new Euler(x, y, z)))
-      flag.translate(p.x, p.y, p.z)
-      flags.push(flag)
+    // The ribbon: a flat strip hugging the ground, a white edge under it.
+    const lit: BufferGeometry[] = [this.strip(0, stops.length - 1, RIBBON.half + 0.011, RIBBON.r, '#FFFFFF')]
+    if (next > 0) lit.push(this.strip(0, next, RIBBON.half, RIBBON.r + 0.003, PAL.hotpink))
+    for (let i = next * 7 + 1; i < (stops.length - 1) * 7; i++) {
+      const p = this.point(i / 7, tmp).multiplyScalar(RIBBON.r + 0.003)
+      const o = P.cyl(0.0125, 0.0125, 0.004, PAL.hotpink, {}, 14)
+      o.applyQuaternion(tq.setFromUnitVectors(UP, tmp2.copy(p).normalize()))
+      o.translate(p.x, p.y, p.z)
+      lit.push(o)
+    }
+    host.spin.add(host.prop(merge(lit)))
+
+    // A soft shadow under each, and the snow globes.
+    const shade = host.bag.add(new MeshBasicMaterial({ map: host.bag.add(softTexture(64, 64, [58, 44, 110], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.5], [0.5, 0.34], [1, 0]]))), transparent: true, depthWrite: false, side: DoubleSide }))
+    const disc = host.bag.add(new CircleGeometry(STOP_R * 1.35, 28))
+    this.globes = stops.map((s, i) => {
+      const g = new SnowGlobe(s.id, s.state, host.bag, arrive && s.state === 'next', STOP_R)
+      g.root.position.copy(this.at[i])
+      host.spin.add(g.root)
+      const m = new Mesh(disc, shade)
+      m.position.copy(dirs[i]).multiplyScalar(1.016)
+      m.quaternion.setFromUnitVectors(tmp.set(0, 0, 1), dirs[i])
+      m.renderOrder = 1
+      host.spin.add(m)
+      return g
     })
-    if (flags.length) host.spin.add(host.prop(merge(flags)))
 
     this.balloon = new Balloon(host.bag)
     this.balloon.root.scale.setScalar(BALLOON.scale)
     this.holder.add(this.balloon.root)
     host.spin.add(this.holder)
+    this.flyT = arrive ? -BALLOON.wait : -1e6
+    this.from = Math.max(0, next - 1)
+    this.k = arrive ? this.from : next
   }
 
-  /** The top of whatever is at this latitude on the trail (the sea, the floes round each pole, Antarctica's dome). */
-  private top(lat: number) {
-    const ice = (lat > 67 && lat <= 77) || (lat < -60 && lat >= -68)
-    return (ice ? 1.026 : this.host.ground(lat)) + 0.006
+  /** A point of the ribbon on the unit globe, `k` in stops. */
+  private point(k: number, out: Vector3) {
+    const n = this.at.length - 1
+    return this.curve.getPoint(clamp(k / n, 0, 1), out).normalize()
+  }
+
+  private strip(a: number, b: number, half: number, r: number, color: string) {
+    const n = Math.round((b - a) * BETWEEN)
+    const pos: number[] = []
+    const nor: number[] = []
+    const idx: number[] = []
+    const p = new Vector3()
+    const q = new Vector3()
+    const side = new Vector3()
+    for (let i = 0; i <= n; i++) {
+      const k = a + ((b - a) * i) / n
+      this.point(k, p)
+      this.point(k + 0.01, q).sub(this.point(k - 0.01, side))
+      side.crossVectors(q, p).normalize().multiplyScalar(half)
+      for (const s of [1, -1]) {
+        pos.push(p.x * r + side.x * s, p.y * r + side.y * s, p.z * r + side.z * s)
+        nor.push(p.x, p.y, p.z)
+      }
+      if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3)
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+    g.setAttribute('normal', new Float32BufferAttribute(nor, 3))
+    g.setIndex(idx)
+    // (Seen from above whichever way it was wound.)
+    const c = P.box(0.001, 0.001, 0.001, color)
+    const rgb = c.attributes.color
+    g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => [rgb.getX(0), rgb.getY(0), rgb.getZ(0)]).flat(), 3))
+    c.dispose()
+    return g
   }
 
   /** A tap on the balloon: its burner puffs and it jumps. */
@@ -105,12 +140,57 @@ export class GlobeTrail {
     this.pokeT = 0
     hubSfx.burner()
   }
+
+  /** A tap on a snow globe that isn't its turn yet: it rattles, and the balloon jumps on the one that is. */
+  notYet(id: string) {
+    this.globe(id)?.shake()
+    this.globes[this.next]?.shake()
+    this.jumpT = 0
+  }
+
+  globe(id: string) {
+    return this.globes.find((g) => g.id === id)
+  }
+
+  /** Where a stop stands, in the scene (the camera flies in to it). */
+  spot(id: string, out: Vector3): { facing: number } | null {
+    const i = this.globes.findIndex((g) => g.id === id)
+    if (i < 0) return null
+    this.host.spin.localToWorld(out.copy(this.at[i]))
+    return { facing: tmp.copy(out).normalize().dot(tmp2.subVectors(this.host.camera.position, out).normalize()) }
+  }
+
+  get flying() {
+    return this.flyT > -10 && this.flyT < BALLOON.fly
+  }
   get busy() {
-    return this.pokeT >= 0
+    return this.pokeT >= 0 || this.jumpT >= 0 || this.flying || this.globes.some((g) => g.busy)
+  }
+
+  /** Lands at once (she picked before it got there). */
+  land() {
+    if (!this.flying) return
+    this.flyT = BALLOON.fly
+    this.k = this.next
+    this.globes[this.next]?.thaw()
   }
 
   tick(dt: number, t: number) {
     this.balloon.update(dt, t)
+    for (const g of this.globes) g.tick(dt, t)
+    const { spin, camera } = this.host
+
+    if (this.flying) {
+      const was = this.flyT
+      this.flyT += dt
+      if (was < 0 && this.flyT >= 0) hubSfx.burner()
+      this.k = this.from + (this.next - this.from) * smooth(clamp(this.flyT / BALLOON.fly, 0, 1))
+      if (this.flyT >= BALLOON.fly) {
+        this.k = this.next
+        this.globes[this.next]?.thaw()
+        hubSfx.snow()
+      }
+    }
     let jump = 0
     let puff = 1
     if (this.pokeT >= 0) {
@@ -119,27 +199,30 @@ export class GlobeTrail {
       puff = 1 + 0.16 * wobble(this.pokeT / 0.8, 2)
       if (this.pokeT > 0.8) this.pokeT = -1
     }
+    if (this.jumpT >= 0) {
+      this.jumpT += dt
+      jump += 0.07 * Math.abs(Math.sin(clamp(this.jumpT / 1, 0, 1) * Math.PI * 2))
+      if (this.jumpT > 1) this.jumpT = -1
+    }
     this.balloon.root.scale.setScalar(BALLOON.scale * puff)
-    const { spin, camera } = this.host
-    const pos = ll(this.at, TRAIL_LON, this.top(this.at) + BALLOON.lift + jump + BALLOON.bob * Math.sin(t * 1.3), this.holder.position)
-    // It hangs upright on the screen wherever the globe is turned (not out along the ground: at a pole seen from the
-    // side it would lie flat), and floats a little toward her when its stop is on the globe's edge.
-    const up = tmp.set(0, 1, 0).applyQuaternion(spin.getWorldQuaternion(tq).invert())
-    this.holder.quaternion.setFromUnitVectors(UP, up)
-    const c = tmp2.copy(pos).addScaledVector(up, 3.6 * BALLOON.scale)
-    const d = spin.worldToLocal(tmp.copy(camera.position)).normalize()
-    const b = c.dot(d)
-    const gap = c.lengthSq() - CLEAR * CLEAR
-    if (gap < 0) pos.addScaledVector(d, -b + Math.sqrt(b * b - gap))
+
+    // Everything on the trail stands upright on the screen and faces her, wherever the globe is turned.
+    spin.getWorldQuaternion(tq).invert().multiply(camera.quaternion)
+    for (const g of this.globes) g.root.quaternion.copy(tq)
+    this.holder.quaternion.copy(tq)
+    const up = tmp2.copy(UP).applyQuaternion(tq)
+    const air = this.flying ? bell(clamp(this.flyT / BALLOON.fly, 0, 1)) : 0
+    this.point(this.k, this.holder.position).multiplyScalar(STOP_OFF + 0.1 * air)
+    this.holder.position.addScaledVector(up, STOP_R * 1.02 + jump + 0.05 * air + BALLOON.bob * (1 + Math.sin(t * 1.3)))
   }
 
-  /** Where the balloon's tap target goes (the middle of its envelope), and whether it's on her side of the globe. */
-  spot(out: Vector3): { facing: number; size: number } {
-    this.holder.localToWorld(out.set(0, 3.2 * BALLOON.scale, 0))
-    return { facing: tmp.copy(out).normalize().dot(tmp2.subVectors(this.host.camera.position, out).normalize()), size: 0.3 }
+  /** The middle of the balloon's envelope, for its tap target. */
+  balloonSpot(out: Vector3): { facing: number; size: number } {
+    this.holder.localToWorld(out.set(0, 3.4 * BALLOON.scale, 0))
+    return { facing: tmp.copy(out).normalize().dot(tmp2.subVectors(this.host.camera.position, out).normalize()), size: 0.24 }
   }
 
   qa() {
-    return { balloonLat: this.at }
+    return { balloonAt: +this.k.toFixed(2), flying: this.flying, stops: this.globes.map((g) => `${g.id}:${g.state}`) }
   }
 }

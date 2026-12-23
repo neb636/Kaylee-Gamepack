@@ -26,7 +26,7 @@ export const hubSfx = {
   tern: clip(url('hub-tern'), () => [0, 0.14].forEach((d) => tone(1500, 1900, 0.1, 0.06, 'triangle', d))),
   /** The balloon's burner: a soft puff of flame. */
   burner: clip(url('hub-burner'), () => noise(0.5, 0.1, 'lowpass', 500, 900)),
-  /** A picture on the trail is picked: a happy pop, then the globe rolls there. */
+  /** A snow globe is picked: a happy pop, then the camera flies in. */
   pick: clip(url('hub-pick'), () => sounds.pop()),
   /** The globe rolls round to a pole. */
   roll: clip(url('hub-roll'), () => sounds.whoosh()),

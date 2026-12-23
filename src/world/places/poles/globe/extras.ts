@@ -46,8 +46,8 @@ function standOn(o: { position: Vector3; quaternion: Quaternion }, lat: number, 
   o.quaternion.setFromUnitVectors(UP, tmp.copy(o.position).normalize())
 }
 
-/** Where the red ship waits: the North Atlantic, beside the trail. */
-const SHIP_AT = { lat: 27, lon: -47 }
+/** Where the red ship waits: out in the Atlantic, in the open sea between the two sweeps of the trail. */
+const SHIP_AT = { lat: 7, lon: -41 }
 /** Terry's loop: a circle round the world that passes close to both poles (not right over them: the North Pole's
  *  marker stands there), this high over the sea, once round in this many seconds. */
 const TERN = { size: 0.13, alt: 0.2, lap: 46 }
@@ -196,14 +196,25 @@ export class GlobeExtras {
     this.tail.position.set(-0.07, -0.06, 0)
     this.whale.add(this.whaleBody, this.tail)
     this.whaleBody.position.y = -0.04
-    // (Bigger than life next to the friends: it's seen from above, far down the globe's face.)
+    // (Bigger than life next to the friends: it's far down the globe's face.)
     this.whale.scale.setScalar(1.8)
-    standOn(this.whale, -22, -8, 1)
+    this.sail(this.whale, -20, -2, 1, 0.66)
     this.host.spin.add(this.whale)
   }
 
-  /** The scientists' red ship (the toy one that sails up the little globe in the first film), waiting out at sea, her
-   *  bow to the north. */
+  /** Puts something on the sea side on to her, its nose to the east, leaning back by `lean` (0 straight up off the ground,
+   *  1 flat along it) so its side shows from the front. */
+  private sail(o: Group, lat: number, lon: number, r: number, lean: number) {
+    ll(lat, lon, r, o.position)
+    const up = tmp.copy(o.position).normalize()
+    const north = ll(lat + 2, lon, r, tmp2).sub(o.position).normalize()
+    const east = tmp3.crossVectors(north, up).normalize()
+    up.multiplyScalar(Math.sqrt(1 - lean * lean)).addScaledVector(north, lean).normalize()
+    o.quaternion.setFromRotationMatrix(M.makeBasis(east, up, new Vector3().crossVectors(east, up)))
+  }
+
+  /** The scientists' red ship (the toy one that sails up the little globe in the first film), waiting out at sea,
+   *  side on. */
   private buildShip() {
     this.shipBody.add(
       this.host.prop(
@@ -218,12 +229,8 @@ export class GlobeExtras {
     this.ship.add(this.shipBody)
     // (Bigger than life, like the whale: she is seen from far off, down the globe's face.)
     this.ship.scale.setScalar(1.25)
-    const { lat, lon } = SHIP_AT
-    ll(lat, lon, 1.002, this.ship.position)
-    const up = tmp.copy(this.ship.position).normalize()
-    const north = ll(lat + 2, lon, 1, tmp2).sub(this.ship.position).normalize()
-    const east = tmp3.crossVectors(north, up).normalize()
-    this.ship.quaternion.setFromRotationMatrix(M.makeBasis(north, up, east))
+    // (Straight up off the ground she'd be a red box seen from the masthead.)
+    this.sail(this.ship, SHIP_AT.lat, SHIP_AT.lon, 1.002, 0.87)
     this.host.spin.add(this.ship)
   }
 
@@ -359,6 +366,8 @@ export class GlobeExtras {
       this.whaleAuto = 9 + Math.random() * 5
       this.surface(false)
     }
+    // (Under water she isn't drawn: leaning back, a bit of her would show through the sea.)
+    this.whaleBody.visible = this.tail.visible = this.whaleT >= 0
     if (this.whaleT >= 0) {
       const s = (this.whaleT += dt)
       const up = smooth(span(s, 0, 0.6)) * (1 - smooth(span(s, 2.1, 2.7)))

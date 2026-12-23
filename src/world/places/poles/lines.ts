@@ -51,8 +51,8 @@ export const L = {
 
   // ---- The globe hub (activities/hub/): the map of the story. In play order. ----
   hub: {
-    // Her first look at the globe after the way-in film (no stamps yet), once: Sparkle sends her to the first picture.
-    welcome: onDevice("Let's take Pebble home. Tap the first picture.", "Let's take Pebble home. Click the first picture."),
+    // Her first look at the globe after the way-in film (no stamps yet), once: Sparkle sends her to the first snow globe.
+    welcome: onDevice("Let's take Pebble home. Tap the glowing snow globe.", "Let's take Pebble home. Click the glowing snow globe."),
     // Back at the globe with a new stamp (or her first look on another day), once per stop: where the balloon is now.
     // Keyed by the next stop on the trail.
     next: {
@@ -64,10 +64,10 @@ export const L = {
     // The whole story told (every stamp and the trophy), once: the movie ticket at the end of the trail opens the real
     // animals' videos (the Theater).
     movies: "Movie time. Let's see the real animals from our story.",
-    // Every stamp is in, once: home is the last picture on the trail.
-    home: onDevice('Every stamp. Tap the last picture to fly home.', 'Every stamp. Click the last picture to fly home.'),
+    // Every stamp is in, once: home is the last snow globe on the trail.
+    home: onDevice('Every stamp. Tap the last snow globe to fly home.', 'Every stamp. Click the last snow globe to fly home.'),
     // Left alone a while: shown in Sparkle's bubble only, never said by itself (a hub doesn't nag). She says one if tapped.
-    spots: onDevice('Tap a picture to play.', 'Click a picture to play.'),
+    spots: onDevice('Tap the glowing snow globe.', 'Click the glowing snow globe.'),
     spin: 'Spin the globe up or down.',
     sun: 'Drag the sun up or down.',
     // She taps a friend on the globe: their lines in turn, in their own voices. Pola and Pebble stand together up north.

@@ -14,6 +14,47 @@ export function ll(lat: number, lon: number, r = 1, out = new Vector3()) {
   return out.set(-Math.cos(phi) * Math.cos(th), Math.sin(th), Math.sin(phi) * Math.cos(th)).multiplyScalar(r)
 }
 
+/** How near each spot is to a coast (white on the shoreline, fading to black both ways), for the hub's shallows and
+ *  beaches (material.ts `soft`). Built from wide-to-narrow strokes: Safari has no canvas blur. */
+export function coastTexture(width = 1024) {
+  const W = width
+  const H = width / 2
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const g = canvas.getContext('2d')!
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, W, H)
+  g.lineJoin = 'round'
+  const x = (lon: number) => ((lon + 180) / 360) * W
+  const y = (lat: number) => ((90 - lat) / 180) * H
+  const shores: Path2D[] = [NORTH_AMERICA, SOUTH_AMERICA, AFRICA, ARABIA, EURASIA, AUSTRALIA, GREENLAND].map((pts) => {
+    const p = pts.map(([lon, lat]) => [x(lon), y(lat)] as const)
+    const path = new Path2D()
+    const mid = (a: readonly [number, number], b: readonly [number, number]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as const
+    path.moveTo(...mid(p[p.length - 1], p[0]))
+    for (let i = 0; i < p.length; i++) path.quadraticCurveTo(p[i][0], p[i][1], ...mid(p[i], p[(i + 1) % p.length]))
+    path.closePath()
+    return path
+  })
+  for (const [lon, lat, rx, ry, , turn = 0] of ISLANDS) {
+    const path = new Path2D()
+    path.ellipse(x(lon), y(lat), (rx / 360) * W, (ry / 180) * H, turn * DEG, 0, Math.PI * 2)
+    shores.push(path)
+  }
+  const ice = new Path2D()
+  for (let lon = -180; lon <= 180; lon += 10) ice.lineTo(x(lon), y(antarcticaCoast(lon)))
+  shores.push(ice)
+  const steps = 14
+  for (let i = 1; i <= steps; i++) {
+    const v = Math.round((255 * i) / steps)
+    g.strokeStyle = `rgb(${v},${v},${v})`
+    g.lineWidth = (W / 1024) * 34 * (1 - (i - 1) / steps) ** 1.3 + 0.8
+    for (const s of shores) g.stroke(s)
+  }
+  return new CanvasTexture(canvas)
+}
+
 /** The painted map (the globe's material reads it; dispose it with the globe). */
 export function earthTexture(width = 2048) {
   const W = width
