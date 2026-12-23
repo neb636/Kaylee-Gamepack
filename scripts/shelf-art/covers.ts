@@ -1,15 +1,15 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Color, Group, PlaneGeometry, Vector3, type BufferGeometry } from 'three'
-import { bake, merge, P, solid, tint } from '../../src/world/engine3d/geo'
+import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry } from 'three'
+import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
-import { floeGeo, Narwhal } from '../../src/world/places/poles/story/props'
+import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
-import { buildGlass, buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
+import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
 import { buildBananaBoat, buildMonkeyCrew } from '../../src/world/places/thailand/activities/boat-trip/race/boats'
-import { buildTrophy } from '../../src/world/places/thailand/activities/boat-trip/race/trophy'
+import { checker } from '../../src/world/places/thailand/activities/boat-trip/race/scenery'
 import { Die } from '../../src/world/places/thailand/activities/hub/board-games/die'
 import { pawnParts } from '../../src/world/places/thailand/activities/hub/board-games/pieces'
 import { wearHair } from '../../src/world/places/thailand/activities/mall-trip/games/barber/mane'
@@ -92,13 +92,24 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.kaylee({ wear: ['scrubs', 'scrub-cap'], at: [-0.42, 0, -0.1], yaw: 22, gesture: 'wave' })
   },
   'thailand/cafe': (s) => {
+    s.kaylee({
+      wear: ['apron', 'chef-hat'], at: [-0.15, 0, 0], yaw: 74, head: [-6, -68, 6], mouth: 0.85,
+      rig: ({ armL, armR }) => {
+        armL.rotation.set(0, 0.42, -2.08, 'YXZ')
+        armR.rotation.z = 1.85
+      },
+    })
     const cup = buildCup(s.bag)
-    cup.liquid.visible = cup.cream.visible = cup.straw.visible = true
-    s.add(cup.root)
-    s.add(solid(P.cyl(0.098, 0.074, 0.27, '#FF6F9F', { at: [0, 0.145, 0] }, 32), s.bag))
-    s.add(buildItem('strawberry', s.bag), { at: [-0.17, 0, 0.07], yaw: 20, scale: 1.1 })
-    s.add(buildItem('banana', s.bag), { at: [0.2, 0, -0.02], yaw: -20 })
-    s.cam.pitch = 10
+    cup.cream.visible = cup.straw.visible = cup.liquid.visible = true
+    cup.liquid.scale.y = 0.25
+    cup.liquidMat.uniforms.uFlat.value.set('#FF5797')
+    const berry = buildItem('strawberry', s.bag)
+    berry.scale.setScalar(0.42)
+    berry.position.set(-0.04, 0.29, 0.058)
+    berry.rotation.z = 0.35
+    cup.root.add(berry)
+    s.add(cup.root, { at: [0.19, 0.3, 0.08], scale: 1.72, tip: [0, 0, -6] })
+    s.cam.pitch = 3
   },
   'thailand/barber': (s) => {
     const dad = s.who('nick', { gesture: 'silly', yaw: -8 })
@@ -185,13 +196,36 @@ export const COVERS: Record<string, (s: Stage) => void> = {
   },
   'thailand/boatrace': (s) => {
     const b = buildBananaBoat(s.bag)
-    const crew = buildMonkeyCrew(b, s.bag)
-    crew.monkey.root.scale.setScalar(2.9)
-    crew.react('cheer', 9)
-    for (let t = 0; t < 0.5; t += 1 / 60) crew.update(1 / 60, t, 0)
-    s.add(b.root)
-    s.add(buildTrophy(s.bag, 2), { at: [0, 0.7, 0.75], yaw: 44 })
-    s.cam = { yaw: 44, pitch: 9, fov: 36 }
+    const { monkey } = buildMonkeyCrew(b, s.bag)
+    monkey.root.scale.setScalar(3.98)
+    monkey.root.position.z = -0.14
+    monkey.body.rotation.set(-0.13, 0.59, -0.07)
+    monkey.armL.rotation.z = -2.05
+    monkey.armR.rotation.x = -0.3
+    s.add(b.root, { yaw: -51, tip: [-10, 0, 0] })
+    // A finish flag behind the rider, clear of his face.
+    const flag = new Group()
+    flag.add(solid(P.cyl(0.054, 0.054, 4.1, '#60424C', { at: [0, 0.75, 0] }), s.bag))
+    flag.add(solid(P.sphere(0.115, '#FFC83D', { at: [0, 2.82, 0] }), s.bag))
+    const cloth = s.bag.add(new PlaneGeometry(1.32, 1.02, 24, 1)).translate(-0.66, 2.19, 0)
+    const p = cloth.attributes.position
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.1 * Math.sin(p.getX(i) * 5))
+    const checks = checker(s.bag, 4, 3)
+    checks.colorSpace = SRGBColorSpace
+    flag.add(new Mesh(cloth, s.bag.add(new MeshBasicMaterial({ map: checks }))))
+    s.add(flag, { at: [-1.14, 1.12, -1.45], tip: [0, 0, 8] })
+    // Sweep the wake up into tapered crests, with white foam at the bow.
+    const crest = (p: Vector3) => { p.y = p.y * (1 - 0.3 * p.x) + 1.28 * p.x * p.x }
+    s.add(solid(merge([
+      P.sphere(1, '#28BCEB', { at: [0, -0.31, 0], scale: [2.3, 0.26, 1.25] }, 40),
+      sculpt('#55E4FF', 36, crest, { at: [0.84, -0.14, 0.84], scale: [1.64, 0.27, 0.43], rot: [0, 0, 0.27] }),
+      sculpt('#FFFDFB', 36, crest, { at: [0.48, -0.13, 1.1], scale: [1.41, 0.17, 0.25], rot: [0, 0, 0.27] }),
+      sculpt('#80EFFF', 32, crest, { at: [-1.17, -0.07, 1.18], scale: [1.01, 0.21, 0.32], rot: [0, 0, -0.32] }),
+      P.sphere(0.13, '#C7F7FF', { at: [-2.13, 0.69, 1.12] }),
+      P.sphere(0.16, '#85ECFF', { at: [2.34, 1.04, 0.65], scale: [1, 1.65, 1], rot: [0, 0, -0.66] }),
+      P.sphere(0.09, '#FFFFFF', { at: [1.99, 0.83, 0.85] }),
+    ]), s.bag))
+    s.cam = { yaw: 0, pitch: 10, fov: 27 }
   },
   // ---- Nan
   'thailand/drive': (s) => {
@@ -287,8 +321,23 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.cam = { yaw: 0, pitch: 8, fov: 26 }
   },
   'poles/slide': (s) => {
-    s.who('adelie', { tip: [58, 0, 0], yaw: 34, head: [-46, 0, 0], arms: [0, -1.5, 0, 1.5], mouth: 0.8 })
-    s.cam.pitch = 4
+    // Papa lies on the same incline as the ice, with his chin up and flippers out.
+    s.who('papa', {
+      at: [0, 0.3, -0.09], tip: [112, 0, 0], head: [-113, -24, 4], mouth: 0.9,
+      rig: ({ armL, armR }) => {
+        armL.rotation.set(0, -0.57, -0.73)
+        armR.rotation.set(0, 0.54, 1.44)
+      },
+    })
+    const ice = iceSlab([[-0.4, -0.56], [0.4, -0.56], [0.46, 0.76], [0.32, 0.94], [-0.32, 0.94], [-0.46, 0.76]], 0, 0.31, 0.1)
+    s.add(solid(ice, s.bag), { tip: [21, 0, 0] })
+    // Snow kicking up behind him and along the sides of the run.
+    for (const [x, y, z, r] of [
+      [-0.26, 0.55, -0.4, 0.095], [-0.08, 0.75, -0.46, 0.074], [-0.36, 0.7, -0.45, 0.04],
+      [-0.39, 0.18, -0.33, 0.125], [-0.4, 0.11, -0.15, 0.09], [-0.42, 0.065, -0.03, 0.06],
+      [-0.38, -0.09, 0.39, 0.085], [-0.4, -0.16, 0.51, 0.05],
+    ]) ball(s, r, '#FFFFFF', [x, y, z])
+    s.cam = { yaw: -44, pitch: 12, fov: 32 }
   },
   'poles/night': (s) => {
     s.who('papa', { at: [0.3, 0, -0.2], yaw: -14 })
