@@ -277,7 +277,7 @@ try {
           assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
         }
     }
-    // Then up onto the deck at the top, clear of its rail, its tables and the pavilion.
+    // Then up onto the deck at the top, clear of its rail and the pavilion.
     const { stop, y } = topOf(road)
     for (const id of ['kaylee', 'ji', 'nick']) {
       const [a, b] = [DOWN[id], ON_DECK[id]].map(([ds, lat]) => road.spotAt(stop + ds, lat))
@@ -286,30 +286,41 @@ try {
       assert.ok(-ON_DECK[id][1] > DECK.z0 + 0.3 && -ON_DECK[id][1] < DECK.z1 - 0.8, id + ' lands off the deck')
     }
     const deck = new DeckWalk(end, c)
-    assert.ok(!deck.clear({ x: 3, z: 4.9 }, { x: 14, z: 4.9 }), 'walked through the tables')
-    assert.ok(!deck.clear({ x: 1, z: 6 }, { x: 1, z: 10 }), 'walked off the deck')
-    // The lane on the deck's left is open, one step down; the way to the door is along it, not off the end of the deck.
-    assert.ok(deck.clear({ x: 3, z: 6 }, { x: 3, z: 2 }), 'cannot step down to the lane')
-    assert.ok(deck.clear({ x: 3, z: 2 }, { x: 24, z: 2 }), 'cannot walk along the lane')
-    assert.ok(!deck.clear({ x: 15, z: 6 }, { x: 24, z: 6 }), 'walked off the end of the deck')
-    assert.ok(!deck.clear({ x: 9.6, z: -1 }, { x: 9.6, z: -7 }), 'walked into the bank')
-    assert.ok(!deck.clear({ x: 30, z: 2 }, { x: 36, z: 2 }), 'walked through the restaurant')
-    assert.ok(floorAt(3, 6) - floorAt(3, 2) < 0.2 && floorAt(3, 12) === null)
+    const spot = (x, z) => ({ x, z })
+    // [from, to, may they walk it straight, what it proves]
+    for (const [from, to, open, what] of [
+      [spot(3, 7), spot(3, 11), false, 'off the deck, through its rail'],
+      [spot(-1, 7), spot(-1, 1), true, 'off the deck by the slabs'],
+      [spot(5, 7), spot(5, 2), false, 'through the bed of staked trees'],
+      [spot(3, 0), spot(24, 0), true, 'along the lane'],
+      [spot(5.6, -1), spot(5.6, -7), false, 'into the bank'],
+      [spot(26, -1), spot(31, -1), false, 'through the sign'],
+      [spot(26.9, 1), DOOR, true, 'over the landing, down the stairs and out on the terrace'],
+      [spot(26.9, 6), spot(31, 6), false, 'through the landing rail'],
+      [spot(26.9, 10), spot(23, 10), false, 'off the stairs into the hall'],
+      [spot(26.9, 14), spot(21, 14), false, 'into the hall from the foot of the stairs'],
+      [spot(26.9, 18), spot(26.9, 25), false, 'off the terrace, through its rail'],
+    ]) assert.equal(deck.clear(from, to), open, what)
+    // The restaurant is DOWN the stairs, a step she can take at a time.
+    assert.ok(floorAt(DOOR.x, DOOR.z) < floorAt(3, 0) - 2 && floorAt(3, 12) === null)
+    for (let z = 3; z < DOOR.z; z += 0.1) assert.ok(Math.abs(floorAt(26.9, z + 0.1) - floorAt(26.9, z)) < 0.4, 'a step too tall at ' + z)
     for (const id of ['kaylee', 'ji', 'nick']) {
       const [ds, lat] = ON_DECK[id]
       const p = road.spotAt(stop + ds, lat)
       let from = end.local(p.x, p.z)
       assert.ok(!atDoor(from))
-      for (const goal of [{ x: 0, z: 7 }, { x: 14.5, z: 4.9 }, { x: 5.4, z: 4.9 }, { x: 5, z: -2 }, { x: 16.5, z: 7 }, DOOR]) {
-        const steps = deck.path(from, goal)
-        assert.ok(steps?.length, id + ' cannot reach ' + JSON.stringify(goal))
+      const follow = (steps, goal) => {
+        assert.ok(steps?.length, id + ' cannot reach ' + goal)
         for (const step of steps) {
           const to = end.local(step.x, step.z)
           assert.ok(deck.clear(from, to), id + ' cut through the furniture')
           from = to
         }
       }
-      assert.ok(atDoor(from), id + ' missed the doorway')
+      follow(deck.pathIn(from), 'the restaurant')
+      assert.ok(atDoor(from), id + ' missed the terrace')
+      for (const goal of [spot(23, 18.5), spot(32.5, 17), spot(26.9, 6), spot(24, 1), spot(5, -2), spot(7, 7.5), spot(-5, 0), DOOR]) follow(deck.path(from, goal), JSON.stringify(goal))
+      assert.ok(atDoor(from), id + ' missed the terrace on the way back')
     }
     let climb = 0, tight = 0
     for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }

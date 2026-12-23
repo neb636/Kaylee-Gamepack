@@ -62,6 +62,8 @@ export interface RoadLook {
   shape?: (x: number, z: number, h: number, d: number) => number
   /** A one-lane private road (the Nan look): this color all over, no painted lines and no kilometer stones. */
   oneLane?: string
+  /** Where guard rails may stand (all along, unless this says no): a place with a rail of its own there. */
+  rails?: (s: number) => boolean
   /** More to keep clear of plants and poles, by place instead of by road. */
   clears?: Clear[]
 }
@@ -353,7 +355,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const out = drawn.spotAt(s, side * (half + 5))
       const drop = drawn.sampleAt(s).y - field.at(out.x, out.z)
       const onBridge = look.river && Math.abs(s - s0 - look.river.s) < look.river.width / 2 + 4
-      if (drop < 1.6 && !onBridge) {
+      if ((drop < 1.6 && !onBridge) || look.rails?.(s - s0) === false) {
         prev = null
         continue
       }

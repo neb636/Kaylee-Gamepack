@@ -9,14 +9,14 @@
 //            inside, looking out of the open back at the road dropping away to the sea, on hard old leaf springs that
 //            throw everyone off the benches; then it pulls up at the top
 //   top      everyone hops down and up onto the planks, the bay on the right
-//   summit   walk the deck and the lane on its left together, along to the restaurant past the lane's end. Its mat goes to
-//            the patio (hill.ts)
+//   summit   walk along the lane together to the cafe's sign, then right and down the stairs to the terrace. Stepping out
+//            on it goes to the patio (hill.ts)
 //
 // Skipping the film (hold ⏭, FilmOverlay.tsx) also hands her control on the deck. The road and the hill are the
 // real ones (layout.ts).
-import { Color, Fog, Plane, Raycaster, Vector3, type WebGLRenderer } from 'three'
+import { Color, Fog, Raycaster, Vector3, type WebGLRenderer } from 'three'
 import { clamp, sounds } from '../../../../../../sdk'
-import { lerp, wrapAngle } from '../../../../../../sdk/math'
+import { lerp, smoothstep, wrapAngle } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
@@ -33,7 +33,7 @@ import { wearing } from '../../../trip/packing'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
+import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, LANE, LOT_Y, LOW, levelAt, ON_DECK, PARKED, SIGN, STAIRS, STOP_LAT, topOf, viewOf, WAIT, WELCOME, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
 import { buildHillTruck, DOORWAY, SEAT, TRUCK, type HillTruck } from './truck'
 import { atDoor, DeckWalk } from './walk'
@@ -125,7 +125,6 @@ export class TruckRide extends Stage {
   private hooks: FilmHooks
   private deck = new DeckWalk(this.top, this.collisions)
   private marker = new TapMarker(this.bag)
-  private ground = new Plane(new Vector3(0, 1, 0), -this.top.y - DECK.floor)
   private ray = new Raycaster()
   private foot = new Vector3()
   private followers = (['nick', 'ji'] as const).map(id => ({ id, path: [] as Point[], next: 0 }))
@@ -285,15 +284,36 @@ export class TruckRide extends Stage {
     return this.top.local(p.x, p.z)
   }
 
+  /** What to head for: the cafe's sign from up on the lane, then the terrace once she's round the corner. */
+  private wayIn(at: Vector3) {
+    const here = this.local(this.riders.kaylee.position)
+    if (here.z > STAIRS.z0 - 3 && here.x > SIGN.x - 5) return at.set(this.entrance.x, this.top.y + LOW + 0.8, this.entrance.z)
+    const p = this.top.at(SIGN.x, SIGN.z)
+    return at.set(p.x, this.top.y + 1.95, p.z)
+  }
+
   protected roamer() {
     if (this.phase !== 'summit' || this.left) return null
     const k = this.riders.kaylee
     return { k, free: (x: number, z: number) => this.deck.clear(this.local(k.position), this.top.local(x, z)) }
   }
 
+  /** The first floor along the ray under her finger: the lane, a stair, or the terrace seen past them. */
+  private underFinger(): Point | null {
+    const { origin, direction } = this.ray.ray
+    for (let d = 0; d < 70; d += 0.15) {
+      v.copy(direction).multiplyScalar(d).add(origin)
+      const p = this.local(v)
+      const y = floorAt(p.x, p.z)
+      if (y !== null && v.y <= this.top.y + y && v.y > this.top.y + y - 0.4) return p
+    }
+    return null
+  }
+
   private walkTo(goal: Point) {
     const k = this.riders.kaylee
-    const path = this.deck.path(this.local(k.position), goal)
+    const from = this.local(k.position)
+    const path = goal === DOOR ? this.deck.pathIn(from) : this.deck.path(from, goal)
     if (!path) return
     k.walk(path.map(p => [p.x, p.z]))
     const end = path[path.length - 1]
@@ -332,7 +352,7 @@ export class TruckRide extends Stage {
       }
       lead = p
     }
-    // One step down from the deck to the lane, and up again.
+    // Down off the deck, and down the stairs a tread at a time.
     for (const id of WHO) {
       const r = this.riders[id]
       const p = r.root.position
@@ -586,8 +606,10 @@ export class TruckRide extends Stage {
 
   private life(dt: number, t: number) {
     const moving = this.speed > 0.5
-    this.lights.follow(this.x, this.y, this.z)
-    this.scene.userData.sunReach = { at: v2.set(this.x, this.y, this.z), r: this.phase === 'lot' || this.phase === 'board' ? 15 : 24 }
+    // (At the top the light goes along with her: the restaurant is a long way from the truck.)
+    const lit = this.phase === 'summit' ? this.riders.kaylee.position : v.set(this.x, this.y, this.z)
+    this.lights.follow(lit.x, lit.y, lit.z)
+    this.scene.userData.sunReach = { at: v2.set(lit.x, lit.y, lit.z), r: this.phase === 'lot' || this.phase === 'board' ? 15 : 24 }
     this.sky.mesh.position.copy(this.rig.camera.position)
     this.set.water.update(t)
     this.truck.update(dt, t)
@@ -663,8 +685,7 @@ export class TruckRide extends Stage {
     const at = new Vector3()
     if (id === 'restaurant') {
       if (this.phase !== 'summit') return null
-      const { x, z } = this.entrance
-      return { at: at.set(x, this.top.y + 1.2, z), r: 2, max: 230, prio: 3, glow: !this.riders.kaylee.walking && !this.riders.kaylee.steering && this.time - this.lastTouch > 2 }
+      return { at: this.wayIn(at), r: 2, max: 230, prio: 3, glow: !this.riders.kaylee.walking && !this.riders.kaylee.steering && this.time - this.lastTouch > 2 }
     }
     if (id === 'truck') return this.phase === 'lot' ? { at: at.set(this.x + 0.2, this.y + 1.5, this.z), r: 1.7, max: 230, glow: this.time - this.since > 2.5, prio: 3 } : null
     if (id === 'mural') return this.phase === 'lot' ? { at: at.copy(this.set.mural), r: 1.1 } : null
@@ -681,7 +702,7 @@ export class TruckRide extends Stage {
   }
 
   protected hintAt() {
-    if (this.phase === 'summit' && !this.riders.kaylee.walking) return v.set(this.entrance.x, this.top.y + 1.2, this.entrance.z)
+    if (this.phase === 'summit' && !this.riders.kaylee.walking) return this.wayIn(v)
     return this.phase === 'lot' ? v.set(this.x + 0.2, this.y + 1.4, this.z + 1.2) : null
   }
 
@@ -691,8 +712,8 @@ export class TruckRide extends Stage {
       if (id === 'restaurant') return this.walkTo(DOOR)
       if (!id) {
         this.ray.setFromCamera(this.ndc(x, y), this.rig.camera)
-        const hit = this.ray.ray.intersectPlane(this.ground, v)
-        if (hit) this.walkTo(this.local(hit))
+        const hit = this.underFinger()
+        if (hit) this.walkTo(hit)
         return
       }
     }
@@ -722,12 +743,18 @@ export class TruckRide extends Stage {
     const tall = clamp((1 - this.w / this.h) / 0.4, 0, 1)
     if (this.phase === 'summit') {
       const here = this.local(this.riders.kaylee.position)
-      // (On the deck it stays over the planks; down on the lane it comes along.)
-      const across = here.z > 4.5 ? 6.15 + (here.z - 6.15) * 0.58 : 5.19 - (4.5 - here.z) * 1.05
-      const p = this.top.at(Math.min(here.x + 1.8, DOOR.x - 1.8), across)
+      // (On the deck it stays over the planks; down on the lane it comes along. At the sign it swings round to look
+      // down the stairs with her, between the two thatched roofs, at the bay.)
+      const across = here.z > 5.3 ? 7.4 + (here.z - 7.4) * 0.58 : 6.18 - (5.3 - here.z) * 1.05
+      const turn = smoothstep(19, 24.5, here.x) * smoothstep(-0.5, 5, here.z)
+      // (A narrow screen turns further from the bay while she's on the deck, so the sign is in the picture.)
+      const aside = tall * (6 + 11 * smoothstep(2, 6, here.z) * (1 - turn))
+      const mid = (STAIRS.x0 + STAIRS.x1) / 2
+      const p = this.top.at(lerp(here.x + 1.8, mid + (here.x - mid) * 0.7, turn), lerp(across, here.z + 1.6, turn))
       const d = 8.6 + tall * 1.2
-      return { center: new Vector3(p.x, this.top.y + 0.9, p.z), half: new Vector3(2.5, 1.8, 2.4),
-        yaw: this.unwrap(this.top.face / deg - (99 - tall * 6)), pitch: 24, minDist: d, maxDist: d,
+      return { center: new Vector3(p.x, this.top.y + levelAt(here.x, here.z) + 0.7, p.z), half: new Vector3(2.5, 1.8, 2.4),
+        // (Higher over the stairs, so she shows past Mom and Dad behind her; lower again as the bay opens out.)
+        yaw: this.unwrap(this.top.face / deg - lerp(99 - aside, 170, turn)), pitch: 24 + 6 * turn * (1 - smoothstep(13, 17, here.z)), minDist: d, maxDist: d,
         follow: true, roam: { yaw: [-7, 11], pitch: [-5, 4], zoom: [0.93, 1.03] } }
     }
     // It opens on the whole lot, the parked cars and the shelter, then comes in to the truck by itself.

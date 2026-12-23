@@ -14,16 +14,23 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import { fbm } from '../../../../../engine3d/noise'
 import { Water } from '../../../../../engine3d/water'
 import type { HeightField } from '../../../trip/road/build'
-import { nanKinds, type NanKinds } from '../../../trip/road/greens'
+import { nanKinds } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
 import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, ROWS, SHELTER, SOLAR } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
-import { buildTop } from './top'
+import { buildTop, taro } from './top'
 
 const ASPHALT = '#B4B1BA'
 const PAINT = '#FBFAFD'
 const STONE = '#E2DDD2'
+
+/** The road's plants, and the elephant ears that only grow at the cafe. */
+const rideKinds = () => {
+  const K = nanKinds()
+  return { ...K, taro: { ...K.fern, geo: taro(), h: 1.9, colors: ['#8CC24C', '#7DB548', '#9BCB58'] } }
+}
+export type RideKinds = ReturnType<typeof rideKinds>
 
 export interface RideSet {
   root: Group
@@ -87,12 +94,12 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   const root = new Group()
   const solids = bag.collisions
   const Y = LOT_Y
-  const plants = new Map<keyof NanKinds, Placed[]>()
-  const K = nanKinds()
-  const plant = (id: keyof NanKinds, x: number, y: number, z: number, k: number, trunk = 0.4) => {
+  const plants = new Map<keyof RideKinds, Placed[]>()
+  const K = rideKinds()
+  const plant = (id: keyof RideKinds, x: number, y: number, z: number, k: number, trunk = 0.4, squash = 1) => {
     const list = plants.get(id) ?? []
     const c = new Color(K[id].colors[Math.floor(Math.abs(Math.sin(x * 7 + z)) * K[id].colors.length)]).lerp(WET, 0.38)
-    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.1, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), x * 3 + z), new Vector3(k, k, k)), c })
+    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.1, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), x * 3 + z), new Vector3(k, k * squash, k)), c })
     plants.set(id, list)
     if (trunk) solids.add(disc(id, x, z, trunk * k, y, y + 3))
   }
