@@ -1659,6 +1659,23 @@ const thaiSlide = (name, seconds, round, every) => ({
 })
 motion.push(thaiSlide('mall-race-scoot', 8, 1, 330), thaiSlide('mall-race-bump', 9, 2, 0), thaiSlide('mall-race-rings', 9, 3, 0))
 
+// The lift at ICONSIAM: the big button, the shiver up to 6 and the doors opening. Watch the steel frame's edges and the
+// doors' dark strips: nothing may flicker, and no sky may show round the lift.
+motion.push({
+  name: 'mall-lift-ride',
+  seconds: 7,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/mall-trip/arrive`)
+    await page.waitForTimeout(600)
+    await page.waitForFunction(() => window.__thaiMallQA?.().phase === 'lift', null, { timeout: 30000 })
+    await page.waitForTimeout(800)
+  },
+  act: async (page) => {
+    await page.locator('[data-anchor="lift-button"]').click({ force: true })
+    await page.waitForFunction(() => window.__thaiMallQA?.().phase === 'open', null, { timeout: 15000 })
+  },
+})
+
 // The mall day's HarborLand counter (the trip loop, greybox): its tiny toys. Setup rides the lift up (the big button);
 // the act taps a pair of grip socks (they hop onto her feet, and Dad's stretch up to his knees), the shoe rack (her
 // shoes hop into a cubby, Dad squashes his big ones in) and the height chart (her horn counts, Dad's goes off the
@@ -2504,6 +2521,30 @@ motion.push({
   act: async (page) => {
     await page.locator('[data-anchor="trip:wall:boat-trip"]').click({ force: true }).catch(() => {})
     await page.waitForTimeout(1900)
+  },
+})
+
+// Watch an approach from far down the street, then drift towards the centre line for a yield.
+motion.push({
+  name: 'nan-traffic-town',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.evaluate(() => {
+      let seed = 17
+      Math.random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
+    })
+    await page.goto(`${base}#/world/thailand/nan-trip/drive?road=city&weather=sun`)
+    await page.waitForFunction(() => window.__thaiNanQA?.().s > 10, null, { timeout: 30000 })
+  },
+  act: async (page) => {
+    await page.waitForFunction(() => window.__thaiNanQA().s > 82)
+    const x = vp.width * 0.5, y = vp.height * 0.78
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + vp.width * 0.058, y, { steps: 6 })
+    await page.waitForTimeout(1100)
+    await page.mouse.up()
+    await page.waitForTimeout(2100)
   },
 })
 

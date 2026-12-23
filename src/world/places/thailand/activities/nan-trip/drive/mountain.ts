@@ -323,9 +323,14 @@ export class NanDrive implements World3D {
     scene.add(this.sky.mesh)
     MIST_ON_RANGES.value = MIST[this.weather]
     LAND_HAZE.value = r.look.lane ? 0.4 : 0.7
-    // A monkey with side 0 sits on whichever side has the rail.
-    const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
-    this.traffic = new Traffic(r.road, field, traffic, bag)
+    const atView = start === 'view' && r.id === 'three'
+    const traffic = {
+      ...roll.traffic,
+      movers: atView ? [] : roll.traffic.movers,
+      // A monkey with side 0 sits on whichever side has the rail.
+      monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })),
+    }
+    this.traffic = new Traffic(r.road, field, traffic, bag, fromS)
     scene.add(this.traffic.root)
     // The stop at the end, on the left, facing the road.
     if (r.id === 'city') this.landmark = buildRaceground(r.road, field, bag)
@@ -411,7 +416,6 @@ export class NanDrive implements World3D {
     }
 
     // ---- Off she goes: in her lane at the start, already rolling (or, the 3 from above, parked at the viewpoint) ----
-    const atView = start === 'view' && r.id === 'three'
     const p = atView ? r.road.spotAt(r.road.length - 14, half - 1.4) : r.road.spotAt(fromS, LANE_LAT)
     this.d.place(p.x, p.z, p.heading)
     // A tree, a wall, a parked car: the same boing as the rail (a gentle brush along it stays quiet).
@@ -655,10 +659,19 @@ export class NanDrive implements World3D {
     ds = Math.max(STEER.aim, ds - Math.abs(lat - this.loc.lat) * STEER.pull)
     // Keep left: someone coming the other way and she's over the middle: Mom eases her back toward her lane.
     const her = this.her()
-    const oncoming = this.traffic.movers.some((m) => m.state === 'go' && m.s - s > -2 && m.s - s < 34)
-    if (this.phase === 'drive' && oncoming && her.lat < 1.3) {
-      lat = lat + (LANE_LAT - lat) * 0.6
-      this.counts.keptLeft += dt
+    let passing = 0
+    for (const m of this.traffic.movers) {
+      const gap = m.s - s
+      if (m.state === 'go') passing = Math.max(passing, smoothstep(-24, -6, gap) * (1 - smoothstep(36, 70, gap)))
+    }
+    if (this.phase === 'drive' && passing) {
+      // A target far around a hairpin cuts the chord through the opposing lane.
+      // Follow the nearer arc until both cars have cleared the bend.
+      ds += (Math.min(ds, STEER.aim) - ds) * passing * smoothstep(0.2, 0.65, Math.abs(road.bendAhead(s, 22)))
+      if (her.lat < 1.3) {
+        lat += (LANE_LAT - lat) * 0.9 * passing
+        this.counts.keptLeft += dt
+      }
     }
     // How fast: slower round the bends and in the cloud, stopped for a buffalo, easing in at the end of the road.
     let cap = 0.9 * (1 - clamp((Math.abs(road.bendAhead(s, 22)) - 0.35) * 0.4, 0, 0.45))

@@ -171,7 +171,7 @@
 }
 .gn-player:active { transform:scale(.92) }
 .gn-player img { width:100%; height:100%; object-fit:cover; border-radius:50% }
-.gn-player > svg:first-child { position:absolute; left:-5%; width:110%; bottom:5% }
+.gn-player > svg:first-child { position:absolute; inset:0; width:100% }
 .gn-player span {
   position:absolute;
   bottom:-12%;

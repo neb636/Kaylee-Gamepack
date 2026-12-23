@@ -171,7 +171,8 @@ export class Arrive extends Stage {
         // The back wall either side of the doors, the side walls, the handrail, a soft light.
         ...[-1, 1].map((s) => P.box(0.66, h, 0.1, '#D8D2E6', { at: [s * (w / 2 - 0.33), h / 2, -d / 2] })),
         P.box(1.3, 0.5, 0.1, '#D8D2E6', { at: [0, h - 0.25, -d / 2] }),
-        ...[-1, 1].map((s) => P.box(0.1, h, d, '#CFC8E2', { at: [s * (w / 2), h / 2, 0] })),
+        // (The side walls reach forward into the lobby's steel frame, or the sky shows through the corners.)
+        ...[-1, 1].map((s) => P.box(0.1, h, d + 0.16, '#CFC8E2', { at: [s * (w / 2), h / 2, 0.08] })),
         ...[-1, 1].map((s) => P.box(0.05, 0.05, d - 0.3, '#FFFFFF', { at: [s * (w / 2 - 0.08), 0.95, 0] })),
         P.box(0.9, 0.04, 0.5, '#FFFBE6', { at: [0, h - 0.01, 0] }),
         // The floor indicator over the doors (the number itself is HTML), and the button panel by them.
@@ -185,14 +186,24 @@ export class Arrive extends Stage {
     const fz = d / 2 + 0.21
     const ow = w / 2 + 0.05
     const oh = h + 0.12
+    // The steel frame lines the opening: a centimeter proud of the cream wall's cut edges and as deep as the wall, and
+    // its parts meet edge to edge. Two colors on one plane flicker as the camera or the lift moves.
+    const lip = 0.01
+    const post = 0.14 + lip
+    const postX = ow - lip + post / 2
+    const frameD = 0.17
+    const frameZ = fz - 0.06 + frameD / 2
+    const skirt = 12 - ow - 0.14
     this.liftBox.add(
       solid(merge([
         ...[-1, 1].map((s) => P.box(12 - ow, 9, 0.12, '#FFF3E4', { at: [s * (ow + (12 - ow) / 2), 4.5, fz] })),
         P.box(ow * 2, 9 - oh, 0.12, '#FFF3E4', { at: [0, oh + (9 - oh) / 2, fz] }),
-        ...[-1, 1].map((s) => P.box(12 - ow, 0.18, 0.06, '#E3D3EC', { at: [s * (ow + (12 - ow) / 2), 0.09, fz + 0.08] })),
+        ...[-1, 1].map((s) => P.box(skirt, 0.18, 0.06, '#E3D3EC', { at: [s * (12 - skirt / 2), 0.09, fz + 0.08] })),
         P.box(24, 0.12, 0.06, PAL.gold, { at: [0, 3.5, fz + 0.08] }),
-        ...[-1, 1].map((s) => P.box(0.14, oh + 0.16, 0.1, '#C9C3D8', { at: [s * (ow + 0.07), (oh + 0.16) / 2, fz + 0.06] })),
-        P.box(ow * 2 + 0.28, 0.16, 0.1, '#C9C3D8', { at: [0, oh + 0.08, fz + 0.06] }),
+        ...[-1, 1].map((s) => P.box(post, oh - lip, frameD, '#C9C3D8', { at: [s * postX, (oh - lip) / 2, frameZ] })),
+        P.box(ow * 2 + 0.28, 0.16 + lip, frameD, '#C9C3D8', { at: [0, oh + (0.16 - lip) / 2, frameZ] }),
+        // The sill, over the gap between the lift's floor and the marble.
+        P.box(ow * 2, 0.06, 0.08, '#C9C3D8', { at: [0, -0.018, fz - 0.03] }),
         // The call buttons outside, by the frame.
         P.rbox(0.2, 0.36, 0.04, 0.03, '#C9C3D8', { at: [ow + 0.45, 1.15, fz + 0.08] }),
         ...[1.22, 1.08].map((y) => P.sphere(0.045, '#FFFFFF', { at: [ow + 0.45, y, fz + 0.1], scale: [1, 1, 0.4] })),
@@ -220,7 +231,8 @@ export class Arrive extends Stage {
     this.liftDoors = [-1, 1].map((s) => {
       const g = new Group()
       g.position.set(s * 0.33, 0, -d / 2 + 0.01)
-      g.add(solid(merge([P.box(0.66, h - 0.5, 0.06, '#E8E4F6', { at: [0, (h - 0.5) / 2, 0] }), P.box(0.02, h - 0.6, 0.065, '#B9B2CC', { at: [-s * 0.32, (h - 0.5) / 2, 0] })]), bag))
+      // (The dark strip is the door's own edge, beside the panel, not laid over it.)
+      g.add(solid(merge([P.box(0.64, h - 0.5, 0.06, '#E8E4F6', { at: [s * 0.01, (h - 0.5) / 2, 0] }), P.box(0.02, h - 0.5, 0.065, '#B9B2CC', { at: [-s * 0.32, (h - 0.5) / 2, 0] })]), bag))
       this.liftBox.add(g)
       return g
     })

@@ -7,7 +7,9 @@ import sharp from 'sharp'
 
 const W = 'src/world'
 const place = (id, file) => ({ file: `${W}/places/${id}/assets/${file}` })
-/** A puppet with nothing behind it (made with scripts/puppet-still.mjs): Peru's stickers have a round backdrop. */
+/** A drawing with nothing behind it: a puppet (made with scripts/puppet-still.mjs; Peru's stickers have a round backdrop,
+ *  and Gino's waves while his card has him rowing), or a place or a thing drawn by hand for its card (the mall, the
+ *  mushroom farm, the pizza box). */
 const still = (id) => ({ file: `scripts/shelf-art/stills/${id}.svg` })
 /** Pieces `from`..`to` of an icon (counting its elements from 0), without those in `skip`. */
 const icon = (key, from, to, skip = []) => ({ icon: `${W}/shelf/icons/${key}.svg`, from, to, skip })
@@ -34,7 +36,10 @@ export const DRAWN = {
   'italy/olives': [[icon('italy/olives', 7, 12), 440, 900, 860], [place('italy', 'sticker-spina.svg'), 620, 980, 660]],
   'italy/pizzeria': [[place('italy', 'sticker-bruno.svg'), 500, 860, 840], [icon('italy/pizzeria', 9, 25), 500, 990, 340]],
   'italy/trevi': [[icon('italy/trevi', 4, 37), 500, 820, 720], [place('italy', 'sticker-lupa.svg'), 500, 980, 640]],
-  'italy/venice': [[place('italy', 'sticker-gino.svg'), 480, 830, 780], [place('italy', 'venice-boat-gondola.svg'), 500, 980, 330]],
+  'italy/venice': [[still('gino'), 430, 1150, 1300], [place('italy', 'venice-boat-gondola.svg'), 500, 900, 330]],
+  'thailand/mall': [[still('iconsiam'), 500, 980, 960]],
+  'thailand/mushrooms': [[still('mushroom-farm'), 500, 980, 960]],
+  'thailand/pizza': [[still('pizza-box'), 500, 980, 960]],
   'peru/alpaca': [[icon('peru/alpaca', 5, 33), 500, 940, 860]],
   'peru/machu-picchu': [[icon('peru/machu-picchu', 6, 26), 400, 860, 760], [icon('peru/machu-picchu', 30, 57), 680, 980, 700]],
   'peru/penguins': [[icon('peru/penguins', 13, 13), 480, 980, 380], [still('pepa'), 500, 800, 740]],

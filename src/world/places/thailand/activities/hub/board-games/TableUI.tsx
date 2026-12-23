@@ -18,11 +18,11 @@ export interface TableProps { view: TableView; table: TablePlugin }
 
 // The contract for a new box is a lid and a mounted game. A game reports hints,
 // checkpoints and QA through table.report() and can use any kind of controls.
-interface Box { Cover: ComponentType; Game: ComponentType<TableProps>; edge: string }
+interface Box { Cover: ComponentType; Game: ComponentType<TableProps> }
 const BOXES: Record<GameId, Box> = {
-  unicorn: { Cover: DashBox, edge: '#a33a97', Game: props => <Race {...props} id="unicorn" /> },
-  candy: { Cover: SundaeBox, edge: '#bf4849', Game: props => <Race {...props} id="candy" /> },
-  chutes: { Cover: SlidesBox, edge: '#1363be', Game: props => <Race {...props} id="chutes" /> },
+  unicorn: { Cover: DashBox, Game: props => <Race {...props} id="unicorn" /> },
+  candy: { Cover: SundaeBox, Game: props => <Race {...props} id="candy" /> },
+  chutes: { Cover: SlidesBox, Game: props => <Race {...props} id="chutes" /> },
 }
 
 export function TableUI({ view, table }: TableProps) {
@@ -89,7 +89,7 @@ function Shelf({ view, table }: TableProps) {
   // A small phone sees one large box with the neighbours peeking in. More boxes
   // extend the same snap rail on any screen. A mouse can always use the two arrows.
   const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, 3)
-  const size = Math.min(width / (count === 1 ? 1.74 : count * 1.22), height * .655)
+  const size = Math.min(width / (count === 1 ? 1.74 : count * 1.22), height * .7)
   const shift = (d: number) => {
     const index = (chosen + d + games.length) % games.length
     table.chooseGame(games[index].id)
@@ -136,9 +136,9 @@ function Shelf({ view, table }: TableProps) {
         snap()
       }}>
       {games.map(g => {
-        const { Cover, edge } = BOXES[g.id]
+        const { Cover } = BOXES[g.id]
         const selected = view.game === g.id
-        return <button key={g.id} aria-label={g.name} aria-pressed={selected} className="gn-box" style={{ '--edge': edge } as CSSProperties}
+        return <button key={g.id} aria-label={g.name} aria-pressed={selected} className="gn-box"
           onClick={() => table.chooseGame(g.id)}>
           <span className="gn-lid"><Cover/></span>
           {selected && <Seal/>}
@@ -146,8 +146,8 @@ function Shelf({ view, table }: TableProps) {
       })}
     </div>
     {scrollable && ([-1,1] as const).map(d => <button key={d} className="gn-page" aria-label={d === 1 ? 'Next game' : 'Previous game'} onClick={() => shift(d)}>
-      <svg viewBox="0 0 64 64" style={{ transform: `scaleX(${d})` }}><circle cx="32" cy="32" r="29" fill="#65388f" stroke="white" strokeWidth="5"/>
-        <path d="M26 18L40 32L26 46" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      <svg viewBox="0 0 64 64" style={{ transform: `scaleX(${d})` }}><circle cx="32" cy="32" r="29" fill="#fffaf3"/>
+        <path d="M26 18L40 32L26 46" stroke="#77619a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       </svg>
     </button>)}
   </div>

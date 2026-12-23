@@ -1,9 +1,10 @@
 // Who else is on the road (the road kit, plan: nan-trip.md in git history): oncoming songthaews, scooters, tuk-tuks and the
 // little car that comes round a blind bend, and the animals that share the road (a water buffalo that ambles across,
 // chickens that flap off it, a monkey on the guard rail). They keep to THEIR left (her right, lat < 0), and they never
-// crash into her: if she drifts onto their side, they pull onto the verge, stop and toot a tune until she's past.
+// crash into her: if she drifts onto their side, they steer to the edge, slow and toot a tune until she's past.
 // Every one of them reacts to a tap. Pure behavior plus toy models; the drive (activities/nan-trip/drive/) says when.
 import { Group, MeshBasicMaterial, Vector3 } from 'three'
+import { DRIVE } from '../../../../engine3d/collisions'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -14,16 +15,16 @@ import { seatedMacaque } from '../../characters/macaque'
 import { buildSongthaew } from '../vehicles/songthaew'
 import type { HeightField } from './build'
 import type { Road } from './road'
-import { wrapAngle } from '../../../../../sdk/math'
+import { clamp, smooth, wrapAngle } from '../../../../../sdk/math'
 import { Timers } from '../../../../../sdk'
 
 export type MoverKind = 'songthaew' | 'scooter' | 'tuktuk' | 'car'
 
 export interface MoverPlan {
   kind: MoverKind
-  /** It sets off when she gets this far along the road (s). */
+  /** Timing mark on her route (s), used to stage traffic before the first frame. */
   when: number
-  /** Where it sets off from (s), coming toward her. */
+  /** Where it should be (s) around that time, coming toward her. */
   from: number
   speed: number
   /** The car behind a blind bend (hidden round the bend): it beeps back if she beeps first. */
@@ -72,14 +73,16 @@ interface Mover {
   s: number
   lat: number
   v: number
-  state: 'wait' | 'go' | 'gone'
-  /** Pulled onto the verge for her (and tooted). */
+  state: 'go' | 'gone'
+  /** Distance marks on its own path. A stopped car cannot slide across the road. */
+  pullAt: number
+  mergeAt: number
+  /** Moving to the edge for her (and tooted). */
   yielded: boolean
   replied: boolean
   /** Gone by her (its pass sound played). */
   passed: boolean
   hop: number
-  i: number
 }
 
 interface Buffalo extends WaterBuffalo {
@@ -128,7 +131,15 @@ interface Monkey {
   waved: boolean
 }
 
-const LANE = 0.5
+// Half width including mirrors, centre-to-end distance and height, in metres.
+const HULL = {
+  songthaew: { r: 1.18, end: 2.5, height: 3.1 },
+  car: { r: 1, end: 1.65, height: 2 },
+  tuktuk: { r: 0.86, end: 1.4, height: 2.3 },
+  scooter: { r: 0.55, end: 1, height: 2.1 },
+}
+const PULL_DISTANCE = 9
+const MERGE_DISTANCE = 12
 /** A monkey leaps across the road while the Pajero is still far off if it's driving this close (across the road) to
  *  it, and skips further out when she's near if she's closer than MONKEY_CLEAR (half the car, the monkey, room). */
 const MONKEY_SIDE = 4.2
@@ -154,9 +165,20 @@ export class Traffic {
     private road: Road,
     private field: HeightField,
     plan: TrafficPlan,
-    bag: Bag,
+    private bag: Bag,
+    start: number,
   ) {
-    plan.movers.forEach((p, i) => this.movers.push(this.mover(p, i, bag)))
+    // Run the encounter marks backwards at a typical 16 m/s cruise. The rendered road
+    // continues past the destination, so even late arrivals can drive from frame one.
+    // Random extras can fall right on another vehicle. Leave a queue, keeping tap IDs.
+    const staged = plan.movers.map((p, i) => ({ p, i, s: p.from + p.speed * (p.when - start) / 16 }))
+    let limit = field.road.length - field.s0 - 4
+    for (const { p, i, s } of staged.sort((a, b) => b.s - a.s)) {
+      const m = this.mover(p, i, Math.min(s, limit))
+      this.movers[i] = m
+      limit = m.s - 16
+      this.poseMover(m, 0)
+    }
     plan.buffalo.forEach((s, i) => this.buffalo.push(this.buildBuffalo(s, i % 2 ? -1 : 1, i, bag)))
     for (const s of plan.chickens) this.flocks.push({ s, fled: false, birds: [-1.6, 0.4, 2.1].map((lat, k) => this.buildChicken(s + k * 1.3 - 1.3, lat, bag)) })
     for (const m of plan.monkeys) this.monkeys.push(this.buildMonkey(m.s, m.side, bag))
@@ -185,7 +207,7 @@ export class Traffic {
   /** Is the blind bend's car hidden behind its bend right now (a beep gets one back)? */
   blindWarning(her: Her) {
     for (const m of this.movers)
-      if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s > her.s + 6) return m.plan.blind
+      if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s > her.s + 6 && m.s - her.s < 95) return m.plan.blind
     return null
   }
 
@@ -193,7 +215,7 @@ export class Traffic {
   honk(her: Her, ev: TrafficEvents) {
     let heard = false
     for (const m of this.movers)
-      if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s - her.s < 70) {
+      if (m.plan.blind !== undefined && m.state === 'go' && !m.replied && m.s > her.s && m.s - her.s < 70) {
         m.replied = true
         this.counts.replies++
         m.hop = 1
@@ -280,36 +302,36 @@ export class Traffic {
   // ---------------------------------------------------------------- the oncoming traffic
 
   private moveMover(m: Mover, dt: number, t: number, her: Her, ev: TrafficEvents) {
-    const half = this.road.half
-    if (m.state === 'wait') {
-      if (her.s < m.plan.when) return
-      m.state = 'go'
-      m.s = Math.max(m.plan.from, her.s + 35)
-      m.lat = -half * LANE
-      m.v = m.plan.speed
-      m.root.visible = true
-    }
     if (m.state !== 'go') return
     const gap = m.s - her.s
-    // She's over the middle line (her car is about a meter either side of her lat), and it's coming: onto the verge,
-    // stop, and toot her a happy tune.
-    const inTheWay = her.lat < 1.3 && gap > -4 && gap < 34
-    let wantLat = -half * LANE
-    let wantV = m.plan.speed
-    if (inTheWay) {
-      wantLat = -(half + 0.9)
-      wantV = gap < 16 ? 0 : m.plan.speed * 0.4
-      if (!m.yielded) {
-        m.yielded = true
-        this.counts.yields++
-        ev.toot(m.plan.kind, true)
-      }
-    } else if (m.yielded && gap < -4) m.yielded = false
-    // Never into her, whatever happens.
-    if (gap > 0 && gap < 9 && Math.abs(m.lat - her.lat) < 2.6) wantV = 0
-    m.v += (wantV - m.v) * (1 - Math.exp(-dt * 2.5))
-    m.lat += (wantLat - m.lat) * (1 - Math.exp(-dt * 2))
-    m.s -= m.v * dt
+    // Commit to one manoeuvre. Even if she immediately corrects, don't weave back into her.
+    if (!m.yielded && her.lat < 1.3 && gap > 0 && gap < 34 + Math.max(0, her.speed)) {
+      m.yielded = true
+      m.pullAt = m.s
+      this.counts.yields++
+      ev.toot(m.plan.kind, true)
+    }
+    if (m.yielded && gap < -6) {
+      m.yielded = false
+      m.mergeAt = Math.min(m.s, m.pullAt - PULL_DISTANCE)
+    }
+
+    // Ease off before tight turns. Brake for a crossing buffalo or another driver
+    // ahead, leaving enough space to stop even if the leader is waiting for her.
+    const bend = Math.abs(this.field.road.bendAhead(this.field.s0 + m.s - 10, 10))
+    let want = m.plan.speed / (1 + bend * 0.55)
+    if (m.yielded) want *= 0.42 + 0.58 * smooth((gap - 8) / 32)
+    let room = Infinity
+    for (const other of this.movers)
+      if (other.state === 'go' && other.s < m.s) room = Math.min(room, m.s - other.s - 8)
+    for (const b of this.buffalo)
+      if (b.state === 'cross' && b.s < m.s && b.lat > -this.road.half - 1.5) room = Math.min(room, m.s - b.s - 6)
+    if (gap > 0 && gap < 14 && Math.abs(m.lat - her.lat) < 2.6) room = Math.min(room, gap - 6)
+    room = Math.max(0, room)
+    const target = Math.min(want, Math.sqrt(5 * room))
+    m.v += clamp(target - m.v, -3.5 * dt, 2 * dt)
+    if (!room) m.v = 0
+    if (m.v > 0) this.poseMover(m, Math.min(m.v * dt, room))
     if (!m.passed && m.v > 1 && gap < 14) {
       m.passed = true
       ev.pass?.(m.plan.kind)
@@ -321,27 +343,71 @@ export class Traffic {
       m.replied = true
       ev.toot('car', false)
     }
-    if (m.s < her.s - 60 || m.s <= 0) {
+    if (m.s < -this.field.s0 + 4) {
       m.state = 'gone'
       m.root.visible = false
       return
     }
-    const p = this.road.spotAt(m.s, m.lat)
-    m.root.position.set(p.x, p.y, p.z)
-    m.root.rotation.y = p.heading + Math.PI
     m.hop = Math.max(0, m.hop - dt * 2.5)
-    m.body.position.y = Math.abs(Math.sin(t * 9 + m.i)) * 0.03 * Math.min(1, m.v / 3) + Math.sin(m.hop * Math.PI) * 0.35
-    // (The songthaew is built facing +x, so its wheels roll forward about -z, as everywhere else it drives.)
-    const roll = (m.v * dt) / 0.3
-    for (const w of m.wheels) {
-      if (m.plan.kind === 'songthaew') w.rotation.z -= roll
-      else w.rotation.x += roll
-    }
+    m.body.position.y = Math.sin(m.hop * Math.PI) * 0.35
     m.local?.update(dt, t)
     if (m.lamps) m.lamps.color.set(m.replied && Math.sin(t * 18) > 0 ? '#FFFFFF' : '#FFF1B8')
   }
 
-  private mover(plan: MoverPlan, i: number, bag: Bag): Mover {
+  /** Sample the same curved lane under the nose and tail. Both the pitch on a hill
+   *  and the steering into and out of a yield come from the actual tyre path. */
+  private poseMover(m: Mover, travel: number) {
+    const { road, s0 } = this.field
+    const { r, end, height } = HULL[m.plan.kind]
+    const lane = -road.half / 2
+    const edge = -road.half + r + 0.15
+    const lat = (s: number) => lane + (edge - lane) *
+      (smooth((m.pullAt - s) / PULL_DISTANCE) - smooth((m.mergeAt - s) / MERGE_DISTANCE))
+    const at = (s: number) => road.spotAt(s + s0, lat(s))
+    // Inside lanes are shorter on bends. Convert metres travelled to centreline metres.
+    const scale = clamp(1 - lat(m.s) * road.bendAhead(m.s + s0 - 1, 2) / 2, 0.55, 1.5)
+    const s = m.s - travel / scale
+    const p = at(s)
+    const front = at(s - end * 0.65 / scale)
+    const rear = at(s + end * 0.65 / scale)
+    const dx = front.x - rear.x, dz = front.z - rear.z
+    const yaw = Math.atan2(dx, dz)
+    const pitch = -Math.atan2(front.y - rear.y, Math.hypot(dx, dz))
+    const prev = m.root.position
+    const oldYaw = m.root.rotation.y
+    const distance = travel ? prev.distanceTo(p) : 0
+    if (distance) {
+      // Sweep overlapping circles along the whole body, including the turn.
+      const count = Math.ceil(2 * (end - r) / r)
+      for (let k = 0; k <= count; k++) {
+        const d = (end - r) * (2 * k / count - 1)
+        const a = { x: prev.x + d * Math.sin(oldYaw), z: prev.z + d * Math.cos(oldYaw) }
+        const b = { x: p.x + d * Math.sin(yaw), z: p.z + d * Math.cos(yaw) }
+        if (this.bag.collisions.sweep(a, b, r, Math.min(prev.y, p.y), Math.max(prev.y, p.y) + height, DRIVE)) {
+          m.v = 0
+          return
+        }
+      }
+    }
+    m.s = s
+    m.lat = lat(s)
+    m.root.position.set(p.x, p.y, p.z)
+    m.root.rotation.set(pitch, yaw, 0, 'YXZ')
+    if (!distance) return
+    const turn = wrapAngle(yaw - oldYaw)
+    const steer = clamp(Math.atan(turn * end * 1.3 / distance), -0.48, 0.48)
+    const truck = m.plan.kind === 'songthaew' // model faces +x
+    for (const w of m.wheels) {
+      const side = truck ? -w.position.z : w.position.x
+      const roll = (distance - side * turn) / (truck ? 0.34 : w.position.y)
+      w.rotation.y = (truck ? w.position.x : w.position.z) > 0 ? steer : 0
+      if (truck) w.rotation.z -= roll
+      else w.rotation.x += roll
+    }
+  }
+
+  private mover(plan: MoverPlan, i: number, s: number): Mover {
+    const { bag } = this
     const root = new Group()
     const body = new Group()
     root.add(body)
@@ -363,10 +429,10 @@ export class Traffic {
       // (Only the blind bend's car flashes its lamps.)
       if (plan.kind === 'car') lamps = local.lamps
     }
+    for (const w of wheels) w.rotation.order = 'YXZ'
     root.add(blobShadow(plan.kind === 'scooter' ? 0.9 : 1.9, bag))
-    root.visible = false
     this.root.add(root)
-    return { plan, root, body, wheels, lamps, local, s: plan.from, lat: 0, v: 0, state: 'wait', yielded: false, replied: false, passed: false, hop: 0, i }
+    return { plan, root, body, wheels, lamps, local, s, lat: 0, v: plan.speed, state: 'go', pullAt: -Infinity, mergeAt: -Infinity, yielded: false, replied: false, passed: false, hop: 0 }
   }
 
   // ---------------------------------------------------------------- the animals

@@ -23,6 +23,8 @@ transparent shape. Don't paint a rim or a drop shadow into a cover.
 1. **3D game:** pose its cast and one prop in `scripts/shelf-art/covers.ts` (`s.kaylee`, `s.who`, `s.toy`, `s.add`).
    **2D game:** its puppet in front of a piece of its icon, in `scripts/shelf-art/drawn.mjs`
    (the Great Barrier Reef is a scene of its own live puppets, `scripts/shelf-art/reef.tsx`).
+   **A place or a thing** (the mall, the mushroom farm, the pizza box: the user's picks, 2026-12-23): an SVG drawn by
+   hand in `scripts/shelf-art/stills/`, listed in `drawn.mjs`.
 2. `npm run dev -- --port 5199`, then `node scripts/shelf-art.mjs <place>/<card>`; look at `qa-output/shelf/covers.jpg`,
    then at the home screen on a phone and an iPad.
 3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
