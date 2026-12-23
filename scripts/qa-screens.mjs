@@ -33,26 +33,6 @@ async function raceTo(page, until, taps = 0, after = 0) {
 }
 
 const CENTRAL = [
-  // The home globe (it turns into place as it arrives, so wait for it), a continent's name, and the flight to a country.
-  { name: 'world-map', hash: '#/world?view=map', wait: 2200 },
-  {
-    name: 'world-map-continent',
-    hash: '#/world?view=map',
-    wait: 2200,
-    act: async (p) => {
-      await p.getByRole('button', { name: 'africa' }).click({ force: true })
-      await p.waitForTimeout(600)
-    },
-  },
-  {
-    name: 'world-map-flight',
-    hash: '#/world?view=map',
-    wait: 2200,
-    act: async (p) => {
-      await p.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
-      await p.waitForTimeout(1000)
-    },
-  },
   // The home screen: the covers of a new device, further down, and a card growing on its way into a game.
   { name: 'home', hash: '#/world', reset: true },
   {

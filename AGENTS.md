@@ -1,8 +1,8 @@
 # Kaylee's Gamepack: how we build it
 
 A learning app for **Kaylee, age 5**, on her iPad (saved to the home screen), iPhone and MacBook. She **can't read
-yet**. She loves **unicorns, pink, winning and trophies.** Its heart is **Around the World** (`#/world`): she flies
-Sparkle's hot-air balloon from country to country, helps a friend in each, collects passport stamps and stickers, and
+yet**. She loves **unicorns, pink, winning and trophies.** Its heart is **Around the World** (`#/world`): she goes
+from country to country with Sparkle, helps a friend in each, collects passport stamps and stickers, and
 wins a trophy.
 
 **Thailand is where the app is going:** the family's country in 3D (three.js). She walks around Agong's shophouse as

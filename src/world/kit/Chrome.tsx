@@ -4,7 +4,7 @@ import { sounds } from '../../sdk'
 
 /**
  * Round back button + optional extras, floating over the top-left like the game shell's 🏠 bar.
- * `tile` turns the button into a colored dock-style tile with a press lip (the world-map globe), so it matches the
+ * `tile` turns the button into a colored tile with a press lip (the way back home), so it matches the
  * country's puzzle and theater tiles beside it.
  */
 export function TopBar({ icon, tile, label, onBack, children }: { icon: ReactNode; tile?: { color: string; shade: string }; label: string; onBack: () => void; children?: ReactNode }) {

@@ -1,14 +1,8 @@
-// Sparkle's hot-air balloon on the home screen: the balloon is drawn here (flat shapes, no outlines, light from the
-// top left, like the shelf's pictures), and the Sparkle in its basket is the living puppet, so she blinks, waves and
-// cheers like everywhere else. `BalloonPicture` is the same balloon with nobody in it, for a button.
-import { forwardRef, useId, type CSSProperties } from 'react'
-import { SparklePuppet, type PuppetHandle } from '../../sdk'
-import { starPoints } from '../kit/Flag'
+// Sparkle's hot-air balloon, empty: flat shapes, no outlines, light from the top left, like the shelf's pictures.
+import { useId, type CSSProperties } from 'react'
+import { starPoints } from './Flag'
 
 const BALLOON = 'M100 8 C152 8 190 46 190 96 C190 138 152 160 128 188 L72 188 C48 160 10 138 10 96 C10 46 48 8 100 8Z'
-const SVG = { viewBox: '0 0 200 310', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', overflow: 'visible' } } as const
-/** The balloon's box, wide to tall. */
-export const BALLOON_RATIO = 200 / 310
 
 const HEART = 'M0 4.6C-8.5 -3 -4.5 -8.6 0 -4.2 4.5 -8.6 8.5 -3 0 4.6Z'
 
@@ -53,27 +47,7 @@ function Basket() {
   )
 }
 
-/** Fills its parent (give the parent a height and `aspect-ratio: BALLOON_RATIO`). `ref` is Sparkle: `play('cheer')`. */
-export const SparkleBalloon = forwardRef<PuppetHandle>(function SparkleBalloon(_, ref) {
-  const clip = useId()
-  return (
-    <>
-      <svg {...SVG}>
-        <Envelope clip={clip} />
-      </svg>
-      {/* Sparkle, from the basket's rim up; below the rim only what is inside the basket. */}
-      <div style={{ position: 'absolute', left: '26.5%', top: '53.5%', height: '48.4%', aspectRatio: '836 / 960', clipPath: 'polygon(-60% -60%, 160% -60%, 160% 56%, 63% 56%, 61% 92%, 11% 92%, 9% 56%, -60% 56%)', pointerEvents: 'none' }}>
-        <SparklePuppet ref={ref} height="100%" lookToward={0.4} />
-      </div>
-      <svg {...SVG}>
-        {/* the basket, in front of her */}
-        <Basket />
-      </svg>
-    </>
-  )
-})
-
-/** The same balloon with nobody in it, as one small picture: a button's or a line's own drawing (a place's balloon trip). */
+/** The balloon as one small picture: a button's or a line's own drawing (a place's balloon trip). */
 export function BalloonPicture({ style }: { style?: CSSProperties }) {
   const clip = useId()
   return (

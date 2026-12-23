@@ -9,7 +9,7 @@ import { art } from './art'
 import { L } from './lines'
 
 // Each activity says in its own info.ts whether it's ready for Kaylee, so one can go into the game without touching
-// the others. The rest stay in the works: their links open them, but there's no spot on the globe for them yet.
+// the others. The rest stay in the works: their links open them, but there's no spot for them on its globe yet.
 const ALL: [ActivityInfo, boolean][] = [
   [floe, floeReady],
   [narwhal, narwhalReady],
@@ -32,8 +32,6 @@ const meta: PlaceMeta = {
   name: 'The Poles',
   emoji: '🐧',
   flag: 'poles',
-  // On top of the world: the North Pole's pin is in view whichever way the globe is turned.
-  globe: { lon: 0, lat: 90 },
   friend: { name: 'Pola the polar bear cub', img: art.friend },
   trophyTitle: 'Polar Explorer',
   // The ending is the last chapter (its stamp brings the trophy), not a separate party screen.

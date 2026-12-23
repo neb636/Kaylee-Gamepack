@@ -44,7 +44,7 @@ function withFeel(hash: string, feel: Record<string, string>) {
 let version = 0
 feelLab.subscribe(() => void version++)
 
-/** `place`: the country on screen, or none on the home screen (its globe's knobs are a shared group it claims). */
+/** `place`: the country on screen, or none on the home screen. */
 export default function FeelLab({ place }: { place?: string }) {
   useSyncExternalStore(feelLab.subscribe, () => version)
   // The section on screen changes as she plays (replaceState, no event): look a few times a second.

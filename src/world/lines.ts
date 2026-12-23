@@ -5,18 +5,6 @@ import { onDevice } from '../sdk/device.ts'
 
 export const WORLD_LINES = {
   title: 'Around the World.',
-  firstHello: onDevice(`Let's fly around the world. Tap the sparkly pin.`, `Let's fly around the world. Click the sparkly pin.`),
-  hello: 'Where should we fly?',
-  takeoff: 'Up, up and away.',
-  continents: {
-    northAmerica: "That's North America.",
-    southAmerica: "That's South America.",
-    europe: "That's Europe.",
-    africa: "That's Africa.",
-    asia: "That's Asia. It's the biggest continent.",
-    australia: "That's Australia. It's a country and a continent.",
-    antarctica: "That's Antarctica. Brrr, it's icy.",
-  },
   soon: {
     egypt: "We'll fly to Egypt soon. It has pyramids.",
     china: "We'll fly to China soon. It has pandas.",
@@ -42,9 +30,6 @@ export const WORLD_LINES = {
   tryAgain: "Hmm, let's try again.",
   // The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.
   shelf: {
-    // The way to the globe (no button uses it now) and the globe dock's house.
-    showMap: 'The world map.',
-    showList: 'All the games.',
     // Sparkle, tapped, and once per visit when she comes back from a game.
     hello: 'Pick any game.',
     // The present: it spins and opens a game.
