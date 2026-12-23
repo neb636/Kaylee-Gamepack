@@ -305,7 +305,7 @@ export class ThaiMapWorld implements World3D {
 
   // ---------------------------------------------------------------- World3D
 
-  /** Which places have a pin, which wear a stamp, and whether Sparkle is hinting (the pins bounce higher). */
+  /** Which places have a pin, which are done, and whether Sparkle is hinting (the pins bounce higher). */
   setPins(live: PinId[], done: PinId[], hint: boolean) {
     this.hint = hint
     for (const p of this.places) {
@@ -408,7 +408,7 @@ export class ThaiMapWorld implements World3D {
     for (const p of this.places) {
       if (!p.live) continue
       if (p.t >= 0) p.t += dt
-      // A pin without a stamp bobs (higher when Sparkle hints); a tapped one spins and jumps.
+      // A pin still to do bobs (higher when Sparkle hints), a done one gently; a tapped one spins and jumps.
       const bob = p.done ? 0.03 * Math.sin(t * 1.5 + p.phase) : (this.hint ? 0.2 : 0.1) * Math.abs(Math.sin(t * (this.hint ? 3.2 : 2.2) + p.phase))
       const jump = p.t >= 0 ? 0.45 * bell(clamp(p.t / 0.7, 0, 1)) : 0
       p.pin.position.copy(p.at).setY(p.at.y + PIN_LIFT[p.id] + bob + jump)
@@ -783,7 +783,7 @@ export class ThaiMapWorld implements World3D {
       if (id.startsWith('pin:')) {
         const p = this.places.find((k) => k.id === id.slice(4))
         if (p?.live && !this.picked) {
-          // One target over the place's model and its pin; its top is the pin's head (the stamp rides there).
+          // One target over the place's model and its pin; its top is the pin's head.
           const head = this.toScreen(tmp.copy(p.pin.position).setY(p.pin.position.y + p.toy.head * p.size))
           const hx = head.x
           const hy = head.y

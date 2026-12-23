@@ -37,8 +37,8 @@ export default function Place(props: PlaceProps) {
   use(kayleeReady())
   use(momReady())
   use(dadReady())
-  // The boat and Nan trips end on the Thailand map: the stamp, then the plane flies home and the stamp lands on the
-  // pin. The mall day ends on Agong's wall: the stamp, then back in the house downstairs, by her photo.
+  // The boat, Nan and Koh Samet trips end on the Thailand map, after the stamp screen. The mall day ends on Agong's
+  // wall: the stamp, then back in the house downstairs, by her photo.
   const stamps = useStampFlow(props, {
     closeIcon: '🏠 ▶',
     closeLabel: (info) => (info.id === 'mall-trip' ? "Back to Agong's house" : 'Back to the map'),
@@ -47,7 +47,7 @@ export default function Place(props: PlaceProps) {
     after: (info) => {
       // Opened from the home screen: back there, to the next pick (PlaceFrame).
       if (props.home) return backToMap()
-      location.hash = info.id === 'mall-trip' ? worldLink(meta.id, 'hub', 'downstairs', { at: 'photos' }) : worldLink(meta.id, 'hub', 'map', { stamp: info.id })
+      location.hash = info.id === 'mall-trip' ? worldLink(meta.id, 'hub', 'downstairs', { at: 'photos' }) : worldLink(meta.id, 'hub', 'map')
     },
   })
   if (activity === 'party') return <PartySoon backToMap={backToMap} />
@@ -79,8 +79,8 @@ export default function Place(props: PlaceProps) {
     )
   }
   // The Koh Samet trip, from the map's 🏝️ pin. Home from
-  // the island (Mom's photo on Agong's wall), the stamp, then the map: the stamp lands on the 🏝️ pin. The speedboat
-  // home before the island is done (its home picture at Na Dan pier) goes back to the map, the trip kept.
+  // the island (Mom's photo on Agong's wall), the stamp, then the map. The speedboat home
+  // before the island is done (its home picture at Na Dan pier) goes back to the map, the trip kept.
   if (activity === 'samet-trip' && info) {
     return (
       <>
