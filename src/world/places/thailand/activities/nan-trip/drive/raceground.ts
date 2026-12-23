@@ -6,7 +6,7 @@
 //
 // Built round its middle, facing +z (the road), +x further along the road. Everything that stands is solid;
 // `npm run collisions` builds it too.
-import { Group, Matrix4, Mesh, MeshToonMaterial, PlaneGeometry, Vector3, type BufferGeometry } from 'three'
+import { Group, Matrix4, Mesh, MeshToonMaterial, Vector3, type BufferGeometry } from 'three'
 import { box } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import * as plain from '../../../../../engine3d/geo'
@@ -18,7 +18,7 @@ import type { Road } from '../../../trip/road/road'
 import { buildKart } from '../../../trip/vehicles/kart'
 import { dressKart } from '../cup/karts'
 import { RIVALS, type RivalId } from '../cup/rivals'
-import { trackPicture } from '../cup/tilePictures'
+import { poster } from '../cup/posters'
 import { TRACK_IDS } from '../cup/track'
 import { BAMBOO, CLOTH, CREAM, flagString, INK, strawBales, tyreStack } from '../cup/yard'
 
@@ -98,8 +98,7 @@ export function buildRaceground(road: Road, field: HeightField, bag: Bag): Group
   block('race board', BX, BZ, 6.2, 0.5, 4.2)
   if (typeof document !== 'undefined')
     TRACK_IDS.forEach((id, i) => {
-      const m = bag.add(new MeshToonMaterial({ map: bag.add(trackPicture(id)), gradientMap: toonGradient(), color: '#E9E2D6', transparent: true }))
-      hang(new Mesh(bag.add(new PlaneGeometry(1.62, 1.62)), m), BX - 1.82 + i * 1.82, by + 2.25, BZ + 0.1)
+      hang(poster(id, 1.62, new MeshToonMaterial({ gradientMap: toonGradient(), color: '#E9E2D6' }), bag), BX - 1.82 + i * 1.82, by + 2.25, BZ + 0.1)
     })
   const karts: BufferGeometry[] = []
   ;(['moon', 'taeng', 'pao'] as RivalId[]).forEach((id, i) => {
