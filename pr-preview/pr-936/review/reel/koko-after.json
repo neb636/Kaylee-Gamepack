@@ -12,14 +12,14 @@
       "name": "forest-feed",
       "where": "forest-feed",
       "seconds": 3,
-      "fps": 31.4,
+      "fps": 10.7,
       "status": "ok"
     },
     {
       "name": "forest-lullaby",
       "where": "forest-lullaby",
       "seconds": 9,
-      "fps": 16.7,
+      "fps": 5.7,
       "status": "ok"
     }
   ]
