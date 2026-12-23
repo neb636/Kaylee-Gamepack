@@ -1,7 +1,7 @@
 {
   "title": "Khaothong Hill",
   "checkIn": "Ship",
-  "kaylee": "Your three fixes are in: Dad sits on top of his bean bag, the floor by the stairs doesn't flicker, and the truck climbs the hill 20% slower. The truck video is new. The painting video is from an earlier build.",
+  "kaylee": "The thatched roofs are plain now: no more speckle when she walks past them. The truck and painting videos are from earlier builds.",
   "questions": [
     "Is the waiting pavilion before the view deck in the right place? Your new photos don't show it."
   ],
@@ -177,6 +177,12 @@
     }
   ],
   "pictures": [
+    {
+      "title": "The thatched roofs",
+      "before": "pics/roof-before.jpg",
+      "after": "pics/roof-after.jpg",
+      "caption": "The leaf shapes and their colors stay. The fine straw texture is gone."
+    },
     {
       "title": "Dad on his bean bag",
       "before": "pics/dad-before.jpg",
