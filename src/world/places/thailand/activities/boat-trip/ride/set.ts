@@ -14,11 +14,11 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import { fbm } from '../../../../../engine3d/noise'
 import { Water } from '../../../../../engine3d/water'
 import type { HeightField } from '../../../trip/road/build'
-import { nanKinds } from '../../../trip/road/greens'
+import { nanKinds, smallTiles } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { tower } from '../bay/scenery'
 import { parkedCar, type CarKind } from './cars'
-import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, ROWS, SHELTER, SOLAR } from './layout'
+import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SHELTER, SOLAR } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
 import { buildTop, taro } from './top'
 
@@ -28,7 +28,7 @@ const STONE = '#E2DDD2'
 
 /** The road's plants, and the elephant ears that only grow at the cafe. */
 const rideKinds = () => {
-  const K = nanKinds({ rooted: true })
+  const K = smallTiles(nanKinds({ rooted: true }), PLANT_TILE)
   return { ...K, taro: { ...K.fern, geo: taro(), h: 1.9, colors: ['#8CC24C', '#7DB548', '#9BCB58'] } }
 }
 export type RideKinds = ReturnType<typeof rideKinds>

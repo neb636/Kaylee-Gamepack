@@ -13,7 +13,7 @@ import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } 
 import type { Bag } from '../../../../engine3d/dispose'
 import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
-import { nanKinds, type NanKinds } from './greens'
+import { nanKinds, smallTiles, type NanKinds } from './greens'
 import type { Road } from './road'
 
 /** Somewhere to keep clear of plants: `r` meters round (x, z), or (`across`) a strip `w` meters either side of a line
@@ -53,7 +53,7 @@ const TILE = 160
  *  here? Only those plants are solid. */
 export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
-  const K: Record<KindId, PlantKind> = nanKinds({ rooted: look.rootedLeaves })
+  const K: Record<KindId, PlantKind> = smallTiles(nanKinds({ rooted: look.rootedLeaves }), look.plantTile)
   // (A rooted crown is a little slimmer. Plants are still fitted in by the ordinary one, so each stands where it always has.)
   const fit: Record<KindId, PlantKind> = look.rootedLeaves ? nanKinds() : K
   const half = road.half

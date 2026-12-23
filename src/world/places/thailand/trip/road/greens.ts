@@ -178,6 +178,12 @@ const TALLER: Lobe[] = [
   { at: [0.1, 4.5, 1.5], r: 1.7, s: [1.25, 0.8, 1] },
 ]
 
+const TALL: Lobe[] = [
+  { at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] },
+  { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] },
+  { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] },
+]
+
 /** A clump of bamboo: arching canes with sprays of narrow leaves along their upper half. */
 function bamboo() {
   const rand = rng(8)
@@ -255,8 +261,9 @@ export function blossoms() {
   }), 'flower', { seed: 72, sway: 0.03 })
 }
 
+const BUSH: Lobe[] = [{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }]
 export const bush = (seed: number, rooted = false) =>
-  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], 'bush', { seed, sway: 0.03, rooted })
+  crown(BUSH, 'bush', { seed, sway: 0.03, rooted })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
  *  A clump is five wide triangles. */
@@ -306,7 +313,7 @@ export function nanKinds({ rooted = false } = {}) {
       geo: plant([
         ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
         ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], 'far', { seed: 5, sway: 0.09, rooted }),
+        crown(TALL, 'far', { seed: 5, sway: 0.09, rooted }),
       ]),
       h: 14.5,
       shade: false,
@@ -323,3 +330,10 @@ export function nanKinds({ rooted = false } = {}) {
   } satisfies Record<string, PlantKind>
 }
 export type NanKinds = ReturnType<typeof nanKinds>
+
+/** The same plants, drawn by smaller squares of ground: at most `size` meters for the ones that cast a shadow, twice that
+ *  for the rest. Far fewer are drawn out of view and into the sun's shadow, for a few more draws. */
+export function smallTiles<K extends Record<string, PlantKind>>(kinds: K, size = Infinity): K {
+  for (const kind of Object.values<PlantKind>(kinds)) if (kind.tile && kind.mat !== canopyToon) kind.tile = Math.min(kind.tile, kind.shade === false ? size * 2 : size)
+  return kinds
+}
