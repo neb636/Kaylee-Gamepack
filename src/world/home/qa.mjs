@@ -85,6 +85,23 @@ export const motion = [
     },
   },
   {
+    // A game by its card, then the top-left button until she's home again (one press).
+    name: 'home-way-back',
+    seconds: 14,
+    setup: home,
+    act: async (page) => {
+      await page.waitForTimeout(500)
+      await page.locator('.home-cover').first().click()
+      await page.waitForFunction(() => location.hash.includes('/vet'))
+      await page.waitForTimeout(3500)
+      for (let i = 0; i < 5 && !(await page.getByTestId('home').isVisible()); i++) {
+        await page.mouse.click(50, 46)
+        await page.waitForTimeout(2600)
+      }
+      await page.waitForTimeout(600)
+    },
+  },
+  {
     // The present: the games flick past inside it, and one opens.
     name: 'home-surprise',
     seconds: 5,

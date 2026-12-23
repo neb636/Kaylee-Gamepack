@@ -313,6 +313,8 @@ export function NanTrip({ home, onExit, onTrip, onDone }: Props = {}) {
     if (!cupDone(cup) && cupDone(next)) awardTrophy({ gameId: 'world-thailand-nan-cup', gameTitle: 'Thailand', trophyTitle: CUP_TROPHY, emoji: '🏆' })
     setCup(next)
     saveCup(next, lose)
+    // (The trip keeps the won Cup's stop now: from its card on the home screen she can go home without crossing the map.)
+    if (cupDone(next)) setSaved((p) => ({ ...p, at: 'map', stops: [...new Set([...stops, 'cup'])].join(',') }))
     setRacedHere((n) => n + 1)
     setAt({ section: 'podium', track, place, last: !cupDone(cup) && cupDone(next) })
   }
