@@ -17,7 +17,6 @@ import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip
 import { buildCrab } from '../../src/world/places/thailand/activities/boat-trip/bay/critters'
 import { buildBananaBoat, buildMonkeyCrew } from '../../src/world/places/thailand/activities/boat-trip/race/boats'
 import { checker } from '../../src/world/places/thailand/activities/boat-trip/race/scenery'
-import { dieParts, pawnParts } from '../../src/world/places/thailand/activities/hub/board-games/pieces'
 import { wearHair } from '../../src/world/places/thailand/activities/mall-trip/games/barber/mane'
 import { brick } from '../../src/world/places/thailand/activities/mall-trip/games/blocks/build'
 import { BH, BRICK_COLORS, BW } from '../../src/world/places/thailand/activities/mall-trip/games/blocks/layout'
@@ -242,25 +241,12 @@ const lane = (road: CatmullRomCurve3, color: string, left: number, right: number
 
 export const COVERS: Record<string, (s: Stage) => void> = {
   // ---- Thailand: the house
-  'thailand/street': (s) => {
-    s.who('nick', { at: [0.6, 0, -0.25], yaw: -12, gesture: 'wave' })
-    s.who('ji', { at: [-0.62, 0, -0.25], yaw: 14, mouth: 0.4 })
-    s.kaylee({ at: [0, 0, 0.45], gesture: 'cheer' })
-  },
   'thailand/upstairs': (s) => {
     s.kaylee({ look: 'bow', pose: 'sit', at: [-0.05, 0.34, 0], yaw: 10, mouth: 0.6 })
     s.add(solid(merge([P.rbox(1.3, 0.34, 0.9, 0.15, '#FF8FB8', { at: [0, 0.17, 0] }), P.rbox(1.34, 0.1, 0.94, 0.05, '#FFFFFF', { at: [0, 0.05, 0] })]), s.bag))
     s.add(packed('teddy', s.bag), { at: [0.46, 0.34, 0.12], yaw: -20, scale: 1.7 })
   },
   'thailand/wardrobe': (s) => void s.kaylee({ look: 'crown,gown,wings,party', yaw: -14, gesture: 'cheer' }),
-  'thailand/boardgames': (s) => {
-    s.add(solid(merge(dieParts()), s.bag), { at: [0.035, 0.03, 0.05], yaw: 32, scale: 1.15 })
-    const pawn = (who: Parameters<typeof pawnParts>[0], at: [number, number, number], yaw: number, scale = 1) => s.add(solid(merge(pawnParts(who)), s.bag), { at, yaw, scale })
-    pawn('kaylee', [-0.035, 0, 0.03], -28, 1.15)
-    pawn('gan', [-0.075, 0, -0.03], -26)
-    pawn('bb', [0.0, 0, -0.05], -40)
-    s.cam.pitch = 12
-  },
   'thailand/bangkok': (s) => {
     const { root, body } = buildTuktuk(1, s.bag)
     // The family rides in it, not its own driver and passenger; nothing crosses the driver's face.
