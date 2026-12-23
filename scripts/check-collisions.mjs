@@ -194,6 +194,7 @@ try {
       for (const g of parts) g.dispose()
     }
   })
+  const { Traffic } = await load(thai + 'trip/road/traffic')
   const { buildRoadScene } = await load(thai + 'trip/road/build')
   const nan = thai + 'activities/nan-trip/'
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
@@ -207,6 +208,32 @@ try {
     const r = nanRoad(id)
     const { field } = buildRoadScene(r.road, r.look, bag, driveClearings(r))
     if (id === 'city') buildRaceground(r.road, field, bag)
+    // Start a convoy on the actual road, including an extra with an identical timing
+    // mark. Each must pass once, steer out and back under power, and clear the set.
+    const movers = ['songthaew', 'scooter', 'car', 'tuktuk'].map((kind, i) =>
+      ({ kind, speed: 6, when: 60, from: r.road.length - 140 + Math.max(0, i - 1) * 55 }))
+    const traffic = new Traffic(r.road, field, { movers, buffalo: [], chickens: [], monkeys: [] }, bag, 4)
+    const her = { s: 4, lat: 0, speed: 16 }
+    const ev = { toot() {} }
+    const cars = [...traffic.movers].sort((a, b) => a.s - b.s)
+    for (const m of cars) assert.ok(m.root.visible && m.s > m.plan.from && m.lat === -2)
+    for (let frame = 1; frame < 30 * 200 && cars.some(m => m.state === 'go'); frame++) {
+      const before = cars.map(m => m.root.position.clone())
+      her.s = Math.min(r.road.length, her.s + her.speed / 30)
+      traffic.update(1 / 30, frame / 30, her, ev)
+      for (const [i, m] of cars.entries()) {
+        if (m.state !== 'go') continue
+        const step = m.root.position.clone().sub(before[i])
+        assert.ok(step.length() > 0 && step.length() < 0.3, id + ' ' + m.plan.kind + ' stuck or jumped at ' + m.s)
+        const facing = new Vector3(0, 0, 1).applyQuaternion(m.root.quaternion)
+        assert.ok(facing.dot(step.normalize()) > 0.98, id + ' sliding at ' + m.s)
+        assert.ok(m.lat >= -3.4 && m.lat <= -2)
+        if (i && cars[i - 1].state === 'go') assert.ok(m.s - cars[i - 1].s > 7)
+      }
+    }
+    assert.equal(traffic.counts.yields, cars.length)
+    for (const m of cars) assert.ok(m.passed && m.lat === -2 && m.state === 'gone')
+    traffic.dispose()
     // A banana's or bamboo's leaves arch over the car: at its height only the stems are solid, never an invisible wall.
     // And no plant is solid where the Pajero can't get to it.
     for (const q of bag.collisions.solids) {
