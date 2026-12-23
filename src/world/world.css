@@ -301,6 +301,79 @@
   --right: max(var(--edge), env(safe-area-inset-right, 0px));
   padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 28px);
 }
+.world .home-column {
+  position: relative;
+  translate: 0 var(--pull, 0px);
+  transition: translate 220ms ease-out;
+}
+.world .home-scroll[data-pull] .home-column {
+  transition: none;
+}
+.world .home-pull,
+.world .home-shuffle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: #8050ce;
+}
+.world .home-pull {
+  top: -58px;
+  left: calc(50% - 23px);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f1eaff;
+  pointer-events: none;
+  visibility: hidden;
+}
+.world [data-pull] .home-pull {
+  visibility: visible;
+}
+.world [data-pull='ready'] .home-pull {
+  background: #8157d7;
+  color: white;
+}
+.world .home-feed {
+  position: relative;
+}
+.world .home-shuffle {
+  top: 0;
+  right: var(--right);
+  width: clamp(64px, 11vmin, 88px);
+  height: 64px;
+  padding: 0;
+  z-index: 2;
+}
+.world .home-shuffle svg {
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  border-radius: 50%;
+  background: #f1eaff;
+  box-shadow: 0 3px #e1d3fc;
+}
+.world .home-shuffle:active svg {
+  translate: 0 3px;
+  box-shadow: none;
+}
+.world .home-feed .home-row:first-of-type .home-title {
+  max-width: calc(100% - var(--left) - var(--right) - 88px);
+  text-align: left;
+}
+.world .home-fresh {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  border-radius: 1em;
+  background: #fff;
+  color: #7439b3;
+  padding: 3px 9px;
+  font-size: clamp(15px, 2vmin, 20px);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .world .home-column { transition: none; }
+}
 .world .home-scroll::-webkit-scrollbar,
 .world .home-strip::-webkit-scrollbar {
   display: none;
@@ -372,6 +445,7 @@
   bottom: 0;
   height: 120%;
   overflow: hidden;
+  isolation: isolate;
   border-radius: 0 0 calc(var(--tile) * 0.21) calc(var(--tile) * 0.21);
 }
 .world .home-pop > img {
@@ -380,7 +454,30 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(2px 5px 3px #370b682b);
+  /* Two shadows on the card behind: a tight one where the friend stands off it, a soft one falling down and right. */
+  filter: drop-shadow(1px 2px 1.5px #370b6833) drop-shadow(5px 8px 7px #370b6838);
+}
+/* Light on the drawing itself, from the top left like the cards'. Each is cut to the drawing's shape (Home.tsx). */
+.world .home-shade,
+.world .home-lit {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  /* Brightens and deepens the drawing's own colors: plain white and purple look like haze and dirt on it. */
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.world .home-shade {
+  background: linear-gradient(155deg, #fff8 12%, #fff0 46%, #3b126800 54%, #3b126880);
+}
+/* The drawing minus itself moved down and right: a thin line of light along its upper left edges. */
+.world .home-lit {
+  --rim: 0.5cqw;
+  mask-position: 0 0, var(--rim) calc(var(--rim) * 1.2);
+  mask-composite: subtract;
+  mix-blend-mode: overlay;
+  background: linear-gradient(155deg, #fff9, #fff6 60%, #fff0 95%);
 }
 .world .home-emoji {
   position: absolute;
@@ -459,7 +556,7 @@
   background: linear-gradient(70deg, var(--shade) 5%, transparent 63%);
 }
 .world .home-cover .home-pop > img {
-  filter: drop-shadow(4px 9px 6px #45115947);
+  filter: drop-shadow(1px 3px 2px #4511593b) drop-shadow(9px 13px 11px #45115947);
 }
 .world .home-cover .home-pop {
   left: auto;
@@ -602,6 +699,15 @@
 .world .home-map .home-pop > img {
   filter: none;
 }
+/* The map sits in the card like a picture in a tray: a lit top edge, a shaded bottom one. */
+.world .home-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 1.5px #fff9, inset 0 -3px 5px #24104459;
+  pointer-events: none;
+}
 .world .home-map .home-emoji {
   inset: 0;
 }
@@ -653,6 +759,10 @@
   }
   .world .home-surprise .home-pop {
     border-radius: 0 0 18.5px 18.5px;
+  }
+  .world .home-shuffle {
+    height: 88px;
+    top: -12px;
   }
   .world .home-title {
     min-height: 88px;

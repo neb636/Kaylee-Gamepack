@@ -1,9 +1,9 @@
 // Chutes and Ladders at the game table (our own small board for short games; game-table.md in git history).
 // - A 6 by 6 board numbered 1-36 like a snake: 1-6 left to right along the bottom row, 7-12 right to left above it,
 //   and so on up to 36 at the top left. Both pieces start before space 1 (position 0); Kaylee starts.
-// - Roll one die and move forward that many spaces.
+// - Spin 1 to 6 and move forward that many spaces.
 // - Land on the bottom of a ladder: climb to its top. Land on the top of a slide: slide to its bottom. Only the space
-//   the die move lands on counts: never a second ladder or slide after the first.
+//   the spin lands on counts: never a second ladder or slide after the first.
 // - Reach or pass 36 to win; the piece stops on 36 (no exact roll). No extra turns, nothing else.
 import { other, type Step, type Turns } from './turns'
 
@@ -31,7 +31,7 @@ export function chutesRoll(s: Turns, n: number): { state: Turns; steps: Step[] }
   const from = pos[who]
   let at = Math.min(CHUTES_END, from + n)
   steps.push({ kind: 'move', who, from, to: at })
-  // Only the space the die landed on: one ladder or one slide at most.
+  // Only the space reached by spinning: one ladder or one slide at most.
   if (LADDERS[at]) {
     steps.push({ kind: 'ladder', who, from: at, to: LADDERS[at] })
     at = LADDERS[at]

@@ -1,12 +1,12 @@
 // The home screen: what the app opens on. A white page with one bright card per game, its friend breaking out of the top.
 // Wide banners first (where she left off, then the featured games: picks.ts), then the countries (each a
-// wide tile of its own map), then a row of games per kind of play (catalog.ts). She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
+// wide tile of its own map), then shuffled rows of games and destinations (feed.ts). She picks by picture, and one tap plays: the card grows to fill the screen while Sparkle says its name and the
 // game loads. No page in between, no map to cross (issues #858 and #864: she
 // opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
-import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
+import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
@@ -17,6 +17,8 @@ import { WORLD_LINES } from '../lines'
 import { findPlace, useListed, type PlaceEntry } from '../registry'
 import { toneOf } from '../shelf/tones'
 import { usePassport } from '../stamps'
+import { noteArrivals, rankFeed, type Arrivals, type FeedRow } from './feed'
+import { Refresh, ShuffleButton } from './Refresh'
 import { leaveHome } from './from-home'
 import { KindIcon } from './KindIcon'
 import { pickCovers, type Cover } from './picks'
@@ -65,6 +67,8 @@ interface Opening {
   from: DOMRect
 }
 
+const roll = () => Math.floor(Math.random() * 2 ** 32)
+
 export function Home({ halloween }: { halloween: boolean }) {
   const passport = usePassport()
   const listed = useListed()
@@ -76,8 +80,23 @@ export function Home({ halloween }: { halloween: boolean }) {
   const [opened] = useState(() => ({ plays: readPlays(), now: Date.now() }))
   const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, ...opened }), [games, passport, opened])
 
+  const [saved, save] = useSaved<Arrivals | null>('world:arrivals', null)
+  // Track the catalog, independent of which countries are currently listed.
+  const [arrivals] = useState(() => noteArrivals(saved, allGames(), opened.now))
+  useEffect(() => save(arrivals), [arrivals, save])
+  const [mix, setMix] = useState(() => ({ seed: roll(), previous: [] as FeedRow[] }))
+  const { feed, fresh } = rankFeed({ rows, again, stamped, arrivals, ...opened, ...mix })
+
   const timers = useTimers()
   const [opening, setOpening] = useState<Opening | null>(null)
+  const feedElement = useRef<HTMLDivElement>(null)
+  const refresh = () => {
+    if (opening) return
+    sounds.sparkle()
+    // Start each mixed row at its new lead tile. Leave both pinned strips where she put them.
+    feedElement.current?.querySelectorAll('.home-strip').forEach((strip) => strip.scrollTo(0, 0))
+    setMix({ seed: roll(), previous: feed })
+  }
   const gone = useRef(false)
   const leave = (o: Opening) => {
     if (gone.current) return
@@ -109,38 +128,34 @@ export function Home({ halloween }: { halloween: boolean }) {
 
   const visit = ({ meta }: PlaceEntry, el: Element) => open({ hash: placeLink(meta.id), place: meta.id, name: meta.name, card: placeCard(meta) }, (L.places as Record<string, string>)[meta.id], el)
 
-  const tile = (from: string) => (g: Game) => <Tile key={g.key} href={gameLink(g)} card={g} name={g.name} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
+  const tile = (from: string) => (g: Game) => <Tile key={g.key} href={gameLink(g)} card={g} name={g.name} fresh={fresh.has(g.key)} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
 
   return (
     <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
-      <div className="home-scroll" data-testid="home">
-        <div className="home-column">
-          <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
+      <Refresh onRefresh={refresh}>
+        <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
 
-          <Strip className="home-covers" name="Games">
-            {covers.map((c, i) => (
-              <Banner key={c.game.key} cover={c} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
-            ))}
-          </Strip>
+        <Strip className="home-covers" name="Games">
+          {covers.map((c, i) => (
+            <Banner key={c.game.key} cover={c} index={i} onTap={(el) => play(c.game, `cover-${c.why}`, el)} />
+          ))}
+        </Strip>
 
-          {again.length >= 3 && (
-            <Row kind="again" title="Play again">
-              {again.map(tile('again'))}
-            </Row>
-          )}
-          <Row kind="places" title="Visit a country">
-            {countries.map((entry) => {
-              const { meta } = entry
-              return <MapTile key={meta.id} meta={meta} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
-            })}
-          </Row>
-          {rows.map((r) => (
+        <Row kind="places" title="Visit a country">
+          {countries.map((entry) => {
+            const { meta } = entry
+            return <MapTile key={meta.id} meta={meta} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
+          })}
+        </Row>
+        <div ref={feedElement} className="home-feed">
+          <ShuffleButton onRefresh={refresh} />
+          {feed.map((r) => (
             <Row key={r.id} kind={r.id} title={r.title}>
               {r.games.map(tile(r.id))}
             </Row>
           ))}
         </div>
-      </div>
+      </Refresh>
 
       <div className="home-topfade" />
       <TesterBadge />
@@ -193,10 +208,28 @@ function Card({ card: { key, art, emoji, map }, now, children }: { card: CardArt
   return (
     <span className={`home-card${map ? ' home-map' : ''}`} style={toneOf(key)}>
       <span className="home-pop">
-        {art ? <img src={art} alt="" draggable={false} decoding="async" {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /> : <span className="home-emoji">{emoji}</span>}
+        {art ? <Drawing key={art} art={art} now={now} lit={!map} /> : <span className="home-emoji">{emoji}</span>}
       </span>
       {children}
     </span>
+  )
+}
+
+/** A card's picture. A friend is `lit`: light along the edges facing up and left, shade toward the feet, both cut to the
+ *  drawing's own shape (`.home-lit`, `.home-shade`). They wait for the picture, so a lazy one isn't fetched early. */
+function Drawing({ art, now, lit }: { art: string; now?: boolean; lit: boolean }) {
+  const [loaded, setLoaded] = useState(false)
+  const shape = `url("${art}")`
+  return (
+    <>
+      <img src={art} alt="" draggable={false} decoding="async" onLoad={() => setLoaded(true)} {...(now ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />
+      {lit && loaded && (
+        <>
+          <span className="home-shade" style={{ maskImage: shape }} />
+          <span className="home-lit" style={{ maskImage: `${shape}, ${shape}` }} />
+        </>
+      )}
+    </>
   )
 }
 
@@ -343,11 +376,13 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
 }
 
 /** A card in a row, its name under it, and a gold star once its stamp is hers. */
-function Tile({ href, card, name, stamp, onTap }: { href: string; card: CardArt; name: string; stamp: boolean; onTap: (el: Element) => void }) {
+function Tile({ href, card, name, stamp, fresh, onTap }: { href: string; card: CardArt; name: string; fresh: boolean; stamp: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
-    <motion.a className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(href, (el) => onTap(el.firstElementChild ?? el))}>
-      <Card card={card} />
+    <motion.a className="home-tile" aria-label={fresh ? `New: ${name}` : name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(href, (el) => onTap(el.firstElementChild ?? el))}>
+      <Card card={card}>
+        {fresh && <span className="home-fresh" aria-hidden>✦ New</span>}
+      </Card>
       <span className="home-name">
         <span className="home-name-word">{name}</span>
         {stamp && (

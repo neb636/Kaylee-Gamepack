@@ -14,6 +14,10 @@ src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pin
                                              # landmarks behind the 2D games' friends
 ```
 
+**Depth comes from the page, not the file:** the home screen lights each friend from the top left (a thin bright edge,
+shade toward the feet, two shadows behind; `.home-lit` and `.home-shade` in `world.css`), cut to the picture's own
+transparent shape. Don't paint a rim or a drop shadow into a cover.
+
 ### A new game's card
 
 1. **3D game:** pose its cast and one prop in `scripts/shelf-art/covers.ts` (`s.kaylee`, `s.who`, `s.toy`, `s.add`).

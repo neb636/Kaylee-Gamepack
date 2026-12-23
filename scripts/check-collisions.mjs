@@ -64,6 +64,41 @@ try {
     }
   }
   const thai = 'places/thailand/'
+  // Upstairs table. The level is printed, so a lifted counter can cross every
+  // other counter and decoration. Its base must fit at both ends and on a ride.
+  {
+    const table = thai + 'activities/hub/board-games/'
+    const { foot, hitStop, reflect, ridePoint, rideProgress, spot, stride, tokenWidth, W, H } = await load(table + 'layout')
+    const { FINISH } = await load(table + 'rules/round')
+    const { CHUTES, LADDERS } = await load(table + 'rules/chutes')
+    const fits = ({ x, y }, w) => x >= .4*w && x <= W - .4*w && y >= .71*w && y <= H - .23*w
+    for (const [id, end] of Object.entries(FINISH)) {
+      const w = tokenWidth[id]
+      for (let n = 0; n <= end; n++) {
+        assert.ok(fits(spot(id, n), w), id + ' ' + n)
+        const left = foot(id,n,0,true), right = foot(id,n,1,true)
+        assert.ok(fits(left,.76*w) && fits(right,.76*w) && right.x - left.x > .75*w, id + ' sharing ' + n)
+        if (n) assert.equal(hitStop(id,[n],spot(id,n-1),spot(id,n),stride[id]*.68),n)
+      }
+      // Flick across the first three lights in one frame, then miss them all.
+      const a = spot(id,1), b = spot(id,3)
+      assert.equal(hitStop(id,[1,2,3],{x:0,y:a.y},{x:b.x + stride[id],y:b.y},stride[id]*.68),3)
+      assert.equal(hitStop(id,[1,2,3],{x:0,y:30},{x:W,y:30},stride[id]*.68),undefined)
+    }
+    for (const [kind, pairs] of [['ladder', LADDERS], ['chute', CHUTES]]) {
+      for (const [from, to] of Object.entries(pairs)) {
+        const ride = {kind,from:Number(from),to}
+        for (let i = 0; i <= 100; i++) {
+          const p = ridePoint(ride,i/100)
+          assert.ok(fits(p, tokenWidth.chutes), kind + ' ' + from + ' → ' + to)
+          assert.ok(Math.abs(rideProgress(ride,p)-i/100) < .07)
+        }
+      }
+    }
+    assert.ok(Math.abs(reflect(.45,.36)-.27) < 1e-8)
+    for (let x = -8; x <= 8; x += .01) assert.ok(Math.abs(reflect(x,.36)) <= .360001)
+    console.log('Game table: three tracks, shared spots, flicks, rides and die rebounds')
+  }
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')
   const { buildProps } = await load(s + 'props')

@@ -182,17 +182,31 @@
     "file": "12ace53ec7b1.mp3"
   },
   {
+    "text": "One.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1744,
+    "file": "47c0b83df3b0.mp3"
+  },
+  {
+    "text": "Two.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 467,
+    "file": "32556ab7ead1.mp3"
+  },
+  {
     "text": "What color do you want your unicorn to be?",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3607,
+    "ms": 2897,
     "file": "45b3d4162cb8.mp3"
   },
   {
     "text": "Tap the die. Race to the castle.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3096,
+    "ms": 2738,
     "file": "c74130cc530a.mp3"
   },
   {
@@ -203,32 +217,95 @@
     "file": "b2216fff9ad7.mp3"
   },
   {
-    "text": "Tap the cards. Hop to that color.",
+    "text": "Tap the cards.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 2693,
-    "file": "4bd271ee498a.mp3"
+    "ms": 1120,
+    "file": "6c4518d89671.mp3"
   },
   {
-    "text": "Click the cards. Hop to that color.",
+    "text": "Click the cards.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4039,
-    "file": "9eb50171cbcd.mp3"
+    "ms": 1590,
+    "file": "bca24dc004c6.mp3"
   },
   {
-    "text": "Tap the die. Ladders up, slides down.",
+    "text": "Tap to spin.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3407,
-    "file": "54e2bab5100d.mp3"
+    "ms": 1202,
+    "file": "860973ba24f9.mp3"
   },
   {
-    "text": "Click the die. Ladders up, slides down.",
+    "text": "Click to spin.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3438,
-    "file": "8a9623cb49f0.mp3"
+    "ms": 1064,
+    "file": "be3fdcced07b.mp3"
+  },
+  {
+    "text": "Follow the dots with your finger.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2407,
+    "file": "0af43ab6984c.mp3"
+  },
+  {
+    "text": "Click and drag along the dots.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2243,
+    "file": "b6dcb0c2d652.mp3"
+  },
+  {
+    "text": "Tap to choose.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1184,
+    "file": "02b8062f22e4.mp3"
+  },
+  {
+    "text": "Click to choose.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1054,
+    "file": "e1169582d16b.mp3"
+  },
+  {
+    "text": "Hop to that color.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1504,
+    "file": "50cf208b9a3b.mp3"
+  },
+  {
+    "text": "Tap the steps to climb.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2157,
+    "file": "7542c0acb7fe.mp3"
+  },
+  {
+    "text": "Click the steps to climb.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2601,
+    "file": "ddd090af9b21.mp3"
+  },
+  {
+    "text": "Tap a slide to ride it.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1726,
+    "file": "36fbe38208a7.mp3"
+  },
+  {
+    "text": "Click a slide to ride it.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2274,
+    "file": "6e775dbd7ecd.mp3"
   },
   {
     "text": "Match the sweet—even backwards.",
@@ -434,11 +511,11 @@
     "file": "f5985d0d6ac6.mp3"
   },
   {
-    "text": "Ha! I won!",
+    "text": "I won! Good game!",
     "voice": "kenplay",
     "sig": "b2c7f4e55f",
-    "ms": 2376,
-    "file": "1c99f1e522f7.mp3"
+    "ms": 1839,
+    "file": "5809451addc2.mp3"
   },
   {
     "text": "You got me! Good game!",
@@ -2504,20 +2581,6 @@
     "sig": "3c12c62125",
     "ms": 648,
     "file": "68cbd15a4f17.mp3"
-  },
-  {
-    "text": "Two.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 467,
-    "file": "32556ab7ead1.mp3"
-  },
-  {
-    "text": "One.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1744,
-    "file": "47c0b83df3b0.mp3"
   },
   {
     "text": "Go.",
@@ -7322,20 +7385,6 @@
     "file": "0e176c9ca89c.mp3"
   },
   {
-    "text": "Follow the dots with your finger.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2407,
-    "file": "0af43ab6984c.mp3"
-  },
-  {
-    "text": "Click and drag along the dots.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2243,
-    "file": "b6dcb0c2d652.mp3"
-  },
-  {
     "text": "Swirl a loop.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -8190,20 +8239,6 @@
     "file": "b8d2045771df.mp3"
   },
   {
-    "text": "Tap the steps to climb.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2157,
-    "file": "7542c0acb7fe.mp3"
-  },
-  {
-    "text": "Click the steps to climb.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2601,
-    "file": "ddd090af9b21.mp3"
-  },
-  {
     "text": "Tap to scoot faster.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -8776,20 +8811,6 @@
     "sig": "3c12c62125",
     "ms": 4566,
     "file": "8a5ec2209e7e.mp3"
-  },
-  {
-    "text": "Tap a slide to ride it.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1726,
-    "file": "36fbe38208a7.mp3"
-  },
-  {
-    "text": "Click a slide to ride it.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2274,
-    "file": "6e775dbd7ecd.mp3"
   },
   {
     "text": "Pick a pizza.",

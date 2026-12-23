@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { advance, begin, checkpoint, land, moveTo, otherCard, rematch, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
 import { CHUTES, CHUTES_END, chutesRoll, LADDERS, square } from '../src/world/places/thailand/activities/hub/board-games/rules/chutes'
@@ -212,5 +213,89 @@ test.describe('Chutes and Ladders rules', () => {
   })
 })
 
-// These check turns and cards, not the picture. CI draws in software, and below 10 frames a second game time runs slow (the
-// frame loop's longest step is 0.1 s), so a full-quality picture can outlast the timeouts: draw fewer pixels, cheaper edges.
+test.describe('Playing a turn by hand', () => {
+  test('a throw buys hops, only landing commits them, a second tap can queue more', () => {
+    const start = begin('unicorn', true, { rolls:'5,4,3' })
+    const airborne = throwTurn(start)
+    const ready = advance(airborne)
+    expect(throwTurn(airborne)).toBe(airborne)
+    expect(moveTo(ready, 6)).toBe(ready)
+    expect(ready.pos).toEqual([0,0])
+    expect(stops(ready)).toEqual([1,2,3,4,5])
+    const takeoff = moveTo(ready, 1)
+    expect(takeoff.pos).toEqual([0,0])
+    const queued = land(moveTo(takeoff, 3))
+    expect(queued.pos).toEqual([1,0])
+    expect(queued.phase).toBe('moving')
+    const resumed = begin('unicorn', true, checkpoint(queued))
+    expect(resumed.rolls).toEqual([4,3])
+    expect(stops(resumed)).toEqual([2,3,4,5])
+    const other = advance(land(moveTo(resumed,5),true))
+    expect(other.pos).toEqual([5,0])
+    expect(other.turn).toBe(1)
+    expect(other.phase).toBe('awaiting')
+    const nap = advance(throwTurn(other))
+    expect(nap.phase).toBe('rest')
+    expect(advance(advance(nap)).turn).toBe(0)
+    expect(start.rolls).toEqual([5,4,3])
+  })
+
+  test('a ride needs its own move and can be resumed without a second spin', () => {
+    const spin = advance(throwTurn(begin('chutes',false,{ me:'31', rolls:'2,6' })))
+    const slide = land(moveTo(spin,33),true)
+    expect(slide.phase).toBe('ride')
+    expect(stops(slide)).toEqual([22])
+    const resumed = begin('chutes',false,checkpoint(slide))
+    expect(moveTo(resumed,36)).toBe(resumed)
+    const arrived = land(moveTo(resumed,22))
+    expect(arrived.pos).toEqual([22,0])
+    expect(advance(arrived).phase).toBe('cousin')
+    expect(begin('chutes',false,checkpoint(arrived)).phase).toBe('cousin')
+    expect(begin('chutes',false,{ play:'31.8' }).phase).toBe('awaiting')
+  })
+
+  test('swapping puts the first card back for the other player and survives a refresh', () => {
+    const first = advance(throwTurn(begin('candy',true,{ me:'7',them:'7',pack:'mix~blue2,icecream,green~pink' })))
+    expect(stops(first)).toEqual([11,17])
+    expect(otherCard(first)?.landmark).toBe('icecream')
+    const swapped = swapCard(first)
+    const restored = begin('candy',true,checkpoint(swapped))
+    expect(stops(restored)).toEqual([30])
+    expect(restored.deck).toEqual(swapped.deck)
+    expect(restored.hand?.second).toBe(true)
+    expect(swapCard(restored)).toEqual(first)
+    const next = advance(land(moveTo(restored,30)))
+    const second = advance(throwTurn(next))
+    expect(stops(second)).toEqual([11,17])
+    const half = land(moveTo(second,11),true)
+    expect(swapCard(half)).toBe(half)
+    expect(stops(begin('candy',true,checkpoint(half)))).toEqual([17])
+    expect(land(moveTo(half,17),true).pos).toEqual([30,17])
+  })
+
+  test('after a solo loss she can start on the first ladder, shared rematches stay even', () => {
+    const lost = begin('chutes', false, { them:'36' })
+    const again = begin('chutes', false, rematch(lost))
+    expect(again.phase).toBe('ride')
+    expect(stops(again)).toEqual([14])
+    const next = advance(land(moveTo(again,14),true))
+    expect(next.pos).toEqual([14,0])
+    expect(next.phase).toBe('cousin')
+    expect(next.rolls).toEqual([])
+    expect(rematch(begin('chutes', true, { them:'36' }))).toEqual({})
+    expect(rematch(begin('chutes', false, { me:'36' }))).toEqual({})
+    expect(rematch(begin('unicorn', false, { them:'25' }))).toEqual({ me:'3' })
+  })
+
+  test('scripted cards stay in order, even through a reshuffle or a picture where you already stand', () => {
+    const drawn = advance(throwTurn(begin('candy',false,{ me:'6',deck:'gumdrop' })))
+    expect(otherCard(drawn)).toBeUndefined()
+    const resumed = begin('candy',false,checkpoint(drawn))
+    expect(stops(resumed)).toEqual([6])
+    const other = advance(land(moveTo(resumed,6)))
+    expect(other.phase).toBe('cousin')
+    const next = advance(throwTurn(other))
+    expect(stops(next)).toEqual([6])
+    expect(next.deck).toEqual(drawn.deck)
+  })
+})

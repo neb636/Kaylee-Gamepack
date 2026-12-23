@@ -4,7 +4,7 @@
 import { HudButton } from '../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { say, sounds, useSaved, type Line } from '../../../../../sdk'
+import { onDevice, say, sounds, useSaved, type Line } from '../../../../../sdk'
 import { updateStickyParam, useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
 import { MapIcon } from '../../../../HomeIcons'
@@ -21,14 +21,12 @@ import { Guide, type GuideHandle } from './Guide'
 import { BARE, formatLook, LOOK_KEY, type Style } from '../../characters/style'
 import { bothPlugins, type House, type HousePlugin, type Spot, type Start } from './house'
 import { HouseView, type RenderMode } from './HouseView'
-import HUB_SECTIONS, { type HubSection } from './sections'
+import HUB_SECTIONS from './sections'
 import type { DrawerId } from './wardrobe/furniture'
 import { cleanDoor, DOOR_KEY, parseDoor, type DoorPhoto } from './wardrobe/door'
 import { WARDROBE_ANCHORS, WardrobePlugin } from './wardrobe/plugin'
-import { isTableSection, type CousinId, type GameId, type UnicornColor } from './board-games/list'
-import { TABLE_ANCHORS, TablePlugin, type TableStart, type TableView } from './board-games/plugin'
-import { clampPos, parseRolls } from './board-games/rules/turns'
-import { parseDeck } from './board-games/rules/candy'
+import { isTableSection, startTable } from './board-games/list'
+import { tableState, TablePlugin, type TableView } from './board-games/plugin'
 import { Curtain, TableUI } from './board-games/TableUI'
 
 // Per visit to the app: the tuk-tuk brings her the first time; after that she's back where she left off.
@@ -55,12 +53,11 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
     label: 'Back to the Bangkok map',
     onBack: () => (location.hash = worldLink(meta.id, 'hub', 'bangkok')),
   })
-  const [initial] = useState<Start>(() => {
+  const [initial, setInitial] = useState<Start>(() => {
     const section = (start && start !== 'map' && start !== 'bangkok' ? start : null) ?? (arrivedThisVisit ? lastSpot : 'arrive')
     // The game table's links start her already sitting on her stool.
     return { section, at: isTableSection(section) ? 'game-table' : param('at') || undefined, who: param('who') || undefined }
   })
-  const atTable = isTableSection(initial.section)
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [engine, setEngine] = useState(0)
   const [arriving, setArriving] = useState(initial.section === 'arrive')
@@ -78,21 +75,7 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
   const playing = !!tableView?.open
   const playingRef = useRef(false)
   playingRef.current = playing
-  const [tableStart] = useState<TableStart | undefined>(() =>
-    isTableSection(initial.section)
-      ? {
-          section: initial.section,
-          vs: param('vs') as CousinId,
-          game: (initial.section === 'table' ? param('game') : initial.section === 'colors' ? 'unicorn' : initial.section) as GameId,
-          piece: param('piece') as UnicornColor,
-          me: clampPos(param('me'), 99),
-          them: clampPos(param('them'), 99),
-          turn: param('turn') === 'cousin' ? 1 : 0,
-          rolls: parseRolls(param('rolls')),
-          deck: parseDeck(param('deck')),
-        }
-      : undefined,
-  )
+  const [tableStart, setTableStart] = useState(() => isTableSection(initial.section) ? startTable(initial.section, param) : undefined)
   // Her wardrobe (wardrobe/): her look is saved on the iPad as she changes it, and a link's ?look= follows along.
   const [, saveLook] = useSaved<Style>(LOOK_KEY, BARE)
   const [dressing, setDressing] = useState(initial.section === 'wardrobe')
@@ -125,31 +108,27 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
 
   useEffect(() => {
     doorNow.current.drawer = startDrawer
-    enter(initial.section, tableStart ? tableState(table.current?.view()) : initial.at ? { at: initial.at } : initial.who ? { who: initial.who } : initial.section === 'wardrobe' ? wardrobeState() : {})
+    enter(initial.section, tableStart ? tableStart.params : initial.at ? { at: initial.at } : initial.who ? { who: initial.who } : initial.section === 'wardrobe' ? wardrobeState() : {})
     if (initial.section !== 'arrive') arrivedThisVisit = true
     if (initial.section !== 'arrive' && initial.section !== 'family') lastSpot = initial.section === 'wardrobe' || isTableSection(initial.section) ? 'upstairs' : initial.section
     remember()
   }, [])
   /** The address bar follows the table: the picker, or the game with the pieces where they are now. */
-  const tableState = (v: TableView | undefined | null): Record<string, string> => {
-    if (!v) return tableStart ? { vs: tableStart.vs } : {}
-    if (v.picking) return v.step === 'color' ? { vs: v.vs, piece: v.piece } : { vs: v.vs, game: v.game }
-    return { vs: v.vs, ...(v.game === 'unicorn' ? { piece: v.piece } : {}), me: String(v.pos[0]), them: String(v.pos[1]), turn: v.turn === 0 ? 'kaylee' : 'cousin', ...(v.rolls.length ? { rolls: v.rolls.join(',') } : {}), ...(v.deck.length ? { deck: v.deck.join(',') } : {}) }
-  }
+  const lastTableLink = useRef('')
   const onTable = (v: TableView) => {
     const was = playingRef.current
+    playingRef.current = v.open
     setTableView(v)
     if (v.open) {
-      if (!was) {
-        guide.current?.clear()
-        setAsking(false)
-      }
-      if (v.phase === 'picking' || v.phase === 'awaiting' || v.phase === 'cousin' || v.phase === 'finished') {
-        const id = v.picking ? (v.step === 'color' ? 'colors' : 'table') : v.game
-        // (A game whose greybox isn't built has no section yet.)
-        if (HUB_SECTIONS.sections.some((x) => x.id === id)) enter(id as HubSection, tableState(v))
-      }
-    } else if (was) enter('upstairs')
+      if (!was) setAsking(false)
+      const params = tableState(v)
+      const key = v.section + JSON.stringify(params)
+      if (key !== lastTableLink.current) enter(v.section, params)
+      lastTableLink.current = key
+    } else if (was) {
+      lastTableLink.current = ''
+      enter('upstairs')
+    }
   }
   const tableEvents = useRef({ onTable })
   tableEvents.current = { onTable }
@@ -224,10 +203,11 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
     const t = new TablePlugin(
       {
         onView: (v) => tableEvents.current.onTable(v),
+        clear: () => guide.current?.clear(),
         // Sparkle's lines in her corner; the cousin's in their own voice (their mouth moves with it).
         say: (line) => (typeof line === 'string' ? sayRef.current(line) : void say(line, { interrupt: true })),
       },
-      { preview: atTable, start: tableStart },
+      tableStart,
     )
     table.current = t
     return onWall.size ? bothPlugins(w, t, new WallPlugin(onWall, look, initial.section === 'downstairs' && initial.at === 'photos')) : bothPlugins(w, t)
@@ -248,7 +228,7 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
   const hint = (glow: boolean): Line | null => {
     // At the game table: how to play (Sparkle's 🔊, and her hint when she waits a while on her turn).
     const tv = tableRef.current
-    if (tv?.open) return tv.picking ? L.games.pick : L.games.howto[tv.game]
+    if (tv?.open) return tv.progress.hint
     if (dressing) {
       // A drawer's automatic instruction plays once. Sparkle can still explain it on demand after reopening it.
       const drawer = doorNow.current.drawer
@@ -273,16 +253,29 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
 
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#A8DCFF', overflow: 'clip' }}>
-      <HouseView key={engine} start={initial} houseRef={houseRef} onMode={setMode} plugin={makePlugin} extraAnchors={[...WARDROBE_ANCHORS, ...TABLE_ANCHORS, ...wallAnchors]} events={{ onSpot, onArrived: arrived, onPoke: (id) => guide.current?.poked(id), onGreet }} />
+      <div inert={playing} style={{ position: 'absolute', inset: 0, visibility: playing ? 'hidden' : 'visible' }}>
+        <HouseView key={engine} paused={playing} start={initial} houseRef={houseRef} onMode={setMode} plugin={makePlugin} extraAnchors={[...WARDROBE_ANCHORS, ...wallAnchors]} events={{ onSpot, onArrived: arrived, onPoke: (id) => guide.current?.poked(id), onGreet }} />
+      </div>
       {mode === 'lost' && (
         <button
           onClick={() => {
+            // iOS can reclaim the room's WebGL context in the background.
+            // Reattach the new house to this turn, even if she walked here.
+            if (tableView?.open) {
+              const { section, game, vs, local, piece } = tableView
+              setInitial({ section, at: 'game-table' })
+              setTableStart({ section, game, vs, local, piece, params: tableState(tableView) })
+              setTableView(null)
+            } else if (tableStart) {
+              setInitial({ section: spot })
+              setTableStart(undefined)
+            }
             setMode('webgl')
             setEngine((n) => n + 1)
           }}
           style={{ position: 'absolute', inset: 0, background: 'rgba(168,220,255,.85)', border: 'none', fontSize: 'clamp(24px, 5vw, 40px)', fontWeight: 700, color: 'var(--ink)' }}
         >
-          🏠 Tap to wake the house
+          🏠 {onDevice('Tap to wake the house', 'Click to wake the house')}
         </button>
       )}
       {arriving && (
@@ -344,9 +337,9 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
       </AnimatePresence>
       {/* At the game table Sparkle stays quiet while the move plays, gives her hint when it's Kaylee's turn, and says
           how to play again when tapped. */}
-      {!photo && <Guide ref={guide} spot={spot} quiet={arriving || mode === 'lost' || asking || dressing || (playing && !(tableView?.phase === 'awaiting' || tableView?.picking)) || !!looking} dressing={dressing && mode !== 'lost'} talk={playing} hint={hint} />}
-      {tableView?.open && mode !== 'lost' && <TableUI view={tableView} table={table} />}
-      <Curtain on={!!tableView?.curtain} fade={tableView?.fade ?? 0.45} />
+      {!photo && <Guide ref={guide} spot={spot} quiet={arriving || mode === 'lost' || asking || dressing || (playing && !tableView?.progress.hint) || !!looking} dressing={dressing && mode !== 'lost'} talk={playing} hint={hint} />}
+      {tableView?.open && mode !== 'lost' && <TableUI view={tableView} table={table.current!} />}
+      <Curtain on={!!tableView?.curtain} />
       {trips.length > 0 && <Ask open={asking && !arriving && mode !== 'lost'} who={asker} trips={trips} onYes={(t) => yes(t)} onNotYet={() => setAsking(false)} />}
       {debug && <Debug houseRef={houseRef} />}
     </div>

@@ -1,8 +1,8 @@
-// The game table in Kaylee's room (game-table.md in git history, greybox: simple shapes in the toon look): a small low table along
+// The game table upstairs. A small low table along
 // the right wall past the couch, her pink stool on the room side and the cousin's lavender one against the wall, and
 // the unicorn bag sitting on the floor beside it. Where they stand is layout.ts's DIM.gameTable (the walk grid and the
 // tap targets read the same numbers). When nobody plays, a folded board, a die and three pieces sit on the table, so it
-// reads as a board-game table from across the room; the plugin hides them and sets the game's board out.
+// reads as a board-game table from across the room. The play surface covers the room while seated.
 import { Group } from 'three'
 import { P } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -39,11 +39,6 @@ export function buildGameTable(kit: Kit): Group {
     [0, h, 0],
   )
   table.add(idle)
-  // Where the plugin sets a game's board out (the table top, its middle).
-  const top = new Group()
-  top.position.set(0, h, 0)
-  kit.parts.set('gameTable.top', top)
-  table.add(top)
   g.add(table)
 
   // ---- Two stools, facing each other across it ----

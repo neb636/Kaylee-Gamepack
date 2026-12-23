@@ -364,6 +364,27 @@
     "file": "0300acfc6ed2.mp3"
   },
   {
+    "text": "Krabi.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 816,
+    "file": "cc408d361a2f.mp3"
+  },
+  {
+    "text": "Nan.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 888,
+    "file": "6ad0c2109680.mp3"
+  },
+  {
+    "text": "Bangkok.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 984,
+    "file": "1bf97abb7aa2.mp3"
+  },
+  {
     "text": "HarborLand.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -453,6 +474,34 @@
     "sig": "3c12c62125",
     "ms": 1272,
     "file": "a7914a629ce7.mp3"
+  },
+  {
+    "text": "The mall.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 864,
+    "file": "ed793dc9e577.mp3"
+  },
+  {
+    "text": "Baan Chang.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1080,
+    "file": "52c3dda8a4a2.mp3"
+  },
+  {
+    "text": "The pier.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 864,
+    "file": "95984bd02be4.mp3"
+  },
+  {
+    "text": "The Nan Mountain Cup.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2040,
+    "file": "b2f214d5fb92.mp3"
   },
   {
     "text": "The vet.",

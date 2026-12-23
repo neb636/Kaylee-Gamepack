@@ -95,6 +95,35 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
       </>
     ),
   },
+  krabi: {
+    color: '#37bfce',
+    shade: '#168da9',
+    art: () => (
+      <g fill="#fff">
+        <path d="M46 10v46H13zM54 18l30 38H54zM9 62h82L76 80H24z" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
+      </g>
+    ),
+  },
+  nan: {
+    color: '#73ca89',
+    shade: '#369c75',
+    art: (shade) => (
+      <>
+        <path d="M8 77l27-46 12 16 16-29 30 59z" stroke="#fff" strokeWidth="6" strokeLinejoin="round" fill="#fff" />
+        <path d="M31 79l24-45-3 25 20 20z" fill={shade} />
+      </>
+    ),
+  },
+  bangkok: {
+    color: '#a28af7',
+    shade: '#7853c9',
+    art: (shade) => (
+      <>
+        <path d="M13 80V40h21v40zm26 0V18h24v62zm29 0V49h19v31z" fill="#fff" />
+        <path d="M21 49h5m-5 12h5m20-32h10m-10 12h10m-10 12h10m29 6h5m-5 10h5" stroke={shade} strokeWidth="5" />
+      </>
+    ),
+  },
   harborland: {
     color: '#ff8fb8',
     shade: '#e7699c',

@@ -1,5 +1,5 @@
 // The catalog's tiles (catalog.ts) as cards for the home screen (home/Home.tsx): the picture, the spoken name and where it
-// opens. She picks by picture, the way she does in Roblox, so the rows are kinds of play, not countries. A card opens its
+// opens. She picks by picture, the way she does in Roblox, so the rows group friends by play or destination. A card opens its
 // activity, or one section of it, skipping the flight and the country map. A card has one color family (shelf/tones.ts)
 // with the game's own friend cut out on it, breaking out of the top: shelf/covers/<place>/<card>.webp, made by
 // scripts/shelf-art.mjs (style: shelf/STYLE.md).
@@ -12,6 +12,7 @@ export interface Game {
   key: string
   /** Short name on the card, for the grown-ups. */
   name: string
+  weight?: number
   /** Its square picture. */
   art?: string
   /** Its big picture at the top, if it's one of the featured ones. */
@@ -44,11 +45,11 @@ export const mapShot = (place: string): string | undefined => picture(CATALOG.co
 
 export const SURPRISE_ART = picture('./shelf/covers/surprise.webp')
 
-function toGame({ card, id, name, link, sections, tile, featureTile }: CatalogItem): Game {
+function toGame({ card, id, name, link, sections, tile, featureTile, weight }: CatalogItem): Game {
   const [path, query] = link.split('?')
   const [place, activity, section] = path.split('/')
   const plays = section ? [query ? `${section}?${query}` : section, ...(sections ?? [])] : undefined
-  return { key: card ?? id, name, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays }
+  return { key: card ?? id, name, weight, art: picture(tile), feature: picture(featureTile), emoji: '🌟', link, place, activity, section, plays }
 }
 
 export interface KindRow {

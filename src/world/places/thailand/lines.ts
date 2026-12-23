@@ -82,19 +82,30 @@ export const L = {
   games: {
     // The picker opens (once a visit).
     pick: 'Pick a game and a cousin.',
+    // A count as the second player joins or leaves.
+    players: ['One.', 'Two.'],
     // After ▶ in the Unicorn game: the four unicorn pieces (once a visit).
     color: 'What color do you want your unicorn to be?',
     // A game starts (once a visit each); also Sparkle's hint when she waits on her turn.
     howto: {
       unicorn: onDevice('Tap the die. Race to the castle.', 'Click the die. Race to the castle.'),
-      candy: onDevice('Tap the cards. Hop to that color.', 'Click the cards. Hop to that color.'),
-      chutes: onDevice('Tap the die. Ladders up, slides down.', 'Click the die. Ladders up, slides down.'),
+      candy: onDevice('Tap the cards.', 'Click the cards.'),
+      chutes: onDevice('Tap to spin.', 'Click to spin.'),
     },
+    // The first time she has a turn to move. Say it again if she asks Sparkle.
+    dots: onDevice('Follow the dots with your finger.', 'Click and drag along the dots.'),
+    // A pair of cards comes up. A check marks the one that will move her.
+    choice: onDevice('Tap to choose.', 'Click to choose.'),
+    // Once a colour card has flipped face up.
+    sweet: 'Hop to that color.',
+    // When she reaches a ladder or slide. Either end of the ride works.
+    ladder: onDevice('Tap the steps to climb.', 'Click the steps to climb.'),
+    slide: onDevice('Tap a slide to ride it.', 'Click a slide to ride it.'),
     // When the first picture card is revealed (once a visit), while its matching space glows.
     picture: 'Match the sweet—even backwards.',
     // The first time a unicorn rolls a 4 and naps (once a visit).
     nap: 'A four. Time for a little nap.',
-    // Her first win in a visit; after that the cousin says well done (without a cousin, Sparkle's others in turn).
+    // The winner can celebrate again by touching her crowned portrait.
     won: 'You won.',
     wonAgain: ['Yay. You did it.', 'Winner winner.'],
     // The cousin across the table: sitting down; before a roll now and then (in turn); their own nap, ladder and slide;
@@ -102,7 +113,7 @@ export const L = {
     cousins: {
       bb: cousin('bbplay', { sit: "Yay, let's play!", roll: ['My turn!', 'Come on, six!'], nap: 'Nap time!', ladder: 'Up I go!', slide: 'Wheee!', win: 'I won! Again?', lose: 'You won! Good game!', bye: 'Fun game!' }),
       gan: cousin('ganplay', { sit: "Okay, I'm in!", roll: ['Here goes!', 'Big number!'], nap: 'Aw, sleepy!', ladder: 'Ladder! Yes!', slide: 'Nooo! Wheee!', win: 'I won! One more?', lose: 'Nice one, you won!', bye: 'Good game!' }),
-      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'Ha! I won!', lose: 'You got me! Good game!', bye: 'See you!' }),
+      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'I won! Good game!', lose: 'You got me! Good game!', bye: 'See you!' }),
     },
   },
 
