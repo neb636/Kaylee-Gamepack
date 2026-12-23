@@ -2427,6 +2427,30 @@ motion.push({
   },
 })
 
+// Watch an approach from far down the street, then drift towards the centre line for a yield.
+motion.push({
+  name: 'nan-traffic-town',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.evaluate(() => {
+      let seed = 17
+      Math.random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
+    })
+    await page.goto(`${base}#/world/thailand/nan-trip/drive?road=city&weather=sun`)
+    await page.waitForFunction(() => window.__thaiNanQA?.().s > 10, null, { timeout: 30000 })
+  },
+  act: async (page) => {
+    await page.waitForFunction(() => window.__thaiNanQA().s > 82)
+    const x = vp.width * 0.5, y = vp.height * 0.78
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + vp.width * 0.058, y, { steps: 6 })
+    await page.waitForTimeout(1100)
+    await page.mouse.up()
+    await page.waitForTimeout(2100)
+  },
+})
+
 // The mountain road's steering (sled style): her finger goes down low on the road and pushes right, back through the
 // middle and left, then lets go (what shows where she pressed: drive/touch.tsx).
 motion.push({
