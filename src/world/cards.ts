@@ -106,7 +106,7 @@ const KINDS: { id: RowId; title: string; keys: string[] }[] = [
   { id: 'animals', title: 'Animals', keys: ['thailand/vet', 'thailand/feed', 'australia/forest', 'china/bamboo', 'canada/whales', 'australia/reef', 'poles/narwhal', 'australia/outback', 'peru/river', 'peru/penguins', 'australia/croc', 'poles/floe'] },
   { id: 'yummy', title: 'Yummy things', keys: ['italy/pizzeria', 'thailand/cafe', 'china/dumplings', 'thailand/drinks', 'thailand/pizza', 'china/hotpot', 'thailand/mushrooms', 'china/tea', 'egypt/market', 'thailand/rice', 'italy/olives', 'thailand/salt'] },
   { id: 'zoom', title: 'Go fast', keys: ['thailand/race', 'poles/slide', 'canada/bike', 'thailand/boatrace', 'china/wall', 'thailand/drive', 'italy/etna'] },
-  { id: 'make', title: 'Make something', keys: ['china/ice', 'thailand/blocks', 'thailand/pier', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
+  { id: 'make', title: 'Make something', keys: ['china/ice', 'thailand/blocks', 'thailand/pier', 'thailand/hill', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
   { id: 'explore', title: 'Adventures', keys: ['thailand/island', 'canada/campfire', 'thailand/bay', 'poles/night', 'egypt/passage', 'australia/stars', 'canada/canoe', 'egypt/sphinx', 'egypt/nile', 'italy/venice', 'italy/trevi', 'italy/colosseum'] },
 ]
 
