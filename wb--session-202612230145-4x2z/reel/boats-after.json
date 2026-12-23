@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "boats-after",
+  "title": "Boats after",
+  "video": "boats-after.mp4",
+  "gif": "boats-after.gif",
+  "seconds": 29,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "boat-pier",
+      "where": "boat-pier",
+      "seconds": 12,
+      "fps": 45.2,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip bay",
+      "where": "#/world/thailand/boat-trip/bay",
+      "seconds": 5,
+      "fps": 26.3,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip race",
+      "where": "#/world/thailand/boat-trip/race",
+      "seconds": 7,
+      "fps": 22.9,
+      "status": "ok"
+    }
+  ]
+}
