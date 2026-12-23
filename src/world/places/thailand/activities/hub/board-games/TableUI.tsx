@@ -96,29 +96,45 @@ function Shelf({ view, table }: TableProps) {
   }
   const scrollable = count < games.length
   const first = Math.max(0, Math.min(games.length - count, chosen - Math.floor(count / 2)))
-  useLayoutEffect(() => {
-    const el = rail.current
-    if (el) el.scrollTo({ left: first * size * 1.15, behavior: 'smooth' })
-  }, [first, size])
-  const swipe = useRef<{ x: number; moved: boolean } | null>(null)
+  const left = first * size * 1.15
+  const snap = () => { rail.current?.scrollTo({ left, behavior: 'smooth' }) }
+  useLayoutEffect(snap, [left, chosen])
+  const swipe = useRef<{ id: number; x: number; left: number } | null>(null)
+  const dragged = useRef(false)
   return <div className="gn-shelf" ref={shelf}>
     <div className="gn-ledge"/>
     <div ref={rail} className="gn-rail" style={{ '--box': size + 'px', '--visible': count } as CSSProperties}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0 || !scrollable) return
+        if (!e.isPrimary || e.button !== 0) return
+        dragged.current = false
+        if (!scrollable) return
         // Keep the drag when a mouse crosses the arrow or a box edge. Capture
         // on the original button so a short press is still a normal click.
         if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId)
-        swipe.current = { x:e.clientX, moved:false }
+        swipe.current = { id:e.pointerId, x:e.clientX, left:e.currentTarget.scrollLeft }
+      }}
+      onPointerMove={e => {
+        const grab = swipe.current
+        if (!grab || grab.id !== e.pointerId) return
+        const dx = e.clientX - grab.x
+        if (Math.abs(dx) > 8) dragged.current = true
+        if (dragged.current) e.currentTarget.scrollLeft = grab.left - dx
       }}
       onPointerUp={e => {
-        if (!e.isPrimary || !swipe.current) return
+        if (swipe.current?.id !== e.pointerId) return
         const dx = e.clientX - swipe.current.x
-        swipe.current.moved = Math.abs(dx) > 28
-        if (swipe.current.moved) shift(dx < 0 ? 1 : -1)
+        swipe.current = null
+        if (Math.abs(dx) > 28) {
+          dragged.current = true
+          shift(dx < 0 ? 1 : -1)
+        } else snap()
       }}
-      onClickCapture={e => { if (e.detail && swipe.current?.moved) e.stopPropagation() }}
-      onPointerCancel={() => { swipe.current = null }}>
+      onClickCapture={e => { if (e.detail && dragged.current) e.stopPropagation() }}
+      onLostPointerCapture={e => {
+        if (swipe.current?.id !== e.pointerId) return
+        swipe.current = null
+        snap()
+      }}>
       {games.map(g => {
         const { Cover, edge } = BOXES[g.id]
         const selected = view.game === g.id

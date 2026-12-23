@@ -43,10 +43,9 @@ export class TablePlugin implements HousePlugin {
   private timers = new Timers()
   private view: TableView
   private dead = false
-  readonly games: readonly (typeof GAMES)[number][]
+  readonly games = GAMES
 
   constructor(private events: TableEvents, start?: TableStart) {
-    this.games = GAMES.filter(g => g.ready || !!start)
     this.view = {
       game: this.games[0].id, section: 'table', piece: 'pink', vs: 'bb', local: false, params: {},
       open: !!start, curtain: false, round: 0, portrait: original, progress: closed, ...start,
@@ -105,6 +104,7 @@ export class TablePlugin implements HousePlugin {
   togglePlayers() {
     fx.land()
     this.publish({ local: !this.view.local })
+    this.say(L.games.players[this.view.local ? 1 : 0])
   }
 
   choosePiece(piece: UnicornColor) {

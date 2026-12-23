@@ -38,6 +38,14 @@ export interface Round {
 export const human = (s: Round) => s.turn === 0 || s.local
 const ready = (s: Round) => human(s) ? 'awaiting' : 'cousin'
 export const position = (s: Round) => s.pos[s.turn]
+
+// A visible bonus only after a solo loss. At the pool she gets to climb the
+// first ladder. Neither player has any throws or cards set up for them.
+export function rematch(s: Round): TableParams {
+  if (s.phase !== 'finished' || human(s)) return {}
+  return s.id === 'chutes' ? { me: '2', play: '0.2' } : { me: '3' }
+}
+
 export function otherCard(s: Round) {
   // Only real, unscripted deals offer a choice. The unchosen card stays on top
   // for the next player. A cousin draws blind just as she sees them do.

@@ -118,6 +118,14 @@ export const motion = [
     await button(page,'Play again').click({force:true})
     await wait(page,'awaiting')
   },'cousin'),
+  moment('table-pool-rematch',6,'chutes?me=24&them=36',async page => {
+    await page.waitForTimeout(650)
+    await button(page,'Play again').click({force:true})
+    await wait(page,'ride')
+    await page.waitForTimeout(680)
+    await end(page).click()
+    await page.waitForFunction(() => window.__thaiHouseQA().table.me === 14)
+  },'finished'),
   moment('table-roll',7,'unicorn?rolls=5,3',async page => {
     await roll(page)
     await wait(page,'placing')

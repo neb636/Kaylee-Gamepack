@@ -10,7 +10,7 @@ import { FEEL } from './feel'
 import { fx } from './sounds'
 import { NAMES } from './list'
 import { cardToken } from './rules/candy'
-import { advance, begin, checkpoint, human, land, moveTo, otherCard, position, stops, swapCard, throwTurn, type RaceId, type Round } from './rules/round'
+import { advance, begin, checkpoint, human, land, moveTo, otherCard, position, rematch, stops, swapCard, throwTurn, type RaceId, type Round } from './rules/round'
 import type { TableProps } from './TableUI'
 import './race.css'
 
@@ -92,13 +92,17 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
     const prompt = hint(s)
     switch (s.phase) {
       case 'awaiting':
-        if (prompt) later(350, () => table.say(prompt, id))
+        if (s.local && s.turn) {
+          void friend.current?.play('wave')
+          table.say(lines.roll[0], 'pass-' + vs)
+        } else if (prompt) later(350, () => table.say(prompt, id))
         break
       case 'cousin':
         if (s.turns % 6 === 3) table.say(lines.roll[id === 'candy' ? 0 : Math.floor(s.turns/6) % 2])
         later(FEEL.cousinWait*1000, () => set(throwTurn(s)))
         break
       case 'rolling':
+        if (s.turn) void friend.current?.play('roll')
         if (id === 'unicorn') fx.roll()
         if (id === 'candy') fx.flip()
         break
@@ -109,14 +113,18 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
           later(260, () => set(moveTo(s, stops(s).at(-1)!)))
         } else if (prompt) {
           const cue = s.phase === 'ride' ? s.hand!.ride!.kind : s.hand?.card ? s.hand.card.landmark ? 'picture' : 'sweet' : 'dots'
-          later(780, () => table.say(prompt, cue))
+          const pair = !!otherCard(s)
+          if (pair) table.say(L.games.choice, 'choice')
+          later(pair ? 1800 : 780, () => table.say(prompt, cue))
         }
         break
       case 'riding':
+        void friend.current?.play('ride')
         if (s.hand?.ride?.kind === 'chute') fx.swish()
         else for (let i=0; i<7; i++) timers.later(() => { if (active.current === s) fx.step(i) }, FEEL.rideTime*110*i)
         break
       case 'rest':
+        if (s.turn) void friend.current?.play('snooze')
         fx.nap()
         if (mine) table.say(L.games.nap, 'nap')
         else table.say(lines.nap, 'nap-'+vs)
@@ -164,7 +172,7 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
       {won && <Ribbon id={id} who={s.turn} piece={piece} vs={vs} cheer={celebrate}/>}
     </div>
     <div className="gn-tools">
-      {won ? <HudButton role="again" icon="again" size="lg" label="Play again" pulse onClick={() => table.again(!mine ? { me:'3' } : {})}/>
+      {won ? <HudButton role="again" icon="again" size="lg" label="Play again" pulse onClick={() => table.again(rematch(s))}/>
         : <>
           <Throw key={s.turns} round={s} start={() => set(throwTurn(s))} settle={() => set(advance)} nudge={nudge}
             swap={() => { fx.flip(); set(swapCard) }}/>

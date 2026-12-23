@@ -14,16 +14,21 @@ export const Friend = forwardRef<PuppetHandle, { who: CousinId; className?: stri
   const edge = bb ? '#675385' : '#af4830'
   const shirt = TINT[who]
   const { svg, part } = usePuppet<'face' | 'eyes' | 'mouth' | 'arm' | 'left' | 'right'>(ref, {
-    voice: who + 'play', eyes: [90, 89], actions: { wave: 0.94, cheer: 1.3 },
+    voice: who + 'play', eyes: [90, 89], actions: { wave: 0.94, cheer: 1.3, roll: .67, ride: .82, snooze: 1.2 },
     frame: (f, p) => {
-      const wave = f.action ? bell(f.p) : 0
-      const tilt = Math.sin(f.t * 2.6) * 1.2 + f.look.x * 3.5 + (cap ? -1 : 1) * wave * 10
+      const beat = bell(f.p)
+      const roll = f.action === 'roll' ? beat : 0
+      const nap = f.action === 'snooze' ? Math.min(1, beat*2) : 0
+      const slide = f.action === 'ride' ? beat * Math.sin(f.p * Math.PI * 2) : 0
+      const wave = f.action && !roll && !nap ? beat : 0
+      const blink = f.blink * (1 - nap * .97)
+      const tilt = Math.sin(f.t * 2.6) * 1.2 + f.look.x * 3.5 + (cap ? -1 : 1) * wave * 10 + roll * 12 + nap * 15 + slide * 18
       const jump = f.action === 'cheer' ? 12 * Math.abs(Math.sin(f.p * Math.PI * 3)) : wave * 6
-      setT(p.face, `translate(0 ${-jump + 1.6 * Math.sin(f.t * 3) - 3 * f.mouth}) rotate(${tilt} 90 120)`)
-      setT(p.eyes, `translate(${f.look.x * 3} ${f.look.y * 2 + (1 - f.blink) * 86}) scale(1 ${f.blink})`)
+      setT(p.face, `translate(0 ${-jump + roll * 6 + nap * 8 + 1.6 * Math.sin(f.t * 3) - 3 * f.mouth}) rotate(${tilt} 90 120)`)
+      setT(p.eyes, `translate(${f.look.x * 3 + roll * 4} ${f.look.y * 2 + roll * 3 + (1 - blink) * 86}) scale(1 ${blink})`)
       const m = 0.23 + f.mouth * 0.85 + wave * 0.4
       setT(p.mouth, `translate(0 ${(1 - m) * 111}) scale(1 ${m})`)
-      setT(p.arm, `rotate(${wave * (94 + 28 * Math.sin(f.p * Math.PI * 6)) + f.mouth * 16} 131 143)`)
+      setT(p.arm, `rotate(${wave * (94 + 28 * Math.sin(f.p * Math.PI * 6)) + f.mouth * 16 + roll * 74} 131 143)`)
       for (const side of [-1, 1]) setT(side === -1 ? p.left : p.right, `rotate(${side * (-f.mouth * 6 + wave * 10 + 3 * Math.sin(f.t * 2.5))} ${90 + side * 42} 62)`)
     },
   })

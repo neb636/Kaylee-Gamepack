@@ -81,6 +81,8 @@ export const L = {
   games: {
     // The picker opens (once a visit).
     pick: 'Pick a game and a cousin.',
+    // A count as the second player joins or leaves.
+    players: ['One.', 'Two.'],
     // After ▶ in the Unicorn game: the four unicorn pieces (once a visit).
     color: 'What color do you want your unicorn to be?',
     // A game starts (once a visit each); also Sparkle's hint when she waits on her turn.
@@ -91,6 +93,8 @@ export const L = {
     },
     // The first time she has a turn to move. Say it again if she asks Sparkle.
     dots: onDevice('Follow the dots with your finger.', 'Click and drag along the dots.'),
+    // A pair of cards comes up. A check marks the one that will move her.
+    choice: onDevice('Tap to choose.', 'Click to choose.'),
     // Once a colour card has flipped face up.
     sweet: 'Hop to that color.',
     // When she reaches a ladder or slide. Either end of the ride works.
@@ -108,7 +112,7 @@ export const L = {
     cousins: {
       bb: cousin('bbplay', { sit: "Yay, let's play!", roll: ['My turn!', 'Come on, six!'], nap: 'Nap time!', ladder: 'Up I go!', slide: 'Wheee!', win: 'I won! Again?', lose: 'You won! Good game!', bye: 'Fun game!' }),
       gan: cousin('ganplay', { sit: "Okay, I'm in!", roll: ['Here goes!', 'Big number!'], nap: 'Aw, sleepy!', ladder: 'Ladder! Yes!', slide: 'Nooo! Wheee!', win: 'I won! One more?', lose: 'Nice one, you won!', bye: 'Good game!' }),
-      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'Ha! I won!', lose: 'You got me! Good game!', bye: 'See you!' }),
+      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'I won! Good game!', lose: 'You got me! Good game!', bye: 'See you!' }),
     },
   },
 

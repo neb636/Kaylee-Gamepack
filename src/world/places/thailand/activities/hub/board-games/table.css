@@ -8,6 +8,8 @@
   background: #a281e5;
 }
 .gn button { -webkit-tap-highlight-color: transparent }
+/* The small HUD button's absolute hit area starts inside its white border. */
+.gn + .hud-sm::after { inset:calc((var(--hud-size) - var(--target)) / 2 - var(--hud-ring)) }
 .gn button > * { pointer-events: none }
 .gn svg { display: block }
 .gn button:focus-visible { outline: 5px solid #ffe150; outline-offset: 4px }

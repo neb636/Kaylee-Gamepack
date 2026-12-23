@@ -25,6 +25,8 @@
   "A gecko. It sings took-geh, took-geh.",
   "Lots of people in Thailand ride motorbikes.",
   "Pick a game and a cousin.",
+  "One.",
+  "Two.",
   "What color do you want your unicorn to be?",
   "Tap the die. Race to the castle.",
   "Click the die. Race to the castle.",
@@ -34,6 +36,8 @@
   "Click to spin.",
   "Follow the dots with your finger.",
   "Click and drag along the dots.",
+  "Tap to choose.",
+  "Click to choose.",
   "Hop to that color.",
   "Tap the steps to climb.",
   "Click the steps to climb.",
@@ -141,7 +145,7 @@
     "voice": "kenplay"
   },
   {
-    "text": "Ha! I won!",
+    "text": "I won! Good game!",
     "voice": "kenplay"
   },
   {
@@ -976,8 +980,6 @@
   "Hold your finger on the water to go fast.",
   "Click and hold on the water to go fast.",
   "Three.",
-  "Two.",
-  "One.",
   "Go.",
   "Lap two.",
   "Last lap.",

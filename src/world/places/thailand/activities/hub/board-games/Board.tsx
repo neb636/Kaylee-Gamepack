@@ -144,6 +144,10 @@ function Counter({ round:s, who, piece, vs, hop, contact, nudge }: BoardProps & 
   const target = flying ? nextSpace(s) : here
   const asleep = active && s.phase === 'rest'
   const won = active && s.phase === 'finished'
+  // Show which piece to lift and give it a little hop toward the first light.
+  // Move the art inside the button so its hit area stays put.
+  const lead = canLift ? spot(s.id,stops(s)[0]) : from
+  const d = Math.max(1, Math.hypot(lead.x-from.x,lead.y-from.y))
   const landRef = useRef(contact)
   landRef.current = contact
 
@@ -253,9 +257,10 @@ function Counter({ round:s, who, piece, vs, hop, contact, nudge }: BoardProps & 
       else fx.lift()
     }
   }
-  return <button ref={button} className={['gn-piece',active && 'gn-active',canLift && 'gn-lift',asleep && 'gn-asleep',won && 'gn-won',flying && 'gn-air'].filter(Boolean).join(' ')}
+  return <button ref={button} className={['gn-piece',active && 'gn-active',canLift && 'gn-lift',ready && active && s.local && 'gn-pass',asleep && 'gn-asleep',won && 'gn-won',flying && 'gn-air'].filter(Boolean).join(' ')}
     aria-label={who ? 'Cousin piece' : 'My piece'} data-anchor={'trip:table:piece'+who} data-space={here}
-    style={{ ...at(from), width:(size/W*100)+'%', '--player':playerColor[who] } as CSSProperties}
+    style={{ ...at(from), width:(size/W*100)+'%', '--player':playerColor[who],
+      '--lead-x':(lead.x-from.x)/d*19+'%', '--lead-y':(lead.y-from.y)/d*14+'%' } as CSSProperties}
     onPointerDown={down} onPointerMove={drag} onPointerUp={e => release(e)} onPointerCancel={e => release(e,true)} onLostPointerCapture={e => release(e,true)}
     onClick={e => { e.stopPropagation(); if (!e.detail || !handled.current) poke() }}>
     <span><Piece id={s.id} who={who} vs={vs} piece={piece} asleep={asleep}/></span>

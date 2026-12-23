@@ -4,7 +4,7 @@
 import { HudButton } from '../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { say, sounds, useSaved, type Line } from '../../../../../sdk'
+import { onDevice, say, sounds, useSaved, type Line } from '../../../../../sdk'
 import { updateStickyParam, useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
 import { MapIcon } from '../../../../HomeIcons'
@@ -275,7 +275,7 @@ export function Hub({ meta, stamps, openActivity }: PlaceProps) {
           }}
           style={{ position: 'absolute', inset: 0, background: 'rgba(168,220,255,.85)', border: 'none', fontSize: 'clamp(24px, 5vw, 40px)', fontWeight: 700, color: 'var(--ink)' }}
         >
-          🏠 Tap to wake the house
+          🏠 {onDevice('Tap to wake the house', 'Click to wake the house')}
         </button>
       )}
       {arriving && (

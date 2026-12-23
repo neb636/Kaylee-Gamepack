@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { advance, begin, checkpoint, land, moveTo, otherCard, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
+import { advance, begin, checkpoint, land, moveTo, otherCard, rematch, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
 import { CHUTES, CHUTES_END, chutesRoll, LADDERS, square } from '../src/world/places/thailand/activities/hub/board-games/rules/chutes'
@@ -213,9 +213,6 @@ test.describe('Chutes and Ladders rules', () => {
   })
 })
 
-// These check turns and cards, not the picture. CI draws in software, and below 10 frames a second game time runs slow (the
-// frame loop's longest step is 0.1 s), so a full-quality picture can outlast the timeouts: draw fewer pixels, cheaper edges.
-
 test.describe('Playing a turn by hand', () => {
   test('a throw buys hops, only landing commits them, a second tap can queue more', () => {
     const start = begin('unicorn', true, { rolls:'5,4,3' })
@@ -273,6 +270,20 @@ test.describe('Playing a turn by hand', () => {
     expect(swapCard(half)).toBe(half)
     expect(stops(begin('candy',true,checkpoint(half)))).toEqual([17])
     expect(land(moveTo(half,17),true).pos).toEqual([30,17])
+  })
+
+  test('after a solo loss she can start on the first ladder, shared rematches stay even', () => {
+    const lost = begin('chutes', false, { them:'36' })
+    const again = begin('chutes', false, rematch(lost))
+    expect(again.phase).toBe('ride')
+    expect(stops(again)).toEqual([14])
+    const next = advance(land(moveTo(again,14),true))
+    expect(next.pos).toEqual([14,0])
+    expect(next.phase).toBe('cousin')
+    expect(next.rolls).toEqual([])
+    expect(rematch(begin('chutes', true, { them:'36' }))).toEqual({})
+    expect(rematch(begin('chutes', false, { me:'36' }))).toEqual({})
+    expect(rematch(begin('unicorn', false, { them:'25' }))).toEqual({ me:'3' })
   })
 
   test('scripted cards stay in order, even through a reshuffle or a picture where you already stand', () => {

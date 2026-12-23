@@ -182,6 +182,20 @@
     "file": "12ace53ec7b1.mp3"
   },
   {
+    "text": "One.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1744,
+    "file": "47c0b83df3b0.mp3"
+  },
+  {
+    "text": "Two.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 467,
+    "file": "32556ab7ead1.mp3"
+  },
+  {
     "text": "What color do you want your unicorn to be?",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -243,6 +257,20 @@
     "sig": "3c12c62125",
     "ms": 2243,
     "file": "b6dcb0c2d652.mp3"
+  },
+  {
+    "text": "Tap to choose.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1184,
+    "file": "02b8062f22e4.mp3"
+  },
+  {
+    "text": "Click to choose.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1054,
+    "file": "e1169582d16b.mp3"
   },
   {
     "text": "Hop to that color.",
@@ -483,11 +511,11 @@
     "file": "f5985d0d6ac6.mp3"
   },
   {
-    "text": "Ha! I won!",
+    "text": "I won! Good game!",
     "voice": "kenplay",
     "sig": "b2c7f4e55f",
-    "ms": 2376,
-    "file": "1c99f1e522f7.mp3"
+    "ms": 1839,
+    "file": "5809451addc2.mp3"
   },
   {
     "text": "You got me! Good game!",
@@ -2553,20 +2581,6 @@
     "sig": "3c12c62125",
     "ms": 648,
     "file": "68cbd15a4f17.mp3"
-  },
-  {
-    "text": "Two.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 467,
-    "file": "32556ab7ead1.mp3"
-  },
-  {
-    "text": "One.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1744,
-    "file": "47c0b83df3b0.mp3"
   },
   {
     "text": "Go.",

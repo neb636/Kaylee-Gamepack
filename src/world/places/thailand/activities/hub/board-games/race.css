@@ -110,7 +110,30 @@
 /* iOS resolves a touch release against the held button, even with pointer capture. */
 .gn-piece.gn-air { pointer-events:none }
 .gn-piece > span, .gn-piece svg { display:block; width:100%; height:100%; transform-origin:50% 75% }
-.gn-lift:not(.gn-held) > span { animation:gn-lift .68s ease-in-out infinite alternate }
+.gn-lift:not(.gn-held) > span { animation:gn-bid 1.4s ease-in-out infinite }
+.gn-lift:not(.gn-held):before, .gn-pass:before {
+  content:'';
+  position:absolute;
+  left:2%;
+  top:42%;
+  width:96%;
+  height:58%;
+  border: .73cqw solid white;
+  border-radius:50%;
+  box-shadow:0 0 .5cqw .7cqw var(--player);
+  animation:gn-pulse 1.4s ease-out infinite;
+}
+@keyframes gn-bid {
+  0%,60%,100% { transform:scale(1) }
+  12% { transform:scale(1.1,.93) }
+  32% { transform:translate(var(--lead-x),calc(var(--lead-y) - 12%)) scale(1.16) }
+  51% { transform:scale(1.08,.96) }
+}
+@keyframes gn-pulse {
+  0% { transform:scale(.8); opacity:0 }
+  15% { opacity:1 }
+  68%,100% { transform:scale(1.52); opacity:0 }
+}
 .gn-held > span { filter:drop-shadow(0 2cqw .8cqw #5b236666) }
 .gn-won > span { animation:gn-cheer .42s ease-out infinite alternate }
 .gn-asleep b { position:absolute; left:62%; top:-21%; font-size:4.5cqw; color:white; text-shadow:0 .25cqw .3cqw #48175f; animation:gn-lift .9s ease-in-out infinite alternate }
@@ -133,6 +156,7 @@
 .gn-player {
   position:relative;
   width:var(--player-size);
+  min-width:var(--hit);
   aspect-ratio:1;
   border-radius:50%;
   border:calc(var(--player-size) * .046) solid #fff3db;
@@ -228,20 +252,26 @@
 .gn-front { transform:rotateY(180deg) }
 .gn-pack svg,.gn-alt svg { width:100%; height:100% }
 .gn-ready .gn-pack { animation:gn-lift 1s ease-in-out infinite alternate }
-.gn-alt {
+/* Deal a pair side by side in portrait, vertically on the side tray. The
+   two cards stay in their slots as the check and the lights move between them. */
+.gn-pair { --first:-50% -104%; --second:-50% 4% }
+.gn-pair .gn-deck, .gn-alt {
   position:absolute;
-  width:max(58%,var(--hit));
+  inset:50% auto auto 50%;
+  width:max(74%,var(--hit));
+  height:auto;
   aspect-ratio:3/4;
-  top:69%;
-  left:50%;
-  translate:-50% 0;
-  transform:rotate(9deg);
-  transition:transform .2s;
-  animation:gn-pop .25s ease-out;
+  margin:0;
+  border-radius:12%;
+  transition:none;
 }
-.gn-alt:active { transform:scale(.9) rotate(-5deg) }
-.gn-throw:has(.gn-alt) .gn-deck { translate:0 -34% }
-.gn-throw:has(.gn-alt) .gn-front svg { filter:drop-shadow(0 0 2cqw #ffe269) }
+.gn-pair .gn-pack { width:100% }
+.gn-pair .gn-deck, .gn-alt { translate:var(--first) }
+.gn-pair:not(.gn-second) .gn-alt, .gn-second .gn-deck { translate:var(--second) }
+.gn-alt { animation:gn-pop .26s ease-out }
+.gn-alt:active { scale:.93 }
+.gn-deck .gn-seal { width:36%; right:-9%; top:-5% }
+.gn-pair .gn-front svg { filter:drop-shadow(0 0 3cqw #ffe269) }
 
 @media (max-width:559px), (max-height:560px) {
   .gn-race { --hit:64px }
@@ -261,8 +291,7 @@
   .gn-tools { top:calc((146.7dvh + var(--board) * .465) / 2); right:50% }
   .gn-beads { top:40%; left:112%; width:55%; flex-wrap:wrap; gap:5%; row-gap:1.3vmin }
   .gn-beads i { width:26% }
-  .gn-alt { width:max(68%,var(--hit)); top:50%; left:82%; translate:0 -50% }
-  .gn-throw:has(.gn-alt) .gn-deck { translate:-25% 0 }
+  .gn-pair { --first:-104% -50%; --second:4% -50% }
 }
 @media (max-aspect-ratio: 3/5) {
   .gn-race { --player-size:min(12dvh,22vw); --toy:min(20dvh,40vw) }
@@ -284,10 +313,25 @@
   .gn-race { --board:min(93vw,64dvh); --player-size:min(10.8dvh,19vw) }
   .gn-candy .gn-tools { right:43% }
 }
-@media (max-height:560px) and (min-aspect-ratio:1/1) and (max-aspect-ratio: 19/10) {
+@media (max-height:560px) and (min-aspect-ratio:1/1) and (max-aspect-ratio: 17/10) {
   .gn-players { top:42%; flex-direction:column; gap:3dvh }
   .gn-player { width:min(19dvh,var(--rail) * .67) }
   .gn-player span { font-size:calc(var(--player-size)*.16) }
+}
+
+@media (max-height:560px) and (min-aspect-ratio:17/10) and (max-aspect-ratio:19/10) {
+  .gn-race { --board:min(50vw,98dvh) }
+  .gn-players { gap:2vw }
+  .gn-player i { right:-7% }
+}
+@media (max-height:360px) and (min-aspect-ratio:17/10) {
+  .gn-players { gap:.75vw }
+  .gn-player span { left:-2% }
+}
+@media (max-width:350px) and (orientation:portrait) {
+  .gn-players { gap:2vw }
+  .gn-player i { right:-5% }
+  .gn-player span { left:-4% }
 }
 
 .gn-owner {
@@ -299,7 +343,7 @@
   width:31%;
   animation:gn-pop .4s ease-out;
 }
-.gn-candy .gn-throw:has(.gn-alt) .gn-owner { top:-35% }
+.gn-deck .gn-owner { top:-5%; left:-9%; width:36% }
 .gn-glove {
   position:absolute;
   z-index:7;
@@ -314,7 +358,7 @@
   width:100%;
   height:100%;
   pointer-events:none;
-  animation:gn-show-move 5.4s 4s ease-in-out infinite both;
+  animation:gn-show-move 5.4s 1.9s ease-in-out infinite both;
 }
 .gn-coach .gn-glove { top:-2.2%; left:0 }
 .gn-left-hand .gn-glove { scale:-1 1 }
@@ -335,9 +379,6 @@
   8%,12% { opacity:1; transform:translate(0,0) }
   31%,36% { opacity:1; transform:translate(var(--x),var(--y)) }
   42%,99% { opacity:0; transform:translate(var(--x),var(--y)) }
-}
-@media (max-aspect-ratio:9/10) {
-  .gn-candy .gn-throw:has(.gn-alt) .gn-owner { top:-5%; left:-25% }
 }
 
 .gn-ribbon {

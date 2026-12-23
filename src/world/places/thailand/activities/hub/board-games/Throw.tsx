@@ -1,10 +1,11 @@
 // Three things to put in the hand: a tumbling die, a card pack and a flywheel.
 // The pointer moves the object immediately. On release its last direction and
 // speed drive the throw. The result is independent of strength and handedness.
-import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { clamp, lerp, smooth, TO_DEG, useGameLoop, wrapAngle } from '../../../../../../sdk'
 import { FLAVORS, Glove, Heart, Shine, Star, Sweet, SweetMark } from './art/Toys'
 import { drawDie, FACES } from './art/die'
+import { Seal } from './art/Night'
 import { FEEL } from './feel'
 import { fx } from './sounds'
 import { reflect } from './layout'
@@ -66,6 +67,8 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
   const { phase, hand, id } = s
   const wheel = id === 'chutes', deck = id === 'candy'
   const alt = otherCard(s)
+  // Changing the selection moves the check mark, never the card she touched.
+  const [second, setSecond] = useState(false)
   const rolling = phase === 'rolling'
   const value = (deck || !hand) ? 1 : hand.n
   const dim = (e: PointerEvent<HTMLButtonElement>) => {
@@ -169,8 +172,10 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
     if (t >= 1) settle()
   }, rolling)
 
-  return <div className={'gn-throw ' + (phase === 'awaiting' ? 'gn-ready' : '')}>
+  const pair = alt ? second ? ' gn-pair gn-second' : ' gn-pair' : ''
+  return <div className={'gn-throw' + pair + (phase === 'awaiting' ? ' gn-ready' : '')}>
     <button ref={cup} className={'gn-cup gn-' + (wheel ? 'spinner' : deck ? 'deck' : 'die')}
+      aria-pressed={alt ? true : undefined}
       aria-label={deck ? 'Cards' : wheel ? 'Spinner' : 'Die'} data-anchor={deck ? 'trip:table:deck' : wheel ? 'trip:table:spinner' : 'trip:table:die'}
       style={{ '--rest': rest } as CSSProperties}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}
@@ -182,12 +187,13 @@ export function Throw({ round: s, start, settle, nudge, swap }: ThrowProps) {
           {hand && !rolling ? <text y="15" textAnchor="middle" fontSize="50" fontWeight="700" fill="#5e2880">{value}</text> : <Star r={23}/>}
         </svg>
       </> : deck ? <Pack round={s}/> : <div className="gn-perspective"><canvas className="gn-cube" ref={die} width={440} height={440}/></div>}
+      {alt && <Seal key={cardToken(alt)}/>}
+      {s.local && <svg className="gn-owner" viewBox="-40 -40 80 80" aria-hidden="true">
+        <circle r="35" fill="var(--current)" stroke="white" strokeWidth="6"/>
+        {s.turn ? <Star r={24} fill="#fffaaa"/> : <Heart r={21} fill="white"/>}
+      </svg>}
     </button>
-    {s.local && <svg key={s.turn} className="gn-owner" viewBox="-40 -40 80 80" aria-hidden="true">
-      <circle r="35" fill="var(--current)" stroke="white" strokeWidth="6"/>
-      {s.turn ? <Star r={24} fill="#fffaaa"/> : <Heart r={21} fill="white"/>}
-    </svg>}
     {phase === 'awaiting' && <Glove/>}
-    {alt && <button className="gn-alt" key={cardToken(alt)} aria-label={`Swap for ${cardToken(alt)}`} onClick={swap}><PlayingCard card={alt}/></button>}
+    {alt && <button className="gn-alt" aria-pressed={false} aria-label={`Swap for ${cardToken(alt)}`} onClick={() => { setSecond(!second); swap() }}><PlayingCard card={alt}/></button>}
   </div>
 }
