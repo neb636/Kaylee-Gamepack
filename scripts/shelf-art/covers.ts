@@ -1,6 +1,6 @@
 // Who is on each 3D card of the home screen, and what they're doing: the game's own cast and props in one clear moment.
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
-import { Box3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { Box3, CatmullRomCurve3, Color, Group, LineCurve3, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { bake, merge, P, sculpt, solid, tint } from '../../src/world/engine3d/geo'
 import { toonGradient } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
@@ -8,7 +8,10 @@ import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
 import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
+import { Elephant } from '../../src/world/places/thailand/activities/boat-trip/chang/elephant'
+import { ELEPHANTS } from '../../src/world/places/thailand/activities/boat-trip/chang/layout'
 import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
+import { buildCrab } from '../../src/world/places/thailand/activities/boat-trip/bay/critters'
 import { buildBananaBoat, buildMonkeyCrew } from '../../src/world/places/thailand/activities/boat-trip/race/boats'
 import { checker } from '../../src/world/places/thailand/activities/boat-trip/race/scenery'
 import { Die } from '../../src/world/places/thailand/activities/hub/board-games/die'
@@ -146,6 +149,110 @@ const popcorn = (r: number): BufferGeometry => {
   return merge([tub, P.torus(r * 1.01, r * 0.05, '#FFFDF8', { at: [0, r * 1.9, 0], rot: [Math.PI / 2, 0, 0] }), ...puffs])
 }
 
+/** One of Krabi's sea cliffs, `r` round and `h` tall: a sheer block of cream limestone with a few big uneven faces,
+ *  broad at the shoulders and undercut at the foot, jungle on top. */
+const cliff = (r: number, h: number, turn: number): BufferGeometry => {
+  const g = new PlaneGeometry(1, 1, 160, 60)
+  const { position: p } = g.attributes
+  const ease = (k: number) => Math.min(1, Math.max(0, k)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, k)))
+  // Three blocks on top of each other, each cut by six planes of its own.
+  const block = (n: number, a: number) => {
+    let sum = 0
+    for (let i = 0; i < 6; i++) {
+      const at = turn + i * 1.047 + 0.3 * Math.sin(i * 2.3 + n * 1.7 + turn)
+      const far = 0.9 + 0.08 * Math.sin(i * 4.1 + n * 2.6 + turn * 3)
+      sum += (Math.max(0, Math.cos(a - at)) / far) ** 16
+    }
+    return sum ** (-1 / 16)
+  }
+  for (let i = 0; i < p.count; i++) {
+    const a = (p.getX(i) + 0.5) * Math.PI * 2
+    const v = p.getY(i) + 0.5
+    const cut = 0.05 * Math.sin(a * 2 + turn)
+    const [lo, hi] = [ease((v - 0.3 - cut) / 0.12), ease((v - 0.66 + cut) / 0.1)]
+    const face = block(0, a) * 0.93 * (1 - lo) + block(1, a) * 1.02 * (lo - hi) + block(2, a) * 0.94 * hi
+    const out = r * face * (0.76 + 0.24 * ease(v / 0.16)) * (1 - 0.3 * ease((v - 0.9) / 0.1))
+    p.setXYZ(i, Math.sin(a) * out + 0.1 * r * Math.sin(v * 4 + turn), v * h, Math.cos(a) * out)
+  }
+  g.computeVertexNormals()
+  const { normal } = g.attributes
+  const [cream, shade, warm, foot] = [new Color('#FFF0DA'), new Color('#D3B4BC'), new Color('#F2B98F'), new Color('#C9A9A8')]
+  const c = new Color()
+  const rock = tint(bake(g, '#FFFFFF', {}, true), (x, y, z, i) => {
+    const a = Math.atan2(x, z)
+    // Clean light and shade, face by face, from the upper left.
+    const lit = ease((normal.getX(i) + 0.05) / 0.45)
+    const streak = Math.max(0, 1 - Math.abs(a - 0.35 + 0.1 * Math.sin(y * 2)) / 0.2) + Math.max(0, 1 - Math.abs(a + 0.75) / 0.13)
+    return c.copy(cream).lerp(shade, lit).lerp(warm, 0.6 * ease(streak * 1.6) * ease((y / h - 0.25) * 2.5)).lerp(foot, 1 - ease(y / h / 0.14))
+  })
+  const green = ['#48A96C', '#73CF86', '#5CBD78']
+  const tufts = [[0, 1, 0, 0.8], [0.52, 0.97, 0.3, 0.42], [-0.55, 0.96, 0.25, 0.46], [0.02, 0.95, 0.5, 0.42], [-0.14, 1.09, 0, 0.52]]
+  return merge([rock, ...tufts.map(([x, y, z, k], i) => P.sphere(r * k, green[i % 3], { at: [x * r + 0.1 * r * Math.sin(4 + turn), y * h, z * r], scale: [1, 0.62, 1] }, 30))])
+}
+
+/** The calf's trunk along `path`: its own grey in soft bands, a pink tip. */
+const trunkAlong = (path: CatmullRomCurve3): BufferGeometry => {
+  const [AROUND, UP] = [36, 180]
+  const g = new PlaneGeometry(1, 1, AROUND, UP)
+  const { position: p } = g.attributes
+  const frames = path.computeFrenetFrames(UP)
+  for (let i = 0; i < p.count; i++) {
+    const row = Math.floor(i / (AROUND + 1))
+    const a = -(p.getX(i) + 0.5) * Math.PI * 2
+    const t = row / UP
+    const r = 0.225 - 0.115 * t + 0.006 * Math.abs(Math.sin(t * Math.PI * 9))
+    const at = path.getPointAt(t).addScaledVector(frames.normals[row], Math.cos(a) * r).addScaledVector(frames.binormals[row], Math.sin(a) * r)
+    p.setXYZ(i, at.x, at.y, at.z)
+  }
+  g.computeVertexNormals()
+  const [hide, dark] = [new Color('#C7C0CA'), new Color('#B1A9B6')]
+  const c = new Color()
+  const tube = tint(bake(g, '#FFFFFF', {}, true), (_x, _y, _z, i) => c.copy(hide).lerp(dark, 0.85 * Math.max(0, 1 - 7 * Math.abs(Math.sin((Math.floor(i / (AROUND + 1)) / UP) * Math.PI * 9))) ))
+  return merge([tube, P.sphere(0.125, '#FFA3C2', { at: path.getPointAt(1).toArray(), scale: [1, 0.75, 1] }, 28)])
+}
+
+/** The number 3 road's hill, high at the back: how high its top is at (x, z). */
+const HILL = [1.46, 1.88]
+const hillTop = (x: number, z: number) => {
+  const rho = Math.min(1, (Math.abs(x / HILL[0]) ** 3.2 + Math.abs(z / HILL[1]) ** 3.2) ** (1 / 3.2))
+  return (1.55 - 0.6 * z) * (1 - rho ** 9) ** 0.5
+}
+const hill = (): BufferGeometry => {
+  const [AROUND, OUT] = [120, 60]
+  const g = new PlaneGeometry(1, 1, AROUND, OUT)
+  const { position: p } = g.attributes
+  for (let i = 0; i < p.count; i++) {
+    const a = (p.getX(i) + 0.5) * Math.PI * 2
+    const k = Math.sin(((0.5 - p.getY(i)) * Math.PI) / 2)
+    const edge = (Math.abs(Math.sin(a) / HILL[0]) ** 3.2 + Math.abs(Math.cos(a) / HILL[1]) ** 3.2) ** (-1 / 3.2)
+    const [x, z] = [Math.sin(a) * edge * k, Math.cos(a) * edge * k]
+    p.setXYZ(i, x, hillTop(x, z), z)
+  }
+  g.computeVertexNormals()
+  const [low, high] = [new Color('#5CC27A'), new Color('#8FE08C')]
+  const c = new Color()
+  return tint(bake(g, '#FFFFFF', {}, true), (_x, y) => c.copy(low).lerp(high, Math.min(1, y / 2.2)))
+}
+/** A band along the road over the hill: from `left` to `right` of its middle, `up` off the grass, from `a` to `b` (0..1). */
+const lane = (road: CatmullRomCurve3, color: string, left: number, right: number, up: number, a = 0, b = 1): BufferGeometry => {
+  const [N, M] = [Math.max(3, Math.round(700 * (b - a))), 8]
+  const g = new PlaneGeometry(1, 1, M, N)
+  const { position: p } = g.attributes
+  for (let i = 0; i < p.count; i++) {
+    const t = a + (b - a) * (0.5 - p.getY(i))
+    const at = road.getPointAt(t)
+    const go = road.getTangentAt(t)
+    const s = 0.5 - p.getX(i)
+    const off = left + (right - left) * s
+    // (Its two edges turn down into the grass.)
+    const x = at.x - go.z * off
+    const z = at.z + go.x * off
+    p.setXYZ(i, x, hillTop(x, z) + (s === 0 || s === 1 ? up - 0.05 : up), z)
+  }
+  g.computeVertexNormals()
+  return bake(g, color, {}, true)
+}
+
 export const COVERS: Record<string, (s: Stage) => void> = {
   // ---- Thailand: the house
   'thailand/street': (s) => {
@@ -262,6 +369,57 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.add(slice.root, { at: [-0.4, 0.62, 0.55], tip: [62, 0, 12], scale: 2.6 })
   },
   // ---- Krabi
+  'thailand/krabi': (s) => {
+    // The beach under the tall cliffs, and the crab who lives on it.
+    s.add(solid(cliff(0.96, 3.65, 0.4), s.bag), { at: [-0.74, 0, -0.75] })
+    s.add(solid(cliff(0.72, 2.5, 1.1), s.bag), { at: [1.12, 0, -0.85] })
+    s.add(solid(merge([
+      P.rbox(4.75, 0.6, 3.8, 0.12, '#3FC1CF', { at: [0, -0.3, 0.2] }),
+      P.cyl(1.72, 1.8, 0.1, '#FFFFFF', { at: [0, 0.03, 0.05], scale: [1, 1, 0.84] }, 72),
+      P.sphere(1.66, '#FFE3A6', { at: [0, 0.05, 0.02], scale: [1, 0.16, 0.84] }, 56),
+    ]), s.bag))
+    s.add(buildCrab(s.bag).root, { at: [0.05, 0.25, 0.85], scale: 3.7 })
+    s.cam = { yaw: 0, pitch: 12, fov: 24 }
+  },
+  'thailand/chang': (s) => {
+    // Bath time at the camp: the calf in his tub squirts Kaylee.
+    const space = new Group()
+    const calf = new Elephant(s.bag, { ...ELEPHANTS.find((e) => e.id === 'khanom')!, x: 0, z: 0 }, { space, floor: () => 0.03 })
+    space.add(calf.root, calf.trunk.root)
+    for (let t = 0; t < 1; t += 1 / 60) calf.update(1 / 60, t, new Vector3(0.6, 2, 2), 1, null)
+    const { pts } = calf.trunk
+    const curl = new CatmullRomCurve3([[0, 0, -0.12], [0.05, -0.03, 0.16], [0.34, 0.0, 0.38], [0.63, 0.34, 0.36], [0.62, 0.82, 0.32], [0.4, 1.14, 0.28], [0.26, 1.42, 0.28]].map(([x, y, z]) => new Vector3(x, y, z).add(pts[0])))
+    // (Never mid-blink.)
+    setLids((calf as unknown as { eyes: Group }).eyes, 1)
+    // The same trunk in one smooth piece: up this close its segments' seams show.
+    calf.trunk.root.visible = false
+    space.add(solid(trunkAlong(curl), s.bag))
+    // The water: a fountain out of the trunk's tip, each jet ending in a drop.
+    const tip = curl.getPointAt(1)
+    const water: BufferGeometry[] = []
+    const drop = (x: number, y: number, r: number, color: string, lean = 0) =>
+      water.push(sculpt(color, 28, (p) => { if (p.y > 0) { const k = (1 - p.y) ** 0.75 / Math.sqrt(1 - p.y * p.y + 1e-6); p.x *= Math.min(1, k); p.z *= Math.min(1, k); p.y *= 1.7 } }, { at: [tip.x + x, tip.y + y, tip.z], scale: [r, r, r], rot: [0, 0, lean] }))
+    ;[[-0.8, 0.7], [-0.36, 1.25], [0.32, 1.25], [0.76, 0.7]].forEach(([out, rise], j) => {
+      for (let i = 0; i < 80; i++) {
+        const t = (i / 79) * 0.78
+        water.push(P.sphere(0.05 + 0.07 * t, j === 1 || j === 2 ? '#8AD8FB' : '#4BAEF0', { at: [tip.x + out * t, tip.y + rise * 4 * t * (1 - t) * 0.6, tip.z] }, 18))
+      }
+    })
+    drop(-0.88, 0.0, 0.12, '#4BAEF0', -0.25)
+    drop(0.86, 0.0, 0.12, '#4BAEF0', 0.25)
+    drop(-0.45, 0.12, 0.09, '#8AD8FB')
+    drop(0.42, 0.12, 0.09, '#8AD8FB')
+    space.add(solid(merge(water), s.bag))
+    s.add(space, { at: [0.3, 0, 0], yaw: 6, scale: 1.3 })
+    s.add(solid(merge([
+      P.cyl(1.2, 1.04, 0.72, '#FF8FB8', { at: [0, 0.36, 0] }, 64),
+      P.torus(1.2, 0.09, '#FFC4DA', { at: [0, 0.72, 0], rot: [Math.PI / 2, 0, 0] }),
+      P.cyl(1.15, 1.15, 0.06, '#7FD6F8', { at: [0, 0.74, 0] }, 64),
+      ...Array.from({ length: 22 }, (_, i) => P.sphere(0.2 + 0.09 * Math.sin(i * 2.7), i % 4 ? '#FFFFFF' : '#D9F1FF', { at: [Math.sin(i * 0.2856) * 1.04, 0.84 + 0.06 * Math.sin(i * 1.9), Math.cos(i * 0.2856) * 1.04] }, 24)),
+    ]), s.bag), { at: [0.3, 0, 0.1] })
+    s.kaylee({ at: [-0.98, 0, 1.3], yaw: 12, gesture: 'cheer', mouth: 0.9, scale: 1.38 })
+    s.cam = { yaw: 0, pitch: 8, fov: 24 }
+  },
   'thailand/feed': (s) => {
     s.toy('mali', { act: 'wave', secs: 0.7, yaw: 24 })
     s.add(banana(s.bag), { at: [1.6, 0.5, 2.6], scale: 4, tip: [0, 0, 20] })
@@ -355,6 +513,25 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     peak(1.4, -3, 1.3, 3.3, '#3E9E78', '#73CF9E')
     s.add(solid(merge([[-1.75, 0.35, 1.8, 0.5], [-1.15, 0.2, 2.5, 0.55], [-0.45, 0.1, 2.8, 0.42], [0.2, 0.1, 2.8, 0.5], [0.85, 0.2, 2.6, 0.48], [1.4, 0.25, 2.3, 0.55], [1.95, 0.3, 1.8, 0.45]].map(([x, y, z, r]) => P.sphere(r, '#FFFFFF', { at: [x, y, z], scale: [1.15, 0.9, 0.7] }, 32))), s.bag))
     s.cam = { yaw: 0, pitch: 7, fov: 26 }
+  },
+  'thailand/three': (s) => {
+    // The road that bends like a 3 down its hill, and Kaylee in the family's car on it.
+    const road = new CatmullRomCurve3(([[-0.62, -0.92], [-0.35, -1.3], [0.12, -1.44], [0.6, -1.3], [0.82, -0.9], [0.62, -0.46], [0.2, -0.27], [-0.06, -0.08], [0.24, 0.11], [0.74, 0.26], [1.02, 0.7], [0.82, 1.16], [0.28, 1.38], [-0.3, 1.32], [-0.82, 1.04]] as const).map(([x, z]) => new Vector3(x * 0.92 - 0.02, 0, z * 0.95 + 0.04)))
+    s.add(solid(merge([
+      hill(),
+      lane(road, '#FFF6E4', -0.33, 0.33, 0.025),
+      lane(road, '#6E6480', -0.28, 0.28, 0.04),
+      ...Array.from({ length: 22 }, (_, i) => lane(road, '#FFD84A', -0.027, 0.027, 0.055, (i + 0.25) / 22, (i + 0.75) / 22)),
+    ]), s.bag))
+    // A few round trees at the back.
+    ;[[-1.02, -1.3, 0.34], [-0.82, -0.68, 0.27], [1.12, -1.25, 0.27]].forEach(([x, z, r], i) =>
+      s.add(solid(merge([P.cyl(0.05, 0.06, 0.3, '#A07A63', { at: [0, 0.1, 0] }), P.sphere(r, ['#3E9E78', '#48A96C'][i % 2], { at: [0, 0.2 + r * 0.8, 0] }, 28), P.sphere(r * 0.66, ['#48A96C', '#5CBD78'][i % 2], { at: [-r * 0.3, 0.3 + r * 1.25, 0.05] }, 24)]), s.bag), { at: [x, hillTop(x, z), z] }))
+    const car = new Group()
+    // (A plain grille: no badge on a cover.)
+    car.add(buildPajero(s.bag).root, solid(P.rbox(0.28, 0.24, 0.06, 0.03, '#3E3849', { at: [0, 1.1, 2.52] }), s.bag))
+    s.add(car, { at: [-0.92, hillTop(-0.9, 1.25) + 0.02, 1.25], yaw: -36, tip: [14, 0, 0], scale: 0.32 })
+    s.kaylee({ at: [-0.95, hillTop(-0.9, 1.25) + 0.26, 1.24], yaw: 4, tip: [-14, 0, 0], gesture: 'cheer', mouth: 0.8, scale: 1.3, rig: ({ legL, legR, tail }) => [legL, legR, tail].forEach((o) => o && (o.visible = false)) })
+    s.cam = { yaw: 0, pitch: 42, fov: 24 }
   },
   'thailand/drive': (s) => {
     const car = buildPajero(s.bag)

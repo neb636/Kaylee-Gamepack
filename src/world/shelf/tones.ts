@@ -68,6 +68,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/drive': 'yellow',
   'italy/etna': 'sky',
   'thailand/cup': 'teal',
+  'thailand/three': 'coral',
   // Make something
   'china/ice': 'pink',
   'thailand/blocks': 'blue',
@@ -94,6 +95,8 @@ const CARDS: Record<string, Tone> = {
   'thailand/bangkok': 'teal',
   'thailand/mall': 'mint',
   'thailand/nan': 'sky',
+  'thailand/krabi': 'violet',
+  'thailand/chang': 'yellow',
   // Outside the countries
   'extras/coloring': 'orange',
   'extras/theater': 'violet',
