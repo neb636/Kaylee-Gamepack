@@ -165,10 +165,23 @@ let shade: DataTexture | null = null
 /** Everyone modelled, loaded once. */
 export const ready = () => Promise.all(Object.values(MODELS).flat().map((m) => m.glb.ready()))
 
+/** A square to shoot, instead of everything there is: its middle and its side (m), and how high and how far to the left
+ *  the sun stands (it lights a face more evenly closer to the camera). */
+export interface Frame {
+  mid: Vector3
+  side: number
+  sun?: { left: number; up: number }
+}
+
 /** The picture: a PNG with a clear background, everything in the frame. */
-export function shoot(make: (s: Stage) => void): string {
+export const shoot = (make: (s: Stage) => void): string => shootEach((s) => make(s))[0]
+
+/** Several pictures of one cast from the same camera, one for each pass `make` returns (a blink, a body without its head):
+ *  they lie exactly on top of each other. A pass runs just before its picture. `at` finds a point of the scene in the
+ *  frame (0..1, from the top left). */
+export function shootEach(make: (s: Stage) => { passes?: (() => void)[]; frame?: Frame; done?: (at: (p: Vector3) => [number, number]) => void } | void): string[] {
   const s = new Stage()
-  make(s)
+  const { passes = [() => {}], frame, done } = make(s) ?? {}
   if (!renderer) {
     renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
     renderer.outputColorSpace = SRGBColorSpace
@@ -197,10 +210,10 @@ export function shoot(make: (s: Stage) => void): string {
   root.traverseVisible((o) => {
     if (o instanceof Mesh) box.expandByObject(o, true)
   })
-  const mid = box.getCenter(new Vector3())
+  const mid = frame?.mid ?? box.getCenter(new Vector3())
   const r = box.getSize(new Vector3()).length() / 2
-  const d = r / Math.sin((cam.fov * deg) / 2)
-  const camera = new PerspectiveCamera(cam.fov, 1, d / 50, d * 4)
+  const d = frame ? frame.side / 2 / Math.tan((cam.fov * deg) / 2) : r / Math.sin((cam.fov * deg) / 2)
+  const camera = new PerspectiveCamera(cam.fov, 1, d / 50, frame ? d * 4 + r * 2 : d * 4)
   const y = cam.yaw * deg
   const p = cam.pitch * deg
   camera.position.set(mid.x + d * Math.sin(y) * Math.cos(p), mid.y + d * Math.sin(p), mid.z + d * Math.cos(y) * Math.cos(p))
@@ -209,7 +222,7 @@ export function shoot(make: (s: Stage) => void): string {
   const side = (k: number) => new Vector3(Math.cos(y) * k, 0, -Math.sin(y) * k)
   const toCam = camera.position.clone().sub(mid).normalize()
   lights.sun.target.position.copy(mid)
-  lights.sun.position.copy(mid).addScaledVector(toCam, 8 + r).add(side(-6)).add(new Vector3(0, 8, 0))
+  lights.sun.position.copy(mid).addScaledVector(toCam, 8 + r).add(side(-(frame?.sun?.left ?? 6))).add(new Vector3(0, frame?.sun?.up ?? 8, 0))
   const { sun } = lights
   // (White fur keeps its shape: a little under full light.)
   lights.ambient.intensity *= 0.92
@@ -228,9 +241,17 @@ export function shoot(make: (s: Stage) => void): string {
   rim.position.copy(mid).addScaledVector(toCam, -7).add(side(7)).add(new Vector3(0, 6, 0))
   rim.target.position.copy(mid)
   scene.add(rim, rim.target)
-  renderer.render(scene, camera)
-  const url = renderer.domElement.toDataURL('image/png')
+  const studio = renderer
+  const urls = passes.map((pass) => {
+    pass()
+    studio.render(scene, camera)
+    return studio.domElement.toDataURL('image/png')
+  })
+  done?.((p) => {
+    const q = p.clone().project(camera)
+    return [(q.x + 1) / 2, (1 - q.y) / 2]
+  })
   scene.clear()
   s.bag.dispose()
-  return url
+  return urls
 }

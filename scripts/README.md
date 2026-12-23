@@ -58,6 +58,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `map-shots.mjs` | The home screen's country tiles: each country's own map, shot from the game (`src/world/shelf/maps/`) |
 | `cup-posters.mjs` | The Nan Mountain Cup's three race posters, each shot on its own track (`nan-trip/cup/posters/`) |
 | `shelf-art.mjs` | The home screen's cards: each game's friend, posed and cut out (`shelf-art/`, `src/world/shelf/STYLE.md`) |
+| `table-art.mjs` | Game night's cousins (in loose layers for their puppet) and box pictures, shot in the same studio (`table-art/`) |
 | `shelf-sheet.mjs` | The game shelf's banners and icons on one sheet (`src/world/shelf/STYLE.md`) |
 | `thailand-map-land.mjs` | Writes the 3D Thailand map's coasts and borders from Natural Earth |
 | `bangkok-map-land.mjs` | Writes the Bangkok map's river, khlongs, main roads and parks from OpenStreetMap |
