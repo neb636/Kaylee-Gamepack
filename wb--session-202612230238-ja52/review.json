@@ -1,0 +1,10 @@
+{
+  "title": "The Poles: a map of snow globes",
+  "checkIn": "fix",
+  "kaylee": "Each chapter is a snow globe on the world with its friend inside. The glowing one is next, the frosted ones come later, and Sparkle's balloon flies her on.",
+  "questions": ["Frosted globes for the later chapters: clear enough, or too hidden?", "The purple-to-pink evening sky: keep it, or a lighter daytime one?"],
+  "reels": [{ "name": "poles-map", "moments": ["poles-arrive", "poles-stop"] }],
+  "pictures": [{ "title": "The map with two stamps", "before": "pics/map-old.png", "after": "pics/map-new.png", "caption": "One trail on the world instead of tiny flags and a strip of pictures" }],
+  "links": [{ "label": "Open the map", "hash": "#/world/poles/hub/globe" }],
+  "scenes": [{ "label": "The Poles map", "hash": "#/world/poles/hub/globe" }]
+}
