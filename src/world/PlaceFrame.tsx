@@ -5,7 +5,7 @@ import { go } from '../router'
 import { motion } from 'motion/react'
 import { Mascot, sounds, StarProgress, stopSpeaking, useOnline } from '../sdk'
 import { WinCeremony, type TrophyWin } from '../shell/WinCeremony'
-import { DOCK, DockGlyph, homeBack, MapIcon, worldBack, type DockKind } from './HomeIcons'
+import { DOCK, DockGlyph, homeBack, MapIcon, type DockKind } from './HomeIcons'
 import { BarPill, TopBar } from './kit/Chrome'
 import { hushActivity } from './kit/clips'
 import { cameFromHome } from './home/from-home'
@@ -159,7 +159,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           )}
         </TopBar>
       ) : (
-        <TopBar {...(fromHome ? homeBack : worldBack)} label={fromHome ? 'Back to the games' : 'World map'} onBack={fromHome ? () => go.world() : go.globe}>
+        <TopBar {...homeBack} label="Back to the games" onBack={() => go.world()}>
           {!!meta.puzzles?.length && (
             <motion.button aria-label="Puzzle book" whileTap={{ scale: 0.88, y: 3 }}
               onClick={() => { sounds.pop(); go.world('puzzles', meta.id) }}

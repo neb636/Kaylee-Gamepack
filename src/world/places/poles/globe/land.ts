@@ -1,8 +1,6 @@
 // The Earth as this toy draws it: rough continent outlines in [longitude, latitude], a toy's map, not an atlas.
-// One set of shapes and colors for both globes: the home screen's (globe/Globe.tsx, a 2D canvas) and the Poles' 3D
-// one (places/poles/globe/earth.ts paints them into its texture), so the globe she flies from matches the one she
-// lands on. Plain data and arithmetic only: the home screen loads this at startup.
-import { DEG } from '../../sdk/math'
+// The 3D globe's texture paints these (earth.ts). Plain data and arithmetic only.
+import { DEG } from '../../../../sdk/math'
 
 /** Each continent's color (Europe is Eurasia's west end, in lavender). */
 export const LAND_COLORS = {

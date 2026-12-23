@@ -47,22 +47,6 @@ test('a game opened from the home screen goes back to it, and she finds it there
   await expect(page).toHaveURL(/#\/world\/italy\/pizzeria/)
   await page.getByRole('button', { name: 'Back to the games' }).click()
   await expect(page.getByTestId('home')).toBeVisible()
-  // From the globe the same country keeps its own map.
-  await page.evaluate(() => (location.hash = '#/world?view=map'))
-  // The globe swings round as it appears (about 1.3 s): click once the pin is under the pointer and has stopped, or the
-  // click lands on the sea or on another pin.
-  await page.waitForFunction(() => {
-    const pin = document.querySelector('.globe button[aria-label="Italy"]')
-    if (!pin) return false
-    const { x, y, width, height } = pin.getBoundingClientRect()
-    const w = window as unknown as { __pinAt?: { x: number; y: number } }
-    const still = !!w.__pinAt && Math.hypot(w.__pinAt.x - x, w.__pinAt.y - y) < 1
-    w.__pinAt = { x, y }
-    return still && pin.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-  }, null, { polling: 200 })
-  await page.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
-  // (Then the balloon flies there: about 2 s, longer on CI's slow drawing.)
-  await expect(page.getByRole('button', { name: 'World map' })).toBeVisible({ timeout: 20_000 })
 })
 
 test('a Thailand trip opened from the home screen ends there too, stamp and all', async ({ page }) => {
@@ -79,22 +63,6 @@ test('a Thailand trip opened from the home screen ends there too, stamp and all'
   }).toPass({ timeout: 40_000 })
   await onward.click({ force: true })
   await expect(page.getByTestId('home')).toBeVisible()
-})
-
-test('the home screen has no dock; the globe has it, with country pins and the way back to the games', async ({ page }) => {
-  const errors = trackErrors(page)
-  await page.goto('./')
-  await expect(page.getByTestId('home')).toBeVisible()
-  await expect(page.locator('.home-dock')).toHaveCount(0)
-  await page.evaluate(() => (location.hash = '#/world?view=map'))
-  await expect(page.getByRole('button', { name: 'All the games' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Coloring book' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Australia', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /tea party/i })).toHaveCount(0)
-  await page.getByRole('button', { name: 'All the games' }).click()
-  await expect(page.getByTestId('home')).toBeVisible()
-  expect(errors).toEqual([])
 })
 
 test('first tap plays a generated Sparkle voice clip', async ({ page }) => {
@@ -120,12 +88,9 @@ const placeIds = readdirSync('src/world/places', { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(`src/world/places/${d.name}/meta.ts`) && existsSync(`src/world/places/${d.name}/Place.tsx`))
   .map((d) => d.name)
 
-test('Around the World: map, passport and coloring book open', async ({ page }) => {
+test('Around the World: passport, coloring book and theater open', async ({ page }) => {
   const errors = trackErrors(page)
-  await page.goto('./#/world?view=map')
-  await expect(page.getByRole('button', { name: 'My passport' })).toBeVisible()
-  await page.getByRole('button', { name: 'africa' }).click({ force: true })
-  await page.getByRole('button', { name: 'My passport' }).click({ force: true })
+  await start(page, '#/world/passport')
   await expect(page.getByText('My Passport')).toBeVisible()
   await page.goto('./#/world/coloring')
   await page.locator('button[aria-label^="color page"]').first().click()
@@ -145,7 +110,7 @@ for (const id of placeIds) {
     test.setTimeout(2 * 60_000)
     const errors = trackErrors(page)
     await start(page, `#/world/${id}`)
-    await expect(page.getByRole('button', { name: 'World map' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Back to the games' })).toBeVisible()
     // A country with an opening story shows Skip; the 3D ones (Canada, the Poles, Thailand) open on their map, so
     // don't wait for it (with no timeout this click waited out the whole test).
     await page.getByRole('button', { name: 'Skip' }).click({ force: true, timeout: 3000 }).catch(() => {})

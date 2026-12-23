@@ -51,7 +51,7 @@ for (const viewport of [{ width: 820, height: 1180 }, { width: 1180, height: 820
         })).toBe(true)
       }
       await page.getByRole('button', { name: 'Play again', exact: true }).tap()
-      await expect(page.getByRole('button', { name: 'World map', exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Back to the games', exact: true })).toBeVisible()
       await page.goto('./#/world/china/party')
       await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeVisible()
       await page.evaluate(() => window.__kaylee?.win())

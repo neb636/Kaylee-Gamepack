@@ -5,7 +5,7 @@
 //   almost always just heard that instruction;
 // - the next HINT_SPOKEN times it is said out loud, at least HINT_GAP_S apart from any other spoken hint;
 // - after that it's shown only, for the rest of the visit.
-// Hubs and free-play toys (maps, the house, the globe, the train) don't speak hints at all: they only glow.
+// Hubs and free-play toys (maps, the house, the train) don't speak hints at all: they only glow.
 import { lineText, type Line } from './speech'
 
 /** Spoken times per hint line per visit, after the first silent one. */
