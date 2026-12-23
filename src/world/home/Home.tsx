@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
+import { ChristmasBells, Snowfall } from '../../shell/seasonal/Christmas'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
@@ -71,7 +72,7 @@ interface Opening {
 
 const roll = () => Math.floor(Math.random() * 2 ** 32)
 
-export function Home({ halloween }: { halloween: boolean }) {
+export function Home({ halloween, christmas }: { halloween: boolean; christmas: boolean }) {
   const passport = usePassport()
   const listed = useListed()
   const rows = useMemo(() => kindRows(listed), [listed])
@@ -133,9 +134,9 @@ export function Home({ halloween }: { halloween: boolean }) {
   const tile = (from: string) => (g: Game) => <Tile key={g.key} href={gameLink(g)} card={g} name={g.name} fresh={fresh.has(g.key)} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
 
   return (
-    <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
+    <div className={`screen decorated world-home${halloween ? ' halloween' : ''}${christmas ? ' christmas' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
       <Refresh onRefresh={refresh}>
-        <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
+        <Header halloween={halloween} christmas={christmas} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
 
         <Strip className="home-covers" name="Games">
           {covers.map((c, i) => (
@@ -159,6 +160,7 @@ export function Home({ halloween }: { halloween: boolean }) {
         </div>
       </Refresh>
 
+      {christmas && <Snowfall />}
       <div className="home-topfade" />
       <TesterBadge />
       <AnimatePresence>{opening && <Grow key="open" {...opening} onSkip={() => leave(opening)} />}</AnimatePresence>
@@ -167,7 +169,7 @@ export function Home({ halloween }: { halloween: boolean }) {
 }
 
 /** Sparkle, the hello, and the present. */
-function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNode }) {
+function Header({ halloween, christmas, surprise }: { halloween: boolean; christmas: boolean; surprise: ReactNode }) {
   const sparkle = useRef<PuppetHandle>(null)
   const timers = useTimers()
   useEffect(() => {
@@ -194,6 +196,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
           </span>
         </span>
       )}
+      {christmas && <ChristmasBells />}
       {surprise}
     </header>
   )

@@ -155,7 +155,7 @@ function codeMap(world) {
     '| `src/world/engine3d/` | the 3D engine: `View3D`, `toon`, `glow`, `camera`, `water`, `flow`, `lagoon`, `floaters`, `particles`, `drive`, `film`, `characters/` |',
     '| `src/world/home/` | the home screen: covers (`picks.ts`), what she has played (`plays.ts`), rows of games; the tiles and rows are `src/world/catalog.ts` |',
     '| `src/world/labs/` | the camera lab (`?cam=1`) and the feel lab (`?feel=1`) |',
-    '| `src/shell/` | splash, error card, trophy ceremony, `seasonal/` (Halloween) |',
+    '| `src/shell/` | splash, error card, trophy ceremony, `seasonal/` (Halloween, Christmas) |',
     '| `scripts/` | verify checks, QA robots, voice and art pipelines, review tools (`scripts/README.md`) |',
     '',
   ]

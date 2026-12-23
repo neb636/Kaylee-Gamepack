@@ -15,6 +15,24 @@ async function home(page, base) {
 
 export const motion = [
   {
+    // The Christmas look (Dec 23-31): the snow, a tap on the sleigh bells, and down the page.
+    name: 'home-christmas',
+    seconds: 9,
+    setup: async (page, base) => {
+      await home(page, base)
+      await page.goto(`${base}?theme=christmas#/world`)
+      await page.locator('.christmas-bells').waitFor()
+      await page.waitForTimeout(900)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(2500)
+      await page.locator('.christmas-bells').click()
+      await page.waitForTimeout(2200)
+      await page.locator('.home-feed').evaluate((el) => el.scrollIntoView({ behavior: 'smooth' }))
+      await page.waitForTimeout(3000)
+    },
+  },
+  {
     name: 'home-shuffle',
     seconds: 7,
     setup: home,
