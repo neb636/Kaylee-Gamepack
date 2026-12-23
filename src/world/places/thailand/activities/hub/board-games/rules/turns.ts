@@ -1,6 +1,6 @@
-// What every game at the table shares: two players taking turns, Kaylee first, and the steps a move shows. Pure
-// TypeScript (no three.js, no DOM, no timers): a move returns the new state at once and the steps for the table to play
-// back, so the state is always right, even while a piece is still hopping. Tested in tests/thailand-board-games.spec.ts.
+// Pure rules for the three two-player races. The steps describe the result of a
+// move without advancing the live board. round.ts commits each actual landing.
+// Other games on the shelf don't have to be turn-based.
 
 /** 0 = Kaylee, 1 = the cousin. */
 export type Who = 0 | 1

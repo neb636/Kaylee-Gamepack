@@ -86,14 +86,21 @@ export const L = {
     // A game starts (once a visit each); also Sparkle's hint when she waits on her turn.
     howto: {
       unicorn: onDevice('Tap the die. Race to the castle.', 'Click the die. Race to the castle.'),
-      candy: onDevice('Tap the cards. Hop to that color.', 'Click the cards. Hop to that color.'),
-      chutes: onDevice('Tap the die. Ladders up, slides down.', 'Click the die. Ladders up, slides down.'),
+      candy: onDevice('Tap the cards.', 'Click the cards.'),
+      chutes: onDevice('Tap to spin.', 'Click to spin.'),
     },
+    // The first time she has a turn to move. Say it again if she asks Sparkle.
+    dots: onDevice('Follow the dots with your finger.', 'Click and drag along the dots.'),
+    // Once a colour card has flipped face up.
+    sweet: 'Hop to that color.',
+    // When she reaches a ladder or slide. Either end of the ride works.
+    ladder: onDevice('Tap the steps to climb.', 'Click the steps to climb.'),
+    slide: onDevice('Tap a slide to ride it.', 'Click a slide to ride it.'),
     // When the first picture card is revealed (once a visit), while its matching space glows.
     picture: 'Match the sweet—even backwards.',
     // The first time a unicorn rolls a 4 and naps (once a visit).
     nap: 'A four. Time for a little nap.',
-    // Her first win in a visit; after that the cousin says well done (without a cousin, Sparkle's others in turn).
+    // The winner can celebrate again by touching her crowned portrait.
     won: 'You won.',
     wonAgain: ['Yay. You did it.', 'Winner winner.'],
     // The cousin across the table: sitting down; before a roll now and then (in turn); their own nap, ladder and slide;

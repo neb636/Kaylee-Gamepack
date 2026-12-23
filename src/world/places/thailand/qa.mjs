@@ -41,23 +41,7 @@ export const screens = [
     reset: true,
     wait: 1800,
   })),
-  // The game table (game-table.md in git history): the table and the unicorn bag in her room, the picker, the Unicorn Dice Game from
-  // the start, midgame (Gan), sharing a space, finished (her win, and a kind loss with Again), Candy Land, and Chutes and Ladders.
-  ...['upstairs?at=game-table', 'table', 'table?vs=gan', 'colors', 'colors?vs=gan&piece=lavender', 'unicorn', 'unicorn?vs=gan&me=12&them=14', 'unicorn?vs=ken&me=9&them=9', 'unicorn?me=22&them=20&rolls=6', 'unicorn?me=20&them=23&turn=cousin&rolls=2', 'candy', 'candy?vs=ken&me=14&them=17', 'candy?me=31&them=28&deck=orange2', 'chutes', 'chutes?vs=gan&me=13&them=17', 'chutes?me=33&them=30&rolls=5'].map((to) => ({
-    name: `thailand-${to.replace(/[?=&,;]/g, '-')}`.slice(0, 60),
-    hash: `#/world/thailand/hub/${to}`,
-    reset: true,
-    wait: to.startsWith('chutes') ? 3200 : to.includes('rolls=6') || to.includes('rolls=5') || to.includes('deck=') ? 1500 : to.includes('rolls=2') ? 6500 : 1800,
-    ...(to.includes('rolls=6') || to.includes('rolls=5') ? { act: async (page) => (await page.locator('[data-anchor="trip:table:die"]').click({ force: true }), await page.waitForTimeout(5000)) } : {}),
-    ...(to.includes('deck=') ? { act: async (page) => (await page.locator('[data-anchor="trip:table:deck"]').click({ force: true }), await page.waitForTimeout(6000)) } : {}),
-    ...(to.startsWith('chutes') ? { act: async (page) => {
-      await settleChutes(page)
-      if (to.includes('rolls=5')) {
-        await page.locator('[data-anchor="trip:table:die"]').click()
-        await page.waitForFunction(() => window.__thaiHouseQA?.().table?.phase === 'finished')
-      }
-    } } : {}),
-  })),
+  // The game table and its rounds have their own scenarios in activities/hub/board-games/qa.mjs.
   // The family photo (everyone, then a few alone on the turntable, in the three-quarter view it rests on first).
   { name: 'thailand-family', hash: '#/world/thailand/hub/family', reset: true, wait: 1800 },
   ...['kaylee', 'agong', 'ja', 'sri'].map((who) => ({ name: `thailand-family-${who}`, hash: `#/world/thailand/hub/family?who=${who}`, reset: true, wait: 1500 })),
@@ -1024,18 +1008,6 @@ motion.push(
 // Agong's house (Thailand, 3D): Kaylee's hop-trot across the floor, hopping up the stairs (the camera follows her to
 // the other floor), and the mattress bounce getting higher until she flops down. Taps go through the house's tap
 // targets ([data-anchor]), like a finger.
-// Wait for the board transition, then enough rendered frames for the arrival camera to settle.
-// A wall-clock delay alone can photograph empty sky on a busy GPU.
-async function settleChutes(page) {
-  await page.locator('[data-anchor="trip:table:die"]').waitFor({ state: 'visible', timeout: 30000 })
-  await page.waitForFunction(() => window.__thaiHouseQA?.().table?.stage && !window.__thaiHouseQA?.().table?.curtain)
-  await page.evaluate(() => new Promise(resolve => {
-    let frames = 0
-    function next() { if (++frames === 90) resolve(); else requestAnimationFrame(next) }
-    next()
-  }))
-}
-
 const thaiHouse = (name, seconds, section, taps) => ({
   name,
   seconds,
@@ -1044,7 +1016,6 @@ const thaiHouse = (name, seconds, section, taps) => ({
     await page.waitForTimeout(600)
     await page.waitForFunction(() => window.__thaiHouseQA?.().mode, null, { timeout: 20000 })
     await page.waitForTimeout(800)
-    if (section.startsWith('chutes')) await settleChutes(page)
   },
   act: async (page) => {
     for (const [what, wait] of taps) {
@@ -1092,31 +1063,6 @@ motion.push(
   thaiHouse('wardrobe-mirror', 5, 'wardrobe?drawer=head&look=cowboy,fairy', [['trip:ward:mirror', 3800]]),
   thaiHouse('wardrobe-wand', 4, 'wardrobe', [['trip:ward:wand', 3000]]),
   thaiHouse('wardrobe-door', 4, 'wardrobe?door=crown,hearts,tutu;bow,fairy,dress-mint', [['trip:ward:thing:photo-1', 2500]]),
-  // The game table (game-table.md in git history, greybox 1): she taps the die, it tumbles and settles, her unicorn hops five spaces,
-  // then BB rolls; a 4 (her unicorn naps, Ken rolls); and the last roll into the castle.
-  // The look and voices (2026-11-11): from the couch in her room she taps the table, sits, the picker opens with the faces; Play,
-  // and BB says she's in; then the first roll. Since the floating board (2026-11-11) the sit fades to it and the camera
-  // swoops in, so the picker waits a little longer.
-  // Since 2026-11-12, Play in the Unicorn game first opens the color step: she picks the lavender unicorn, then Play.
-  thaiHouse('table-sit', 18, 'upstairs?at=couch', [['game-table', 6000], ['button:Play', 2200], ['button:lavender unicorn', 1000], ['button:Play', 3800], ['trip:table:die', 5500]]),
-  // A kind loss: BB rolls into the castle, says she won, and the Again button comes up.
-  thaiHouse('table-kind-loss', 6, 'unicorn?me=20&them=23&turn=cousin&rolls=2', [['trip:table:die', 5500]]),
-  thaiHouse('table-roll', 7, 'unicorn?rolls=5,3', [['trip:table:die', 6500]]),
-  thaiHouse('table-rest', 6, 'unicorn?vs=ken&me=7&them=9&rolls=4,3', [['trip:table:die', 5500]]),
-  thaiHouse('table-castle', 5, 'unicorn?me=22&them=20&rolls=6', [['trip:table:die', 4500]]),
-  // Candy Land (greybox 2): a double card flips up big, the space glows, her pawn hops along the lit trail.
-  thaiHouse('candy-forward', 9, 'candy?me=4&them=8&deck=icecream,green', [['trip:table:deck', 8500]]),
-  thaiHouse('candy-backward', 8, 'candy?me=20&them=17&deck=gumdrop,blue', [['trip:table:deck', 7500]]),
-  thaiHouse('candy-finish', 6, 'candy?me=31&them=28&deck=orange2', [['trip:table:deck', 5500]]),
-  thaiHouse('table-candy', 7, 'candy?me=10&them=8&deck=blue2,green', [['trip:table:deck', 6500]]),
-  // Chutes and Ladders (greybox 3): up the ladder from 2 to 14, and whee, down the slide from 33 to 22.
-  thaiHouse('chutes-ladder-middle', 7, 'chutes?me=6&them=4&rolls=2,1', [['trip:table:die', 6500]]),
-  thaiHouse('chutes-ladder-high', 7, 'chutes?me=16&them=10&rolls=2,1', [['trip:table:die', 6500]]),
-  thaiHouse('chutes-slide-low', 7, 'chutes?me=13&them=10&rolls=2,1', [['trip:table:die', 6500]]),
-  thaiHouse('chutes-slide-long', 7, 'chutes?me=33&them=25&rolls=2,1', [['trip:table:die', 6500]]),
-  thaiHouse('chutes-win', 6, 'chutes?me=33&them=30&rolls=5', [['trip:table:die', 5500]]),
-  thaiHouse('table-ladder', 6, 'chutes?rolls=2,1', [['trip:table:die', 5500]]),
-  thaiHouse('table-slide', 6, 'chutes?me=31&them=25&rolls=2,1', [['trip:table:die', 5500]]),
 )
 
 // Roblox controls (engine3d/roam.ts) in the house: a drag on the right swings the camera round, a drag on the left is
