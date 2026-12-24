@@ -1,0 +1,10 @@
+{
+ "title": "Hearing the game during QA",
+ "checkIn": "fix",
+ "kaylee": "Astra can now hear instructions, taps and background sounds together. Play the two clips to hear how an early tap cuts off Sparkle. Gameplay stays the same.",
+ "scenes": false,
+ "listens": [
+   { "title": "Pip waits for the instruction", "audio": "wait.mp3" },
+   { "title": "The robot picks mittens early", "audio": "tap.mp3" }
+ ]
+}
