@@ -187,6 +187,60 @@ export function buildPaddies(field: HeightField, look: RoadLook, clears: Clear[]
   return { root, bunds }
 }
 
+/** The rice steps: every level bit of the terraced hill is a field of its own, young, full grown, ripe or flooded, up to
+ *  the grassy banks between one step and the next. Laid on the ground's own grid, so it never shows through. */
+export function buildTerraces(field: HeightField, look: RoadLook, clears: Clear[], bag: Bag): Paddies {
+  const { nx, nz, cell, h } = field
+  const root = new Group()
+  const bunds: [number, number][] = []
+  const sheet = new LandSheet()
+  const step = look.terraces!
+  const plants: Placed[] = []
+  const q = new Quaternion()
+  const Y = new Vector3(0, 1, 0)
+  /** How far from the road's middle the rice stands up in leaves. */
+  const near = field.road.half + (look.race ?? 0) + 13
+  /** Never on the road or the grass beside it. */
+  const verge = field.road.half + (look.race ?? 0) + 1.5
+  const c = new Color()
+  for (let j = 0; j < nz - 1; j++)
+    for (let i = 0; i < nx - 1; i++) {
+      const at = [j * nx + i, (j + 1) * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1]
+      const y = h[at[0]]
+      const x = field.x0 + i * cell
+      const z = field.z0 + j * cell
+      if (!field.paddyAt(field.d[at[0]] + 3) || at.some((k) => field.d[k] < verge)) continue
+      const level = at.every((k) => Math.abs(h[k] - y) < 0.05)
+      if (!level) {
+        if (hash(i, j, look.seed + 4) < 0.02) bunds.push([x, z])
+        continue
+      }
+      const mid: [number, number] = [x + cell / 2, z + cell / 2]
+      if (clears.some((k) => (k.across ? Math.abs((mid[0] - k.x) * k.across.tx + (mid[1] - k.z) * k.across.tz) < k.across.w + 2 : Math.hypot(mid[0] - k.x, mid[1] - k.z) < k.r + 2))) continue
+      // (Each step its own field, a new one every so often along the road.)
+      const n = Math.round(y / step)
+      const part = Math.floor(field.rs[at[0]] / 34)
+      const k = hash(n, part, look.seed + 2)
+      const pick = hash(n, part, look.seed + 3)
+      const kind = k < 0.3 ? LAND.flooded : LAND.rice
+      c.copy(k < 0.3 ? WATER : k < 0.42 ? GOLD[Math.floor(pick * GOLD.length)] : GREENS[Math.floor(pick * 97) % GREENS.length])
+      const ids = [[x, z], [x, z + cell], [x + cell, z], [x + cell, z + cell]].map(([px, pz]) => sheet.corner(px, y + 0.06, pz, c, kind, px * 0.8 + pz * 0.6, pz * 0.8 - px * 0.6))
+      sheet.quad(ids[0], ids[1], ids[2], ids[3])
+      if (field.d[at[0]] > near) continue
+      for (const [a, b] of [[0.8, 0.8], [2.4, 0.8], [0.8, 2.4], [2.4, 2.4]]) {
+        const r = hash(i * 2 + a, j * 2 + b, look.seed + 6)
+        q.setFromAxisAngle(Y, 0.64 + (r < 0.5 ? Math.PI : 0))
+        plants.push({
+          m: new Matrix4().compose(new Vector3(x + a + 0.4, y, z + b + 0.4), q, new Vector3(1.25, (kind === LAND.rice ? 0.62 : 0.4) * (0.9 + r * 0.2), 1.25)),
+          c: (kind === LAND.rice ? c.clone() : GREENS[3].clone()).offsetHSL((r - 0.5) * 0.012, 0, (r - 0.5) * 0.04),
+        })
+      }
+    }
+  root.add(instancePlants(new Map([['rice' as const, plants]]), { rice: riceKind() }, bag))
+  if (!sheet.empty) root.add(new Mesh(bag.add(sheet.into(new BufferGeometry())), landToon()))
+  return { root, bunds }
+}
+
 /** Is the triangle a-b-c wound so it's seen from above when drawn a, c, b? */
 const facesUp = (a: [number, number], b: [number, number], c: [number, number]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0
 

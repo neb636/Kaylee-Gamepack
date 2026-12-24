@@ -20,7 +20,7 @@ import { buildRidges } from './far'
 import { buildForest, type Clear, type Low } from './forest'
 import { buildGarden, type Bed } from './garden'
 import { LAND, landed, LandSheet, landToon } from './land'
-import { buildPaddies } from './paddies'
+import { buildPaddies, buildTerraces } from './paddies'
 import { Road, type RoadPoint } from './road'
 import { APRONS, buildLane } from './lane'
 import { buildVillages, type Village } from './village'
@@ -68,6 +68,9 @@ export interface RoadLook {
   clears?: Clear[]
   /** The most meters of ground the plants that cast shadows are drawn by at a time (none: greens.ts's own sizes; smallTiles). */
   plantTile?: number
+  /** A race track (the Nan look): this many meters of grass beside the road are the karts' too, so nothing grows or stands
+   *  there. No poles or kilometer stones, and a lighter forest than a drive's: four karts race through it. */
+  race?: number
   /** Every leaf grows out of its crown (foliage.ts, `rooted`): for a place whose trees stand against the sky. */
   rootedLeaves?: boolean
 }
@@ -344,7 +347,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
   // (From her part of the road, not where it runs on past the ends.)
   const inReach = (x: number, z: number, r: number) => road.locate(x, z).d - r < road.half + CAR_REACH
   for (let i = 1; i < road.samples.length; i++)
-    bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half, 3.1)
+    bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half + (look.race ?? 0), 3.1)
   root.add(field.mesh(bag))
   root.add(look.jungle ? jungleRoad(drawn, field, look, s0, bag) : ribbon(drawn, bag))
 
@@ -433,7 +436,11 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
     }
     if (look.garden) buildGarden(drawn, field, s0, look.garden, rng(look.seed * 19 + 7), clears, root, bag)
     let bunds: [number, number][] = []
-    if (look.paddies && !look.terraces) {
+    if (look.paddies && look.terraces) {
+      const steps = buildTerraces(field, look, clears, bag)
+      root.add(steps.root)
+      bunds = steps.bunds
+    } else if (look.paddies) {
       const paddies = buildPaddies(field, look, clears, bag)
       root.add(paddies.root)
       bunds = paddies.bunds
@@ -442,7 +449,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const lane = buildLane(drawn, field, s0, look.seed, bag)
       root.add(lane.root)
       clears.push(...lane.clears)
-    } else root.add(roadside(drawn, field, railed, s0, clears, bag, !look.oneLane))
+    } else if (look.race === undefined) root.add(roadside(drawn, field, railed, s0, clears, bag, !look.oneLane))
     root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, inReach, lows))
     if (!look.land) root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {

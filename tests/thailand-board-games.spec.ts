@@ -3,6 +3,7 @@ import { advance, begin, checkpoint, land, moveTo, otherCard, rematch, stops, sw
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
 import { CHUTES, CHUTES_END, chutesRoll, LADDERS, square } from '../src/world/places/thailand/activities/hub/board-games/rules/chutes'
+import { bites, chomp, reaches, SEATS, setPlate, tick, winners, type Plate } from '../src/world/places/thailand/activities/hub/board-games/rules/hungry'
 import { CANDY_FINISH, candyDraw, colorOf, destination, fullDeck, newDeck, parseDeck } from '../src/world/places/thailand/activities/hub/board-games/rules/candy'
 
 // The rules of the games on the table in Kaylee's room (game-table.md in git history), without a page: Kaylee's Unicorn
@@ -297,5 +298,76 @@ test.describe('Playing a turn by hand', () => {
     const next = advance(throwTurn(other))
     expect(stops(next)).toEqual([6])
     expect(next.deck).toEqual(drawn.deck)
+  })
+})
+
+test.describe('Hungry Unicorns rules', () => {
+  const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const run = (p: Plate, secs: number, each?: () => void) => {
+    for (let i = 0; i < secs * 120 && p.phase !== 'done'; i++) {
+      tick(p, 1 / 120)
+      each?.()
+    }
+  }
+  /** A small child: a tap every `every` seconds at a treat she can see, off the mark almost half the time. */
+  const play = (every: number, seed: number, ease = 0) => {
+    const random = seeded(seed)
+    const p = setPlate({ random, ease })
+    let next = 1.5, t = 0
+    run(p, 300, () => {
+      t += 1 / 120
+      if (t < next) return
+      next = t + every * (0.7 + random() * 0.6)
+      const seen = p.treats.filter((x) => x.y > -0.15)
+      const at = seen[Math.floor(random() * seen.length)]
+      const off = random() < 0.55 ? 0 : 0.35, a = random() * 6.28
+      if (at) chomp(p, 0, { x: at.x + Math.cos(a) * off, y: at.y + Math.sin(a) * off })
+    })
+    return { p, t }
+  }
+
+  test('every bite on the menu ends in exactly one tower, over three courses', () => {
+    const { p } = play(1.1, 11)
+    expect(p.phase).toBe('done')
+    expect(p.scores.reduce((a, b) => a + b)).toBe(bites(1) + bites(2) + bites(3))
+    for (const s of SEATS) expect(p.eaten[s]).toHaveLength(p.scores[s])
+    expect(p.eaten.flat()).not.toContain('bubble')
+  })
+
+  test('she wins most rounds even when slow, and nearly always after losing', () => {
+    const wins = (every: number, ease: number) => Array.from({ length: 40 }, (_, i) => winners(play(every, i + 1, ease).p.scores).includes(0)).filter(Boolean).length
+    expect(wins(1.1, 0)).toBeGreaterThanOrEqual(34)
+    expect(wins(1.8, 0)).toBeGreaterThanOrEqual(26)
+    expect(wins(2.4, 3)).toBeGreaterThanOrEqual(32)
+  })
+
+  test('the cousins wait while she is away, so an iPad put down never plays the round without her', () => {
+    const p = setPlate({ random: seeded(3) })
+    run(p, 60)
+    expect(p.phase).toBe('playing')
+    expect(p.scores.reduce((a, b) => a + b)).toBeLessThan(14)
+  })
+
+  test('a treat under her finger is caught, one across the plate is out of reach', () => {
+    const p = setPlate({ random: seeded(5) })
+    p.waiting = []
+    p.treats = [{ id: 1, kind: 'donut', x: 0.3, y: 0.4, z: 0, vx: 0, vy: 0, vz: 0, spin: 0 }]
+    chomp(p, 0, { x: 0.32, y: 0.38 })
+    run(p, 0.3)
+    expect(p.scores[0]).toBe(1)
+    expect(p.treats.map((t) => t.kind)).toEqual(['bite'])
+    expect(reaches(0, 0, -0.7)).toBe(false)
+    expect(reaches(1, 0, -0.7)).toBe(true)
+  })
+
+  test('a link to the count keeps all four towers, so a side unicorn that won still wins', () => {
+    const p = setPlate({ course: 4, me: 19, them: 18, left: 14, right: 25 })
+    expect(p.scores).toEqual([19, 18, 14, 25])
+    expect(winners(p.scores)).toEqual([3])
+  })
+
+  test('level towers share the crown', () => {
+    expect(winners([9, 9, 3, 1])).toEqual([0, 1])
+    expect(winners([2, 5, 3, 1])).toEqual([1])
   })
 })

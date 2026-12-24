@@ -28,10 +28,10 @@ const steerOnWater = onDevice('Hold your finger on the water.', 'Click and hold 
 const notice = (say: (text: string) => Line, texts: string[]) => Object.fromEntries(['head', 'face', 'back', 'outfit', 'feet', 'paint'].map((k, i) => [k, say(texts[i])]))
 
 /** A cousin at the game table: what they say sitting down, before a roll (in turn), on a nap, a ladder, a slide, a win,
- *  losing, and getting up. */
-const cousin = (voice: string, t: { sit: string; roll: string[]; nap: string; ladder: string; slide: string; win: string; lose: string; bye: string }) => {
+ *  losing, getting up, and with a mouthful (Hungry Unicorns). */
+const cousin = (voice: string, t: { sit: string; roll: string[]; nap: string; ladder: string; slide: string; win: string; lose: string; bye: string; munch: string }) => {
   const s = by(voice)
-  return { sit: s(t.sit), roll: t.roll.map(s), nap: s(t.nap), ladder: s(t.ladder), slide: s(t.slide), win: s(t.win), lose: s(t.lose), bye: s(t.bye) }
+  return { sit: s(t.sit), roll: t.roll.map(s), nap: s(t.nap), ladder: s(t.ladder), slide: s(t.slide), win: s(t.win), lose: s(t.lose), bye: s(t.bye), munch: s(t.munch) }
 }
 
 /** Each person's first hello, then what they say each time after (in turn). */
@@ -159,11 +159,13 @@ export const L = {
     pick: 'Pick a game and a cousin.',
     // A count as the second player joins or leaves.
     players: ['One.', 'Two.'],
-    // After ▶ in the Unicorn game: the four unicorn pieces (once a visit).
+    // After ▶ in a unicorn game: the four unicorns to pick from (once a visit).
     color: 'What color do you want your unicorn to be?',
     // A game starts (once a visit each); also Sparkle's hint when she waits on her turn.
     howto: {
       unicorn: onDevice('Tap the die. Race to the castle.', 'Click the die. Race to the castle.'),
+      // Hungry Unicorns: the first berries are rolling. Her unicorn stretches to what she touches.
+      hungry: onDevice('Tap the treats. Feed your unicorn.', 'Click the treats. Feed your unicorn.'),
       candy: onDevice('Tap the cards.', 'Click the cards.'),
       chutes: onDevice('Tap to spin.', 'Click to spin.'),
     },
@@ -180,15 +182,19 @@ export const L = {
     picture: 'Match the sweet—even backwards.',
     // The first time a unicorn rolls a 4 and naps (once a visit).
     nap: 'A four. Time for a little nap.',
+    // Hungry Unicorns: the rainbow star pops out of the cake (once a visit).
+    star: 'Ooh, a rainbow star.',
+    // Hungry Unicorns: the plate is empty and everyone's bites pile up on their heads.
+    most: 'Who ate the most?',
     // The winner can celebrate again by touching her crowned portrait.
     won: 'You won.',
     wonAgain: ['Yay. You did it.', 'Winner winner.'],
     // The cousin across the table: sitting down; before a roll now and then (in turn); their own nap, ladder and slide;
-    // their win; losing to her; getting up.
+    // their win; losing to her; getting up; a mouthful in Hungry Unicorns.
     cousins: {
-      bb: cousin('bbplay', { sit: "Yay, let's play!", roll: ['My turn!', 'Come on, six!'], nap: 'Nap time!', ladder: 'Up I go!', slide: 'Wheee!', win: 'I won! Again?', lose: 'You won! Good game!', bye: 'Fun game!' }),
-      gan: cousin('ganplay', { sit: "Okay, I'm in!", roll: ['Here goes!', 'Big number!'], nap: 'Aw, sleepy!', ladder: 'Ladder! Yes!', slide: 'Nooo! Wheee!', win: 'I won! One more?', lose: 'Nice one, you won!', bye: 'Good game!' }),
-      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'I won! Good game!', lose: 'You got me! Good game!', bye: 'See you!' }),
+      bb: cousin('bbplay', { sit: "Yay, let's play!", roll: ['My turn!', 'Come on, six!'], nap: 'Nap time!', ladder: 'Up I go!', slide: 'Wheee!', win: 'I won! Again?', lose: 'You won! Good game!', bye: 'Fun game!', munch: 'Yum yum yum!' }),
+      gan: cousin('ganplay', { sit: "Okay, I'm in!", roll: ['Here goes!', 'Big number!'], nap: 'Aw, sleepy!', ladder: 'Ladder! Yes!', slide: 'Nooo! Wheee!', win: 'I won! One more?', lose: 'Nice one, you won!', bye: 'Good game!', munch: 'Mmm, so yummy!' }),
+      ken: cousin('kenplay', { sit: "Let's play!", roll: ['My go!', 'Lucky roll!'], nap: 'Snooze time!', ladder: 'Up, up, up!', slide: 'Whoa! Wheee!', win: 'I won! Good game!', lose: 'You got me! Good game!', bye: 'See you!', munch: 'Nom nom nom!' }),
     },
   },
 

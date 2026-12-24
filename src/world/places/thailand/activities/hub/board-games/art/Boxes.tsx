@@ -3,6 +3,8 @@ import trailBack from './boxes/candy-back.webp?no-inline'
 import trailFront from './boxes/candy-front.webp?no-inline'
 import slidesBack from './boxes/chutes-back.webp?no-inline'
 import slidesFront from './boxes/chutes-front.webp?no-inline'
+import hungryBack from './boxes/hungry-back.webp?no-inline'
+import hungryFront from './boxes/hungry-front.webp?no-inline'
 import dashBack from './boxes/unicorn-back.webp?no-inline'
 import dashFront from './boxes/unicorn-front.webp?no-inline'
 import { Eye } from './Toys'
@@ -25,7 +27,7 @@ function Lid({ name, back, front, sky, foot }: { name: string; back: string; fro
       <rect y="234" width="300" height="106" fill={`url(#${id}foot)`}/>
     </g>
     <image href={front} {...square} clipPath={`url(#${id}out)`}/>
-    <text x="150" y="317" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize="39" fill="#fffaf3">{name}</text>
+    <text x="150" y="317" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize={name.length > 13 ? 34 : 39} fill="#fffaf3">{name}</text>
   </svg>
 }
 
@@ -77,3 +79,4 @@ export function Duck({ glasses = true }) {
 export const DashBox = () => <Lid name="Unicorn Dash" back={dashBack} front={dashFront} sky={['#a48be6', '#f3c9e6']} foot="#7558b5"/>
 export const SundaeBox = () => <Lid name="Sundae Trail" back={trailBack} front={trailFront} sky={['#ffb48f', '#ffe6cf']} foot="#c9547c"/>
 export const SlidesBox = () => <Lid name="Splash Slides" back={slidesBack} front={slidesFront} sky={['#5fb6e6', '#c6edf6']} foot="#23749f"/>
+export const HungryBox = () => <Lid name="Hungry Unicorns" back={hungryBack} front={hungryFront} sky={['#7ccfc4', '#fdeecb']} foot="#2f8f8b"/>

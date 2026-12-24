@@ -11,16 +11,8 @@ import sharp from 'sharp'
 
 const CUP = 'src/world/places/thailand/activities/nan-trip/cup'
 const OUT = `${CUP}/posters`
-const ROAD = 'src/world/places/thailand/trip/road'
 const SIZE = 640
-/** The posters show the tracks in the Nan look (the drives' forest, rice and far ridges, trip/road/build.ts), like the
- *  race ground they hang in. A track that turns `jungle` on itself needs nothing here. */
-const LOOKS = {
-  forest: { jungle: true, middle: 'solid' },
-  steps: { jungle: true, middle: 'dashed', terraces: undefined },
-  cloud: { jungle: true, middle: 'solid' },
-}
-/** The drives' skies (drive/mountain.ts AIR): overhead, the haze at the horizon, how far it reaches, how cloudy. */
+/** The drives' skies (trip/road/far.ts NAN_AIR): overhead, the haze at the horizon, how far it reaches, how cloudy. */
 const SKIES = {
   grey: { top: '#83A9CC', fog: '#CCDCE2', near: 100, far: 480, cloudy: 0.6 },
   above: { top: '#6FB6F0', fog: '#E6F5FF', near: 220, far: 760, cloudy: 0.3 },
@@ -77,10 +69,6 @@ function pose({ shot, air }) {
   const [her, ...rivals] = race.racers
   const camera = race.rig.camera
   camera.far = 1500
-  if (!race.posterSky) {
-    race.posterSky = window.__posterFar.buildSky(race.bag)
-    race.scene.add(race.posterSky.mesh)
-  }
   race.update = (dt) => {
     race.time += dt
     place(her, s, shot.lat, shot)
@@ -112,11 +100,14 @@ function pose({ shot, air }) {
     camera.position.set(...spot(shot.cam))
     camera.lookAt(...spot(shot.look))
     camera.updateProjectionMatrix()
-    race.posterSky.mesh.position.copy(camera.position)
+    race.sky.mesh.position.copy(camera.position)
+    // (What's near enough to draw, from here and not from the start line.)
+    race.scenery.update(dt, race.time, her, race.racers, race.sceneryEvents)
+    race.thinOut()
     race.fog.color.set(air.fog)
     race.fog.near = air.near
     race.fog.far = air.far
-    race.posterSky.set(race.scene.background.clone().set(air.top), race.fog.color, air.cloudy)
+    race.sky.set(race.scene.background.clone().set(air.top), race.fog.color, air.cloudy)
     if (race.sea) race.sea.visible = shot.sea ?? race.sea.visible
   }
 }
@@ -128,17 +119,14 @@ async function shoot(track) {
   page.on('pageerror', (e) => console.log(`${track}: page error:`, e.message))
   await page.goto(base, { waitUntil: 'domcontentloaded' })
   // The race hands itself over on its first frame.
-  await page.evaluate(async ({ cup, road, track, look }) => {
-    const { TRACK_DEFS } = await import(`${cup}/track.ts`)
-    Object.assign(TRACK_DEFS[track].look, look)
-    window.__posterFar = await import(`${road}/far.ts`)
+  await page.evaluate(async (cup) => {
     const { KartRace } = await import(`${cup}/race.ts`)
     const { update } = KartRace.prototype
     KartRace.prototype.update = function (dt) {
       window.__posterRace = this
       update.call(this, dt)
     }
-  }, { cup: `/${CUP}`, road: `/${ROAD}`, track, look: LOOKS[track] })
+  }, `/${CUP}`)
   await page.evaluate((t) => (location.hash = `#/world/thailand/nan-trip/race?track=${t}`), track)
   const play = page.getByRole('button', { name: /let's play/i })
   const ready = page.waitForFunction(() => window.__posterRace, null, { timeout: 25_000 })

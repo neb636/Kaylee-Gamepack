@@ -147,6 +147,7 @@ export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<
         mesh.setColorAt(i, p.c)
       })
       mesh.computeBoundingSphere()
+      mesh.userData.plant = id
       if (kind.shade === false) mesh.userData.castShadow = false
       root.add(mesh)
     }

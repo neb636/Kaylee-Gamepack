@@ -39,23 +39,29 @@ import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { FingerWheel } from '../../../../../engine3d/wheel'
-import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
+import { blobShadow, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Avatar } from '../../../characters/avatar'
 import { put } from '../../../trip/legs/stage'
+import { surfaces } from '../../../../../engine3d/surface'
 import { wearing } from '../../../trip/packing'
 import { Coins, Pads } from '../../../trip/race/items'
 import { RaceMusic } from '../../../trip/race/music'
 import type { RaceHud, RacePhase } from '../../../trip/race/RaceHud'
 import { herLimit, rivalPace, scripted, type Script } from '../../../trip/race/rubber'
 import { buildRoadScene, rng, type RoadScene } from '../../../trip/road/build'
-import { buildCloudLayer, buildCloudSea, seaShows } from '../../../trip/road/clouds'
+import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
+import { buildSky, buildWisps, MIST_ON_RANGES, NAN_AIR } from '../../../trip/road/far'
+import { LAND_HAZE } from '../../../trip/road/land'
+import { crown, limb, plant, planted, WIND, type Spot } from '../../../../../engine3d/foliage'
+import { FRAME, K, RAW, tin } from '../../../trip/road/laneHouses'
+import { CLOTH, CREAM, flagString, INK } from './yard'
 import { buildKart, type Kart } from '../../../trip/vehicles/kart'
 import { dressKart, type KartDress } from './karts'
 import { buildRider, type Rider } from './riders'
-import { Scenery } from './scenery'
+import { GATE_OUT, RIVER, Scenery, STONES } from './scenery'
 import { animateGifts, giveGifts, type Gift } from './gifts'
 import { GRID, HOME, RIVAL_IDS, RIVALS, scripts, type RacerId, type Result, type Rival, type RivalId } from './rivals'
 import { cupBed, cupSfx as sfx } from './sounds'
@@ -191,16 +197,18 @@ const BEAT = 0.9
 const SLOWMO = 1.3
 /** The finish clearing: where each racer rolls to a stop after the line (meters left of the middle). */
 const PARK: Record<RacerId, number> = { kaylee: 0, moon: -3.2, pao: 3.2, taeng: -1.6 }
-/** Each track's sky and haze; the climb's inside the cloud and above it. */
-const AIR = {
-  // (Cool rainy-season air.)
-  forest: { bg: '#A7CCD9', fog: '#B1D6CF', near: 110, far: 420 },
-  steps: { bg: '#B2D2E8', fog: '#C3DBDF', near: 160, far: 620 },
-  cloud: { bg: '#B0CADC', fog: '#C4D6E1', near: 110, far: 420 },
-  inside: { bg: '#F2F0FA', fog: '#F2F0FA', near: 6 },
-  above: { bg: '#9FD6FF', fog: '#E6F5FF', near: 220, far: 760 },
-}
+/** Nan's grey rainy-season air, as on the drives, and what goes with it (drive/mountain.ts): the sun, the cloud in the
+ *  sky, the mist on the ranges. */
+const AIR = NAN_AIR
+const SUNNY = 0.86
+const CLOUDY = 0.8
+const MIST = 0.7
+/** Under the big old trees and inside the log. */
+const SHADE = { sky: '#3E5E54', fog: '#42604F' }
 const tmpColor = new Color()
+/** The bales along the track: rice straw, fresher than a village roof, so the edge of the track shows. */
+const STRAW = '#D9B768'
+const BALE = surfaces({ [STRAW]: ['straw'] })
 const m4 = new Matrix4()
 
 export class KartRace implements World3D {
@@ -213,7 +221,9 @@ export class KartRace implements World3D {
   private world: RoadScene
   /** Each track's scenery (the log, the stream, the big trees, the cafe, the ducks, the bridge, ...). */
   private scenery: Scenery
-  private air: (typeof AIR)['forest']
+  private sky: ReturnType<typeof buildSky>
+  /** The sky overhead and at the horizon now (the horizon is the fog's color). */
+  private top = new Color()
   private coins: Coins
   private pads: Pads
   private shrooms: { m: Mushroom; g: Group; squash: number }[] = []
@@ -292,17 +302,25 @@ export class KartRace implements World3D {
     const track = (this.track = new Track(start.track))
     const road = track.road
     applyBands()
-    const air = (this.air = AIR[start.track] ?? AIR.forest)
+    const air = AIR.cloud
     scene.background = new Color(air.bg)
     this.fog = scene.fog = new Fog(air.fog, air.near, air.far)
+    scene.userData.fogHidesShade = true
+    this.sky = buildSky(bag)
+    scene.add(this.sky.mesh)
+    MIST_ON_RANGES.value = MIST
+    LAND_HAZE.value = 0.7
     this.rig.fov = 55
-    this.rig.camera.far = 900
+    this.rig.camera.far = 1500
 
     // ---- The forest road, its hay bales, the mushrooms, the start and the finish ----
-    this.world = buildRoadScene(road, track.def.look, bag)
+    this.world = buildRoadScene(road, track.def.look, bag, track.clearings())
     scene.add(this.world.root)
+    this.world.root.traverse((o) => {
+      if (o instanceof InstancedMesh && (o.userData.plant === 'tuft' || o.userData.plant === 'fern')) this.small.push(o)
+    })
     scene.add(this.bales())
-    scene.add(this.verges())
+    if (start.track === 'forest') scene.add(this.verges())
     this.scenery = new Scenery(track, this.world.field, bag)
     scene.add(this.scenery.root)
     for (const m of track.mushrooms) {
@@ -374,27 +392,32 @@ export class KartRace implements World3D {
 
   // ---------------------------------------------------------------- the scene
 
-  /** A row of hay bales along each side of the grass, the whole way. */
+  /** A row of straw bales along each side of the grass, the whole way, end to end round the outside of a bend too. */
   private bales() {
     const { road } = this.track
     const field = this.world.field
-    // Keep 16 pairs together so the camera and the sun can each skip whole stretches of road.
+    // Keep 32 together so the camera and the sun can each skip whole stretches of road.
     const rows = new Group()
-    const parts: BufferGeometry[] = []
     const edge = this.track.edge + 0.45
-    for (let s = 2; s < road.length - 1; s += 2.4) {
-      for (const side of [1, -1]) {
+    const LEN = 2.1
+    for (const side of [1, -1]) {
+      const parts: BufferGeometry[] = []
+      let last: { x: number; z: number } | null = null
+      for (let s = 2; s < road.length - 1; s += 0.2) {
         const p = road.spotAt(s, side * edge)
-        const y = field.at(p.x, p.z)
-        const yaw = p.heading
-        const g = merge([P.rbox(0.8, 0.62, 2.1, 0.12, '#E8C46A', { at: [0, 0.31, 0] }), P.box(0.82, 0.08, 2.12, '#C9A24E', { at: [0, 0.42, 0] }), P.box(0.82, 0.08, 2.12, '#C9A24E', { at: [0, 0.2, 0] })])
-        g.rotateY(yaw)
-        g.translate(p.x, y, p.z)
-        parts.push(g)
+        if (last && Math.hypot(p.x - last.x, p.z - last.z) < LEN + 0.12) continue
+        last = p
+        const n = parts.length
+        parts.push(
+          BALE.merge([
+            BALE.P.box(0.78, 0.62, LEN, STRAW, { at: [0, 0.29, 0] }),
+            ...[-0.55, 0.55].map((z) => BALE.P.box(0.79, 0.63, 0.035, RAW, { at: [0, 0.29, z] })),
+          ]).applyMatrix4(m4.makeRotationY(p.heading + ((n * 7) % 5 - 2) * 0.012).setPosition(p.x, field.at(p.x, p.z), p.z)),
+        )
+        if (parts.length === 32) rows.add(BALE.solid(BALE.merge(parts.splice(0)), this.bag))
       }
-      if (parts.length === 32) rows.add(solid(merge(parts.splice(0)), this.bag))
+      if (parts.length) rows.add(BALE.solid(BALE.merge(parts), this.bag))
     }
-    if (parts.length) rows.add(solid(merge(parts), this.bag))
     return rows
   }
 
@@ -432,7 +455,8 @@ export class KartRace implements World3D {
     return g
   }
 
-  /** A checkered line across the road, under an arch (the finish's with balloons). */
+  /** A checkered line across the road, under a timber gate like the race ground's (drive/raceground.ts), its posts past
+   *  the bales; the finish's with balloons. */
   private line(s: number, finish: boolean) {
     const { road } = this.track
     const half = road.half
@@ -446,7 +470,7 @@ export class KartRace implements World3D {
     c.height = 16
     const x = c.getContext('2d')!
     for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) {
-      x.fillStyle = (i + j) % 2 ? '#2B2330' : '#FFFFFF'
+      x.fillStyle = (i + j) % 2 ? INK : CREAM
       x.fillRect(i * 8, j * 8, 8, 8)
     }
     const tex = this.bag.add(new CanvasTexture(c))
@@ -455,19 +479,32 @@ export class KartRace implements World3D {
     checks.position.y = 0.07
     checks.renderOrder = 2
     g.add(checks)
-    // The arch: two tall posts beside the road and a striped beam across, high enough that the chase camera passes
-    // under it.
-    const w = half + 1.2
+    // The gate, high enough that the chase camera passes under it.
+    const w = this.track.edge + GATE_OUT
     const H = 7.2
-    const parts: BufferGeometry[] = [P.cyl(0.24, 0.28, H, PAL.cream, { at: [w, H / 2, 0] }, 10), P.cyl(0.24, 0.28, H, PAL.cream, { at: [-w, H / 2, 0] }, 10)]
-    for (let i = 0; i < 8; i++) parts.push(P.box((w * 2) / 8, 1, 0.3, i % 2 ? '#FFFFFF' : finish ? PAL.hotpink : PAL.lavenderDark, { at: [-w + ((i + 0.5) * w * 2) / 8, H, 0] }))
+    const parts: BufferGeometry[] = [K.P.box(w * 2 + 1.4, 0.3, 0.34, FRAME, { at: [0, H - 0.62, 0] }), K.P.box(w * 2 + 1, 0.24, 0.3, FRAME, { at: [0, H + 0.62, 0] })]
+    for (const side of [1, -1]) {
+      const p2 = road.spotAt(s, side * w)
+      const foot = this.world.field.at(p2.x, p2.z) - p.y - 0.6
+      parts.push(
+        K.P.box(0.46, H + 0.9 - foot, 0.46, FRAME, { at: [side * w, (H + 0.9 + foot) / 2, 0] }),
+        K.P.box(0.18, 2, 0.18, RAW, { at: [side * (w - 0.7), H - 1.3, 0], rot: [0, 0, -side * 0.8] }),
+        // Painted bands round each post.
+        ...[1, 1.45, 1.9].map((y, i) => K.P.box(0.52, 0.45, 0.52, i % 2 ? CREAM : finish ? '#C2507F' : '#A83A36', { at: [side * w, y, 0] })),
+      )
+    }
+    // The checkered board, two rows of squares painted on planks, and a strip of tin over it.
+    const COLS = 26
+    const W = w * 2 - 0.5
+    for (let i = 0; i < COLS; i++) for (let j = 0; j < 2; j++) parts.push(K.P.box(W / COLS, 0.5, 0.14, (i + j) % 2 ? CREAM : finish ? '#C2507F' : INK, { at: [-W / 2 + ((i + 0.5) * W) / COLS, H - 0.25 + j * 0.5, 0] }))
+    for (const k of [-1, 1]) parts.push(tin(w * 2 + 1.7, 0.95, [finish ? '#8E4640' : '#5F7F86'], { at: [0, H + 0.98, k * 0.4], rot: [0.42, k > 0 ? 0 : Math.PI, 0], order: 'YXZ', rust: 0.18 }))
+    parts.push(...flagString([-w + 0.3, H - 0.85, 0.12], [0, H - 0.8, 0.12], 0.5, 14, 1), ...flagString([0, H - 0.8, 0.12], [w - 0.3, H - 0.85, 0.12], 0.5, 14, 4))
     if (finish) {
       // Balloons in bunches on the posts.
-      const colors = [PAL.pink, PAL.butter, PAL.mint, PAL.sky, PAL.lavender]
       for (const side of [1, -1])
-        for (let i = 0; i < 5; i++) parts.push(P.sphere(0.36, colors[i], { at: [side * (w + Math.cos(i * 1.3) * 0.5), H + 0.8 + (i % 3) * 0.45, Math.sin(i * 1.3) * 0.5], scale: [1, 1.15, 1] }, 10))
+        for (let i = 0; i < 5; i++) parts.push(K.P.sphere(0.42, CLOTH[i], { at: [side * (w + Math.cos(i * 1.3) * 0.5), H + 1.3 + (i % 3) * 0.5, Math.sin(i * 1.3) * 0.5], scale: [1, 1.15, 1] }, 10))
     }
-    g.add(solid(merge(parts), this.bag))
+    g.add(K.solid(K.merge(parts), this.bag))
     return g
   }
 
@@ -477,11 +514,11 @@ export class KartRace implements World3D {
     c.width = 64
     c.height = 64
     const x = c.getContext('2d')!
-    x.fillStyle = '#9FD4F0'
+    x.fillStyle = RIVER.water
     x.fillRect(0, 0, 64, 64)
     const rand = rng(11)
     for (let i = 0; i < 22; i++) {
-      x.fillStyle = rand() < 0.5 ? '#FFFFFF' : '#CFEAF8'
+      x.fillStyle = rand() < 0.5 ? '#EEF4F1' : RIVER.light
       x.fillRect(Math.floor(rand() * 60), Math.floor(rand() * 64), 2 + Math.floor(rand() * 3), 8 + Math.floor(rand() * 16))
     }
     const tex = this.bag.add(new CanvasTexture(c))
@@ -498,7 +535,7 @@ export class KartRace implements World3D {
     const side = st.side
     const t = road.sampleAt(st.s)
     const g = new Group()
-    // The rocks: a stack of big rounded lavender-grey stones, their face toward the road.
+    // The rocks: a stack of big rounded wet grey stones, their face toward the road.
     const foot = road.spotAt(st.s, side * (this.track.edge + 4))
     const y0 = Math.min(field.at(foot.x, foot.z), t.y - 0.3)
     const rocks: BufferGeometry[] = []
@@ -509,11 +546,11 @@ export class KartRace implements World3D {
       const along = Math.cos(a) * 3.2
       const out = 1.5 + Math.abs(Math.sin(a)) * 1.8
       const p = road.spotAt(st.s + along, side * (this.track.edge + 3 + out))
-      rocks.push(P.sphere(r, ['#B9B3CC', '#A7A1BD', '#C9C3D8'][i % 3], { at: [p.x, y0 + 1 + rand() * 4.5, p.z], scale: [1, 1.1, 1] }, 9))
+      rocks.push(K.P.sphere(r, STONES[i % 3], { at: [p.x, y0 + 1 + rand() * 4.5, p.z], scale: [1, 1.1, 1] }, 9))
     }
     const top = road.spotAt(st.s, side * (this.track.edge + 4.2))
-    rocks.push(P.sphere(2.4, '#A7A1BD', { at: [top.x, y0 + 6, top.z], scale: [1.2, 0.8, 1.2] }, 10))
-    g.add(solid(merge(rocks), this.bag))
+    rocks.push(K.P.sphere(2.4, STONES[2], { at: [top.x, y0 + 6, top.z], scale: [1.2, 0.8, 1.2] }, 10))
+    g.add(K.solid(K.merge(rocks), this.bag))
     // The falling water down the rocks' face: a tall strip facing the road.
     const fallTex = this.waterTexture()
     const fallMat = this.bag.add(new MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.9, side: DoubleSide, depthWrite: false }))
@@ -543,7 +580,19 @@ export class KartRace implements World3D {
   private cloud() {
     const { y0, y1 } = this.track.def.cloud!
     const b = this.track.road.bounds(120)
-    this.scene.add(buildCloudLayer(b, y0, y1, 260, this.track.def.look.seed, this.bag, 0.45))
+    // (Banks of it among the trees either side, none centred near any stretch of the road, which folds back on itself: the haze does that part, as on the sky road.)
+    const banks: [number, number, number, number][] = []
+    const rand = rng(this.track.def.look.seed * 5 + 11)
+    const { road } = this.track
+    for (let s = 0; s < road.length; s += 9) {
+      const y = road.sampleAt(s).y
+      if (y < y0 - 5 || y > y1 - 1) continue
+      const p = road.spotAt(s, (rand() < 0.5 ? -1 : 1) * (15 + rand() * rand() * 40))
+      const w = 26 + rand() * 26
+      if (road.locate(p.x, p.z).d < 15) continue
+      banks.push([p.x, Math.max(y, this.world.field.at(p.x, p.z)) + w * 0.17 + rand() * 4, p.z, w])
+    }
+    this.scene.add(buildWisps(banks, 0.75, this.bag))
     this.seaY = y0 + (y1 - y0) * 0.3
     this.sea = buildCloudSea(b, this.seaY, this.track.def.look.seed, this.bag)
     this.sea.visible = false
@@ -574,40 +623,43 @@ export class KartRace implements World3D {
     const { road } = this.track
     const field = this.world.field
     const root = new Group()
-    const PINKS = ['#FF9EC4', '#FFB7D2', PAL.pink]
-    // A tree `out` meters from the road's middle, its blossoms `reach` meters in toward the road (local +x is the road's
-    // left: in toward the road is -side).
-    const tree = (s: number, side: number, out: number, k: number, reach: number) => {
-      const p = road.spotAt(s, side * out)
-      const t = road.sampleAt(s)
-      const y = field.at(p.x, p.z)
-      const g = new Group()
-      g.position.set(p.x, y, p.z)
-      g.rotation.y = Math.atan2(t.tx, t.tz)
-      const H = 4.6 * k
-      const lean = Math.atan2(reach, H)
-      const parts: BufferGeometry[] = [P.cyl(0.18 * k, 0.28 * k, H, '#8E6E62', { at: [(-side * reach) / 2, H / 2, 0], rot: [0, 0, side * lean] }, 7)]
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2
-        parts.push(P.sphere((1.1 + (i % 2) * 0.4) * k, PINKS[i % 3], { at: [-side * reach + Math.cos(a) * 1.2 * k, H + Math.sin(a * 2) * 0.4 * k, Math.sin(a) * 1.3 * k] }, 9))
-      }
-      g.add(solid(merge(parts), this.bag))
-      root.add(g)
-      return g
+    const PINKS = ['#F3A3C0', '#EE94B6', '#F7B6CC']
+    /** A tree in blossom, its crown `reach` meters out toward +x. */
+    const shape = (H: number, reach: number, k: number, seed: number, petals: number) => {
+      const lobes = Array.from({ length: 5 }, (_, i) => {
+        const a = (i / 5) * Math.PI * 2
+        return { at: [reach + Math.cos(a) * 1.25 * k, H + Math.sin(a * 2) * 0.4 * k, Math.sin(a) * 1.35 * k] as V3, r: (1.15 + (i % 2) * 0.35) * k, s: [1.1, 0.85, 1.1] as V3 }
+      })
+      return plant([
+        limb([0, -0.4, 0], [reach * 0.35, H * 0.5, 0], 0.3 * k, 0.22 * k, '#7D6350', 7),
+        limb([reach * 0.35, H * 0.5, 0], [reach, H, 0], 0.22 * k, 0.12 * k, '#7D6350', 7),
+        ...lobes.slice(0, 3).map((l) => limb([reach * 0.6, H * 0.68, 0], [l.at[0], l.at[1] - 0.3, l.at[2]], 0.12 * k, 0.05 * k, '#7D6350', 5)),
+        crown(lobes, { size: petals, cover: 0.85, core: [4, 6], fine: false }, { seed, sway: 0.05 }),
+      ])
     }
+    // (Local +x is the road's left: a tree on the left turns half round to lean in.)
+    const inward = (heading: number, side: number) => heading + (side > 0 ? Math.PI : 0)
     for (const w of this.track.showers) {
       const out = this.track.edge + 1
-      const g = tree(w.s, w.side, out, 1.2, out - this.track.def.half - 0.5)
+      const p = road.spotAt(w.s, w.side * out)
+      const g = new Group()
+      g.position.set(p.x, field.at(p.x, p.z), p.z)
+      g.add(planted(shape(5.5, out - this.track.def.half - 0.5, 1.2, 60, 0.4), [{ at: [0, 0, 0], s: 1, turn: inward(p.heading, w.side), c: PINKS[this.trees.length % 3] }], this.bag))
+      root.add(g)
       const top = road.spotAt(w.s, w.side * (this.track.def.half + 0.5))
       this.trees.push({ at: new Vector3(top.x, road.sampleAt(w.s).y + 5.5, top.z), shake: 0, g })
     }
     const rand = rng(this.track.def.look.seed + 9)
+    const spots: Spot[] = []
     for (let s = 40; s < road.length - 20; s += 22 + rand() * 26) {
       const y = road.sampleAt(s).y
       const c = this.track.def.cloud
       if (c && y > c.y0 - 2 && y < c.y1) continue
-      tree(s, rand() < 0.5 ? 1 : -1, this.track.edge + 3 + rand() * 5, 0.8 + rand() * 0.5, 0.4)
+      const side = rand() < 0.5 ? 1 : -1
+      const p = road.spotAt(s, side * (this.track.edge + 3 + rand() * 5))
+      spots.push({ at: [p.x, field.at(p.x, p.z), p.z], s: 0.8 + rand() * 0.5, turn: inward(p.heading, side), c: PINKS[spots.length % 3] })
     }
+    root.add(planted(shape(4.6, 0.4, 1, 61, 0.56), spots, this.bag, { tile: 60, shade: false }))
     return root
   }
 
@@ -802,8 +854,8 @@ export class KartRace implements World3D {
     this.rig.setShot(this.shot())
     this.rig.update(rawDt)
     this.clearTerrain()
-    this.lights.follow(d.x, this.k.y, d.z)
-    this.shade(dt)
+    this.light(dt)
+    this.thinOut()
     this.emitHud()
   }
 
@@ -845,11 +897,38 @@ export class KartRace implements World3D {
     if (!this.track.dark && this.track.log === null) return
     this.shadeK += (this.track.shadeAt(this.k.s) - this.shadeK) * (1 - Math.exp(-dt * 2.5))
     const k = this.shadeK
-    this.lights.ambient.intensity *= 1 - 0.5 * k
+    this.lights.ambient.intensity *= 1 - 0.45 * k
     this.lights.sun.intensity *= 1 - 0.78 * k
-    ;(this.scene.background as Color).set(this.air.bg).lerp(tmpColor.set('#3E6A5C'), k * 0.85)
-    this.fog.color.set(this.air.fog).lerp(tmpColor.set('#4C7A66'), k * 0.85)
+    this.fog.color.set(AIR.cloud.fog).lerp(tmpColor.set(SHADE.fog), k * 0.85)
+    this.top.lerp(tmpColor.set(SHADE.sky), k * 0.85)
     this.scenery.fireflyGlow(k)
+  }
+
+  /** Grass tufts and ferns too far off to make out aren't drawn. */
+  private small: InstancedMesh[] = []
+  private thinOut() {
+    const { x, z } = this.rig.camera.position
+    for (const m of this.small) {
+      const { center, radius } = m.boundingSphere!
+      m.visible = Math.hypot(center.x - x, center.z - z) < 150 + radius
+    }
+  }
+
+  /** The light and the sky, every frame, as on the drives: the sun behind the camera's shoulder, soft under the grey. */
+  private light(dt: number) {
+    const { x, z } = this.k.d
+    const { y } = this.k
+    const cam = this.rig.camera.position
+    this.lights.follow(x, y, z)
+    this.lights.sun.intensity *= this.wasAbove ? 1 : SUNNY
+    this.lights.ambient.intensity *= this.wasAbove ? 1 : 0.94 + 0.06 * SUNNY
+    const back = tmp.set(cam.x - x, 0, cam.z - z).normalize()
+    this.lights.sun.position.set(x + back.x * 7 - back.z * 4, y + 10, z + back.z * 7 + back.x * 4)
+    if (!this.track.def.cloud) this.top.set(AIR.cloud.top)
+    this.shade(dt)
+    this.sky.set(this.top, this.fog.color, this.wasAbove ? 0.3 : CLOUDY)
+    this.sky.mesh.position.copy(cam)
+    WIND.value = this.time
   }
 
   /** The climb's cloud: the haze closes in to white as she climbs into it, and she pops out above into the sunshine,
@@ -862,7 +941,7 @@ export class KartRace implements World3D {
     const k = smoothstep(y0 - 3, y0 + 5, y) * (1 - smoothstep(y1 - 4, y1 + 2, y))
     this.cloudK += (k - this.cloudK) * (1 - Math.exp(-dt * 2))
     const c = this.cloudK
-    ;(this.scene.background as Color).set(base.bg).lerp(tmpColor.set(AIR.inside.bg), c)
+    this.top.set(base.top).lerp(tmpColor.set(AIR.inside.top), c)
     this.fog.color.set(base.fog).lerp(tmpColor.set(AIR.inside.fog), c)
     this.fog.near = base.near + (AIR.inside.near - base.near) * c
     this.fog.far = base.far + (CLOUD.see - base.far) * c
@@ -882,6 +961,12 @@ export class KartRace implements World3D {
     const L = this.lanterns
     if (!L) return
     const list = this.track.lanterns
+    // (Seen from a good way off, but not from the start line.)
+    L.mesh.visible = list.some((l) => {
+      const p = this.track.road.sampleAt(l.s)
+      return Math.hypot(p.x - this.k.d.x, p.z - this.k.d.z) < 160
+    })
+    if (!L.mesh.visible) return
     for (let i = 0; i < list.length; i++) {
       const l = list[i]
       L.lit[i] = Math.max(0, L.lit[i] - dt * 1.4)

@@ -1,8 +1,9 @@
 // Game night's pictures (Thailand, upstairs: #/world/thailand/hub/table), from the game's own 3D cast in the home
 // screen's studio, so the table and the home screen's cards look like one set. What's in them: table-art/scenes.ts.
 //   npm run dev -- --port 5199
-//   node scripts/table-art.mjs [bb gan ken unicorn candy chutes] [--base=http://localhost:5199/]
+//   node scripts/table-art.mjs [bb gan ken unicorn candy chutes hungry pieces] [--base=http://localhost:5199/]
 // Saves board-games/art/cousins/<who>-<layer>.webp with where they turn (pivots.json), board-games/art/boxes/<game>-<back|front>.webp,
+// Hungry Unicorns' loose pieces (`pieces`: table-art/hungry.ts) in board-games/art/hungry/, one sheet a unicorn,
 // and a sheet, qa-output/table-art.png. Run it again after one of the cousins' models changes.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
@@ -49,6 +50,44 @@ for (const id of boxes.filter(wanted)) {
     await sharp(png).webp(webp).toFile(`${OUT}/boxes/${id}-${layer}.webp`)
     sheet.push(png)
   }
+}
+// The loose pieces, trimmed and packed: a sheet for each unicorn, one for the treats, one for the plate. sprites.json says where
+// each is ([x, y, w, h] in its sheet) and where its middle is from there, both in the sheet's pixels, and the pixels to a unit.
+if (wanted('pieces')) {
+  mkdirSync(`${OUT}/hungry`, { recursive: true })
+  const PX = { treats: 260, plate: 210 }
+  const GAP = 3
+  const sprites = {}
+  for (const name of ['pink', 'lavender', 'mint', 'sunny', 'treats', 'plate']) {
+    const shots = await page.evaluate(async (n) => {
+      const m = await import('/scripts/table-art/hungry.ts')
+      return n === 'treats' ? m.treats() : n === 'plate' ? m.plate() : m.unicorn(n)
+    }, name)
+    const px = PX[name] ?? 200
+    const cut = await Promise.all(shots.map(async ({ name: id, url, side }) => {
+      const size = Math.round(side * px)
+      const whole = await sharp(bytes(url)).resize(size, size).png().toBuffer()
+      const { data, info } = await sharp(whole).trim({ background: '#0000', threshold: 2 }).png().toBuffer({ resolveWithObject: true })
+      // (sharp's offsets are how far it moved the picture: negative.)
+      return { id, data, w: info.width, h: info.height, cx: size / 2 + info.trimOffsetLeft, cy: size / 2 + info.trimOffsetTop }
+    }))
+    cut.sort((a, b) => b.h - a.h)
+    const wide = Math.max(1024, ...cut.map((c) => c.w + 2 * GAP))
+    let [x, y, row] = [GAP, GAP, 0]
+    const layers = cut.map((c) => {
+      if (x + c.w + GAP > wide) [x, y, row] = [GAP, y + row + GAP, 0]
+      sprites[c.id] = [x, y, c.w, c.h, Math.round(c.cx), Math.round(c.cy)]
+      const at = { input: c.data, left: x, top: y }
+      x += c.w + GAP
+      row = Math.max(row, c.h)
+      return at
+    })
+    const png = await sharp({ create: { width: wide, height: y + row + GAP, channels: 4, background: '#0000' } }).composite(layers).png().toBuffer()
+    await sharp(png).webp(webp).toFile(`${OUT}/hungry/${name}.webp`)
+    sheet.push(png)
+    sprites[name] = px
+  }
+  writeFileSync(`${OUT}/hungry/sprites.json`, `{\n${Object.entries(sprites).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`)
 }
 await browser.close()
 

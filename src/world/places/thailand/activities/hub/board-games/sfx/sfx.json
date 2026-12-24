@@ -10,5 +10,14 @@
   { "id": "sugar-scoop", "label": "Scoop of ice cream", "seconds": 0.6, "prompt": "A soft plump scoop of ice cream plopping into a dessert cup. A single soft cartoon sploop with a tiny sugary sparkle. No voices or music." },
   { "id": "slides-tick", "label": "Wheel peg", "seconds": 0.5, "prompt": "One single tiny plastic click of a toy spinner wheel passing one peg. Very short, crisp but soft, one click only. No voices or music." },
   { "id": "slides-swish", "label": "Down the water slide", "seconds": 1.1, "prompt": "Soft slippery squeaky rubber squeal zipping down a watery slide ending in a little splash. Funny, gentle toy water park. Close, no voices or music." },
-  { "id": "slides-splash", "label": "Paddle in the pool", "seconds": 0.7, "prompt": "A tiny splash as a rubber duck lands in a little pool, soft bubbly ploop. Close and cheerful, no voices or music." }
+  { "id": "slides-splash", "label": "Paddle in the pool", "seconds": 0.7, "prompt": "A tiny splash as a rubber duck lands in a little pool, soft bubbly ploop. Close and cheerful, no voices or music." },
+  { "id": "hungry-pop", "label": "A treat pops out of the cake", "seconds": 0.5, "prompt": "One tiny soft cork-like pop, a sweet popping out of a cupcake. Round, light, toy-like. No voices or music." },
+  { "id": "hungry-pour", "label": "A new course", "seconds": 1.2, "prompt": "A handful of small sweets and berries tumbling out onto a china cake plate, soft light clatter that settles quickly. Close, cheerful. No voices or music." },
+  { "id": "hungry-stretch", "label": "The neck stretches", "seconds": 0.5, "prompt": "A very short springy rubbery zip stretching outwards, quick and light, cartoon toy. No voices or music." },
+  { "id": "hungry-munch", "label": "Her unicorn takes a bite", "seconds": 0.5, "prompt": "One single quick juicy crunchy bite of a cookie, close and satisfying, cartoon-like. One bite only. No voices or music." },
+  { "id": "hungry-nibble", "label": "A cousin's unicorn nibbles", "seconds": 0.5, "prompt": "One tiny soft nibble with a little gulp, quiet and cute. No voices or music." },
+  { "id": "hungry-boing", "label": "Too far, or the cake is poked", "seconds": 0.7, "prompt": "A small bouncy jelly boing, wobbly and cute, short. No voices or music." },
+  { "id": "hungry-hiccup", "label": "A bubble gives hiccups", "seconds": 0.6, "prompt": "One cute tiny toy animal hiccup followed by a little bubble pop. Funny and gentle. No words, no music." },
+  { "id": "hungry-burp", "label": "The plate is empty", "seconds": 0.7, "prompt": "One tiny funny polite cartoon baby animal burp, soft and short. No words, no music." },
+  { "id": "hungry-giggle", "label": "Poke a unicorn", "seconds": 0.9, "prompt": "A tiny squeaky plush toy unicorn giggle, two or three little hee-hee squeaks. Cute and soft. No words, no music." }
 ]

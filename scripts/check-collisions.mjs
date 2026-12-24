@@ -126,6 +126,27 @@ try {
     assert.ok(Math.abs(reflect(.45,.36)-.27) < 1e-8)
     for (let x = -8; x <= 8; x += .01) assert.ok(Math.abs(reflect(x,.36)) <= .360001)
     console.log('Game table: three tracks, shared spots, flicks, rides and die rebounds')
+    // Hungry Unicorns: the treats' own round world. The rim and the cake are solid, however hard the plate is shaken;
+    // a stretched neck reaches over the cake and other treats on purpose, and never past its reach.
+    const { CAKE, chomp, COURSES, jiggle, MOUTH, OUT, REACH, SEATS, setPlate, SIZE, step } = await load(table + 'rules/hungry')
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    for (let course = 1; course <= COURSES; course++) {
+      const p = setPlate({ course, random, two: true })
+      for (let i = 0; i < 60 * 40 && p.course === course && p.phase === 'playing'; i++) {
+        if (i % 90 === 0) jiggle(p)
+        if (i % 200 === 5) for (const t of p.treats) (t.vx *= 12, t.vy *= 12) // far quicker than anything in play
+        if (i > 1200) chomp(p, 0, { x: random() * 2 - 1, y: random() * 2 - 1 })
+        step(p, i % 7 ? 1 / 60 : 0.05)
+        for (const t of p.treats) {
+          const r = Math.hypot(t.x, t.y)
+          assert.ok(r <= 1 - SIZE[t.kind], t.kind + ' over the rim')
+          assert.ok(t.z >= 0.3 || r >= CAKE + SIZE[t.kind] - 0.05, t.kind + ' in the cake ' + r)
+        }
+        for (const s of SEATS) assert.ok(Math.hypot(p.necks[s].x - OUT[s][0] * MOUTH, p.necks[s].y - OUT[s][1] * MOUTH) <= REACH + 1e-6)
+      }
+    }
+    console.log('Hungry Unicorns: three courses inside the rim and round the cake, shaken and flicked')
   }
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')
@@ -228,6 +249,7 @@ try {
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
   const { buildRaceground } = await load(nan + 'drive/raceground')
   const { TRACK_IDS, Track } = await load(nan + 'cup/track')
+  const { trackSolids } = await load(nan + 'cup/scenery')
   const { buildGroundSet } = await load(nan + 'cup/groundSet')
   audit('Nan race ground', bag => {
     buildGroundSet(bag)
@@ -292,7 +314,8 @@ try {
   })
   for (const id of TRACK_IDS) audit('Cup ' + id, bag => {
     const r = new Track(id)
-    buildRoadScene(r.road, r.def.look, bag)
+    const { field } = buildRoadScene(r.road, r.def.look, bag, r.clearings())
+    trackSolids(r, field, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
   const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, JOY_FROM, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO } = await load(hill + 'layout')

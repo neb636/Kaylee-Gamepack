@@ -24,7 +24,7 @@ export const TUNED: Record<string, '*' | string[]> = {
   'poles/night': ['edge', 'fly', 'goodbye', 'huddle', 'together', 'whiteout'],
   'poles/slide': ['bumps', 'dive', 'top'],
   'thailand/boat-trip': ['clouds', 'hill', 'juices', 'map', 'stars'],
-  'thailand/hub': ['bangkok', 'candy', 'chutes', 'cove', 'cove-beach', 'cove-lane', 'cove-map', 'cove-room', 'cove-shop', 'cove-taxi', 'map', 'unicorn'],
+  'thailand/hub': ['bangkok', 'candy', 'chutes', 'cove', 'cove-beach', 'cove-lane', 'cove-map', 'cove-room', 'cove-shop', 'cove-taxi', 'hungry', 'map', 'unicorn'],
   'thailand/mall-trip': ['boxing'],
   'thailand/nan-trip': ['drive', 'map', 'race'],
   'thailand/samet-trip': ['deck', 'fireshow', 'hideseek', 'island', 'jetski', 'sandcastle', 'snorkel', 'speedboat', 'sunset'],
