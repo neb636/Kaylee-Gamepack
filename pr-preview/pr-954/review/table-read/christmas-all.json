@@ -6,8 +6,8 @@
   "intro": "",
   "page": "christmas-all.html",
   "audio": null,
-  "lines": 51,
-  "seconds": 132,
+  "lines": 52,
+  "seconds": 139,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -76,8 +76,16 @@
       ]
     },
     {
-      "key": "ride.hello",
-      "text": "Ho ho ho! Will you help me tonight?",
+      "key": "ride.spill",
+      "text": "Oh no! The presents fell off my sleigh!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "ride.why",
+      "text": "Can you catch them? Every house needs one!",
       "flags": [
         "long",
         "new"
@@ -106,15 +114,17 @@
     },
     {
       "key": "ride.hints.fly.touch",
-      "text": "Slide to fly over the chimneys.",
+      "text": "Slide to the glowing chimneys. A present drops in.",
       "flags": [
+        "long",
         "new"
       ]
     },
     {
       "key": "ride.hints.fly.mouse",
-      "text": "Drag to fly over the chimneys.",
+      "text": "Drag to the glowing chimneys. A present drops in.",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -234,16 +244,17 @@
     },
     {
       "key": "ride.aboard",
-      "text": "Look at all those presents! Hop in!",
+      "text": "You saved the presents! Hop in!",
       "flags": [
         "long",
         "new"
       ]
     },
     {
-      "key": "ride.takeoff",
-      "text": "Hold on tight! Up we go!",
+      "key": "ride.job",
+      "text": "Now let's bring one to every house!",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -514,14 +525,30 @@
     {
       "path": [
         "ride",
-        "hello"
+        "spill"
       ],
-      "text": "Ho ho ho! Will you help me tonight?",
+      "text": "Oh no! The presents fell off my sleigh!",
       "voice": "santa",
-      "key": "ride.hello",
+      "key": "ride.spill",
       "part": "ride",
-      "when": "The way in: Santa asks, Sparkle shows. Her hands are busy from the first second.",
-      "ms": 3336,
+      "when": "The way in: Santa flies over, his presents tumble onto the lane, and he says why it matters. She's running before he has finished, and Sparkle shows her how.",
+      "ms": 3404,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "why"
+      ],
+      "text": "Can you catch them? Every house needs one!",
+      "voice": "santa",
+      "key": "ride.why",
+      "part": "ride",
+      "when": "---- The ride (activities/ride/), in play order. ----",
+      "ms": 4224,
       "flags": [
         "long",
         "new"
@@ -584,13 +611,14 @@
         "fly",
         "touch"
       ],
-      "text": "Slide to fly over the chimneys.",
+      "text": "Slide to the glowing chimneys. A present drops in.",
       "voice": "sparkle",
       "key": "ride.hints.fly.touch",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 2632,
+      "ms": 4573,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -601,13 +629,14 @@
         "fly",
         "mouse"
       ],
-      "text": "Drag to fly over the chimneys.",
+      "text": "Drag to the glowing chimneys. A present drops in.",
       "voice": "sparkle",
       "key": "ride.hints.fly.mouse",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 2656,
+      "ms": 3667,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -872,12 +901,12 @@
         "ride",
         "aboard"
       ],
-      "text": "Look at all those presents! Hop in!",
+      "text": "You saved the presents! Hop in!",
       "voice": "santa",
       "key": "ride.aboard",
       "part": "ride",
       "when": "At the sleigh, and up.",
-      "ms": 3624,
+      "ms": 3010,
       "flags": [
         "long",
         "new"
@@ -886,15 +915,16 @@
     {
       "path": [
         "ride",
-        "takeoff"
+        "job"
       ],
-      "text": "Hold on tight! Up we go!",
+      "text": "Now let's bring one to every house!",
       "voice": "santa",
-      "key": "ride.takeoff",
+      "key": "ride.job",
       "part": "ride",
-      "when": "---- The ride (activities/ride/), in play order. ----",
-      "ms": 2760,
+      "when": "She's sitting beside him, before they lift off. (Then Sparkle's how-to: hints.fly.)",
+      "ms": 3449,
       "flags": [
+        "long",
         "new"
       ]
     },
