@@ -1,9 +1,0 @@
-{
-  "title": "Nan drive: the buffalo stays beside the road",
-  "checkIn": "fix",
-  "kaylee": "The buffalo grazes on the grass, looks up and moos as she drives by. It no longer crosses, so Mom doesn't stop.",
-  "questions": [],
-  "reels": [{ "name": "buffalo-before", "moments": ["nan-buffalo-road"] }, { "name": "buffalo-after", "moments": ["nan-buffalo-road"] }],
-  "links": [{ "label": "Drive the valley road", "hash": "#/world/thailand/nan-trip/drive?road=valley" }],
-  "scenes": [{ "label": "The valley road", "hash": "#/world/thailand/nan-trip/drive?road=valley" }]
-}
