@@ -5,12 +5,139 @@
   "title": "Thailand › Cove",
   "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
   "page": "thailand-cove.html",
-  "audio": "thailand-cove.mp3",
-  "lines": 16,
-  "seconds": 32,
+  "audio": null,
+  "lines": 18,
+  "seconds": 36,
   "missing": 0,
   "names": 0,
-  "flags": [],
+  "flags": [
+    {
+      "key": "cove.hello",
+      "text": "Welcome to your beach house.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.bed",
+      "text": "Sleep tight, little unicorn.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.noodle",
+      "text": "Noodle loves star cookies.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.feed",
+      "text": "Bring a cookie to his nose.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.dress",
+      "text": "What will you wear today?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.paint",
+      "text": "Pick a color and roll it on.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.milk",
+      "text": "Pour, swirl, and sip.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.map",
+      "text": "Where shall we go?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.pin",
+      "text": "Follow the shells or call a taxi.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.ride",
+      "text": "Your ride is here!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.home",
+      "text": "Home sweet home!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.shop",
+      "text": "Here we are! The little shop!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.beach",
+      "text": "Beach time!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.helloShop",
+      "text": "Sawasdee ka! Pick a treat!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.bag",
+      "text": "It's yours to take home.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.steer.touch",
+      "text": "Hold your finger on the water.",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "cove.steer.mouse",
+      "text": "Click and hold on the water.",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "cove.swim",
+      "text": "Here comes a wave.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
   "script": [
     {
       "path": [
@@ -23,10 +150,8 @@
       "part": "cove",
       "when": "On her porch, with the front door open.",
       "ms": 2355,
-      "flags": [],
-      "span": [
-        0,
-        2.35
+      "flags": [
+        "new"
       ]
     },
     {
@@ -40,10 +165,8 @@
       "part": "cove",
       "when": "At the foot of the bed.",
       "ms": 2548,
-      "flags": [],
-      "span": [
-        2.7,
-        5.26
+      "flags": [
+        "new"
       ]
     },
     {
@@ -57,10 +180,8 @@
       "part": "cove",
       "when": "The very first time Noodle peeks out of the basket.",
       "ms": 2063,
-      "flags": [],
-      "span": [
-        5.61,
-        7.68
+      "flags": [
+        "new"
       ]
     },
     {
@@ -74,10 +195,8 @@
       "part": "cove",
       "when": "The cookie follows her hand.",
       "ms": 2001,
-      "flags": [],
-      "span": [
-        8.03,
-        10.03
+      "flags": [
+        "new"
       ]
     },
     {
@@ -91,10 +210,8 @@
       "part": "cove",
       "when": "The little rail of clothes.",
       "ms": 1499,
-      "flags": [],
-      "span": [
-        10.38,
-        11.88
+      "flags": [
+        "new"
       ]
     },
     {
@@ -108,10 +225,8 @@
       "part": "cove",
       "when": "The paint pots on the drop cloth.",
       "ms": 2129,
-      "flags": [],
-      "span": [
-        12.23,
-        14.36
+      "flags": [
+        "new"
       ]
     },
     {
@@ -125,10 +240,8 @@
       "part": "cove",
       "when": "The milk jug, chocolate and whisk.",
       "ms": 2714,
-      "flags": [],
-      "span": [
-        14.71,
-        17.43
+      "flags": [
+        "new"
       ]
     },
     {
@@ -142,10 +255,8 @@
       "part": "cove",
       "when": "The three pictures on her map.",
       "ms": 1410,
-      "flags": [],
-      "span": [
-        17.78,
-        19.19
+      "flags": [
+        "new"
       ]
     },
     {
@@ -159,10 +270,8 @@
       "part": "cove",
       "when": "A pink line draws itself to her pin.",
       "ms": 2657,
-      "flags": [],
-      "span": [
-        19.54,
-        22.2
+      "flags": [
+        "new"
       ]
     },
     {
@@ -176,10 +285,8 @@
       "part": "cove",
       "when": "The driver waves as his songthaew comes to the curb.",
       "ms": 1482,
-      "flags": [],
-      "span": [
-        22.55,
-        24.04
+      "flags": [
+        "new"
       ]
     },
     {
@@ -193,10 +300,8 @@
       "part": "cove",
       "when": "Pulling up at each of the three stops.",
       "ms": 1398,
-      "flags": [],
-      "span": [
-        24.39,
-        25.79
+      "flags": [
+        "new"
       ]
     },
     {
@@ -210,10 +315,8 @@
       "part": "cove",
       "when": "",
       "ms": 2758,
-      "flags": [],
-      "span": [
-        26.14,
-        28.89
+      "flags": [
+        "new"
       ]
     },
     {
@@ -227,10 +330,8 @@
       "part": "cove",
       "when": "",
       "ms": 1482,
-      "flags": [],
-      "span": [
-        29.24,
-        30.73
+      "flags": [
+        "new"
       ]
     },
     {
@@ -244,10 +345,8 @@
       "part": "cove",
       "when": "The shopkeeper welcomes her inside.",
       "ms": 2459,
-      "flags": [],
-      "span": [
-        31.08,
-        33.54
+      "flags": [
+        "new"
       ]
     },
     {
@@ -261,10 +360,40 @@
       "part": "cove",
       "when": "Her first purchase goes into a bag that comes home with her.",
       "ms": 1615,
-      "flags": [],
-      "span": [
-        33.89,
-        35.51
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "touch"
+      ],
+      "text": "Hold your finger on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.touch",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 1946,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "mouse"
+      ],
+      "text": "Click and hold on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.mouse",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 2218,
+      "flags": [
+        "reused"
       ]
     },
     {
@@ -278,10 +407,8 @@
       "part": "cove",
       "when": "The first time her floatie pops on.",
       "ms": 1341,
-      "flags": [],
-      "span": [
-        35.86,
-        37.2
+      "flags": [
+        "new"
       ]
     }
   ]
