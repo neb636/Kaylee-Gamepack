@@ -18,6 +18,8 @@ export interface SparklePuppetProps {
   style?: CSSProperties
   /** 'snorkel' adds goggles and a snorkel for underwater scenes. */
   pose?: 'stand' | 'snorkel'
+  /** A Santa hat, her horn poking through (December, shell/seasonal/). */
+  santaHat?: boolean
   /** Mirror her so she faces left-to-right the other way. */
   flip?: boolean
   /** Turn her head a little toward something: -1 (her left/screen left) to 1 (screen right). */
@@ -64,7 +66,7 @@ function Hoof({ x, y, w, h, dark }: { x: number; y: number; w: number; h: number
   )
 }
 
-export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(function SparklePuppet({ height, style, pose = 'stand', flip, lookToward = 0, mood = 'wave', asleep }, ref) {
+export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(function SparklePuppet({ height, style, pose = 'stand', santaHat, flip, lookToward = 0, mood = 'wave', asleep }, ref) {
   const clip = useId().replace(/:/g, '')
   const springs = useRef({ mane: spring(120, 8), fore: spring(160, 9), tail: spring(90, 7), tip: spring(70, 6), ear: spring(200, 10) })
   const prev = useRef({ y: 0, rot: 0 })
@@ -307,6 +309,14 @@ export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(functi
           })}
           <path d="M276 284 Q300 262 328 274" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
           <path d="M540 318 Q564 308 580 334" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+          {santaHat && (
+            <g>
+              <path fill="#F0415E" d="M300 214 C306 120 356 58 440 58 C534 56 620 108 648 214 C626 196 604 184 580 182 C566 178 552 184 548 206 Z" />
+              <path fill="#D42B4C" d="M560 128 C602 142 634 172 648 214 C626 196 604 184 580 182 C572 160 566 144 560 128Z" />
+              <circle cx="648" cy="238" r="36" fill="#fff" />
+              <circle cx="656" cy="247" r="20" fill="#EEF0FF" />
+            </g>
+          )}
           {/* Horn, rising out of the swirl */}
           <path fill="#FFF7F0" d="M420 172 C430 120 444 72 451 44 Q457 30 464 44 C476 82 490 126 500 164 Z" />
           <g clipPath={`url(#${clip}-horn)`} stroke={INK} strokeWidth="7" strokeLinecap="round">
@@ -320,6 +330,14 @@ export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(functi
             <path fill={HOT} d="M310 230 C294 196 310 160 346 146 C340 180 364 198 408 198 C450 198 486 182 520 158 C546 192 538 230 514 252 C488 278 446 288 402 282 C356 276 324 258 310 230Z" />
             <path fill={LAV} d="M338 184 C360 218 404 224 448 210 C468 204 488 194 510 182 C498 214 466 238 426 242 C386 246 352 226 338 184Z" />
           </g>
+          {santaHat && (
+            <g fill="#fff">
+              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                <circle key={i} cx={306 + i * 41} cy={226 - Math.sin((i / 6) * Math.PI) * 30} r="29" />
+              ))}
+              <path d="M300 236 Q426 178 556 236" fill="none" stroke="#E4E6FA" strokeWidth="7" strokeLinecap="round" />
+            </g>
+          )}
           {/* Hoof under her chin while she thinks */}
           <g ref={part('chin')} style={{ display: 'none' }}>
             <path d="M392 702 L306 598" stroke={PINK} strokeWidth="72" strokeLinecap="round" />

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 function trackErrors(page: Page) {
   const errors: string[] = []
@@ -174,6 +174,19 @@ test('first tap plays a generated Sparkle voice clip', async ({ page }) => {
 const placeIds = readdirSync('src/world/places', { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(`src/world/places/${d.name}/meta.ts`) && existsSync(`src/world/places/${d.name}/Place.tsx`))
   .map((d) => d.name)
+  // One toy with no map (`noMap`) has its own test, below.
+  .filter((name) => !readFileSync(`src/world/places/${name}/meta.ts`, 'utf8').includes('noMap: true'))
+
+test("Santa's Sleigh Ride: the bare link plays, its stamp brings the trophy, and the way out is home", async ({ page }) => {
+  const errors = trackErrors(page)
+  await start(page, '#/world/christmas')
+  await expect(page.locator('.world canvas').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Back to the games' })).toBeVisible()
+  await page.evaluate(() => window.__kayleeWorld?.finish?.())
+  await page.getByRole('button', { name: 'On to the trophy' }).click()
+  await expect(page.getByRole('heading', { name: /you did it!/i })).toBeVisible()
+  expect(errors).toEqual([])
+})
 
 test('Around the World: passport, coloring book and theater open', async ({ page }) => {
   const errors = trackErrors(page)

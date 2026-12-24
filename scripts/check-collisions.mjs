@@ -399,6 +399,34 @@ try {
       if (frame === 181) assert.ok(bounds.max.y < 1.8, 'Trail bear should sit again')
     }
   })
+
+  // Santa's Sleigh Ride: everywhere she can steer on the lane, everywhere the sleigh can fly, and its turn round the tree.
+  {
+    const RIDE = 'places/christmas/activities/ride/'
+    const { buildSet, air, circlePath } = await load(RIDE + 'scenery')
+    const { glowMaterials } = await load(RIDE + 'props')
+    const { base, cx, FLY, FLY_RANGE, RANGE, SLEIGH, TREE_S } = await load(RIDE + 'course')
+    audit("Santa's Sleigh Ride", bag => {
+      buildSet(bag, glowMaterials(bag))
+      return () => {
+        const c = bag.collisions
+        for (const side of [-1, 0, 1]) {
+          for (let s = 0; s < SLEIGH - 4; s += 2) {
+            const at = d => ({ x: cx(s + d) + side * RANGE, z: -s - d })
+            assert.equal(c.sweep(at(0), at(2), 0.6, base(s) + 0.1, base(s) + 2.4, WALK)?.id, undefined, `lane at ${s}`)
+          }
+          // The sleigh and, 7 m ahead of it, the first reindeer.
+          for (let s = SLEIGH; s < FLY.to; s += 3) {
+            const at = d => ({ x: cx(s + d) + side * FLY_RANGE * Math.min(1, (s - SLEIGH) / 20), z: -s - d })
+            for (const d of [0, 7]) assert.equal(c.sweep(at(d), at(d + 3), 1.1, air(s + d) + 0.05, air(s + d) + 2.2, DRIVE)?.id, undefined, `flight at ${s}`)
+          }
+        }
+        const turn = circlePath().getSpacedPoints(160)
+        turn.slice(1).forEach((p, i) => assert.equal(c.sweep(turn[i], p, 1.2, p.y - 0.2, p.y + 2.2, FILM)?.id, undefined, `turn at ${i}`))
+        assert.ok(c.blocked(cx(TREE_S), -TREE_S, 0.5, 0, 2, DRIVE), 'the big tree is solid')
+      }
+    })
+  }
 } finally {
   await server.close()
 }

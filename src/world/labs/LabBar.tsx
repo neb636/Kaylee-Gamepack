@@ -23,7 +23,7 @@ const TABS: { id: LabTab; icon: IconName; label: string; tip: string }[] = [
 ]
 
 /** The countries built in 3D: the camera lab only has a camera to move there. */
-const THREE_D = ['thailand', 'canada', 'poles']
+const THREE_D = ['thailand', 'canada', 'poles', 'christmas']
 
 interface Scene {
   place: string

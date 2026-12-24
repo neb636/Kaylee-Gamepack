@@ -75,13 +75,13 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   // This game was opened by its card on the home screen (home/Home.tsx): the way back, and the end of the game, bring her
   // home to the next pick, not to a country's map she never came through. Except when its stamp was the country's last:
   // the map then has the finale waiting. A game picked on the map ends on the map, so the map forgets the card.
-  const onMap = !activity && !(meta.hubHome && section && section !== meta.hubHome)
+  const onMap = !meta.noMap && !activity && !(meta.hubHome && section && section !== meta.hubHome)
   const fromHome = useMemo(() => cameFromHome(meta.id, route), [meta.id, route, section])
   useEffect(() => {
     if (onMap) leaveHome(null)
   }, [onMap])
   const [filled, setFilled] = useState(false)
-  const home = fromHome && !filled
+  const home = meta.noMap || (fromHome && !filled)
   const backToMap = useCallback(() => (home ? go.world() : go.world(meta.id)), [home, meta.id])
   const openActivity = useCallback((id: string) => go.world(meta.id, id), [meta.id])
   const earnStamp = useCallback(
@@ -204,7 +204,8 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           meta={trophyMeta(meta)}
           onPlayAgain={() => {
             setWon(false)
-            backToMap()
+            if (meta.noMap) go.world(meta.id, meta.activities[0].id)
+            else backToMap()
           }}
           onHome={() => go.world()}
         />

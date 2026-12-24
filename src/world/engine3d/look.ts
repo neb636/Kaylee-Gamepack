@@ -6,7 +6,7 @@ import { flag } from './flags'
 
 // Two looks share the engine: daylight (this file, softPass.ts), and the golden look (goldenLook.ts, lookPass.ts,
 // shadows.ts) for a scene that picks a light style when it builds its lights (toon.ts makeLights). Thailand does.
-export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening'
+export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening' | 'snownight'
 export function lightStyle(world: Object3D): LightStyle | undefined {
   return world.userData.lightStyle
 }

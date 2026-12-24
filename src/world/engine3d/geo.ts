@@ -55,7 +55,7 @@ export const P = {
   sphere: (r: number, c: ColorRepresentation, o?: PartOpts, seg = 18) => bake(new SphereGeometry(r, seg, Math.round(seg * 0.7)), c, o, true),
   /** Upright capsule: `len` is the straight middle part, total height len + 2r. */
   capsule: (r: number, len: number, c: ColorRepresentation, o?: PartOpts) => bake(new CapsuleGeometry(r, len, 5, 14), c, o, true),
-  torus: (r: number, tube: number, c: ColorRepresentation, o?: PartOpts, arc = Math.PI * 2) => bake(new TorusGeometry(r, tube, 8, 24, arc), c, o, true),
+  torus: (r: number, tube: number, c: ColorRepresentation, o?: PartOpts, arc = Math.PI * 2, seg = 24, around = 8) => bake(new TorusGeometry(r, tube, around, seg, arc), c, o, true),
   /** A flat outline [x, y][] pushed `depth` along z (centered): a gable's triangle, a sign, a roof's end. */
   prism: (pts: [number, number][], depth: number, c: ColorRepresentation, o?: PartOpts) => {
     const shape = new Shape(pts.map(([x, y]) => new Vector2(x, y)))

@@ -45,11 +45,13 @@ export interface GuideProps {
   voice?: boolean
   /** No hints (a cutscene, the stamp screen). */
   quiet?: boolean
+  /** Her Santa hat (Christmas). */
+  santaHat?: boolean
   /** Which bottom corner she stands in. */
   corner?: 'left' | 'right'
 }
 
-export const Guide = forwardRef<GuideHandle, GuideProps>(function Guide({ hint = null, stuckS = 10, againS = 25, maxHints = 3, voice = true, quiet = false, corner = 'left' }, ref) {
+export const Guide = forwardRef<GuideHandle, GuideProps>(function Guide({ hint = null, stuckS = 10, againS = 25, maxHints = 3, voice = true, quiet = false, corner = 'left', santaHat }, ref) {
   const timers = useTimers()
   const sparkle = useRef<PuppetHandle>(null)
   const [line, setLine] = useState<Line | null>(null)
@@ -150,7 +152,7 @@ export const Guide = forwardRef<GuideHandle, GuideProps>(function Guide({ hint =
         }}
         style={{ pointerEvents: 'auto', background: 'none', border: 'none', padding: 0, width: 'min(120px, 16vh, 24vw)', height: 'min(140px, 19vh, 28vw)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
       >
-        <SparklePuppet ref={sparkle} height="100%" lookToward={right ? -0.4 : 0.4} flip={right} />
+        <SparklePuppet ref={sparkle} height="100%" lookToward={right ? -0.4 : 0.4} flip={right} santaHat={santaHat} />
       </button>
       {/* popLayout: a line that cuts in takes the old bubble's place at once. In the default mode the old one stayed in
           the row while it faded, so the new one opened squeezed off to its right, then jumped back beside Sparkle. */}
