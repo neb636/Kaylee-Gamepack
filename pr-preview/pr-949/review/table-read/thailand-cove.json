@@ -209,7 +209,7 @@
     },
     {
       "key": "cove.barista",
-      "text": "Mango is my favorite!",
+      "text": "I love pink dragon fruit!",
       "flags": [
         "new"
       ]
@@ -699,12 +699,12 @@
         "cove",
         "barista"
       ],
-      "text": "Mango is my favorite!",
+      "text": "I love pink dragon fruit!",
       "voice": "kae",
       "key": "cove.barista",
       "part": "cove",
       "when": "Kae fans out a tray of fruit at the smoothie shop.",
-      "ms": 1680,
+      "ms": 1800,
       "flags": [
         "new"
       ]
