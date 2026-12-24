@@ -1,1 +1,0 @@
-import{t as e}from"./DrawnHomeMap-BJqLaGrb.js";import{n as t}from"./MapPin-C_pK9Ktl.js";import{Ru as n,Sp as r}from"./index-BBX2oCHE.js";import{n as i,r as a,t as o}from"./pins-Bm9RaJ_o.js";var s=r();function c(r){return(0,s.jsx)(e,{...r,ratio:a,width:802,picture:n.map,pin:e=>(0,s.jsx)(t,{src:o[e.id],fill:!0}),children:(0,s.jsx)(i,{})})}export{c as default};

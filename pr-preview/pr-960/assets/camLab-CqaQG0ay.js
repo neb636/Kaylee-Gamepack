@@ -1,1 +1,0 @@
-var e=null,t=null,n=!1,r=new Set,i=()=>r.forEach(e=>e()),a={get world(){return e},get override(){return t},get frozen(){return n},attach(n){e=n,n.rig.setOverride(t,!0),i()},detach(t){e===t&&(e=null,i())},setOverride(n,r=!1){t=n,e?.rig.setOverride(n,r)},setFrozen(e){n=e,i()},subscribe(e){return r.add(e),()=>void r.delete(e)}};export{a as t};
