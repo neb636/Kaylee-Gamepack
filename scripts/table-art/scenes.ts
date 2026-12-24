@@ -5,6 +5,7 @@ import { setLids } from '../../src/world/engine3d/characters/blink'
 import type { Expression } from '../../src/world/engine3d/characters/expressions'
 import { bake, merge, P, sculpt, solid, tint, type PartOpts } from '../../src/world/engine3d/geo'
 import { dieParts } from '../../src/world/places/thailand/activities/hub/board-games/pieces'
+import { treatParts, unicornBust } from './hungry'
 import { ready, shootEach, type Put, type Stage } from '../shelf-art/stage'
 
 export { ready }
@@ -294,6 +295,24 @@ const BOXES: Record<string, { back: (s: Stage) => void; front: (s: Stage) => voi
     front: (s) => {
       s.kaylee({ look: 'bow', at: [-0.34, -0.72, 0.35], yaw: 16, tip: [0, 0, 5], scale: 2.05, run: 3.2, mouth: 0.8, arms: [-0.35, -1.95, -0.35, 1.95], secs: 0.5, wind: 0.6 })
       s.add(solid(merge(dieParts()), s.bag), { at: [0.92, -0.62, 0.9], yaw: 32, tip: [18, 0, -14], scale: 7.6 })
+    },
+  },
+  // A unicorn with a wide open mouth, and all the treats flying in.
+  hungry: {
+    back: (s) => {
+      s.add(solid(merge([
+        ground('#FF9CC0', '#FFD6E4'),
+        ...cloud(-1.25, 0.9, -3, 0.7), ...cloud(1.3, 0.35, -3, 0.75),
+      ]), s.bag))
+      const all = treatParts()
+      const put = (n: string, at: V3, scale: number, tip: V3) => s.add(solid(merge(all[n]()), s.bag), { at, scale, tip })
+      put('macaron', [-1.15, 0.45, -1.3], 1.5, [40, 0, -30]); put('candy', [1.1, 0.95, -1.3], 1.4, [0, 0, 30]); put('blueberry', [-0.7, 1.25, -1.4], 1.4, [30, 0, 20])
+    },
+    front: (s) => {
+      s.add(unicornBust(s, 'pink'), { at: [0, 0.12, 0.1], scale: 1.5, tip: [2, 0, 5] })
+      const all = treatParts()
+      const put = (n: string, at: V3, scale: number, tip: V3) => s.add(solid(merge(all[n]()), s.bag), { at, scale, tip })
+      put('donut', [1.12, -0.3, 1.0], 1.75, [62, 0, -18]); put('strawberry', [-1.12, -0.42, 1.0], 1.75, [38, 40, 10]); put('star', [-1.22, 0.62, 0.5], 1.15, [72, 0, 14])
     },
   },
   // The sundae hops along a trail of candy.

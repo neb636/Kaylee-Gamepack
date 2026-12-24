@@ -16,6 +16,20 @@ export const GAMES = [
     ],
   },
   {
+    id: 'hungry',
+    name: 'Hungry Unicorns',
+    setup: 'colors',
+    params: ['vs', 'players', 'piece', 'me', 'them', 'course'],
+    links: [
+      { label: 'Hungry Unicorns with BB across the plate, from the start', also: [{ label: 'Gan', params: { vs: 'gan' } }, { label: 'Ken', params: { vs: 'ken' } }] },
+      { label: 'Two players: one at each end of the iPad', params: { players: '2', vs: 'gan' } },
+      { label: 'The second course: donuts take two bites, bubbles give her hiccups', params: { course: '2', me: '8', them: '5' } },
+      { label: 'The third course: the rainbow star', params: { course: '3', me: '17', them: '12', piece: 'lavender' } },
+      { label: 'The count: hers is the tallest tower, she wins', params: { course: '4', me: '27', them: '19' } },
+      { label: "The count: BB's tower is taller (a kind loss, Again!)", params: { course: '4', me: '16', them: '21' } },
+    ],
+  },
+  {
     id: 'candy',
     name: 'Sundae Trail',
     setup: null,
@@ -73,18 +87,22 @@ export const TABLE_PARAMS = {
   players: { default: '1', values: ['1', '2'], doc: 'One plays against a cousin. Two take turns on the same screen.' },
   game: { default: 'unicorn', values: GAME_IDS, doc: 'The box lifted off the shelf.' },
   piece: { default: 'pink', values: UNICORNS, doc: 'Your unicorn. The cousin takes another colour.' },
-  me: { default: '0', doc: 'Your space, starting before space 1.' },
-  them: { default: '0', doc: "The cousin's space." },
+  me: { default: '0', doc: 'Your space, starting before space 1. In Hungry Unicorns, your bites so far.' },
+  them: { default: '0', doc: "The cousin's space, or their bites so far." },
   turn: { default: 'kaylee', values: ['kaylee', 'cousin'], doc: 'Who goes first from here.' },
   rolls: { default: '', doc: 'The next die or spinner results, e.g. 4,3,2, then random.' },
   deck: { default: '', doc: 'Deal these cards in order, then shuffle the discards. Use a colour, blue2 or a picture like icecream.' },
   pack: { default: '', doc: 'The shuffled draw and discard piles for a game already underway.' },
+  course: { default: '1', values: ['1', '2', '3', '4'], doc: 'Hungry Unicorns: which course pops out of the cake; 4 counts what everyone ate.' },
   play: { default: '', doc: 'The turn in hand, including any hops already counted off.' },
 } as const
 
+/** The game an unicorn is being picked for. */
+const colorGame = (id: string): GameId => GAMES.find(g => g.id === id && g.setup === 'colors')?.id ?? 'unicorn'
+
 export type TableParams = Partial<Record<keyof typeof TABLE_PARAMS, string>>
 export function startTable(section: TableSection, param: (key: keyof typeof TABLE_PARAMS) => string) {
-  const game = section === 'table' ? param('game') as GameId : section === 'colors' ? 'unicorn' : section
+  const game = section === 'table' ? param('game') as GameId : section === 'colors' ? colorGame(param('game')) : section
   const params: TableParams = {}
   for (const key of Object.keys(TABLE_PARAMS) as (keyof typeof TABLE_PARAMS)[]) {
     const value = param(key)
