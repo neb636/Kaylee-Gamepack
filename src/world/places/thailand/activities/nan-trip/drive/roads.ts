@@ -3,7 +3,7 @@
 // - city: the village lane into Nan town, past its shops, over the river, the school and the little market, and up the
 //   hill; short; songthaews and scooters.
 // - valley: through the rice fields of Pua to the mushroom farm; chickens on the road, a songthaew coming the other
-//   way (keep left!), a buffalo that ambles across (Mom stops for it).
+//   way (keep left!), a buffalo grazing by the road (it looks up and moos).
 // - sky: up Doi Phu Kha in steep S-bends, into the cloud (white all round, the headlights on) and out above it into the
 //   sunshine, with blind bends (beep before the bend, and the car coming beeps back)
 //   and a monkey on the rail.
@@ -282,7 +282,7 @@ export interface DriveRoll {
 }
 
 /** The weather and the traffic for one drive: the road's own plan, moved about and changed a little each time (the blind
- *  bends' cars stay, they're the beeping lesson; the valley's buffalo always crosses), with an extra on the road now and
+ *  bends' cars stay, they're the beeping lesson; the valley's buffalo is always there), with an extra on the road now and
  *  then, flocks of chickens here or there. */
 export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number = Math.random, trip: { to?: string; stops?: readonly string[] } = {}): DriveRoll {
   const r = nanRoad(id)

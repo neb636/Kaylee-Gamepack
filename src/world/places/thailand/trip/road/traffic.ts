@@ -1,10 +1,10 @@
 // Who else is on the road (the road kit, plan: nan-trip.md in git history): oncoming songthaews, scooters, tuk-tuks and the
-// little car that comes round a blind bend, and the animals that share the road (a water buffalo that ambles across,
+// little car that comes round a blind bend, and the animals that share the road (a water buffalo grazing on the grass,
 // chickens that flap off it, a monkey on the guard rail). They keep to THEIR left (her right, lat < 0), and they never
 // crash into her: if she drifts onto their side, they steer to the edge, slow and toot a tune until she's past.
 // Every one of them reacts to a tap. Pure behavior plus toy models; the drive (activities/nan-trip/drive/) says when.
 import { Group, MeshBasicMaterial, Vector3 } from 'three'
-import { DRIVE } from '../../../../engine3d/collisions'
+import { box, DRIVE } from '../../../../engine3d/collisions'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -33,7 +33,7 @@ export interface MoverPlan {
 
 export interface TrafficPlan {
   movers: MoverPlan[]
-  /** A buffalo grazing beside the road at each `s`; it ambles across as she comes. */
+  /** A buffalo grazing beside the road at each `s`: it stays there, and looks up and moos as she comes by. */
   buffalo: number[]
   /** A little flock of chickens pecking on the road at each `s`. */
   chickens: number[]
@@ -87,10 +87,10 @@ interface Mover {
 
 interface Buffalo extends WaterBuffalo {
   s: number
-  side: number
-  lat: number
-  state: 'graze' | 'cross' | 'done'
-  hurry: number
+  /** The ground under it. */
+  y: number
+  /** She has come by (it mooed). */
+  met: boolean
   hop: number
   i: number
 }
@@ -159,7 +159,7 @@ export class Traffic {
   readonly flocks: Flock[] = []
   readonly monkeys: Monkey[] = []
   /** How many times something reacted to her (QA). */
-  counts = { yields: 0, replies: 0, crossings: 0, flaps: 0 }
+  counts = { yields: 0, replies: 0, flaps: 0 }
 
   constructor(
     private road: Road,
@@ -193,17 +193,6 @@ export class Traffic {
     for (const m of this.monkeys) this.moveMonkey(m, dt, t, her)
   }
 
-  /** Meters to the nearest thing on the road ahead that she has to stop for (a buffalo crossing), or Infinity. */
-  blockAhead(her: Her) {
-    let best = Infinity
-    for (const b of this.buffalo) {
-      if (b.state !== 'cross' || Math.abs(b.lat) > this.road.half + 1.4) continue
-      const gap = b.s - her.s
-      if (gap > 0 && gap < best) best = gap
-    }
-    return best
-  }
-
   /** Is the blind bend's car hidden behind its bend right now (a beep gets one back)? */
   blindWarning(her: Her) {
     for (const m of this.movers)
@@ -211,7 +200,7 @@ export class Traffic {
     return null
   }
 
-  /** She beeped: the blind car beeps back, a buffalo moos back (and hurries), chickens scatter. */
+  /** She beeped: the blind car beeps back, a buffalo moos back, chickens scatter. */
   honk(her: Her, ev: TrafficEvents) {
     let heard = false
     for (const m of this.movers)
@@ -224,8 +213,7 @@ export class Traffic {
         heard = true
       }
     for (const b of this.buffalo)
-      if (Math.abs(b.s - her.s) < 45 && b.state !== 'done') {
-        b.hurry = 2.2
+      if (Math.abs(b.s - her.s) < 45) {
         b.hop = 1
         this.timers.later(() => ev.moo(), 300)
         heard = true
@@ -292,7 +280,7 @@ export class Traffic {
   qa() {
     return {
       movers: this.movers.map((m) => ({ kind: m.plan.kind, state: m.state, s: Math.round(m.s), lat: Math.round(m.lat * 10) / 10, yielded: m.yielded, replied: m.replied })),
-      buffalo: this.buffalo.map((b) => b.state),
+      buffalo: this.buffalo.map((b) => (b.met ? 'met' : 'graze')),
       chickens: this.flocks.map((f) => f.fled),
       monkeys: this.monkeys.map((m) => ({ s: Math.round(m.s), lat: Math.round(m.lat * 10) / 10 })),
       ...this.counts,
@@ -316,16 +304,14 @@ export class Traffic {
       m.mergeAt = Math.min(m.s, m.pullAt - PULL_DISTANCE)
     }
 
-    // Ease off before tight turns. Brake for a crossing buffalo or another driver
-    // ahead, leaving enough space to stop even if the leader is waiting for her.
+    // Ease off before tight turns. Brake for another driver ahead,
+    // leaving enough space to stop even if the leader is waiting for her.
     const bend = Math.abs(this.field.road.bendAhead(this.field.s0 + m.s - 10, 10))
     let want = m.plan.speed / (1 + bend * 0.55)
     if (m.yielded) want *= 0.42 + 0.58 * smooth((gap - 8) / 32)
     let room = Infinity
     for (const other of this.movers)
       if (other.state === 'go' && other.s < m.s) room = Math.min(room, m.s - other.s - 8)
-    for (const b of this.buffalo)
-      if (b.state === 'cross' && b.s < m.s && b.lat > -this.road.half - 1.5) room = Math.min(room, m.s - b.s - 6)
     if (gap > 0 && gap < 14 && Math.abs(m.lat - her.lat) < 2.6) room = Math.min(room, gap - 6)
     room = Math.max(0, room)
     const target = Math.min(want, Math.sqrt(5 * room))
@@ -438,40 +424,30 @@ export class Traffic {
   // ---------------------------------------------------------------- the animals
 
   private moveBuffalo(b: Buffalo, dt: number, t: number, her: Her, ev: TrafficEvents) {
-    const half = this.road.half
-    const far = half + 3.6
-    if (b.state === 'graze' && her.s > b.s - 44) {
-      b.state = 'cross'
-      this.counts.crossings++
+    const gap = b.s - her.s
+    if (!b.met && gap < 30) {
+      b.met = true
       ev.moo()
     }
-    let walking = false
-    if (b.state === 'cross') {
-      const to = -b.side * far
-      const step = 1.5 * (1 + b.hurry) * dt
-      b.lat += Math.sign(to - b.lat) * Math.min(step, Math.abs(to - b.lat))
-      walking = true
-      if (Math.abs(to - b.lat) < 0.01) b.state = 'done'
-    }
-    b.hurry = Math.max(0, b.hurry - dt * 0.4)
-    const p = this.road.spotAt(b.s, b.lat)
-    const y = Math.abs(b.lat) < half + 1.4 ? p.y : this.field.at(p.x, p.z)
     b.hop = Math.max(0, b.hop - dt * 2.2)
-    b.root.position.set(p.x, y + Math.sin(b.hop * Math.PI) * 0.45, p.z)
-    // Facing the way it walks across (or along the road, grazing).
-    const across = p.heading + (b.side > 0 ? -Math.PI / 2 : Math.PI / 2)
-    const want = b.state === 'cross' ? across : b.state === 'graze' ? p.heading + b.side * 0.5 : across + Math.PI * 0.4
-    b.root.rotation.y += wrapAngle(want - b.root.rotation.y) * (1 - Math.exp(-dt * 3))
+    b.root.position.y = b.y + Math.sin(b.hop * Math.PI) * 0.45
     b.update(dt, t)
-    // Head down grazing, up walking; the legs swing.
-    b.head.rotation.x = walking ? Math.sin(t * 5) * 0.08 : 0.5 + Math.sin(t * 1.3 + b.i) * 0.15
-    b.legs.forEach((l, k) => (l.rotation.x = walking ? Math.sin(t * 6 * (1 + b.hurry * 0.5) + (k % 2) * Math.PI + (k > 1 ? Math.PI / 2 : 0)) * 0.4 : 0))
+    // Head down grazing; up to watch her go by.
+    const head = gap < 30 && gap > -8 ? -0.05 : 0.5 + Math.sin(t * 1.3 + b.i) * 0.15
+    b.head.rotation.x += (head - b.head.rotation.x) * (1 - Math.exp(-dt * 4))
   }
 
   private buildBuffalo(s: number, side: number, i: number, bag: Bag): Buffalo {
     const toy = buildWaterBuffalo(bag, { detail: 0.75 })
+    const p = this.road.spotAt(s, side * (this.road.half + 3.6))
+    const y = this.field.at(p.x, p.z)
+    const yaw = p.heading + side * 0.5
+    toy.root.position.set(p.x, y, p.z)
+    toy.root.rotation.y = yaw
     this.root.add(toy.root)
-    return { ...toy, s, side, lat: side * (this.road.half + 3.6), state: 'graze', hurry: 0, hop: 0, i }
+    // Solid from its tail to its nose: she can steer out onto the grass here, and the Pajero bumps off it.
+    bag.collisions.add(box('buffalo', p.x + Math.sin(yaw) * 0.42, p.z + Math.cos(yaw) * 0.42, 0.65, 1.5, y, y + 2, yaw))
+    return { ...toy, s, y, met: false, hop: 0, i }
   }
 
   private scatter(f: Flock, ev: TrafficEvents) {

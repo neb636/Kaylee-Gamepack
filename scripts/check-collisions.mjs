@@ -234,6 +234,25 @@ try {
     assert.equal(traffic.counts.yields, cars.length)
     for (const m of cars) assert.ok(m.passed && m.lat === -2 && m.state === 'gone')
     traffic.dispose()
+    // The buffalo grazes beside the road wherever the roll puts it (15 m either way), clear of the road and the scenery,
+    // and stays put as she goes by. It's solid, so the Pajero can't drive through it on the grass.
+    const c = bag.collisions
+    for (const mark of r.traffic.buffalo) for (let d = -15; d <= 15; d += 1.5) {
+      const scenery = [...c.solids]
+      const herd = new Traffic(r.road, field, { movers: [], buffalo: [mark + d], chickens: [], monkeys: [] }, bag, 4)
+      const solid = c.solids.at(-1), [b] = herd.buffalo
+      assert.equal(solid.id, 'buffalo')
+      assert.ok(c.fits(solid), 'the buffalo is on the road at ' + (mark + d))
+      for (const q of scenery) if (q.id !== 'buffalo')
+        assert.ok(Math.hypot(q.x - solid.x, q.z - solid.z) > 1.5 + (q.kind === 'box' ? 0 : q.reach) || q.bottom >= solid.top, 'the buffalo stands in the ' + q.id)
+      const { x, z } = b.root.position
+      let moos = 0
+      for (let s = mark - 60; s < mark + 60; s += 0.5) herd.update(1 / 30, s, { s, lat: 2, speed: 15 }, { moo: () => moos++ })
+      assert.ok(b.root.position.x === x && b.root.position.z === z && moos === 1, 'the buffalo wandered off')
+      const [near, off] = [r.road.spotAt(mark + d - 6, r.road.half + 3.6), r.road.spotAt(mark + d + 6, r.road.half + 3.6)]
+      assert.equal(c.sweep(near, off, 1.05, b.y, b.y + 2.15, DRIVE)?.id, 'buffalo')
+      herd.dispose()
+    }
     // A banana's or bamboo's leaves arch over the car: at its height only the stems are solid, never an invisible wall.
     // And no plant is solid where the Pajero can't get to it.
     for (const q of bag.collisions.solids) {

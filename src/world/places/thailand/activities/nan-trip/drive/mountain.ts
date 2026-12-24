@@ -2,8 +2,8 @@
 // road, its look and its voices). Mom drives the big silver Pajero and Kaylee steers it: it always rolls forward
 // (Mom's foot), and she steers it like a sled: her finger goes down anywhere, a steering wheel appears under it, and
 // pushing it left or right turns the wheel and slides the Pajero that way across the road (further = faster). Let go and
-// Mom eases it back into the left lane by herself (Thailand keeps left). Mom slows for the bends (the body leans out)
-// and stops for a buffalo crossing (the body squats). Silly driving is a toy too, never a crash: off the side of the road
+// Mom eases it back into the left lane by herself (Thailand keeps left). Mom slows for the bends (the body leans out).
+// Silly driving is a toy too, never a crash: off the side of the road
 // she bumps along the grass (slower, shaking, Mom: "Oh no, the grass!") until the hillside boings her back; steered
 // over the guard rail (or off the bridge), the Pajero hops it and tumbles down the cliff, cartoon style ("Oh no!"),
 // vanishes in a poof, and drops back onto the road where it left ("We're back!"). Wiggling all over the road gets a
@@ -673,13 +673,10 @@ export class NanDrive implements World3D {
         this.counts.keptLeft += dt
       }
     }
-    // How fast: slower round the bends and in the cloud, stopped for a buffalo, easing in at the end of the road.
+    // How fast: slower round the bends and in the cloud, easing in at the end of the road.
     let cap = 0.9 * (1 - clamp((Math.abs(road.bendAhead(s, 22)) - 0.35) * 0.4, 0, 0.45))
     if (this.cloudK > 0.3) cap *= 0.8
     if (this.offK > 0.3) cap *= GRASS_CAP
-    const block = this.traffic.blockAhead(her)
-    // (Quicker now, so she starts braking a little further back.)
-    cap *= clamp((block - 14) / 17, 0, 1)
     const stopAt = road.length - 14
     if (this.phase === 'drive' && s > stopAt - 34) {
       this.setPhase('arrive')
@@ -1234,8 +1231,6 @@ export class NanDrive implements World3D {
         this.yieldsSeen = this.traffic.counts.yields
         if (t - this.lastSteer < 3) this.every('left', 12, () => this.family(D.left))
       }
-      // A buffalo crossing: Mom stops for it.
-      if (this.traffic.blockAhead(her) < 40) this.once('buffalo', D.buffalo, true)
       // The first sharp bend (not on the 3 road, where Sparkle counts them).
       if (r.id !== 'three' && t > 6 && Math.abs(r.road.bendAhead(her.s, 22)) > 0.8 && this.d.speed > 3) this.once('bend', D.bend, true)
       // Things to see: the monkey on the rail.
