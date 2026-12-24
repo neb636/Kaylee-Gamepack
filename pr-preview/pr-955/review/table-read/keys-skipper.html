@@ -27,56 +27,56 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: Keys › Skipper</h1>
 <p class="intro">Skipper the pelican, who brings the mail in his bill.</p>
-<p class="sum">7 lines · 0.2 min of talk · her name 0× · 7 flagged</p>
+<p class="sum">7 lines · 0.2 min of talk · her name 0× · 0 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Skipper</b> 7 lines <small>verse voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="keys-skipper.mp3"></audio></div>
 <main>
 <h2>skipper › mail</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Mail call! This one is for you!</span>
   <span class="when">As he drops the parcel (one of these, at random).</span>
-  <span class="meta">2.6 s<b class="flag new">new</b></span>
+  <span class="meta">2.6 s</span>
 </button>
 <button class="line" data-i="1" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Special delivery, neighbor!</span>
   
-  <span class="meta">2.3 s<b class="flag new">new</b></span>
+  <span class="meta">2.3 s</span>
 </button>
 <button class="line" data-i="2" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">I carried this one in my beak!</span>
   
-  <span class="meta">2.9 s<b class="flag new">new</b></span>
+  <span class="meta">2.9 s</span>
 </button>
 <h2>skipper › hello</h2><button class="line" data-i="3" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Ahoy, neighbor!</span>
   <span class="when">When she taps him.</span>
-  <span class="meta">1.4 s<b class="flag new">new</b></span>
+  <span class="meta">1.4 s</span>
 </button>
 <button class="line" data-i="4" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Nice wind for flying!</span>
   
-  <span class="meta">1.8 s<b class="flag new">new</b></span>
+  <span class="meta">1.8 s</span>
 </button>
 <button class="line" data-i="5" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Fish for breakfast. And lunch!</span>
   
-  <span class="meta">2.3 s<b class="flag new">new</b></span>
+  <span class="meta">2.3 s</span>
 </button>
 <h2>skipper</h2><button class="line" data-i="6" style="--h:330">
   <span class="who">Skipper</span>
   <span class="text">Whoa! Higher!</span>
   <span class="when">Sitting on her bar as she lifts it.</span>
-  <span class="meta">1.5 s<b class="flag new">new</b></span>
+  <span class="meta">1.5 s</span>
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.57],[2.92,5.19],[5.54,8.33],[9.95,11.29],[11.64,13.42],[13.77,16.07],[17.69,19.2]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}

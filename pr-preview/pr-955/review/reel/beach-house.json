@@ -1,0 +1,75 @@
+{
+  "kind": "reel",
+  "name": "beach-house",
+  "title": "Beach house",
+  "video": "beach-house.mp4",
+  "gif": "beach-house.gif",
+  "seconds": 114,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "keys-chute",
+      "where": "keys-chute",
+      "seconds": 6,
+      "fps": 54.2,
+      "status": "ok"
+    },
+    {
+      "name": "keys-noodle",
+      "where": "keys-noodle",
+      "seconds": 16,
+      "fps": 46.2,
+      "status": "ok"
+    },
+    {
+      "name": "keys-paint",
+      "where": "keys-paint",
+      "seconds": 6,
+      "fps": 45.1,
+      "status": "ok"
+    },
+    {
+      "name": "keys-swim",
+      "where": "keys-swim",
+      "seconds": 16,
+      "fps": 35,
+      "status": "ok"
+    },
+    {
+      "name": "keys-coffee",
+      "where": "keys-coffee",
+      "seconds": 14,
+      "fps": 56.3,
+      "status": "ok"
+    },
+    {
+      "name": "keys-radio",
+      "where": "keys-radio",
+      "seconds": 8,
+      "fps": 51.8,
+      "status": "ok"
+    },
+    {
+      "name": "keys-lift",
+      "where": "keys-lift",
+      "seconds": 5,
+      "fps": 55.3,
+      "status": "ok"
+    },
+    {
+      "name": "keys-fix-rail",
+      "where": "keys-fix-rail",
+      "seconds": 5,
+      "fps": 42.1,
+      "status": "ok"
+    },
+    {
+      "name": "keys-sleep",
+      "where": "keys-sleep",
+      "seconds": 24,
+      "fps": 55.3,
+      "status": "ok"
+    }
+  ]
+}

@@ -5,62 +5,12 @@
   "title": "Keys › Skipper",
   "intro": "Skipper the pelican, who brings the mail in his bill.",
   "page": "keys-skipper.html",
-  "audio": null,
+  "audio": "keys-skipper.mp3",
   "lines": 7,
   "seconds": 15,
   "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "skipper.mail.0",
-      "text": "Mail call! This one is for you!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.mail.1",
-      "text": "Special delivery, neighbor!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.mail.2",
-      "text": "I carried this one in my beak!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.hello.0",
-      "text": "Ahoy, neighbor!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.hello.1",
-      "text": "Nice wind for flying!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.hello.2",
-      "text": "Fish for breakfast. And lunch!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "skipper.lifted",
-      "text": "Whoa! Higher!",
-      "flags": [
-        "new"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -74,8 +24,10 @@
       "part": "skipper › mail",
       "when": "As he drops the parcel (one of these, at random).",
       "ms": 2640,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        0,
+        2.57
       ]
     },
     {
@@ -90,8 +42,10 @@
       "part": "skipper › mail",
       "when": "",
       "ms": 2328,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        2.92,
+        5.19
       ]
     },
     {
@@ -106,8 +60,10 @@
       "part": "skipper › mail",
       "when": "",
       "ms": 2856,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        5.54,
+        8.33
       ]
     },
     {
@@ -122,8 +78,10 @@
       "part": "skipper › hello",
       "when": "When she taps him.",
       "ms": 1392,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        9.95,
+        11.29
       ]
     },
     {
@@ -138,8 +96,10 @@
       "part": "skipper › hello",
       "when": "",
       "ms": 1782,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        11.64,
+        13.42
       ]
     },
     {
@@ -154,8 +114,10 @@
       "part": "skipper › hello",
       "when": "",
       "ms": 2294,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        13.77,
+        16.07
       ]
     },
     {
@@ -169,8 +131,10 @@
       "part": "skipper",
       "when": "Sitting on her bar as she lifts it.",
       "ms": 1514,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        17.69,
+        19.2
       ]
     }
   ]
