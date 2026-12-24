@@ -39,7 +39,8 @@ export const screens = [
 export const pacing = [
   { id: 'cove', name: 'thailand beach house', hash: url('cove-room'), reset: true },
   { id: 'cove-noodle', name: 'thailand pet Noodle', hash: url('cove-room?at=noodle&bag=56'), reset: true },
-  { id: 'cove-taxi', name: 'thailand beach taxi', hash: url('cove-taxi?pin=shop'), reset: true },
+  // The pacing watcher matches the full address, including the pickup curb added when the ride starts.
+  { id: 'cove-taxi', name: 'thailand beach taxi', hash: url('cove-taxi?near=home&pin=shop'), next: 'cove-lane', reset: true },
   { id: 'cove-shop', name: 'thailand little shop', hash: url('cove-shop'), reset: true },
   { id: 'cove-paint', name: 'thailand beach house paint', hash: url('cove-room?at=paint&bag=234'), reset: true },
   { id: 'cove-beach', name: 'thailand shoreline', hash: url('cove-beach'), reset: true },
