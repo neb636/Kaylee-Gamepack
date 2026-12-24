@@ -1,3 +1,0 @@
-!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a2a6e4-e00d-0000-27ad-75d5f1714e03";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="48b4fa22-89f2-570c-90c5-0f879b27e39d")}catch(e){}}();
-var e=`/Kaylee-Gamepack/assets/fire-firework-Csfo379t.mp3`;export{e as t};
-//# chunkId=48b4fa22-89f2-570c-90c5-0f879b27e39d
