@@ -29,7 +29,7 @@ export function SantaRide({ onDone }: { onDone: () => void }) {
   const { start, param, enter } = useSections(RIDE_SECTIONS)
   const [run, setRun] = useState<RideStart & { n: number }>(() => ({
     section: (start ?? 'lane') as RideSection,
-    gifts: whole(param('gifts'), 60),
+    gifts: whole(param('gifts'), 150),
     wear: param('wear').replace(/[^rshawc]/g, ''),
     lit: whole(param('lit'), RINGS),
     n: 0,
