@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "khaothong-before",
+  "title": "Khaothong before",
+  "video": "khaothong-before.mp4",
+  "gif": "khaothong-before.gif",
+  "seconds": 18,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "hill-summit",
+      "where": "hill-summit",
+      "seconds": 17,
+      "fps": 7.8,
+      "status": "ok"
+    }
+  ]
+}
