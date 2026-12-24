@@ -6,8 +6,8 @@
   "intro": "",
   "page": "world-shelf-games.html",
   "audio": null,
-  "lines": 69,
-  "seconds": 103,
+  "lines": 70,
+  "seconds": 105,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -958,6 +958,20 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2016,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "christmas/ride"
+      ],
+      "text": "Santa's sleigh ride.",
+      "voice": "sparkle",
+      "key": "shelf.games.christmas/ride",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1848,
       "flags": []
     },
     {

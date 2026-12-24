@@ -27,8 +27,8 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: World › Shelf › Games</h1>
 
-<p class="sum">69 lines · 1.7 min of talk · her name 0× · 1 flagged</p>
-<ul class="cast"><li style="--h:330"><b>Sparkle</b> 69 lines <small>coral voice</small></li></ul>
+<p class="sum">70 lines · 1.7 min of talk · her name 0× · 1 flagged</p>
+<ul class="cast"><li style="--h:330"><b>Sparkle</b> 70 lines <small>coral voice</small></li></ul>
 </header>
 <div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
 <main>
@@ -436,11 +436,17 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 <button class="line" data-i="67" style="--h:330">
   <span class="who">Sparkle</span>
+  <span class="text">Santa's sleigh ride.</span>
+  
+  <span class="meta">1.8 s</span>
+</button>
+<button class="line" data-i="68" style="--h:330">
+  <span class="who">Sparkle</span>
   <span class="text">Puzzles.</span>
   
   <span class="meta">0.7 s</span>
 </button>
-<button class="line" data-i="68" style="--h:330">
+<button class="line" data-i="69" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">The coloring book.</span>
   
@@ -448,7 +454,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
