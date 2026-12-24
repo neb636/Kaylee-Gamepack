@@ -8,6 +8,7 @@ export const levels = [
   ['canada/activities/bike/ride', 'MountainBike', { section: 'green', trail: 'green' }],
   ['thailand/activities/hub/house', 'House', { section: 'downstairs' }],
   ['thailand/activities/hub/house', 'House', { section: 'upstairs' }],
+  ['keys/activities/house/world', 'BeachHouse', { saved: { v: 1, day: 1, paint: { room: '', bed: '', front: '' }, fixed: [], parcels: 0, eggs: 0, riding: false, rubs: 0 } }],
   ['thailand/activities/mall-trip/arrive', 'Arrive', {}],
   ['thailand/activities/mall-trip/hall/hall', 'Hall', { socks: 'pink', done: [], from: '', hungry: false }],
   ['thailand/activities/mall-trip/harborland/frame', 'BigFrame', { at: 'out', socks: 'pink' }],

@@ -1,0 +1,317 @@
+[
+  {
+    "text": "You did it. You won the Island Explorer trophy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4104,
+    "file": "785912b53034.mp3"
+  },
+  {
+    "text": "Island Explorer. From Flamingo Key.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3888,
+    "file": "6932ab1c57c5.mp3"
+  },
+  {
+    "text": "This is Flamingo Key, a tiny island in the warm sea.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4848,
+    "file": "22b4144076d1.mp3"
+  },
+  {
+    "text": "Snakes swallow their food whole. They never chew.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 5040,
+    "file": "1840c9d29bd5.mp3"
+  },
+  {
+    "text": "Manatees come up for air, just like you.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3720,
+    "file": "1ad8886cd3eb.mp3"
+  },
+  {
+    "text": "Pelicans dive into the sea to catch fish.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3120,
+    "file": "d19431bf7442.mp3"
+  },
+  {
+    "text": "Houses by the sea stand on stilts, so big waves can go under.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 5016,
+    "file": "02fb97a25d13.mp3"
+  },
+  {
+    "text": "You slept in your own beach house.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2760,
+    "file": "3f696c806ebc.mp3"
+  },
+  {
+    "text": "The town is still being built. Come back soon.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3840,
+    "file": "01375bb94c9a.mp3"
+  },
+  {
+    "text": "Your own beach house. Play with anything.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3445,
+    "file": "c08855b82027.mp3"
+  },
+  {
+    "text": "Noodle is hungry. Drag her an egg.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3368,
+    "file": "2f1309266489.mp3"
+  },
+  {
+    "text": "Drag Noodle up onto your shoulders.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2760,
+    "file": "f3a7de9e8478.mp3"
+  },
+  {
+    "text": "Pick a color, then paint the wall.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2592,
+    "file": "20f94de3beda.mp3"
+  },
+  {
+    "text": "Tap the wall to print a heart.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2640,
+    "file": "54eb2326fe10.mp3"
+  },
+  {
+    "text": "Click the wall to print a heart.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1848,
+    "file": "52e7e606d23b.mp3"
+  },
+  {
+    "text": "Pull the blanket all the way up.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2496,
+    "file": "9d769d7c0fe0.mp3"
+  },
+  {
+    "text": "Good morning. A brand new day.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3410,
+    "file": "d1999899040b.mp3"
+  },
+  {
+    "text": "Sleepy? Your bed looks cozy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2741,
+    "file": "1d1886a3423d.mp3"
+  },
+  {
+    "text": "Hold the pot over the cup, and pour.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2880,
+    "file": "b781c6112a96.mp3"
+  },
+  {
+    "text": "Now make it foamy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2184,
+    "file": "8f1210823cb4.mp3"
+  },
+  {
+    "text": "Drag the cup up for a sip.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2066,
+    "file": "a0ea38de9f13.mp3"
+  },
+  {
+    "text": "Drag the step back.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1743,
+    "file": "0ce2cb39aa96.mp3"
+  },
+  {
+    "text": "Drag the railing back up.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1955,
+    "file": "0437a5040192.mp3"
+  },
+  {
+    "text": "Drag the tin over the hole.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2349,
+    "file": "8772bed7e7dd.mp3"
+  },
+  {
+    "text": "Drag your unicorn to dance.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2582,
+    "file": "aa3f232f2b0f.mp3"
+  },
+  {
+    "text": "Tap the radio for a new song.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2496,
+    "file": "144d188b3d1e.mp3"
+  },
+  {
+    "text": "Click the radio for a new song.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2592,
+    "file": "ee92592f5927.mp3"
+  },
+  {
+    "text": "A manatee. Rub his tummy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2376,
+    "file": "102cb02fcaf2.mp3"
+  },
+  {
+    "text": "Click and wiggle on his tummy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2738,
+    "file": "5a225d0a3076.mp3"
+  },
+  {
+    "text": "Climb on. Drag to steer.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2581,
+    "file": "e55d6d562f37.mp3"
+  },
+  {
+    "text": "Pull the bar up, up, up.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2592,
+    "file": "9dc0d557633a.mp3"
+  },
+  {
+    "text": "Look, dolphins.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1968,
+    "file": "a412a50d3586.mp3"
+  },
+  {
+    "text": "A brand new paint color.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1896,
+    "file": "4536c61404cc.mp3"
+  },
+  {
+    "text": "A rainbow egg for Noodle.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2472,
+    "file": "e1281c9529d5.mp3"
+  },
+  {
+    "text": "A new song for the radio.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2232,
+    "file": "e9ea27a418d0.mp3"
+  },
+  {
+    "text": "A watermelon to lift.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2184,
+    "file": "48d26b6cad14.mp3"
+  },
+  {
+    "text": "Rubber ducks. So many ducks.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2250,
+    "file": "a927b6e43689.mp3"
+  },
+  {
+    "text": "Bubbles. Pop them all.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2352,
+    "file": "058ddd18a293.mp3"
+  },
+  {
+    "text": "Mail call! This one is for you!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 2640,
+    "file": "9707d22da86e.mp3"
+  },
+  {
+    "text": "Special delivery, neighbor!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 2328,
+    "file": "484c527d3ec8.mp3"
+  },
+  {
+    "text": "I carried this one in my beak!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 2856,
+    "file": "faeb6aa65129.mp3"
+  },
+  {
+    "text": "Ahoy, neighbor!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 1392,
+    "file": "2bcae7a24605.mp3"
+  },
+  {
+    "text": "Nice wind for flying!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 1782,
+    "file": "fef0e89e25b4.mp3"
+  },
+  {
+    "text": "Fish for breakfast. And lunch!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 2294,
+    "file": "af48c844a6fb.mp3"
+  },
+  {
+    "text": "Whoa! Higher!",
+    "voice": "skipper",
+    "sig": "dbe7b43298",
+    "ms": 1514,
+    "file": "09c7cddcf91c.mp3"
+  }
+]

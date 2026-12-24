@@ -60,6 +60,7 @@ export const WORLD_LINES = {
       peru: 'Peru.',
       canada: 'Canada.',
       poles: 'The Poles.',
+      keys: 'Flamingo Key.',
     },
     games: {
       'thailand/street': "Agong's house.",
@@ -117,6 +118,7 @@ export const WORLD_LINES = {
       'peru/machu-picchu': 'The mountain terraces.',
       'peru/penguins': 'The penguin cliff.',
       'peru/river': 'Swim with Rosa.',
+      'keys/house': 'Your beach house.',
       'canada/snowman': 'The snowman parade.',
       'canada/bike': 'The mountain bike.',
       'canada/campfire': 'The campfire night.',

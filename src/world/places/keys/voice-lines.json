@@ -1,0 +1,68 @@
+[
+  "You did it. You won the Island Explorer trophy.",
+  "Island Explorer. From Flamingo Key.",
+  "This is Flamingo Key, a tiny island in the warm sea.",
+  "Snakes swallow their food whole. They never chew.",
+  "Manatees come up for air, just like you.",
+  "Pelicans dive into the sea to catch fish.",
+  "Houses by the sea stand on stilts, so big waves can go under.",
+  "You slept in your own beach house.",
+  "The town is still being built. Come back soon.",
+  "Your own beach house. Play with anything.",
+  "Noodle is hungry. Drag her an egg.",
+  "Drag Noodle up onto your shoulders.",
+  "Pick a color, then paint the wall.",
+  "Tap the wall to print a heart.",
+  "Click the wall to print a heart.",
+  "Pull the blanket all the way up.",
+  "Good morning. A brand new day.",
+  "Sleepy? Your bed looks cozy.",
+  "Hold the pot over the cup, and pour.",
+  "Now make it foamy.",
+  "Drag the cup up for a sip.",
+  "Drag the step back.",
+  "Drag the railing back up.",
+  "Drag the tin over the hole.",
+  "Drag your unicorn to dance.",
+  "Tap the radio for a new song.",
+  "Click the radio for a new song.",
+  "A manatee. Rub his tummy.",
+  "Click and wiggle on his tummy.",
+  "Climb on. Drag to steer.",
+  "Pull the bar up, up, up.",
+  "Look, dolphins.",
+  "A brand new paint color.",
+  "A rainbow egg for Noodle.",
+  "A new song for the radio.",
+  "A watermelon to lift.",
+  "Rubber ducks. So many ducks.",
+  "Bubbles. Pop them all.",
+  {
+    "text": "Mail call! This one is for you!",
+    "voice": "skipper"
+  },
+  {
+    "text": "Special delivery, neighbor!",
+    "voice": "skipper"
+  },
+  {
+    "text": "I carried this one in my beak!",
+    "voice": "skipper"
+  },
+  {
+    "text": "Ahoy, neighbor!",
+    "voice": "skipper"
+  },
+  {
+    "text": "Nice wind for flying!",
+    "voice": "skipper"
+  },
+  {
+    "text": "Fish for breakfast. And lunch!",
+    "voice": "skipper"
+  },
+  {
+    "text": "Whoa! Higher!",
+    "voice": "skipper"
+  }
+]

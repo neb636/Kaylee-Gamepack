@@ -76,6 +76,38 @@ try {
           if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
           world.collisions.assertClear()
         }
+        if (name === 'BeachHouse') {
+          // Every toy's own spot, floor after floor, by the stairs, the ladder and the chute: she gets there, and never
+          // stands inside anything on the way. (Riding a link she's between floors, on its own marks.)
+          const at = await import('/src/world/places/keys/activities/house/layout.ts')
+          const stops = [
+            ...['COFFEE', 'TREE', 'BED', 'RADIO'].map(k => [k, 'house', at[k].stand]),
+            ...Object.entries(at.WALLS).map(([k, w]) => ['the wall ' + k, 'house', w.stand]),
+            ...Object.entries(at.FIXES).map(([k, f]) => ['fixing the ' + k, f.floor, f.stand]),
+            ['LIFT', 'ground', at.LIFT.stand],
+          ]
+          // Everything drawn where she walks is solid, and she goes round a porch post, not through it.
+          const nav = id => world.walker.floors.find(f => f.id === id).nav
+          for (const [what, floor, x, z] of [...at.POSTS.xs.map(x => ['a porch post', 'house', x, at.POSTS.z]), ['the egg stool', 'house', at.STOOL.x, at.STOOL.z], ...at.BIRDS.map(b => ['a flamingo', 'ground', b.x, b.z]), ...world.land.palms.map(p => p.position).filter(p => p.z > at.GROUND_BOX.z0).map(p => ['a palm', 'ground', p.x, p.z])])
+            if (nav(floor).free(x, z)) throw Error('She can walk through ' + what + ' at ' + [x, z])
+          const post = at.POSTS.xs[2]
+          stops.push(['in front of a post', 'house', [post, 1.5]], ['behind it', 'house', [post, -0.6]])
+          const floors = new Set()
+          for (const [id, floor, at] of [...stops, ['roof again', 'roof', [5.7, -0.4]], ['down the chute', 'ground', [6.4, 6.6]], ['home', 'house', [-0.6, 0.6]]]) {
+            let there = false
+            if (!world.walkTo(floor, at, () => { there = true })) throw Error('No way to ' + id)
+            for (let i = 0; i < 700 && !there; i++) {
+              world.update(0.05)
+              const q = world.qa()
+              if (q.using) world.use(null)
+              const nav = world.walker.floor.nav
+              if (!q.riding && !nav.free(q.x, q.z)) throw Error('Inside something at ' + [q.floor, q.x, q.z] + ' on the way to ' + id)
+            }
+            if (!there) throw Error('Never reached ' + id + ': ' + JSON.stringify([world.qa().floor, world.qa().x, world.qa().z]))
+            floors.add(world.qa().floor)
+          }
+          if (floors.size !== 3) throw Error('Missed a floor: ' + [...floors])
+        }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()
           if (walkways.gaps || Object.values(reach).includes(null)) throw Error(JSON.stringify({ walkways, reach }))

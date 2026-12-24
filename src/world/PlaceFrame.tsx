@@ -160,7 +160,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
       {/* The theater draws its own top bar (its back button goes to the shelf while a video plays). */}
       {activity === 'theater' ? null : !onMap ? (
         <TopBar
-          {...(!topLeft && home ? homeBack : { icon: topLeft ? topLeft.icon : <span style={{ width: '58%', height: '58%' }}><MapIcon color="var(--lavender-dark)" /></span> })}
+          {...(!topLeft && home ? homeBack : { tile: topLeft?.tile, icon: topLeft ? topLeft.icon : <span style={{ width: '58%', height: '58%' }}><MapIcon color="var(--lavender-dark)" /></span> })}
           label={topLeft ? topLeft.label : home ? 'Back to the games' : 'Back to the map'}
           onBack={() => {
             ends.topLeft()

@@ -195,7 +195,7 @@ export function isLabPath(path: unknown): path is string {
 
 /** The folders with spoken lines generate-voice records, one at a time (`--only=`): the shell, the world map and every
  *  country. scripts/bake.test.mjs checks this against the folders and .dimsum/tasks.json. */
-export const VOICE_PLACES = ['shell', 'world', 'australia', 'canada', 'china', 'christmas', 'egypt', 'italy', 'peru', 'poles', 'thailand'] as const
+export const VOICE_PLACES = ['shell', 'world', 'australia', 'canada', 'china', 'christmas', 'egypt', 'italy', 'keys', 'peru', 'poles', 'thailand'] as const
 export type VoicePlace = (typeof VOICE_PLACES)[number]
 /** The ones with a lines.ts (the shell's voice-lines.json is written by hand). */
 export const LINE_PLACES = VOICE_PLACES.filter((p) => p !== 'shell') as Exclude<VoicePlace, 'shell'>[]

@@ -145,6 +145,12 @@ export const CATALOG = {
       ],
     },
     {
+      id: 'keys', name: 'Flamingo Key', kind: 'country', link: 'keys', countryTile: './shelf/maps/keys.webp',
+      children: [
+        { id: 'beach-house', name: 'Your Beach House', kind: 'activity', tags: ['playtime', 'dressup', 'care', 'water'], link: 'keys/house', card: 'keys/house', tile: './shelf/covers/keys/house.webp', featureTile: './shelf/covers/keys/house.webp' },
+      ],
+    },
+    {
       id: 'canada', name: 'Canada', kind: 'country', link: 'canada', countryTile: './shelf/maps/canada.webp',
       children: [
         { id: 'snowman', name: 'Carnival Snowballs', kind: 'activity', tags: ['dressup', 'making', 'snow'], link: 'canada/snowman', card: 'canada/snowman', tile: './shelf/covers/canada/snowman.webp', featureTile: './shelf/covers/canada/snowman.webp' },
@@ -254,7 +260,7 @@ export interface CatalogList {
 /** Starting order before the home feed mixes the rows. */
 export const LISTS: readonly CatalogList[] = [
   { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'santa-ride', 'barber', 'bath', 'alpaca'] },
-  { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'harborland', 'big-frame'] },
+  { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'beach-house', 'harborland', 'big-frame'] },
   { id: 'yummy', title: 'Yummy things', tags: ['food'], first: ['pizzeria', 'cafe', 'dumplings', 'elephant-cafe'] },
   { id: 'zoom', title: 'Go fast', tags: ['fast'], first: ['racing-slide', 'santa-ride', 'slide', 'bike', 'boat-race'] },
   { id: 'make', title: 'Make something', tags: ['making'], first: ['ice', 'giant-blocks', 'pyramid', 'postcard'] },

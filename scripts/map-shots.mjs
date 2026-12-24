@@ -21,9 +21,10 @@ const MAPS = {
   italy: { x: 0.5, y: 0.36, wide: 1 },
   peru: { x: 0.5, y: 0.55, wide: 1 },
   poles: { x: 0.5, y: 0.55, wide: 0.86 },
+  keys: { x: 0.5, y: 0.45, wide: 1 },
 }
-/** Their map is a 3D scene, on its own link (the bare one opens with a film the first time). */
-const IN_3D = { thailand: 'hub/map', canada: 'hub', poles: 'hub' }
+/** Their map is a 3D scene (Flamingo Key has no map yet: her house from the beach), on its own link (the bare one opens with a film the first time). */
+const IN_3D = { thailand: 'hub/map', canada: 'hub', poles: 'hub', keys: 'house/beach?day=6&fixed=all&paint=demo&noodle=9' }
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'

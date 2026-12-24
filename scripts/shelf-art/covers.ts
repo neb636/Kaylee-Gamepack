@@ -8,6 +8,7 @@ import { toonGradient } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
+import { Snake } from '../../src/world/places/keys/activities/house/toys/snake'
 import { chinaFriend } from '../../src/world/places/china/characters/friends'
 import { gift } from '../../src/world/places/christmas/activities/ride/props'
 import { Santa } from '../../src/world/places/christmas/activities/ride/santa'
@@ -584,6 +585,16 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.kaylee({ wear: ['sunhat', 'sunglasses', 'floaties'], yaw: -8, gesture: 'cheer' })
     s.add(umbrella(s.bag).root, { at: [0.34, 0, -0.6], tip: [8, 0, -14], scale: 0.72 })
     s.add(beachBall(s.bag).root, { at: [0.56, 0, 0.35], tip: [20, 0, 30], scale: 0.9 })
+  },
+  // ---- Flamingo Key
+  'keys/house': (s) => {
+    // Noodle the snake rises from her coils beside her, as tall as she is.
+    s.kaylee({ wear: ['sunhat'], at: [-0.12, 0, 0], yaw: 8, gesture: 'cheer' })
+    const noodle = new Snake(s.bag, 'noodle')
+    noodle.paint(4)
+    const pts = [[0.4, 0.74, 0.62], [0.45, 0.62, 0.55], [0.56, 0.5, 0.5], [0.56, 0.38, 0.48], [0.42, 0.29, 0.5], [0.3, 0.2, 0.6], [0.34, 0.11, 0.78], [0.54, 0.09, 0.84], [0.68, 0.09, 0.66], [0.6, 0.09, 0.46], [0.36, 0.09, 0.42], [0.14, 0.09, 0.52], [0.04, 0.08, 0.72], [0.14, 0.06, 0.92], [0.34, 0.05, 1]].map(([x, y, z]) => new Vector3(x, y, z))
+    for (let i = 0; i < 30; i++) noodle.lay(pts, 0.095, [], new Vector3(0.2, 1.1, 6), 1 / 60, { at: new Vector3(0.36, 0, 0.1), k: 1 })
+    s.add(noodle.root)
   },
   // ---- Canada
   'canada/bath': (s) => {

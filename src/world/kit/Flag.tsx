@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { useId, type CSSProperties, type ReactElement } from 'react'
 
 // `poles` is the fallback for a place with no national flag (the Arctic and Antarctica belong to no one country).
-export type FlagId = 'australia' | 'china' | 'thailand' | 'egypt' | 'italy' | 'peru' | 'canada' | 'poles' | 'christmas'
+export type FlagId = 'australia' | 'china' | 'thailand' | 'egypt' | 'italy' | 'peru' | 'canada' | 'poles' | 'keys' | 'christmas'
 
 /** Points of a star polygon centred on (cx, cy). */
 export function starPoints(cx: number, cy: number, outer: number, points: number, innerRatio = 4 / 9) {
@@ -176,6 +176,27 @@ function Poles() {
   )
 }
 
+/** Flamingo Key, the made-up island: a flamingo in front of the sun, over the sea. */
+function Keys() {
+  return (
+    <>
+      <rect width="10080" height="5040" fill="#FFD9E8" />
+      <circle cx="5040" cy="2500" r="1650" fill="#FFE38A" />
+      <path d="M0 3700 Q840 3380 1680 3700 T3360 3700 T5040 3700 T6720 3700 T8400 3700 T10080 3700 V5040 H0Z" fill="#6FD6D0" />
+      <path d="M0 4280 Q840 3960 1680 4280 T3360 4280 T5040 4280 T6720 4280 T8400 4280 T10080 4280 V5040 H0Z" fill="#A6ECE2" />
+      <path d="M5000 3000 V4150" stroke="#E8558F" strokeWidth="130" strokeLinecap="round" />
+      <path d="M5000 3420 L5480 3560 L5080 3760" fill="none" stroke="#E8558F" strokeWidth="120" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4250 2560 Q4500 2080 5250 2200 Q5900 2330 6150 2900 Q5500 3230 4900 3130 Q4320 3030 4250 2560Z" fill="#FF7FB4" />
+      <path d="M4750 2560 Q5300 2350 5820 2820 Q5300 2990 4900 2880Z" fill="#FFB0CF" />
+      <path d="M4420 2620 C3850 2350 4550 1750 4250 1330 C4130 1120 3830 1180 3790 1400" fill="none" stroke="#FF7FB4" strokeWidth="270" strokeLinecap="round" />
+      <path d="M3800 1300 Q3440 1330 3480 1800 Q3700 1760 3860 1560Z" fill="#FFF6EA" />
+      <path d="M3560 1600 Q3440 1650 3480 1800 Q3620 1780 3720 1700Z" fill="#4A3550" />
+      <circle cx="4010" cy="1290" r="62" fill="#3A2A40" />
+    </>
+  )
+}
+
+
 // Nor a real one: Santa's Village shows a little lit tree in the snow.
 function Christmas() {
   return (
@@ -191,7 +212,7 @@ function Christmas() {
     </g>
   )
 }
-const FLAGS: Record<FlagId, () => ReactElement> = { australia: () => <Australia />, china: China, thailand: Thailand, egypt: Egypt, italy: Italy, peru: Peru, canada: Canada, poles: Poles, christmas: Christmas }
+const FLAGS: Record<FlagId, () => ReactElement> = { australia: () => <Australia />, china: China, thailand: Thailand, egypt: Egypt, italy: Italy, peru: Peru, canada: Canada, poles: Poles, keys: Keys, christmas: Christmas }
 
 /** A flag with a white rounded border. Width sets the size (flags here are all 2:1). */
 export function Flag({ id, width = 200, parts, style }: { id: FlagId; width?: number | string; parts?: AustraliaFlagParts; style?: CSSProperties }) {

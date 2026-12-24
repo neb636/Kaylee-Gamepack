@@ -33,6 +33,8 @@ const pairs = {
   bat: { color: '#5C3440', iris: 1.02, pupil: 0.68, irisX: 0.47, irisY: -0.18, hood: 0.3, brow: { style: 'dot', color: '#382529' } },
   'snowy-owl': { color: '#FFBD26', iris: 1.15, irisX: 0.62, irisY: -0.14, pupil: 0.53, brow: { style: 'bold', color: '#80798F', angle: 4, length: 0.8, hairs: 0.65 } },
   fengfeng: { color: '#664578', iris: 1.03, pupil: 0.69, irisX: 0.42, irisY: -0.17, tilt: 8, lashes: true, brow: { style: 'comma', color: '#8367AB', angle: -6, gap: 1.25 } },
+  noodle: { color: '#7A3B52', iris: 1.1, pupil: 0.72, irisX: 0.42, irisY: -0.14, cheek: 0.1, lashes: true, brow: null },
+  manatee: { color: '#4A4468', iris: 1.05, pupil: 0.76, irisX: 0.36, irisY: -0.16, hood: 0.3, cheek: 0.16, brow: { style: 'soft', color: '#8D84A8', length: 0.72, angle: -6 } },
 } satisfies Record<string, EyePatch>
 
 export type ToyFace = keyof typeof pairs
