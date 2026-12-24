@@ -8,9 +8,9 @@
 // Seen from above at a slant, north up the screen (-z):
 //
 //     Phuket's                                 the mangroves of Ao Phang Nga          Khao Phanom Bencha
-//     east side   Ko Tapu, the Nail Island      ~~ Phang Nga Bay, rock towers ~~      (a cloud on top)
-//                 Koh Yao Noi  Koh Yao Yai              the pier     Baan Chang     Krabi Town     the airport
-//                                                  Ao Nang, Railay      (the Krabi River, its twin rocks)
+//     east side   the pier   Ko Tapu   ~~ Phang Nga Bay, rock towers ~~               (a cloud on top)
+//                 Koh Yao Noi  Koh Yao Yai         Khaothong Hill                             the airport
+//                                                  Baan Chang, Ao Nang, Railay   (the Krabi River)   Krabi Town
 //                                                Chicken Island, its sandbar
 //                 the Andaman Sea           Koh Phi Phi                               Koh Lanta Noi
 //                     (dolphins, a yacht)                                             Koh Lanta Yai, the lighthouse
@@ -44,7 +44,7 @@ export const CLIFF_W = 0.05
 /** The hills and mountains on the land: [lon, lat, radius (degrees), height (m)]. Khao Phanom Bencha is the big one
  *  north of Krabi Town; Phuket, the Yao islands and Koh Lanta have their own spines. */
 export const HILLS: [number, number, number, number][] = [
-  [98.99, 8.3, 0.11, 0.5],
+  [99.03, 8.3, 0.11, 0.5],
   [99.1, 8.38, 0.08, 0.3],
   [99.16, 8.2, 0.1, 0.36],
   [99.15, 7.98, 0.09, 0.28],
@@ -71,7 +71,7 @@ export const TOY_ISLANDS: [number, number, number, number][] = [
 
 /** The Krabi River, from the hills down through town to the sea, and Phang Nga's mangrove creeks. */
 export const RIVERS: LonLat[][] = [
-  [[98.97, 8.24], [98.955, 8.18], [98.94, 8.13], [98.925, 8.09], [98.915, 8.055]],
+  [[98.985, 8.24], [98.98, 8.18], [98.968, 8.13], [98.955, 8.085], [98.925, 8.05]],
   [[98.72, 8.43], [98.715, 8.39], [98.705, 8.36]],
   [[98.6, 8.46], [98.6, 8.42], [98.59, 8.39]],
 ]
@@ -86,16 +86,18 @@ export type Stop = (typeof STOPS)[number]
 export type PlaceId = 'airport' | 'town' | 'chang' | 'pier' | 'hill'
 export const STOP_PLACE: Record<Stop, PlaceId> = { chang: 'chang', bay: 'pier', hill: 'hill' }
 
-/** Where each place's toy stands. (They're spread a little further apart than they really are, so the big toys don't
- *  crowd: Baan Chang up toward the hills, the pier up the bay's shore toward the Nail Island.) `scale`: how much
- *  bigger than the board the toy is. */
+/** Where each place's toy stands: where it really is, moved a little only where the big toys would crowd. The three
+ *  stops are a wide triangle in real life too. `scale`: how much bigger than the board the toy is. */
 export const PLACES: Record<PlaceId, { at: XZ; label: string; scale: number }> = {
   airport: { at: ll(99.08, 8.14), label: 'Krabi airport', scale: 1.9 },
-  town: { at: ll(98.93, 8.11), label: 'Krabi Town', scale: 1.5 },
-  chang: { at: ll(98.855, 8.245), label: 'Baan Chang, the elephants', scale: 2.0 },
-  pier: { at: ll(98.712, 8.268), label: 'The pier', scale: 2.0 },
-  // (Its own spot is 98.753, 8.173: a little south here, clear of the pier's pin.)
-  hill: { at: ll(98.805, 8.125), label: 'Khaothong Hill, the sunset', scale: 1.9 },
+  // (Its own spot is 98.915, 8.06, on the other bank: east here, clear of the elephants' yard.)
+  town: { at: ll(99.0, 8.06), label: 'Krabi Town', scale: 1.5 },
+  // (Moo 1, Ao Nang, about 98.84, 8.065: a little north-east here, clear of the beach's toys.)
+  chang: { at: ll(98.87, 8.088), label: 'Baan Chang, the elephants', scale: 1.5 },
+  // Ban Hin Rom pier, right under Samet Nangshe on the bay's west shore (98.458, 8.238).
+  pier: { at: ll(98.452, 8.225), label: 'The pier', scale: 2.0 },
+  // (98.753, 8.173, on the shore: a little inland here, so the hill stands on the land.)
+  hill: { at: ll(98.77, 8.198), label: 'Khaothong Hill, the sunset', scale: 1.9 },
 }
 export const PLACE_IDS = Object.keys(PLACES) as PlaceId[]
 /** After this many stops the way home opens too (the plane's pin pops up over the airport). */
@@ -118,7 +120,7 @@ export const SPOTS = {
   chicken: ll(98.802, 7.95),
   phiphi: ll(98.772, 7.75),
   lighthouse: ll(99.085, 7.483),
-  nail: ll(98.5, 8.272),
+  nail: ll(98.525, 8.285),
 } satisfies Record<string, XZ>
 export type SpotId = keyof typeof SPOTS
 
@@ -126,8 +128,8 @@ export type SpotId = keyof typeof SPOTS
  *  a longtail among the rocks, the plane home). Only the places she can go to wear one. `lift`: how high over the
  *  ground the pin's point hangs (clear of the toy under it). */
 export const PINS = {
-  chang: { at: PLACES.chang.at, lift: 0.5, label: 'To the elephants', place: 'chang' },
-  bay: { at: PLACES.pier.at, lift: 0.4, label: 'To the boat', place: 'pier' },
+  chang: { at: PLACES.chang.at, lift: 0.4, label: 'To the elephants', place: 'chang' },
+  bay: { at: PLACES.pier.at, lift: 0.42, label: 'To the boat', place: 'pier' },
   hill: { at: PLACES.hill.at, lift: 0.7, label: 'To the hill', place: 'hill' },
   home: { at: PLACES.airport.at, lift: 0.46, label: 'Fly home', place: 'airport' },
 } satisfies Record<string, { at: XZ; lift: number; label: string; place: PlaceId }>
@@ -140,7 +142,7 @@ export const PLACE_PIN: Partial<Record<PlaceId, PinId>> = { chang: 'chang', pier
  *  moves each one out until it stands wholly in the sea, or leaves it out.) */
 export const KARSTS: [number, number, number][] = [
   // Phang Nga Bay, between the Yao islands and Krabi's shore.
-  [98.54, 8.3, 1.15], [98.5, 8.235, 0.9], [98.575, 8.22, 1.05], [98.625, 8.27, 0.8], [98.6, 8.15, 0.7],
+  [98.585, 8.32, 1.15], [98.66, 8.31, 0.9], [98.6, 8.225, 1.05], [98.625, 8.27, 0.8], [98.6, 8.15, 0.7],
   // The Hong islands, off Ao Nang.
   [98.69, 8.11, 1.0], [98.66, 8.05, 0.75], [98.67, 7.99, 0.65],
   // Out in the Andaman Sea, one or two on their own.
@@ -166,9 +168,9 @@ export const SHOALS: [number, number, number][] = [
   [...ll(98.772, 7.745), 0.2], [...ll(98.98, 7.6), 0.16], [...ll(98.99, 7.5), 0.14],
 ]
 
-/** The longtail buzzing slowly round Phang Nga Bay, among the rocks: [lon, lat, east-west radius, north-south radius
+/** The longtail buzzing slowly round Ko Tapu, clear of the rocks and the jetty: [lon, lat, east-west radius, north-south radius
  *  (m)]. */
-export const BOAT_LOOPS: [number, number, number, number][] = [[98.53, 8.255, 0.32, 0.2]]
+export const BOAT_LOOPS: [number, number, number, number][] = [[98.515, 8.275, 0.22, 0.2]]
 /** The dolphins out in the Andaman Sea. */
 export const DOLPHINS = ll(98.44, 7.56)
 /** A yacht with a pink sail on the open sea, going slowly round: [lon, lat], and the loop's east-west and north-south
@@ -176,6 +178,6 @@ export const DOLPHINS = ll(98.44, 7.56)
 export const YACHT = { at: ll(98.66, 7.6), rx: 0.38, rz: 0.2 }
 /** The clouds over the hills (tap: a little rain): [lon, lat, height]. */
 export const CLOUDS: [number, number, number][] = [
-  [98.99, 8.3, 1.1],
+  [99.03, 8.3, 1.1],
   [99.12, 7.62, 0.72],
 ]

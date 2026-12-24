@@ -625,7 +625,7 @@ export class KrabiMap extends Stage {
       }
       // Diving in: the pier, or Baan Chang's yard.
       const p = this.d.places[id].position
-      return { center: p.clone().setY(p.y + 0.05), half: new Vector3(0.24, 0.1, 0.24), yaw: id === 'pier' ? -30 : 0, pitch: 30, minDist: 0.7 }
+      return { center: p.clone().setY(p.y + 0.05), half: new Vector3(0.24, 0.1, 0.24), yaw: id === 'pier' ? 30 : 0, pitch: 30, minDist: 0.7 }
     }
     // The entrance (as on the Thailand map): from the plain view, turned by KRABI_CAM.yaw, down and in to where it
     // settles. The board and its tray, object-fit: contain, so it floats in the middle of the sky on any screen shape,
@@ -648,7 +648,7 @@ export class KrabiMap extends Stage {
   private buildSky() {
     const { scene, bag } = this
     // Clouds drifting high over the board, each with its shadow on the land or the sea.
-    for (const [x, y, z, s] of [[-1.4, 1.5, -0.6, 0.55], [0.9, 1.65, 0.8, 0.48], [1.9, 1.55, -1.5, 0.42]]) {
+    for (const [x, y, z, s] of [[-1.4, 1.5, 0.9, 0.55], [0.9, 1.65, 0.8, 0.48], [1.9, 1.55, -1.5, 0.42]]) {
       const root = puffCloud(bag, s)
       root.position.set(x, y, z)
       const shadow = blobShadow(0.3 * s, bag)
@@ -732,7 +732,7 @@ export class KrabiMap extends Stage {
       case 'plane':
         return { at: d.plane.position.clone(), r: 0.1, prio: 5, max: 100 }
       case 'elephants':
-        return { at: d.places.chang.position.clone().add(tmp.set(0.24, 0.12, 0.06)), r: 0.12, prio: 4, max: 110 }
+        return { at: d.places.chang.position.clone().add(tmp.set(0.12, 0.06, 0.03).multiplyScalar(PLACES.chang.scale)), r: 0.12, prio: 4, max: 110 }
       case 'dolphins':
         return { at: new Vector3(DOLPHINS[0], 0.08, DOLPHINS[1]), r: 0.16, prio: 3, max: 120 }
       case 'yacht':
@@ -779,8 +779,8 @@ function hangSunset(src: string, hill: Group, bag: Bag) {
   const sky = new Mesh(bag.add(new PlaneGeometry(0.2, 0.1)), bag.add(new MeshBasicMaterial({ map: tex, side: DoubleSide })))
   sky.position.z = 0.004
   g.add(sky, solid(merge([P.rbox(0.214, 0.114, 0.006, 0.003, '#FFFFFF'), ...[-0.1, 0.1].map((x) => P.cyl(0.004, 0.004, 0.13, '#A8744E', { at: [x, -0.1, 0] }, 6))]), bag))
-  // (On the summit behind the cafe, facing the camera's side.)
-  g.position.set(0, 0.25, -0.06)
+  // (On the slope beside the cafe, clear of the stamp over it, facing the camera's side.)
+  g.position.set(-0.2, 0.22, -0.1)
   g.rotation.set(-0.35, (KRABI_CAM.yaw * Math.PI) / 180, 0, 'YXZ')
   hill.add(g)
 }
