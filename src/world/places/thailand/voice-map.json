@@ -3010,13 +3010,6 @@
     "file": "ab5266cb75ed.mp3"
   },
   {
-    "text": "Surprise! Aunt Joy is coming too!",
-    "voice": "joy",
-    "sig": "c3cd84e045",
-    "ms": 2592,
-    "file": "5306b66f2b30.mp3"
-  },
-  {
     "text": "Tap the truck to hop in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -3050,13 +3043,6 @@
     "sig": "a2881bb105",
     "ms": 1128,
     "file": "df6292b30412.mp3"
-  },
-  {
-    "text": "Wheee! Again, again!",
-    "voice": "joy",
-    "sig": "c3cd84e045",
-    "ms": 2304,
-    "file": "3ef83f1c474f.mp3"
   },
   {
     "text": "We made it to the top!",
