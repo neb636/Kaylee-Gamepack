@@ -38,24 +38,25 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in Play it</span>
 <h1>Santa's Sleigh Ride: a Christmas level</h1>
-<p class="kaylee">It's Christmas Eve and Santa needs a helper. She runs down a snowy street stacking presents on her head, picks a dress, hat and wings at the magic arches, drives Santa's sleigh over the village lighting up every house, then lights the big tree. It takes about two minutes. Until December 26 it's the first card on a snowy home screen.</p>
+<p class="kaylee">New since you played: Santa's sleigh rocks in the wind and the presents tumble off it onto the lane, so she's catching them for him because every house needs one. In the sleigh, Santa says where the presents go and Sparkle says how before the first chimney. The village has about a third of the houses, spaced apart.</p>
 
 <h2>Watch</h2><figure><video src="reel/santa-ride.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>The whole ride in 69 seconds (picture only, drawn frame by frame here, so it shows the look and not the real speed on your iPad) · 69 s</figcaption></figure>
-
+<figcaption>The new start, then the sleigh briefing (picture only, drawn frame by frame here, so it shows the look and not the real speed on your phone) · 23 s</figcaption></figure>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/village-old.jpg" alt="Before: The village from the sleigh" loading="lazy"><span>Before</span></div><div><img src="pics/village-new.jpg" alt="After: The village from the sleigh" loading="lazy"><span>After</span></div>
+<figcaption><b>The village from the sleigh</b>: The same spot: fewer houses, each in its own snow</figcaption></figure></div>
 <h2>Hear the script</h2><div class="card"><h3>Christmas › Ride</h3>
-<p class="meta">43 lines · 103 s of talk · her name 0× · 7 flagged</p>
+<p class="meta">44 lines · 109 s of talk · her name 0× · 10 flagged</p>
 <audio controls preload="metadata" src="table-read/christmas-ride.mp3"></audio>
 <p><a href="table-read/christmas-ride.html">Read along: who says what, and when</a></p></div>
 
-<h2>Your call</h2><ol><li><p>Is the snowy home screen for all of December, or just this week?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Santa's voice: jolly enough? (Table read, once the voices are recorded.)</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should Dad, Mom and the family be waiting at the big tree next?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/954">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Does the start make sense now, or does it want more story?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Is the village open enough?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Should Dad, Mom and the family be waiting at the big tree next?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/christmas/ride">Play it from the start</a> <a class="pill" href="../#/world/christmas/ride/fly?gifts=45&amp;wear=rhw">Straight to Santa's sleigh</a> <a class="pill" href="../#/world/christmas/ride?feel=1">The feel lab (steering and speed)</a></p>
 </main>
 <script>
-const qs=["Is the snowy home screen for all of December, or just this week?","Santa's voice: jolly enough? (Table read, once the voices are recorded.)","Should Dad, Mom and the family be waiting at the big tree next?"],titles=[]
+const qs=["Does the start make sense now, or does it want more story?","Is the village open enough?","Should Dad, Mom and the family be waiting at the big tree next?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

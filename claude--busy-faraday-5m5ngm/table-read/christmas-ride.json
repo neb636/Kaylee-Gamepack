@@ -6,14 +6,28 @@
   "intro": "---- The ride (activities/ride/), in play order. ----",
   "page": "christmas-ride.html",
   "audio": "christmas-ride.mp3",
-  "lines": 43,
-  "seconds": 103,
+  "lines": 44,
+  "seconds": 109,
   "missing": 0,
   "names": 0,
   "flags": [
     {
-      "key": "ride.hello",
-      "text": "Ho ho ho! Will you help me tonight?",
+      "key": "ride.spill",
+      "text": "Oh no! The presents fell off my sleigh!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ride.hints.fly.touch",
+      "text": "Slide to the glowing chimneys. A present drops in.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ride.hints.fly.mouse",
+      "text": "Drag to the glowing chimneys. A present drops in.",
       "flags": [
         "long"
       ]
@@ -34,7 +48,14 @@
     },
     {
       "key": "ride.aboard",
-      "text": "Look at all those presents! Hop in!",
+      "text": "You saved the presents! Hop in!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ride.job",
+      "text": "Now let's bring one to every house!",
       "flags": [
         "long"
       ]
@@ -65,20 +86,37 @@
     {
       "path": [
         "ride",
-        "hello"
+        "spill"
       ],
-      "text": "Ho ho ho! Will you help me tonight?",
+      "text": "Oh no! The presents fell off my sleigh!",
       "voice": "santa",
-      "key": "ride.hello",
+      "key": "ride.spill",
       "part": "ride",
-      "when": "The way in: Santa asks, Sparkle shows. Her hands are busy from the first second.",
-      "ms": 3336,
+      "when": "The way in: Santa flies over, his presents tumble onto the lane, and he says why it matters. She's running before he has finished, and Sparkle shows her how.",
+      "ms": 3404,
       "flags": [
         "long"
       ],
       "span": [
         0,
-        3.19
+        3.31
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "why"
+      ],
+      "text": "Quick! Catch one for every house!",
+      "voice": "santa",
+      "key": "ride.why",
+      "part": "ride",
+      "when": "",
+      "ms": 2928,
+      "flags": [],
+      "span": [
+        3.69,
+        6.49
       ]
     },
     {
@@ -96,8 +134,8 @@
       "ms": 3000,
       "flags": [],
       "span": [
-        4.88,
-        7.74
+        8.19,
+        11.06
       ]
     },
     {
@@ -115,8 +153,8 @@
       "ms": 2496,
       "flags": [],
       "span": [
-        8.13,
-        10.52
+        11.45,
+        13.83
       ]
     },
     {
@@ -133,8 +171,8 @@
       "ms": 2352,
       "flags": [],
       "span": [
-        12.21,
-        14.45
+        15.53,
+        17.77
       ]
     },
     {
@@ -144,16 +182,18 @@
         "fly",
         "touch"
       ],
-      "text": "Slide to fly over the chimneys.",
+      "text": "Slide to the glowing chimneys. A present drops in.",
       "voice": "sparkle",
       "key": "ride.hints.fly.touch",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 2632,
-      "flags": [],
+      "ms": 4573,
+      "flags": [
+        "long"
+      ],
       "span": [
-        16.15,
-        18.71
+        19.47,
+        23.9
       ]
     },
     {
@@ -163,16 +203,18 @@
         "fly",
         "mouse"
       ],
-      "text": "Drag to fly over the chimneys.",
+      "text": "Drag to the glowing chimneys. A present drops in.",
       "voice": "sparkle",
       "key": "ride.hints.fly.mouse",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 2656,
-      "flags": [],
+      "ms": 3667,
+      "flags": [
+        "long"
+      ],
       "span": [
-        19.1,
-        21.69
+        24.29,
+        27.84
       ]
     },
     {
@@ -190,8 +232,8 @@
       "ms": 1968,
       "flags": [],
       "span": [
-        23.38,
-        25.26
+        29.53,
+        31.42
       ]
     },
     {
@@ -209,8 +251,8 @@
       "ms": 1728,
       "flags": [],
       "span": [
-        25.65,
-        27.3
+        31.81,
+        33.46
       ]
     },
     {
@@ -227,8 +269,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        28.99,
-        31.59
+        35.15,
+        37.74
       ]
     },
     {
@@ -245,8 +287,8 @@
       "ms": 2664,
       "flags": [],
       "span": [
-        31.97,
-        34.52
+        38.13,
+        40.69
       ]
     },
     {
@@ -264,8 +306,8 @@
         "long"
       ],
       "span": [
-        36.21,
-        39.49
+        42.38,
+        45.65
       ]
     },
     {
@@ -282,8 +324,8 @@
       "ms": 1944,
       "flags": [],
       "span": [
-        41.18,
-        43.04
+        47.36,
+        49.21
       ]
     },
     {
@@ -300,8 +342,8 @@
       "ms": 1704,
       "flags": [],
       "span": [
-        43.42,
-        45.05
+        49.6,
+        51.23
       ]
     },
     {
@@ -318,8 +360,8 @@
       "ms": 1944,
       "flags": [],
       "span": [
-        45.44,
-        47.29
+        51.62,
+        53.48
       ]
     },
     {
@@ -336,8 +378,8 @@
       "ms": 1656,
       "flags": [],
       "span": [
-        47.69,
-        49.26
+        53.87,
+        55.45
       ]
     },
     {
@@ -354,8 +396,8 @@
       "ms": 1416,
       "flags": [],
       "span": [
-        49.65,
-        51.01
+        55.84,
+        57.2
       ]
     },
     {
@@ -372,8 +414,8 @@
       "ms": 1776,
       "flags": [],
       "span": [
-        51.4,
-        53.09
+        57.58,
+        59.28
       ]
     },
     {
@@ -390,8 +432,8 @@
       "ms": 2232,
       "flags": [],
       "span": [
-        54.79,
-        56.91
+        60.98,
+        63.11
       ]
     },
     {
@@ -408,8 +450,8 @@
       "ms": 2568,
       "flags": [],
       "span": [
-        57.31,
-        59.76
+        63.5,
+        65.95
       ]
     },
     {
@@ -425,8 +467,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        61.45,
-        64.03
+        67.65,
+        70.24
       ]
     },
     {
@@ -444,8 +486,8 @@
         "long"
       ],
       "span": [
-        64.42,
-        67.35
+        70.63,
+        73.56
       ]
     },
     {
@@ -461,8 +503,8 @@
       "ms": 2112,
       "flags": [],
       "span": [
-        67.75,
-        69.76
+        73.96,
+        75.97
       ]
     },
     {
@@ -470,35 +512,37 @@
         "ride",
         "aboard"
       ],
-      "text": "Look at all those presents! Hop in!",
+      "text": "You saved the presents! Hop in!",
       "voice": "santa",
       "key": "ride.aboard",
       "part": "ride",
       "when": "At the sleigh, and up.",
-      "ms": 3624,
+      "ms": 3010,
       "flags": [
         "long"
       ],
       "span": [
-        70.15,
-        73.61
+        76.36,
+        79.3
       ]
     },
     {
       "path": [
         "ride",
-        "takeoff"
+        "job"
       ],
-      "text": "Hold on tight! Up we go!",
+      "text": "Now let's bring one to every house!",
       "voice": "santa",
-      "key": "ride.takeoff",
+      "key": "ride.job",
       "part": "ride",
-      "when": "",
-      "ms": 2760,
-      "flags": [],
+      "when": "She's sitting beside him, before they lift off. (Then Sparkle's how-to: hints.fly.)",
+      "ms": 3449,
+      "flags": [
+        "long"
+      ],
       "span": [
-        74,
-        76.63
+        79.69,
+        83.03
       ]
     },
     {
@@ -515,8 +559,8 @@
       "ms": 1656,
       "flags": [],
       "span": [
-        78.33,
-        79.91
+        84.73,
+        86.32
       ]
     },
     {
@@ -533,8 +577,8 @@
       "ms": 2880,
       "flags": [],
       "span": [
-        80.29,
-        83.04
+        86.7,
+        89.46
       ]
     },
     {
@@ -551,8 +595,8 @@
       "ms": 2688,
       "flags": [],
       "span": [
-        83.43,
-        86
+        89.85,
+        92.42
       ]
     },
     {
@@ -568,8 +612,8 @@
       "ms": 2664,
       "flags": [],
       "span": [
-        87.7,
-        90.24
+        94.12,
+        96.66
       ]
     },
     {
@@ -585,8 +629,8 @@
       "ms": 2784,
       "flags": [],
       "span": [
-        90.63,
-        93.28
+        97.05,
+        99.71
       ]
     },
     {
@@ -604,8 +648,8 @@
         "long"
       ],
       "span": [
-        93.67,
-        96.75
+        100.1,
+        103.18
       ]
     },
     {
@@ -622,8 +666,8 @@
       "ms": 1704,
       "flags": [],
       "span": [
-        98.44,
-        100.07
+        104.87,
+        106.5
       ]
     },
     {
@@ -640,8 +684,8 @@
       "ms": 1608,
       "flags": [],
       "span": [
-        100.45,
-        101.99
+        106.88,
+        108.42
       ]
     },
     {
@@ -658,8 +702,8 @@
       "ms": 1200,
       "flags": [],
       "span": [
-        102.38,
-        103.52
+        108.81,
+        109.96
       ]
     },
     {
@@ -675,8 +719,8 @@
       "ms": 1608,
       "flags": [],
       "span": [
-        105.22,
-        106.75
+        111.66,
+        113.19
       ]
     },
     {
@@ -692,8 +736,8 @@
       "ms": 2400,
       "flags": [],
       "span": [
-        107.14,
-        109.43
+        113.58,
+        115.88
       ]
     },
     {
@@ -713,8 +757,8 @@
         "long"
       ],
       "span": [
-        111.13,
-        114.24
+        117.58,
+        120.69
       ]
     },
     {
@@ -732,8 +776,8 @@
       "ms": 2328,
       "flags": [],
       "span": [
-        114.63,
-        116.85
+        121.08,
+        123.31
       ]
     },
     {
@@ -751,8 +795,8 @@
       "ms": 1968,
       "flags": [],
       "span": [
-        118.54,
-        120.42
+        125,
+        126.88
       ]
     },
     {
@@ -770,8 +814,8 @@
       "ms": 1272,
       "flags": [],
       "span": [
-        120.81,
-        122.03
+        127.27,
+        128.49
       ]
     },
     {
@@ -788,8 +832,8 @@
       "ms": 2736,
       "flags": [],
       "span": [
-        123.72,
-        126.33
+        130.19,
+        132.8
       ]
     },
     {
@@ -808,8 +852,8 @@
         "long"
       ],
       "span": [
-        126.72,
-        130.11
+        133.19,
+        136.58
       ]
     },
     {
@@ -826,8 +870,8 @@
       "ms": 2688,
       "flags": [],
       "span": [
-        130.5,
-        133.07
+        136.97,
+        139.54
       ]
     },
     {
@@ -844,8 +888,8 @@
       "ms": 2448,
       "flags": [],
       "span": [
-        133.46,
-        135.8
+        139.93,
+        142.28
       ]
     }
   ]
