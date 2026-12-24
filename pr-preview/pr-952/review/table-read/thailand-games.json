@@ -5,7 +5,7 @@
   "title": "Thailand › Games",
   "intro": "The game table in Kaylee's room (activities/hub/board-games/, plan: game-table.md in git history). Sparkle says how to play the first time she opens each game in a visit (tap Sparkle to hear it again), and the rule of the 4 the first time a unicorn naps. The cousin across the table talks in their own voice, now cheerful and playing (cast.json's bbplay, ganplay, kenplay: the same voices, off their phones): sitting down, now and then before a roll, on a nap, a ladder or a slide, and when someone wins. Never after every move.",
   "page": "thailand-games.html",
-  "audio": null,
+  "audio": "thailand-games.mp3",
   "lines": 58,
   "seconds": 103,
   "missing": 0,
@@ -73,7 +73,11 @@
       "part": "games",
       "when": "The picker opens (once a visit).",
       "ms": 2748,
-      "flags": []
+      "flags": [],
+      "span": [
+        0,
+        2.65
+      ]
     },
     {
       "path": [
@@ -87,7 +91,11 @@
       "part": "games › players",
       "when": "A count as the second player joins or leaves.",
       "ms": 1744,
-      "flags": []
+      "flags": [],
+      "span": [
+        4.32,
+        6.02
+      ]
     },
     {
       "path": [
@@ -101,7 +109,11 @@
       "part": "games › players",
       "when": "The boat race (activities/boat-trip/race/): through the rainbow gate in the bay, three laps round a lagoon against the village kids and a cheeky macaque. Sparkle gives the few instructions and the countdown; Mom and Dad cheer in their own voices; the kids tease and cheer; the macaque only chatters. She always wins, and the trophy says so.",
       "ms": 467,
-      "flags": []
+      "flags": [],
+      "span": [
+        6.41,
+        6.91
+      ]
     },
     {
       "path": [
@@ -114,7 +126,11 @@
       "part": "games",
       "when": "",
       "ms": 2897,
-      "flags": []
+      "flags": [],
+      "span": [
+        8.59,
+        11.37
+      ]
     },
     {
       "path": [
@@ -129,7 +145,11 @@
       "part": "games › howto › unicorn",
       "when": "",
       "ms": 2738,
-      "flags": []
+      "flags": [],
+      "span": [
+        13.05,
+        15.7
+      ]
     },
     {
       "path": [
@@ -144,7 +164,11 @@
       "part": "games › howto › unicorn",
       "when": "",
       "ms": 2855,
-      "flags": []
+      "flags": [],
+      "span": [
+        16.08,
+        18.82
+      ]
     },
     {
       "path": [
@@ -161,6 +185,10 @@
       "ms": 2925,
       "flags": [
         "new"
+      ],
+      "span": [
+        20.5,
+        23.32
       ]
     },
     {
@@ -178,6 +206,10 @@
       "ms": 2975,
       "flags": [
         "new"
+      ],
+      "span": [
+        23.69,
+        26.55
       ]
     },
     {
@@ -193,7 +225,11 @@
       "part": "games › howto › candy",
       "when": "",
       "ms": 1120,
-      "flags": []
+      "flags": [],
+      "span": [
+        28.22,
+        29.34
+      ]
     },
     {
       "path": [
@@ -208,7 +244,11 @@
       "part": "games › howto › candy",
       "when": "",
       "ms": 1590,
-      "flags": []
+      "flags": [],
+      "span": [
+        29.72,
+        31.28
+      ]
     },
     {
       "path": [
@@ -223,7 +263,11 @@
       "part": "games › howto › chutes",
       "when": "",
       "ms": 1202,
-      "flags": []
+      "flags": [],
+      "span": [
+        32.96,
+        34.16
+      ]
     },
     {
       "path": [
@@ -238,7 +282,11 @@
       "part": "games › howto › chutes",
       "when": "",
       "ms": 1064,
-      "flags": []
+      "flags": [],
+      "span": [
+        34.55,
+        35.61
+      ]
     },
     {
       "path": [
@@ -252,7 +300,11 @@
       "part": "games › dots",
       "when": "Sparkle, after a while with nothing done (spendHint).",
       "ms": 2407,
-      "flags": []
+      "flags": [],
+      "span": [
+        37.29,
+        39.63
+      ]
     },
     {
       "path": [
@@ -266,7 +318,11 @@
       "part": "games › dots",
       "when": "",
       "ms": 2243,
-      "flags": []
+      "flags": [],
+      "span": [
+        40,
+        42.18
+      ]
     },
     {
       "path": [
@@ -280,7 +336,11 @@
       "part": "games › choice",
       "when": "",
       "ms": 1184,
-      "flags": []
+      "flags": [],
+      "span": [
+        43.86,
+        45.04
+      ]
     },
     {
       "path": [
@@ -294,7 +354,11 @@
       "part": "games › choice",
       "when": "",
       "ms": 1054,
-      "flags": []
+      "flags": [],
+      "span": [
+        45.42,
+        46.46
+      ]
     },
     {
       "path": [
@@ -307,7 +371,11 @@
       "part": "games",
       "when": "",
       "ms": 1504,
-      "flags": []
+      "flags": [],
+      "span": [
+        48.14,
+        49.61
+      ]
     },
     {
       "path": [
@@ -321,7 +389,11 @@
       "part": "games › ladder",
       "when": "Sparkle, when the 👆 shows.",
       "ms": 2157,
-      "flags": []
+      "flags": [],
+      "span": [
+        51.29,
+        53.37
+      ]
     },
     {
       "path": [
@@ -335,7 +407,11 @@
       "part": "games › ladder",
       "when": "",
       "ms": 2601,
-      "flags": []
+      "flags": [],
+      "span": [
+        53.76,
+        56.28
+      ]
     },
     {
       "path": [
@@ -349,7 +425,11 @@
       "part": "games › slide",
       "when": "Sparkle, when the finger shows after a while with nothing touched.",
       "ms": 1726,
-      "flags": []
+      "flags": [],
+      "span": [
+        57.95,
+        59.63
+      ]
     },
     {
       "path": [
@@ -363,7 +443,11 @@
       "part": "games › slide",
       "when": "",
       "ms": 2274,
-      "flags": []
+      "flags": [],
+      "span": [
+        60.02,
+        62.21
+      ]
     },
     {
       "path": [
@@ -376,7 +460,11 @@
       "part": "games",
       "when": "",
       "ms": 2800,
-      "flags": []
+      "flags": [],
+      "span": [
+        63.89,
+        66.59
+      ]
     },
     {
       "path": [
@@ -389,7 +477,11 @@
       "part": "games",
       "when": "",
       "ms": 2450,
-      "flags": []
+      "flags": [],
+      "span": [
+        66.96,
+        69.34
+      ]
     },
     {
       "path": [
@@ -404,6 +496,10 @@
       "ms": 2618,
       "flags": [
         "new"
+      ],
+      "span": [
+        69.73,
+        72.27
       ]
     },
     {
@@ -419,6 +515,10 @@
       "ms": 1610,
       "flags": [
         "new"
+      ],
+      "span": [
+        72.66,
+        74.24
       ]
     },
     {
@@ -432,7 +532,11 @@
       "part": "games",
       "when": "",
       "ms": 1322,
-      "flags": []
+      "flags": [],
+      "span": [
+        74.63,
+        75.94
+      ]
     },
     {
       "path": [
@@ -446,7 +550,11 @@
       "part": "games › wonAgain",
       "when": "",
       "ms": 2118,
-      "flags": []
+      "flags": [],
+      "span": [
+        77.61,
+        79.68
+      ]
     },
     {
       "path": [
@@ -460,7 +568,11 @@
       "part": "games › wonAgain",
       "when": "",
       "ms": 1007,
-      "flags": []
+      "flags": [],
+      "span": [
+        80.06,
+        81.06
+      ]
     },
     {
       "path": [
@@ -475,7 +587,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1680,
-      "flags": []
+      "flags": [],
+      "span": [
+        82.74,
+        84.32
+      ]
     },
     {
       "path": [
@@ -491,7 +607,11 @@
       "part": "games › cousins › bb › roll",
       "when": "",
       "ms": 1032,
-      "flags": []
+      "flags": [],
+      "span": [
+        85.99,
+        86.97
+      ]
     },
     {
       "path": [
@@ -507,7 +627,11 @@
       "part": "games › cousins › bb › roll",
       "when": "",
       "ms": 1896,
-      "flags": []
+      "flags": [],
+      "span": [
+        87.35,
+        89.15
+      ]
     },
     {
       "path": [
@@ -522,7 +646,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1152,
-      "flags": []
+      "flags": [],
+      "span": [
+        90.83,
+        91.91
+      ]
     },
     {
       "path": [
@@ -537,7 +665,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1104,
-      "flags": []
+      "flags": [],
+      "span": [
+        92.3,
+        93.34
+      ]
     },
     {
       "path": [
@@ -552,7 +684,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1224,
-      "flags": []
+      "flags": [],
+      "span": [
+        93.72,
+        94.88
+      ]
     },
     {
       "path": [
@@ -567,7 +703,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1968,
-      "flags": []
+      "flags": [],
+      "span": [
+        95.26,
+        97.12
+      ]
     },
     {
       "path": [
@@ -582,7 +722,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 2328,
-      "flags": []
+      "flags": [],
+      "span": [
+        97.51,
+        99.7
+      ]
     },
     {
       "path": [
@@ -597,7 +741,11 @@
       "part": "games › cousins › bb",
       "when": "",
       "ms": 1032,
-      "flags": []
+      "flags": [],
+      "span": [
+        100.09,
+        101.06
+      ]
     },
     {
       "path": [
@@ -614,6 +762,10 @@
       "ms": 1230,
       "flags": [
         "new"
+      ],
+      "span": [
+        101.45,
+        102.67
       ]
     },
     {
@@ -629,7 +781,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 1728,
-      "flags": []
+      "flags": [],
+      "span": [
+        104.34,
+        105.98
+      ]
     },
     {
       "path": [
@@ -645,7 +801,11 @@
       "part": "games › cousins › gan › roll",
       "when": "",
       "ms": 888,
-      "flags": []
+      "flags": [],
+      "span": [
+        107.66,
+        108.5
+      ]
     },
     {
       "path": [
@@ -661,7 +821,11 @@
       "part": "games › cousins › gan › roll",
       "when": "",
       "ms": 1560,
-      "flags": []
+      "flags": [],
+      "span": [
+        108.87,
+        110.35
+      ]
     },
     {
       "path": [
@@ -676,7 +840,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 1944,
-      "flags": []
+      "flags": [],
+      "span": [
+        112.03,
+        113.86
+      ]
     },
     {
       "path": [
@@ -691,7 +859,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 2016,
-      "flags": []
+      "flags": [],
+      "span": [
+        114.24,
+        116.15
+      ]
     },
     {
       "path": [
@@ -706,7 +878,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 1920,
-      "flags": []
+      "flags": [],
+      "span": [
+        116.54,
+        118.35
+      ]
     },
     {
       "path": [
@@ -721,7 +897,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 1824,
-      "flags": []
+      "flags": [],
+      "span": [
+        118.73,
+        120.46
+      ]
     },
     {
       "path": [
@@ -736,7 +916,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 2184,
-      "flags": []
+      "flags": [],
+      "span": [
+        120.84,
+        122.9
+      ]
     },
     {
       "path": [
@@ -751,7 +935,11 @@
       "part": "games › cousins › gan",
       "when": "",
       "ms": 1152,
-      "flags": []
+      "flags": [],
+      "span": [
+        123.29,
+        124.37
+      ]
     },
     {
       "path": [
@@ -768,6 +956,10 @@
       "ms": 2524,
       "flags": [
         "new"
+      ],
+      "span": [
+        124.76,
+        127.21
       ]
     },
     {
@@ -783,7 +975,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 1416,
-      "flags": []
+      "flags": [],
+      "span": [
+        128.89,
+        130.22
+      ]
     },
     {
       "path": [
@@ -799,7 +995,11 @@
       "part": "games › cousins › ken › roll",
       "when": "",
       "ms": 1224,
-      "flags": []
+      "flags": [],
+      "span": [
+        131.9,
+        133.05
+      ]
     },
     {
       "path": [
@@ -815,7 +1015,11 @@
       "part": "games › cousins › ken › roll",
       "when": "",
       "ms": 1200,
-      "flags": []
+      "flags": [],
+      "span": [
+        133.44,
+        134.57
+      ]
     },
     {
       "path": [
@@ -830,7 +1034,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 1536,
-      "flags": []
+      "flags": [],
+      "span": [
+        136.25,
+        137.69
+      ]
     },
     {
       "path": [
@@ -845,7 +1053,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 2520,
-      "flags": []
+      "flags": [],
+      "span": [
+        138.08,
+        140.46
+      ]
     },
     {
       "path": [
@@ -860,7 +1072,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 1872,
-      "flags": []
+      "flags": [],
+      "span": [
+        140.85,
+        142.61
+      ]
     },
     {
       "path": [
@@ -875,7 +1091,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 1839,
-      "flags": []
+      "flags": [],
+      "span": [
+        143,
+        144.78
+      ]
     },
     {
       "path": [
@@ -890,7 +1110,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 2064,
-      "flags": []
+      "flags": [],
+      "span": [
+        145.17,
+        147.12
+      ]
     },
     {
       "path": [
@@ -905,7 +1129,11 @@
       "part": "games › cousins › ken",
       "when": "",
       "ms": 672,
-      "flags": []
+      "flags": [],
+      "span": [
+        147.5,
+        148.14
+      ]
     },
     {
       "path": [
@@ -922,6 +1150,10 @@
       "ms": 1005,
       "flags": [
         "new"
+      ],
+      "span": [
+        148.52,
+        149.52
       ]
     }
   ]

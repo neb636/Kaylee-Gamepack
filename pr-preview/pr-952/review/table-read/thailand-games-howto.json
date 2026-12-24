@@ -5,7 +5,7 @@
   "title": "Thailand › Games › Howto",
   "intro": "A game starts (once a visit each); also Sparkle's hint when she waits on her turn.",
   "page": "thailand-games-howto.html",
-  "audio": null,
+  "audio": "thailand-games-howto.mp3",
   "lines": 8,
   "seconds": 16,
   "missing": 0,
@@ -40,7 +40,11 @@
       "part": "games › howto › unicorn",
       "when": "",
       "ms": 2738,
-      "flags": []
+      "flags": [],
+      "span": [
+        0,
+        2.68
+      ]
     },
     {
       "path": [
@@ -55,7 +59,11 @@
       "part": "games › howto › unicorn",
       "when": "",
       "ms": 2855,
-      "flags": []
+      "flags": [],
+      "span": [
+        3.07,
+        5.84
+      ]
     },
     {
       "path": [
@@ -72,6 +80,10 @@
       "ms": 2925,
       "flags": [
         "new"
+      ],
+      "span": [
+        7.54,
+        10.37
       ]
     },
     {
@@ -89,6 +101,10 @@
       "ms": 2975,
       "flags": [
         "new"
+      ],
+      "span": [
+        10.76,
+        13.64
       ]
     },
     {
@@ -104,7 +120,11 @@
       "part": "games › howto › candy",
       "when": "",
       "ms": 1120,
-      "flags": []
+      "flags": [],
+      "span": [
+        15.34,
+        16.46
+      ]
     },
     {
       "path": [
@@ -119,7 +139,11 @@
       "part": "games › howto › candy",
       "when": "",
       "ms": 1590,
-      "flags": []
+      "flags": [],
+      "span": [
+        16.84,
+        18.43
+      ]
     },
     {
       "path": [
@@ -134,7 +158,11 @@
       "part": "games › howto › chutes",
       "when": "",
       "ms": 1202,
-      "flags": []
+      "flags": [],
+      "span": [
+        20.13,
+        21.34
+      ]
     },
     {
       "path": [
@@ -149,7 +177,11 @@
       "part": "games › howto › chutes",
       "when": "",
       "ms": 1064,
-      "flags": []
+      "flags": [],
+      "span": [
+        21.73,
+        22.8
+      ]
     }
   ]
 }
