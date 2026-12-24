@@ -13,7 +13,7 @@
   "flags": [
     {
       "key": "trophyWin",
-      "text": "You did it. You won the Flamingo Key trophy.",
+      "text": "You did it. You won the Island Explorer trophy.",
       "flags": [
         "long",
         "new"
@@ -21,7 +21,7 @@
     },
     {
       "key": "trophyRoom",
-      "text": "Flamingo Key. Your own beach house.",
+      "text": "Island Explorer. From Flamingo Key.",
       "flags": [
         "long",
         "new"
@@ -343,12 +343,12 @@
       "path": [
         "trophyWin"
       ],
-      "text": "You did it. You won the Flamingo Key trophy.",
+      "text": "You did it. You won the Island Explorer trophy.",
       "voice": "sparkle",
       "key": "trophyWin",
       "part": "",
       "when": "",
-      "ms": 4464,
+      "ms": 4104,
       "flags": [
         "long",
         "new"
@@ -358,12 +358,12 @@
       "path": [
         "trophyRoom"
       ],
-      "text": "Flamingo Key. Your own beach house.",
+      "text": "Island Explorer. From Flamingo Key.",
       "voice": "sparkle",
       "key": "trophyRoom",
       "part": "",
       "when": "",
-      "ms": 3600,
+      "ms": 3888,
       "flags": [
         "long",
         "new"
