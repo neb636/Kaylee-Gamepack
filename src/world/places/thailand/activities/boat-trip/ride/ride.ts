@@ -2,7 +2,7 @@
 // you leave it in the lot by the coast road and the hill's truck, number 4, takes you up. The rain has only just stopped
 // and the sun is out, so the road is still dark and wet. (The storm rolls in once they sit down: hill/hill.ts.)
 //
-//   lot      the truck waits by the shelter, Mom, Dad and Kaylee behind it. Surprise: Aunt Joy jumps out, she's coming to
+//   lot      the truck waits by the ticket station, Mom, Dad and Kaylee behind it. Surprise: Aunt Joy jumps out, she's coming to
 //            see the sunset too. Kaylee taps the truck, they hop in the open back and it pulls out past the parked cars
 //   the film the way up, about a third of the whole road (layout.ts, CLIMB): the lot's camera watches it pull out; a chase
 //            camera zooms up the bends behind it (chickens scatter, truck number 3 comes down and waves); then from
@@ -63,6 +63,7 @@ const CABIN = { z: 1.5, near: 1.5 }
 export const TRUCK_ANCHORS: AnchorInfo[] = [
   { id: 'restaurant', label: 'Walk to the restaurant', kind: 'thing' },
   { id: 'truck', label: 'The truck, number 4', kind: 'thing' },
+  { id: 'ticket', label: 'The ticket window', kind: 'thing' },
   { id: 'mural', label: 'The painted sunset', kind: 'thing' },
   ...Array.from({ length: 4 }, (_, i): AnchorInfo => ({ id: `lamp:${i}`, label: 'Rattan lamp', kind: 'thing' })),
   { id: 'family:ji', label: 'Mom', kind: 'family' },
@@ -186,7 +187,7 @@ export class TruckRide extends Stage {
   private later(ms: number, fn: () => void) {
     this.timers.later(() => !this.disposed && fn(), ms)
   }
-  /** Aunt Joy jumps out from beside the shelter. (Tapping the truck first is fine: she hops in from wherever she is.) */
+  /** Aunt Joy jumps out from beside the station. (Tapping the truck first is fine: she hops in from wherever she is.) */
   private surprise() {
     const { joy } = this.riders
     const [x, z, face] = WAIT.joy
@@ -564,7 +565,7 @@ export class TruckRide extends Stage {
     this.films.skip()
   }
 
-  /** Out of the lot, along the shelter. */
+  /** Out of the lot, past the station. */
   private driveOut(dt: number) {
     const { path } = this.out
     this.speed += (12.4 - this.speed) * (1 - Math.exp(-dt * 1.6))
@@ -630,6 +631,7 @@ export class TruckRide extends Stage {
     this.scene.userData.sunReach = { at: v2.set(lit.x, lit.y, lit.z), r: this.phase === 'lot' || this.phase === 'board' ? 15 : 24 }
     this.set.view.update(t, this.rig.camera.position)
     this.truck.update(dt, t)
+    if (this.phase === 'lot' || this.phase === 'board' || this.phase === 'out') this.set.station.update(dt, t)
     for (const id of WHO) this.riders[id].update(dt, t)
     this.spray.update(dt)
     this.leaves.update(dt)
@@ -705,7 +707,8 @@ export class TruckRide extends Stage {
       return { at: this.wayIn(at), r: 2, max: 230, prio: 3, glow: !this.riders.kaylee.walking && !this.riders.kaylee.steering && this.time - this.lastTouch > 2 }
     }
     if (id === 'truck') return this.phase === 'lot' ? { at: at.set(this.x + 0.2, this.y + 1.5, this.z), r: 1.7, max: 230, glow: this.time - this.since > 2.5, prio: 3 } : null
-    if (id === 'mural') return this.phase === 'lot' ? { at: at.copy(this.set.mural), r: 1.1 } : null
+    if (id === 'mural') return this.phase === 'lot' ? { at: at.copy(this.set.station.sunset), r: 1.2 } : null
+    if (id === 'ticket') return this.phase === 'lot' ? { at: at.copy(this.set.station.ticket), r: 0.8 } : null
     if (id.startsWith('lamp:')) {
       this.set.lamps[Number(id.slice(5))]?.getWorldPosition(at)
       return { at: at.setY(at.y - 0.74), r: 0.45 }
@@ -743,8 +746,11 @@ export class TruckRide extends Stage {
       this.truck.driver.wave = 2
     } else if (id === 'mural') {
       sounds.sparkle()
-      const at = this.set.mural
+      const at = this.set.station.sunset
       this.leaves.burst(at.x, at.y, at.z, 10, 2, 2.4, 0.12)
+    } else if (id === 'ticket') {
+      sfx.ding()
+      this.set.station.seller.wave = 2
     } else if (id.startsWith('lamp:')) {
       this.lampSwing[Number(id.slice(5))] = 1
       sfx.boing()
@@ -774,11 +780,11 @@ export class TruckRide extends Stage {
         yaw: this.unwrap(this.top.face / deg - lerp(99 - aside, 170, turn)), pitch: 22 + turn * lerp(8, -5, smoothstep(12.5, 16, here.z)), minDist: d, maxDist: d,
         follow: true, roam: { yaw: [-7, 11], pitch: [-5, 4], zoom: [0.93, 1.03] } }
     }
-    // It opens on the whole lot, the parked cars and the shelter, then comes in to the truck by itself.
-    if (this.phase === 'lot' && this.time < 1.7) return { center: new Vector3(11, LOT_Y + 1.5, -27), half: new Vector3(11 - 3 * tall, 3, 7), yaw: this.unwrap(-34), pitch: 21, minDist: 9, maxDist: 60 }
+    // It opens on the whole lot, the parked cars and the station, then comes in to the truck by itself.
+    if (this.phase === 'lot' && this.time < 1.7) return { center: new Vector3(11, LOT_Y + 1.5, -27), half: new Vector3(11 - 3 * tall, 3, 7), yaw: this.unwrap(8), pitch: 21, minDist: 9, maxDist: 60 }
     // (It turns to watch the truck pull out. The film has the camera from there to the top.)
     if (this.phase !== 'top')
-      return { center: new Vector3(this.x + 2.8, this.y + 1.5, this.z), half: new Vector3(5.7 - 0.5 * tall, 2.1, 1.5), yaw: this.unwrap(-9), pitch: 9, minDist: 7, maxDist: 40 }
+      return { center: new Vector3(this.x + 4.4 - 1.2 * tall, this.y + 1.6, this.z), half: new Vector3(6 - 0.8 * tall, 2.1, 1.5), yaw: this.unwrap(26), pitch: 6, minDist: 7, maxDist: 40 }
     // From behind on the left, looking over the deck at the bay.
     // (On a tall screen it stays as near, on where they hop down: further back it's inside the trees.)
     const c = this.road.spotAt(this.top.stop - 0.5 - 2.8 * tall, -3)

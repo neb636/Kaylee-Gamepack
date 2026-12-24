@@ -1,6 +1,5 @@
 // The truck ride's scenery, all from the real place (visitors' photos, satellite pictures): the parking lot with its
-// painted bays, cones and parked cars; the waiting shelter with its plank deck, cream posts, fringe of dry palm leaves,
-// round rattan lamps and the sunset painted on the gift shop's wall; the red-roofed huts and the solar panels by the
+// painted bays, cones and parked cars; the ticket station (station.ts); the red-roofed huts and the solar panels by the
 // hairpin; and the top (top.ts). Round the land: the bay to the west (view.ts), and hills going up to the east.
 //
 // Everything solid goes into the collision index, and the truck's way out of the lot is reserved in it
@@ -16,8 +15,9 @@ import type { HeightField } from '../../../trip/road/build'
 import { nanKinds, smallTiles } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
 import { parkedCar, type CarKind } from './cars'
-import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SHELTER, SOLAR, topOf } from './layout'
-import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
+import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SOLAR, STATION, topOf } from './layout'
+import { place } from './parts'
+import { buildStation, type Station } from './station'
 import { buildTop, taro } from './top'
 import { buildView, type BayView } from './view'
 
@@ -37,33 +37,7 @@ export interface RideSet {
   view: BayView
   /** The rattan lamps (a tap: they swing). */
   lamps: Group[]
-  mural: Vector3
-}
-
-/** The gift shop's wall: a coral half sun going down into a band of turquoise. */
-function mural(g: CanvasRenderingContext2D, W: number, H: number) {
-  g.fillStyle = '#FBF8F2'
-  g.fillRect(0, 0, W, H)
-  const cx = W * 0.5
-  const base = H * 0.8
-  const sun = g.createLinearGradient(0, H * 0.08, 0, base)
-  sun.addColorStop(0, '#FF9A7E')
-  sun.addColorStop(1, '#FFD9B0')
-  g.fillStyle = sun
-  g.beginPath()
-  g.arc(cx, base, H * 0.68, Math.PI, 0)
-  g.fill()
-  const sea = g.createLinearGradient(0, base - H * 0.12, 0, H)
-  sea.addColorStop(0, 'rgba(160,226,214,0)')
-  sea.addColorStop(0.35, '#8EDCD0')
-  sea.addColorStop(1, '#4FC0BE')
-  g.fillStyle = sea
-  g.fillRect(0, base - H * 0.12, W, H)
-  g.fillStyle = '#2E2A33'
-  g.textAlign = 'center'
-  g.font = `600 ${H * 0.115}px "Avenir Next", "Helvetica Neue", sans-serif`
-  g.fillText('I find my happiness', cx, H * 0.5)
-  g.fillText('where the sun shines.', cx, H * 0.65)
+  station: Station
 }
 
 /** The rainy season's deep green, the same as the forest's round it (trip/road/forest.ts). */
@@ -129,31 +103,11 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
     plant('shrub', bed.x + dx + lean * 2, Y + 3, bed.z, 0.85, 0)
   }
 
-  // The shelter along the north side, with the gift shop's painted wall behind its right half.
-  const S = SHELTER
-  bits.push(place([...pavilion(S.w, S.d, 3), bench(-6.5, -1.9, 4), bench(-1.6, -1.9, 3.4), bench(4.2, -1.6, 2.4), bench(8.6, -1.6, 2.4)], S.x, Y, S.z))
-  // The shop: white walls, wood-framed windows, and red-brown slats at the far left.
-  bits.push(place([
-    P.box(12.4, 3.1, 0.2, '#FBF8F2', { at: [4.9, 1.75, -S.d / 2 + 0.35] }),
-    ...[-6.2, -8.6].flatMap((x) => [P.box(2.2, 2.3, 0.1, '#8A5A3C', { at: [x + 0.4, 1.5, -S.d / 2 + 0.35] }), P.box(0.92, 2.0, 0.12, '#CFE4EA', { at: [x - 0.1, 1.5, -S.d / 2 + 0.37] }), P.box(0.92, 2.0, 0.12, '#CFE4EA', { at: [x + 0.9, 1.5, -S.d / 2 + 0.37] })]),
-    ...Array.from({ length: 9 }, (_, i) => P.box(0.14, 2.9, 0.1, SLAT, { at: [-4.6 + i * 0.32, 1.65, -S.d / 2 + 0.35] })),
-    // (Proud of the wall and of the painting on it: flush with either, the two flicker.)
-    P.box(S.w - 0.4, 0.3, 0.36, CREAM, { at: [0, 3.17, -S.d / 2 + 0.33] }),
-  ], S.x, Y, S.z))
-  solids.add(box('waiting shelter', S.x, S.z, S.w / 2, S.d / 2, Y, Y + 3.8))
-  const wall = picture(bag, 7.4, 2.75, 128, mural)
-  const muralAt = new Vector3(S.x + 5.6, Y + 1.78, S.z - S.d / 2 + 0.47)
-  wall.position.copy(muralAt)
-  root.add(wall)
-  const lamps: Group[] = []
-  const hang = (x: number, y: number, z: number) => {
-    const l = lamp(bag)
-    l.position.set(x, y, z)
-    l.userData.pick = `lamp:${lamps.length}`
-    root.add(l)
-    lamps.push(l)
-  }
-  for (const x of [-7.6, -2.6, 2.4, 7.4]) hang(S.x + x, Y + 3.38, S.z + 1.4)
+  // The ticket station along the north side.
+  const station = buildStation(bag, solids, (id, x, y, z, k) => plant(id, STATION.x + x, Y + y, STATION.z + z, k, 0))
+  root.add(station.root)
+  const lamps = [...station.lamps]
+  lamps.forEach((l, i) => (l.userData.pick = `lamp:${i}`))
 
   // The cream building on the east side, its corrugated roof.
   const H = HOUSE
@@ -175,10 +129,14 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
     last = top
   }
 
-  // Coconut palms and trees behind the shelter and round the edges.
+  // Coconut palms and trees behind the station and round the edges, and the green up to its white wall.
   for (const [x, z, k] of [[-1, -46.5, 1.05], [5, -48, 1.2], [11, -46.8, 0.95], [18, -48.5, 1.15], [24.5, -47, 1.05], [29.5, -45, 1.2], [32.5, -36, 1], [33.5, -27, 1.15], [33.5, -14, 0.95]] as const) plant('palm', x, field.at(x, z), z, k)
   for (const [x, z, k] of [[2, -50, 1], [8.5, -51.5, 1.1], [15, -52, 1.05], [21.5, -52, 1.1], [28, -51, 1]] as const) plant('near', x, field.at(x, z), z, k)
-  for (const [x, z] of [[-3, -44.8], [28, -40], [29.5, -31.5], [27.4, -11.2], [-6, -13]] as const) plant('shrub', x, Y, z, 0.8, 0.9)
+  for (const [x, z] of [[-3, -44.8], [31.5, -43], [30.6, -31.5], [27.4, -11.2], [-6, -13]] as const) plant('shrub', x, Y, z, 0.8, 0.9)
+
+  plant('near', 8.2, Y, -38.4, 0.8)
+  for (const [x, z, k] of [[3.2, -37.6, 0.9], [5, -38.6, 1.1], [6.6, -36.4, 0.75], [9.4, -36.6, 0.6], [4.2, -41, 1.2], [8.8, -41.5, 1.1]] as const) plant('shrub', x, Y, z, k, 0.7)
+  for (const [x, z, k] of [[9.7, -34.9, 0.85], [8.5, -35.1, 0.7], [5.6, -36, 0.8]] as const) plant('taro', x, Y, z, k, 0.3)
 
   // ---------------------------------------------------------------- by the hairpin
   for (const h of HUTS) {
@@ -209,7 +167,7 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   const { path } = exitRoad(road)
   for (let i = 1; i < path.samples.length; i++) solids.corridor('the way out of the lot', path.samples[i - 1], path.samples[i], path.half, 3)
 
-  return { root, view, lamps, mural: muralAt }
+  return { root, view, lamps, station }
 }
 
 /** The land going on past the ground she drives over: the coast north and south, and the hills rising inland, forest

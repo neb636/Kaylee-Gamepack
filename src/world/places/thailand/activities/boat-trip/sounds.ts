@@ -219,6 +219,8 @@ export const rideSfx = {
     if (!playClip(c(n), { vol: 0.35 + 0.55 * hard, rate: 1.12 - 0.16 * hard + Math.random() * 0.08 })) sfx.thump()
   },
   pass: () => void playClip(nanClip('drive-songthaew'), { vol: 0.55 }),
+  /** The little bell on the ticket counter. */
+  ding: clip(c('hill-bell'), () => sounds.note(5), { vol: 0.6 }),
   cluck: clip(nanClip('drive-cluck'), sfx.peep, { vol: 0.6 }),
   chatter: clip(nanClip('drive-monkey'), sfx.chatter, { vol: 0.6 }),
 }
