@@ -107,6 +107,17 @@ export interface PlaceProps {
   setProgress: (done: number, total: number, parts?: { done: number; total: number }) => void
 }
 
+/** A country's live tile on the home screen (places/<id>/HomeMap.tsx, home/LiveMap.tsx): its own map, small and moving,
+ *  with nothing on it to tap. It fills its box. */
+export interface HomeMapProps {
+  meta: PlaceMeta
+  stamps: string[]
+  /** It is on screen and may move. Off: stop drawing. */
+  on: boolean
+  /** The map is drawn (or, false, has gone again): the still picture under it can be covered. */
+  onShown: (shown: boolean) => void
+}
+
 /** A character for the puppet lab (#/world/puppets). Countries list theirs in places/<id>/puppets/index.ts. */
 export interface PuppetEntry {
   id: string

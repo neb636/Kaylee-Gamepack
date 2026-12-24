@@ -30,7 +30,8 @@ transparent shape. Don't paint a rim or a drop shadow into a cover.
 3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
 
 A **country** is a wide 3:2 tile of its own map (user's pick, 2026-12-22), shot from the game: `node scripts/map-shots.mjs
-[place]`, again whenever its map changes. A new country gets a line in `MAPS` there and a color in `tones.ts`.
+[place]`, again whenever its map changes. The live map (`places/<id>/HomeMap.tsx`, `home/LiveMap.tsx`) fades in over
+that picture. A new country gets a line in `maps/looks.json` (what part shows, for both) and a color in `tones.ts`.
 
 What makes a good one: **one or two characters and the one thing the game is about** (she can't read, so the picture has
 to say which game it is), big faces with open eyes, nothing that looks like another game's card. Kaylee isn't on every

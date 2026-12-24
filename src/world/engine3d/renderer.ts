@@ -51,11 +51,17 @@ function scenePass(renderer: WebGLRenderer, reversed: boolean) {
   let active: LightStyle | undefined
   let pass: ReturnType<typeof installSoftPass> | undefined
   let msaa = true
+  // Small maps of both looks drawn in turn (homeMaps.ts): the look not in use waits here instead of being rebuilt each frame.
+  let keeping = false
+  const waiting = new Map<LightStyle | undefined, NonNullable<typeof pass>>()
   function select(style: LightStyle | undefined) {
     if (!pass || style !== active) {
-      pass?.dispose()
+      if (pass && keeping) waiting.set(active, pass)
+      else pass?.dispose()
       active = style
-      pass = style ? installLookPass(renderer, reversed, render, lighting(style)) : installSoftPass(renderer, reversed, render)
+      const kept = waiting.get(style)
+      waiting.delete(style)
+      pass = kept ?? (style ? installLookPass(renderer, reversed, render, lighting(style)) : installSoftPass(renderer, reversed, render))
       pass.multisample(msaa)
     }
     return pass
@@ -74,7 +80,14 @@ function scenePass(renderer: WebGLRenderer, reversed: boolean) {
       msaa = on
       return current.multisample(on)
     },
+    keep(on: boolean) {
+      keeping = on
+      if (on) return
+      for (const p of waiting.values()) p.dispose()
+      waiting.clear()
+    },
     dispose() {
+      this.keep(false)
       pass?.dispose()
     },
   }
@@ -115,6 +128,12 @@ function reverseDepthQuietly(renderer: WebGLRenderer) {
  */
 export function multisample(renderer: WebGLRenderer, scene: Object3D, on: boolean): boolean {
   return shared?.renderer === renderer ? shared.pass.multisample(on, scene) : on
+}
+
+/** Keep the finishing pass of every look that is drawn (true), for small pictures of different looks drawn in turn, or
+ *  only the one in use (false, as for a full-size world: each holds targets as big as the canvas). */
+export function keepPasses(renderer: WebGLRenderer, on: boolean) {
+  if (shared?.renderer === renderer) shared.pass.keep(on)
 }
 
 export function releaseRenderer(renderer: WebGLRenderer) {

@@ -1,27 +1,18 @@
-// The pictures on the home screen's "Visit a country" tiles: each country's own map, shot from the game with the buttons
-// hidden (src/world/shelf/STYLE.md). Run it again when a map changes.
+// The pictures on the home screen's "Visit a country" tiles, there until the live map is drawn over them (home/LiveMap.tsx)
+// and wherever it can't be: each country's own map, shot from the game with the buttons hidden (src/world/shelf/STYLE.md). Run it again when a map changes.
 //   npm run dev -- --port 5199
 //   node scripts/map-shots.mjs [thailand peru ...] [--base=http://localhost:5199/]
 // Saves src/world/shelf/maps/<place>.webp and a contact sheet, qa-output/shelf/maps.jpg. Under a minute for all.
-import { mkdirSync, readdirSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 const OUT = 'src/world/shelf/maps'
 /** Every picture is this big, 3:2 like its tile. */
 const [WIDE, TALL] = [840, 560]
-/** What part of the map shows, in fractions of it: the middle of the picture (x, y), and how much of the widest 3:2 cut
- *  that fits is used (under 1 is closer). The tile's name covers the bottom left. */
-const MAPS = {
-  thailand: { x: 0.5, y: 0.58, wide: 0.86 },
-  australia: { x: 0.5, y: 0.46, wide: 1 },
-  canada: { x: 0.5, y: 0.54, wide: 0.92 },
-  china: { x: 0.56, y: 0.5, wide: 0.92 },
-  egypt: { x: 0.5, y: 0.34, wide: 1 },
-  italy: { x: 0.5, y: 0.36, wide: 1 },
-  peru: { x: 0.5, y: 0.55, wide: 1 },
-  poles: { x: 0.5, y: 0.55, wide: 0.86 },
-}
+/** What part of each map shows, the same as on the live tile (src/world/home/cut.ts says how to read it). The tile's name
+ *  covers the bottom left. */
+const MAPS = JSON.parse(readFileSync(`${OUT}/looks.json`, 'utf8'))
 /** Their map is a 3D scene, on its own link (the bare one opens with a film the first time). */
 const IN_3D = { thailand: 'hub/map', canada: 'hub', poles: 'hub' }
 

@@ -17,10 +17,10 @@ import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
 import { TeaHill } from './activities/tea/TeaHill'
-import { art } from './art'
 import { BundScene } from './activities/dumplings/scene/BundScene'
 import { ChinaMap, MAP_RATIO } from './ChinaMap'
 import { L } from './lines'
+import { PIN_IMG } from './pins'
 import { Lantern } from './props'
 import { LongLong } from './puppets/LongLong'
 import { INK } from './puppets/ink'
@@ -46,9 +46,6 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   dumplings: DumplingHouse,
   tea: TeaHill,
 }
-
-/** Each pin's round picture: its place, drawn by hand (assets/pin-*.svg). The pins' spots come with the map (meta.ts). */
-const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWall, hotpot: art.pinHotpot, ice: art.pinIce, dumplings: art.pinDumplings, tea: art.pinTea }
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, stamps, setProgress, onWin } = props

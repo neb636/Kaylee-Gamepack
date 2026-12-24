@@ -1,6 +1,7 @@
 // The Thailand map (plan: thailand-map.md in git history): where everything sits. The map is a toy
 // board in 3D: one unit is one degree, x runs east, z runs south (north is up the screen), y is up. Pure data: no
 // React, no three.js.
+import type { PlaceMeta } from '../../../../../types'
 import type { LonLat } from './land'
 
 /** The board's edges (degrees): Thailand in the middle, a strip of each neighbour and both seas round it. */
@@ -53,6 +54,12 @@ export const PINS: Pin[] = [
   { id: 'krabi', at: [98.75, 8.2], activity: 'boat-trip', label: 'Krabi, the boat and the elephants' },
   { id: 'samet', at: SAMET, activity: 'samet-trip', label: 'Koh Samet, the island' },
 ]
+
+/** The pins this passport's map shows, and which of them are done. */
+export function pinsFor(meta: PlaceMeta, stamps: string[]) {
+  const pins = PINS.filter((pin) => pin.id === 'bangkok' || meta.activities.some((a) => a.id === pin.activity))
+  return { pins, done: pins.filter((p) => stamps.includes(p.activity)).map((p) => p.id) }
+}
 
 /** Things to poke that Sparkle has something true to say about (lines.ts L.map.pokes). */
 export type PokeId = 'elephant' | 'clouds' | 'boat' | 'dolphins' | 'gibbon' | 'hornbill' | 'buffalo' | 'tuktuk' | 'palm'

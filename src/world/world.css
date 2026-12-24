@@ -699,6 +699,24 @@
 .world .home-map .home-pop > img {
   filter: none;
 }
+/* The live map over its picture (home/LiveMap.tsx). The tile is the link: nothing in it takes a tap. */
+.world .home-live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+  isolation: isolate;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+  pointer-events: none;
+}
+.world .home-live[data-live] {
+  opacity: 1;
+}
+/* Too small to see here, and it repaints every frame. */
+.world .home-live .map-pin-glow {
+  animation: none;
+}
 /* The map sits in the card like a picture in a tray: a lit top edge, a shaded bottom one. */
 .world .home-map::after {
   content: '';

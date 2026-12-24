@@ -15,16 +15,11 @@ import { Passage } from './activities/passage/Passage'
 import { Pyramid } from './activities/pyramid/Pyramid'
 import { Scribe } from './activities/scribe/Scribe'
 import { Sphinx } from './activities/Sphinx'
-import pinMarket from '../../shelf/icons/egypt/market.svg'
-import pinNile from '../../shelf/icons/egypt/nile.svg'
-import pinPassage from '../../shelf/icons/egypt/passage.svg'
-import pinPyramid from '../../shelf/icons/egypt/pyramid.svg'
-import pinScribe from '../../shelf/icons/egypt/scribe.svg'
-import pinSphinx from '../../shelf/icons/egypt/sphinx.svg'
 import { art } from './art'
 import { EgyptMap, MAP_RATIO } from './EgyptMap'
 import { GizaScene } from './GizaScene'
 import { L } from './lines'
+import { PIN_IMG } from './pins'
 import { Fennec } from './puppets/Fennec'
 import { Hippo } from './puppets/Hippo'
 import { Ibis } from './puppets/Ibis'
@@ -46,9 +41,6 @@ export interface Guest {
   /** Width and height of what `render` draws, relative to the height it is given. */
   box: [w: number, h: number]
 }
-
-/** Each pin's round picture until its stamp is hers: the game's own drawing from the shelf. */
-const PIN_IMG: Record<string, string> = { pyramid: pinPyramid, passage: pinPassage, sphinx: pinSphinx, nile: pinNile, scribe: pinScribe, market: pinMarket }
 
 /** Which friend each stamp brings to the light show. */
 export const GUESTS: Record<string, Guest> = {

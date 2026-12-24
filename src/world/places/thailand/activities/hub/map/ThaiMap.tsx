@@ -24,7 +24,7 @@ import { MapCover } from '../../../trip/MapCover'
 import { TripGuide, type TripGuideHandle } from '../../../trip/legs/Guide'
 import { readSametSave } from '../../samet-trip/trip'
 import HUB_SECTIONS from '../sections'
-import { PINS, type Pin, type PinId, type ToyId } from './geo'
+import { PINS, pinsFor, type Pin, type PinId, type ToyId } from './geo'
 import { MAP_ANCHORS, MAP_CAM, ThaiMapWorld, type MapEvents } from './world'
 
 // Once a session: Sparkle's welcome, and each thing's fact.
@@ -46,10 +46,8 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
   // hitch while the board's textures go up), then fades into it.
   const [revealed, setRevealed] = useState(false)
 
-  const live = (pin: Pin) => pin.id === 'bangkok' || meta.activities.some((a) => a.id === pin.activity)
   const allStamps = meta.activities.length > 0 && meta.activities.every((a) => stamps.includes(a.id))
-  const pins = PINS.filter(live)
-  const done = pins.filter((p) => stamps.includes(p.activity)).map((p) => p.id)
+  const { pins, done } = pinsFor(meta, stamps)
   const doneKey = done.join(',')
 
   useEffect(() => {

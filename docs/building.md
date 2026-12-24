@@ -141,7 +141,7 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
 6. A QA motion scenario for its core verb (`docs/qa.md`).
 7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
-**Adding a country:** the same, plus its map card (`countryTile` in `src/world/catalog.ts`, `node scripts/map-shots.mjs`), its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
+**Adding a country:** the same, plus its map card (`countryTile` in `src/world/catalog.ts`, `node scripts/map-shots.mjs`, and `HomeMap.tsx` for the live tile), its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
 
 ## Screens, scenes and deep links
 

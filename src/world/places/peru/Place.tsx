@@ -18,9 +18,9 @@ import { MeadowScene } from './activities/fluffy/Meadow'
 import { PenguinCliff } from './activities/penguins/PenguinCliff'
 import { SwimRiver } from './activities/river/SwimRiver'
 import { Terraces } from './activities/terraces/Terraces'
-import { art } from './art'
 import { L } from './lines'
 import { PeruMap, MAP_RATIO } from './PeruMap'
+import { PIN_IMG } from './pins'
 import { Alpaca, HatShape } from './puppets/Alpaca'
 import { VIEW as ALPACA_VIEW } from './puppets/fleece'
 import { Tika } from './puppets/Tika'
@@ -50,9 +50,6 @@ export default function Place(props: PlaceProps) {
     )
   return <Hub {...props} />
 }
-
-/** Each pin's round picture: its friend, or the old city on its mountain. */
-const PIN_IMG: Record<string, string> = { alpaca: art.luna, penguins: art.stickerPepa, 'machu-picchu': art.mpPin, river: art.stickerRosa }
 
 // Luna says hello once per visit to the app.
 let introSeen = false

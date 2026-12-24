@@ -22,6 +22,7 @@ import { noteArrivals, rankFeed, type Arrivals, type FeedRow } from './feed'
 import { Refresh, ShuffleButton } from './Refresh'
 import { leaveHome } from './from-home'
 import { KindIcon } from './KindIcon'
+import { LiveMap } from './LiveMap'
 import { pickCovers, type Cover } from './picks'
 import { cameFrom, readPlays } from './plays'
 
@@ -150,7 +151,7 @@ export function Home({ halloween, christmas }: { halloween: boolean; christmas: 
         <Row kind="places" title="Visit a country">
           {countries.map((entry) => {
             const { meta } = entry
-            return <MapTile key={meta.id} meta={meta} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
+            return <MapTile key={meta.id} meta={meta} stamps={passport.stamps[meta.id] ?? []} paused={!!opening} stamp={meta.activities.length > 0 && (passport.stamps[meta.id]?.length ?? 0) >= meta.activities.length} onTap={(el) => visit(entry, el)} />
           })}
         </Row>
         <div ref={feedElement} className="home-feed">
@@ -405,12 +406,13 @@ function Tile({ href, card, name, stamp, fresh, onTap }: { href: string; card: C
 /** Flags whose stars are on the left: their round badge shows that half, the others' the middle. */
 const STARS_LEFT: FlagId[] = ['china', 'australia']
 
-/** A country: a wide tile of its map, with its flag and name on it. */
-function MapTile({ meta, stamp, onTap }: { meta: PlaceEntry['meta']; stamp: boolean; onTap: (el: Element) => void }) {
+/** A country: a wide tile of its map, live once it's drawn (LiveMap.tsx), with its flag and name on it. */
+function MapTile({ meta, stamps, stamp, paused, onTap }: { meta: PlaceEntry['meta']; stamps: string[]; stamp: boolean; paused: boolean; onTap: (el: Element) => void }) {
   const { pressed, press } = usePressed()
   return (
     <motion.a className="home-tile" aria-label={meta.name} initial={false} animate={{ scale: pressed ? 0.96 : 1 }} transition={PRESS_SPRING} {...press} {...cardLink(placeLink(meta.id), (el) => onTap(el.firstElementChild ?? el))}>
       <Card card={placeCard(meta)}>
+        <LiveMap meta={meta} stamps={stamps} paused={paused} />
         <span className="home-map-name">
           {meta.flag && (
             <span className="home-map-flag" style={{ justifyContent: STARS_LEFT.includes(meta.flag) ? 'flex-start' : 'center' }}>
