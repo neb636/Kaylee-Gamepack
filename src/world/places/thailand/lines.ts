@@ -46,6 +46,8 @@ export const L = {
   cove: {
     // On her porch, with the front door open.
     hello: 'Welcome to your beach house.',
+    // Only if she pauses outside the house. The bell twinkles with the invitation.
+    bikeHere: 'Want to ride your bike?',
     // Hopping onto the bike, or beginning on the bike path.
     cycle: onDevice('Hold your finger where you want to ride.', 'Click and hold to steer.'),
     // By the tiny ducks on a bridge.
