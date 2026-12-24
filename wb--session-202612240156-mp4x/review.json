@@ -1,0 +1,17 @@
+{
+  "title": "The Cup race now looks like Nan",
+  "checkIn": "fix",
+  "kaylee": "All three race tracks now have the Nan drives' look: worn asphalt, real leaves, misty hills and grey skies, with straw bales and timber gates like the race ground. The racing itself is unchanged.",
+  "questions": ["Is the grey Nan sky right for a race, or a touch sunnier?", "Does it still feel as quick on her iPad?"],
+  "reels": [{ "name": "race-after", "moments": ["nan-kart", "nan-splash", "nan-cloud"] }, { "name": "race-before", "moments": ["nan-kart", "nan-splash", "nan-cloud"] }],
+  "pictures": [
+    { "title": "Mushroom Forest", "before": "pics/forest-before.jpg", "after": "pics/forest-after.jpg", "caption": "Before and after" },
+    { "title": "Rice Steps", "before": "pics/steps-before.jpg", "after": "pics/steps-after.jpg", "caption": "Before and after" },
+    { "title": "Cloud Top", "before": "pics/cloud-before.jpg", "after": "pics/cloud-after.jpg", "caption": "Before and after" }
+  ],
+  "scenes": [
+    { "label": "Mushroom Forest race", "hash": "#/world/thailand/nan-trip/race?track=forest" },
+    { "label": "Rice Steps race", "hash": "#/world/thailand/nan-trip/race?track=steps" },
+    { "label": "Cloud Top race", "hash": "#/world/thailand/nan-trip/race?track=cloud" }
+  ]
+}

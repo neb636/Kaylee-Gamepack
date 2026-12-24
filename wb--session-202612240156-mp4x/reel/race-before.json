@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "race-before",
+  "title": "Race before",
+  "video": "race-before.mp4",
+  "gif": "race-before.gif",
+  "seconds": 35,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-kart",
+      "where": "nan-kart",
+      "seconds": 12,
+      "fps": 37.3,
+      "status": "ok"
+    },
+    {
+      "name": "nan-splash",
+      "where": "nan-splash",
+      "seconds": 8,
+      "fps": 30.8,
+      "status": "ok"
+    },
+    {
+      "name": "nan-cloud",
+      "where": "nan-cloud",
+      "seconds": 10,
+      "fps": 32.7,
+      "status": "ok"
+    }
+  ]
+}
