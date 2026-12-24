@@ -56,11 +56,18 @@
     "file": "8073a91b26a3.mp3"
   },
   {
-    "text": "Ho ho ho! Will you help me tonight?",
+    "text": "Oh no! The presents fell off my sleigh!",
     "voice": "santa",
     "sig": "c823bf4aca",
-    "ms": 3336,
-    "file": "84643aa81328.mp3"
+    "ms": 3404,
+    "file": "bd4cc0d7b8b8.mp3"
+  },
+  {
+    "text": "Can you catch them? Every house needs one!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 4224,
+    "file": "6aa443247450.mp3"
   },
   {
     "text": "Slide your finger to catch the presents.",
@@ -84,18 +91,18 @@
     "file": "d1703911553b.mp3"
   },
   {
-    "text": "Slide to fly over the chimneys.",
+    "text": "Slide to the glowing chimneys. A present drops in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 2632,
-    "file": "6496035a1ccf.mp3"
+    "ms": 4573,
+    "file": "c823d1a96c54.mp3"
   },
   {
-    "text": "Drag to fly over the chimneys.",
+    "text": "Drag to the glowing chimneys. A present drops in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 2656,
-    "file": "fbe68ab5818d.mp3"
+    "ms": 3667,
+    "file": "2ea963b1f525.mp3"
   },
   {
     "text": "Tap the big tree.",
@@ -210,18 +217,18 @@
     "file": "abe67458cb7d.mp3"
   },
   {
-    "text": "Look at all those presents! Hop in!",
+    "text": "You saved the presents! Hop in!",
     "voice": "santa",
     "sig": "c823bf4aca",
-    "ms": 3624,
-    "file": "9c74a9c434ae.mp3"
+    "ms": 3010,
+    "file": "98947d3d03fd.mp3"
   },
   {
-    "text": "Hold on tight! Up we go!",
+    "text": "Now let's bring one to every house!",
     "voice": "santa",
     "sig": "c823bf4aca",
-    "ms": 2760,
-    "file": "4373f7a61f32.mp3"
+    "ms": 3449,
+    "file": "ca1944d2ca57.mp3"
   },
   {
     "text": "Right down the chimney!",
