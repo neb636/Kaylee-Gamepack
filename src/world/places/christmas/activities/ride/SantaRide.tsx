@@ -121,7 +121,10 @@ export function SantaRide({ onDone }: { onDone: () => void }) {
     finale: () => {
       burst()
       void say(L.ride.finale)
-      timers.later(() => (cancel.current = afterTalk(onDone, 4000)), DONE_MS)
+      timers.later(() => (cancel.current = afterTalk(() => {
+        worldRef.current?.hush()
+        onDone()
+      }, 4000)), DONE_MS)
     },
   })
 

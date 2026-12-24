@@ -25,7 +25,7 @@ import type { World3D } from '../../../../engine3d/View3D'
 import { FingerWheel } from '../../../../engine3d/wheel'
 import { knobs, watch } from '../../../../kit/knobs'
 import { Avatar } from '../../../thailand/characters/avatar'
-import { base, BRIDGE, CHIMNEYS, COOKIE, cx, dcx, FLY, FLY_RANGE, GATES, GIANT_S, ground, LANE_END, LANE_HOUSES, PRESENTS, RANGE, SKATERS, SLEIGH, SNOWBALLS, SNOWMEN, STARS, TREE_S, type WearId } from './course'
+import { base, BRIDGE, CHIMNEYS, COOKIE, cx, dcx, FLY, FLY_RANGE, GATES, partWay, GIANT_S, ground, LANE_END, LANE_HOUSES, PRESENTS, RANGE, SKATERS, SLEIGH, SNOWBALLS, SNOWMEN, STARS, TREE_S, type WearId } from './course'
 import { bigTree, C, cookie, cottage, finish, gift, glowMaterials, houseLights, HOUSE, light, ringAt, sack, skyStar, sleigh, snowman, train, TREE, treeRing, treeStar } from './props'
 import { Reindeer } from './reindeer'
 import { Santa } from './santa'
@@ -227,6 +227,7 @@ export class RideWorld implements World3D {
   private rays: Mesh
   private lit = 0
   private ringBusy = 0
+  private hushed = false
   private elves: FilmActor[] = []
   private fireT = 0
 
@@ -492,6 +493,8 @@ export class RideWorld implements World3D {
   }
   setAnchorElements(els: Map<string, HTMLElement>) { this.anchorEls = els }
   setWheelElement(el: HTMLElement | null) { this.wheelEl = el }
+  /** The stamp and the trophy cover the tree: no more music or fireworks under them. */
+  hush() { this.hushed = true }
   setHintElement(el: HTMLElement | null) { this.hintEl = el }
 
   private setMode(m: Mode) {
@@ -547,7 +550,7 @@ export class RideWorld implements World3D {
     this.sunAt.copy(p).z -= 14
     this.set.show(this.mode === 'circle' ? this.s - 80 : this.s - 24, this.s + 150, this.s)
     this.carol.energy = { lane: 0, ice: 1, fly: 2, tree: this.lit >= TREE.rings ? 3 : 1 }[this.section]
-    if (dt) this.carol.update()
+    if (dt && !this.hushed) this.carol.update()
     this.glow.a.color.setScalar(1.06 + 0.3 * Math.sin(t * 2.6))
     this.glow.b.color.setScalar(1.06 - 0.3 * Math.sin(t * 2.6))
     this.glow.steady.color.setScalar(1.16 + 0.04 * Math.sin(t * 7))
@@ -599,7 +602,14 @@ export class RideWorld implements World3D {
     if (left < 9) this.v = Math.min(this.v, Math.max(1.4, left * 1.3))
     const was = this.s
     this.s = Math.min(stop, this.s + this.v * dt)
+    const from = this.lat
     this.steer(dt, left < 10 ? 0 : k, RANGE)
+    const round = partWay(this.s, this.lat, from)
+    if (round !== this.lat) {
+      this.lat = round
+      this.latV = 0
+      this.steerLat = partWay(this.s, this.steerLat, from)
+    }
     if (left < 10) {
       this.steerLat += (1.6 - this.steerLat) * (1 - Math.exp(-dt * 2))
     }
@@ -1228,7 +1238,7 @@ export class RideWorld implements World3D {
         const v = 7 + Math.random() * 1.5
         this.sparks.emit(p.x, p.y, p.z, Math.sin(a) * Math.cos(b) * v, Math.cos(a) * v + 1.5, Math.sin(a) * Math.sin(b) * v, 1.1 + Math.random() * 0.4, 0.3, i % 5 ? color : 0)
       }
-      if (this.modeT < 6) rideSfx.firework()
+      if (this.modeT < 6) if (!this.hushed) rideSfx.firework()
     }
   }
 

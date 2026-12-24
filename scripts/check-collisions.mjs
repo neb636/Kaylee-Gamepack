@@ -405,16 +405,24 @@ try {
     const RIDE = 'places/christmas/activities/ride/'
     const { buildSet, air, circlePath } = await load(RIDE + 'scenery')
     const { glowMaterials } = await load(RIDE + 'props')
-    const { base, cx, FLY, FLY_RANGE, RANGE, SLEIGH, TREE_S } = await load(RIDE + 'course')
+    const { base, cx, FLY, FLY_RANGE, GATES, HER_R, partWay, RANGE, SLEIGH, TREE_S } = await load(RIDE + 'course')
     audit("Santa's Sleigh Ride", bag => {
       buildSet(bag, glowMaterials(bag))
       return () => {
         const c = bag.collisions
-        for (const side of [-1, 0, 1]) {
-          for (let s = 0; s < SLEIGH - 4; s += 2) {
-            const at = d => ({ x: cx(s + d) + side * RANGE, z: -s - d })
-            assert.equal(c.sweep(at(0), at(2), 0.6, base(s) + 0.1, base(s) + 2.4, WALK)?.id, undefined, `lane at ${s}`)
+        // Down the whole lane from every place across it, still steering at the post she'd hit (partWay is the game's own).
+        const pass = (part, start) => {
+          for (let s = 0, lat = start; s < SLEIGH - 4; s += 0.25) {
+            const next = part ? partWay(s + 0.25, start, lat) : start
+            const hit = c.sweep({ x: cx(s) + lat, z: -s }, { x: cx(s + 0.25) + next, z: -s - 0.25 }, HER_R, base(s) + 0.1, base(s) + 1.6, WALK)
+            if (hit) return `${hit.id} at ${s} from ${start.toFixed(1)}`
+            lat = next
           }
+        }
+        for (let start = -RANGE; start <= RANGE + 0.001; start += 0.1) assert.equal(pass(true, start), undefined)
+        assert.match(pass(false, 0.45) ?? '', /arch post/, 'the arch posts are solid')
+        assert.ok(GATES.length === 3)
+        for (const side of [-1, 0, 1]) {
           // The sleigh and, 7 m ahead of it, the first reindeer.
           for (let s = SLEIGH; s < FLY.to; s += 3) {
             const at = d => ({ x: cx(s + d) + side * FLY_RANGE * Math.min(1, (s - SLEIGH) / 20), z: -s - d })

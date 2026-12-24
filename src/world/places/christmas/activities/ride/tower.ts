@@ -59,10 +59,11 @@ export class Tower {
   /** `foot`: where the tower stands (the top of her head), `size` how big she is, `lean` what the ride adds. */
   update(dt: number, t: number, foot: Vector3, size: number, yaw: number) {
     if (this.squeezeT > 0 && (this.squeezeT -= dt) <= 0) {
-      const small = this.boxes.filter((b) => b.kind !== GOLD)
+      // Just the ten: one more may have landed while they waited to merge.
+      const small = this.boxes.filter((b) => b.kind !== GOLD).slice(0, 10)
       const at = small[0]?.p.clone() ?? foot.clone()
       small.forEach((b) => b.g.removeFromParent())
-      this.boxes = this.boxes.filter((b) => b.kind === GOLD)
+      this.boxes = this.boxes.filter((b) => !small.includes(b))
       const b = this.push(GOLD, at)
       b.from = null
       b.t = 1

@@ -8,7 +8,7 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { box, disc } from '../../../../engine3d/collisions'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { toon } from '../../../../engine3d/toon'
-import { base, BRIDGE, CHIMNEYS, cx, dcx, FLY, GATES, ground, HALF, LANE_END, LANE_HOUSES, rng, SLEIGH, TREE_S } from './course'
+import { ARCH, base, BRIDGE, CHIMNEYS, cx, dcx, FLY, GATES, ground, HALF, LANE_END, LANE_HOUSES, rng, SLEIGH, TREE_S } from './course'
 import { arches, bridge, C, cane, cottage, garland, HOUSE, haloMap, lamp, made, move, pine, put, villageLights, type Made } from './props'
 
 export const TARGET_SIZE = 1.25
@@ -38,7 +38,11 @@ export function buildSet(bag: Bag, glow: Glow) {
   const root = new Group()
   const world = bag.collisions
   // Her way: straight pieces the width she can steer, and the sleigh's air over the village.
-  for (let s = 0; s < SLEIGH + 4; s += 4) world.corridor('lane', { x: cx(s), y: base(s) + 0.1, z: -s }, { x: cx(s + 4), y: base(s + 4) + 0.1, z: -s - 4 }, HALF - 0.35, 2.2)
+  // (At the arches the way parts in two, one through each: partWay in course.ts takes her round the posts.)
+  for (let s = 0; s < SLEIGH + 4; s += 4) {
+    const parted = GATES.some((g) => g.s > s - 0.5 && g.s < s + 4.5)
+    for (const lat of parted ? [-2, 2] : [0]) world.corridor('lane', { x: cx(s) + lat, y: base(s) + 0.1, z: -s }, { x: cx(s + 4) + lat, y: base(s + 4) + 0.1, z: -s - 4 }, parted ? 1.05 : HALF - 0.35, 2.2)
+  }
   for (let s = FLY.from + 36; s < TREE_S - 24; s += 6) world.corridor('flight', { x: cx(s), y: FLY.y - 0.8, z: -s }, { x: cx(s + 6), y: FLY.y - 0.8, z: -s - 6 }, 6.4, 3.6)
 
   root.add(floor(bag))
@@ -110,6 +114,7 @@ export function buildSet(bag: Bag, glow: Glow) {
     const y = base(g.s)
     const yaw = -Math.atan(dcx(g.s))
     put(at(g.s).solid, arches(), { at: [cx(g.s), y, -g.s], rot: [0, yaw, 0] })
+    for (const p of ARCH.posts) world.add(disc('arch post', cx(g.s) + p * Math.cos(yaw), -g.s - p * Math.sin(yaw), ARCH.r, y, y + 1.9))
   }
   put(at(BRIDGE).solid, bridge(), { at: [cx(BRIDGE), 0, -BRIDGE] })
   for (const side of [-1, 1]) for (const dz of [-0.9, 0.9]) world.add(disc('bridge post', cx(BRIDGE) + side * 5.4, -BRIDGE + dz, 0.26, 0, 5.2))

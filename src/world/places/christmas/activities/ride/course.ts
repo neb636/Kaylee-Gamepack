@@ -80,3 +80,20 @@ export const LANE_HOUSES = Array.from({ length: 34 }, (_, i) => {
   const side = i % 2 ? 1 : -1
   return { s: 8 + i * 12 + R() * 3, lat: side * (8.8 + R() * 1.6), look: Math.floor(R() * 6), size: 1.05 + R() * 0.3 }
 }).filter((h) => Math.abs(h.s - BRIDGE) > 9 && h.s < SLEIGH - 6)
+
+/** The arches' posts, across from the middle of the way, and how wide they are. */
+export const ARCH = { posts: [-3.55, -0.45, 0.45, 3.55], r: 0.13 } as const
+/** Half of her, going between two posts. */
+export const HER_R = 0.3
+/** Where she may be across the way at `s`, coming from `was`: the two arches' middle posts part the way, so in the last
+ *  few meters she slides round to the side she's on instead of running through a post. */
+export function partWay(s: number, lat: number, was: number) {
+  for (const g of GATES) {
+    const d = g.s - s
+    if (d < -0.7 || d > 4.5) continue
+    const k = Math.min(1, (4.5 - d) / 3.4)
+    const free = (ARCH.posts[2] + ARCH.r + HER_R + 0.06) * k * k * (3 - 2 * k)
+    return was >= 0 ? Math.max(free, lat) : Math.min(-free, lat)
+  }
+  return lat
+}

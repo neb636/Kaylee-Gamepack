@@ -217,7 +217,7 @@ export function arches(): Made {
   const t = made()
   for (const [s, a, b] of [[-1, C.red, C.white], [1, '#6EC3FF', C.white]] as const) {
     const x = s * 2
-    for (const e of [-1, 1]) t.main.push(...stick(0.13, 1.7, 7, x + e * 1.55, 0, a, b))
+    for (const e of [-1, 1]) t.main.push(...stick(0.13, 1.7, 7, x + e * 1.55, 0, a, b)) // (ARCH in course.ts)
     t.main.push(...hoop(1.55, 0.13, 13, [x, 1.7, 0], 0, Math.PI, a, b))
     for (let i = 0; i <= 14; i++) {
       const k = (i / 14) * Math.PI
