@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 44 104 74">
+  <title>A beach postcard and two webbed paws</title>
+  <!-- the card of the map pin (src/world/shelf/icons/australia/postcard.svg); Pat stands behind it on the home screen -->
+  <defs><clipPath id="pic"><rect x="22" y="63" width="40" height="40" rx="3"/></clipPath></defs>
+  <g transform="rotate(-5 60 80)">
+    <!-- the postcard: cream, a thin shaded edge -->
+    <rect x="19.5" y="57.5" width="84" height="52" rx="4" fill="#e4c9c0"/>
+    <rect x="18" y="56" width="84" height="52" rx="4" fill="#fff7f0"/>
+
+    <!-- the picture on the front: sky, sun, sea, sand -->
+    <g clip-path="url(#pic)">
+      <rect x="22" y="63" width="40" height="40" fill="#c9e9ff"/>
+      <circle cx="31" cy="73" r="5.5" fill="#ffc83d"/>
+      <circle cx="29.8" cy="71.8" r="2.4" fill="#ffe189"/>
+      <g fill="#fff"><circle cx="48" cy="72" r="3"/><circle cx="52" cy="70" r="4"/><circle cx="56" cy="72.5" r="2.6"/><rect x="45" y="72" width="14" height="3" rx="1.5"/></g>
+      <rect x="22" y="80" width="40" height="11" fill="#3fc1cf"/>
+      <rect x="22" y="86" width="40" height="5" fill="#1f9cb3"/>
+      <path d="M26 83.5h10M44 84.5h8" stroke="#8fe3ea" stroke-width="2" stroke-linecap="round"/>
+      <path d="M20 91C30 88 42 88 64 90V105H20Z" fill="#f5dba8"/>
+      <path d="M20 99C34 97 48 98 64 100V105H20Z" fill="#e3bb7a"/>
+      <path d="M22 90.5C32 88 44 88 62 89.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M50 95l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.4Z" fill="#ff9c57"/>
+    </g>
+
+    <!-- the stamp: a scalloped white edge, a heart -->
+    <rect x="77" y="61" width="20" height="23" rx="1" fill="#fff"/>
+    <g fill="#fff7f0">
+      <circle cx="77" cy="64" r="1.2"/><circle cx="77" cy="69" r="1.2"/><circle cx="77" cy="74" r="1.2"/><circle cx="77" cy="79" r="1.2"/>
+      <circle cx="97" cy="64" r="1.2"/><circle cx="97" cy="69" r="1.2"/><circle cx="97" cy="74" r="1.2"/><circle cx="97" cy="79" r="1.2"/>
+      <circle cx="81" cy="61" r="1.2"/><circle cx="87" cy="61" r="1.2"/><circle cx="93" cy="61" r="1.2"/>
+      <circle cx="81" cy="84" r="1.2"/><circle cx="87" cy="84" r="1.2"/><circle cx="93" cy="84" r="1.2"/>
+    </g>
+    <rect x="80" y="64" width="14" height="17" rx="1" fill="#ffc4da"/>
+    <path d="M87 78C82 74.5 80.5 71.5 82.5 69.5C84 68 86 68.5 87 70.3C88 68.5 90 68 91.5 69.5C93.5 71.5 92 74.5 87 78Z" fill="#ff4f9a"/>
+    <path d="M87 78C90 76 92 73.8 92.3 71.8C90.6 74 89 75.4 87 76.4Z" fill="#d8367f"/>
+
+    <!-- wavy lines where the writing goes -->
+    <path d="M67 91q3.5-3 7 0t7 0t7 0t7 0M67 98q3.5-3 7 0t7 0t7 0" fill="none" stroke="#b9a6f5" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- his paws over the edge -->
+    <g transform="translate(34 57)"><path d="M-4.6 -5C-3 -6.6 3 -6.6 4.6 -5C5 -2 7.6 1 7.4 3.4C5.8 5 4.4 4.2 3.4 3.2C2.6 5.6 -2.6 5.6 -3.4 3.2C-4.4 4.2 -5.8 5 -7.4 3.4C-7.6 1 -5 -2 -4.6 -5Z" fill="#667089"/><path d="M4.6 -5C5 -2 7.6 1 7.4 3.4C5.8 5 4.4 4.2 3.4 3.2C2.8 5 0 5.2 -1.6 4.8C2 3 3.4 -1 2.6 -5.9C3.4 -5.8 4.2 -5.5 4.6 -5Z" fill="#4d566f"/><path d="M-3.4 3.2L-2.4 0M3.4 3.2L2.4 0" stroke="#4d566f" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(84 57)"><path d="M-4.6 -5C-3 -6.6 3 -6.6 4.6 -5C5 -2 7.6 1 7.4 3.4C5.8 5 4.4 4.2 3.4 3.2C2.6 5.6 -2.6 5.6 -3.4 3.2C-4.4 4.2 -5.8 5 -7.4 3.4C-7.6 1 -5 -2 -4.6 -5Z" fill="#667089"/><path d="M4.6 -5C5 -2 7.6 1 7.4 3.4C5.8 5 4.4 4.2 3.4 3.2C2.8 5 0 5.2 -1.6 4.8C2 3 3.4 -1 2.6 -5.9C3.4 -5.8 4.2 -5.5 4.6 -5Z" fill="#4d566f"/><path d="M-3.4 3.2L-2.4 0M3.4 3.2L2.4 0" stroke="#4d566f" stroke-width="1.1" stroke-linecap="round"/></g>
+  </g>
+</svg>
