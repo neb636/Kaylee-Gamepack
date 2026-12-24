@@ -57,8 +57,9 @@ export const JOY_FROM: [number, number] = [PARKED[0] + 12, PARKED[1] - 2]
 /** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
 export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7], joy: [-5.8, 0.4] }
-/** Then up onto the deck (the same way round): Kaylee leading, Aunt Joy beside her, Mom and Dad either side behind. */
-export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-1.6, -7.2], ji: [-4.4, -8.1], nick: [-4.1, -6.1], joy: [-2.2, -8.7] }
+/** Then up onto the deck (the same way round): Kaylee leading, Aunt Joy beside her, Mom and Dad either side behind. (Near
+ *  enough that nobody has to close up at once: Dad did, and hid her from the camera.) */
+export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-1.6, -7.2], ji: [-4.1, -8], nick: [-2.9, -6], joy: [-2.2, -8.2] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },
@@ -101,8 +102,11 @@ export const CHASE = { from: { back: 10, lat: 0.2, up: 3 }, to: { back: 6.6, lat
 /** The camera waiting at the top, in the top's axes (and meters above the lane): it rises a little as the truck stops. */
 export const WELCOME = { from: { x: 11, z: 1.6, up: 1.3 }, to: { x: 9.5, z: 2.4, up: 2.3 } }
 
-/** The view deck beside the lane, in the top's axes (x and z from, to): bare planks, a rail and the bay. It goes nowhere. */
-export const DECK = { floor: 0.2, x0: -6.6, x1: 8, z0: 5.3, z1: 9.7 }
+/** The view deck beside the lane, in the top's axes (x and z from, to): planks, a counter along the rail with its benches, and the bay. It goes nowhere. */
+export const DECK = { floor: 0.2, x0: -6.6, x1: 8, z0: 5.3, z1: 10.4 }
+/** The long wooden counter along the deck's rail, where people sit and look out (as in the user's photo): how deep it is,
+ *  how high, and the row of benches pulled up to it. */
+export const COUNTER = { d: 0.52, h: 1.08, bench: { z: DECK.z1 - 1.08, w: 1.75, d: 0.36, n: 6 } }
 /** The waiting pavilion, back along the lane before the deck. */
 export const PAVILION = { x: -20.5, z: 6.5, w: 13, d: 5 }
 /** How far below the lane the restaurant's floor is, and the terrace beyond it. */
