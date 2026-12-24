@@ -19,7 +19,7 @@
 // scene dresses her in it (Avatar). Her things are built in characters/closet/.
 import { Box3, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Plane, Raycaster, SRGBColorSpace, TextureLoader, Vector2, Vector3, type Object3D, type PerspectiveCamera } from 'three'
 import { heart, star } from '../../../characters/closet/fit'
-import { buildClosetItem } from '../../../characters/closet'
+import { shelfItem } from './display'
 import { formatLook, ITEMS, itemById, PAINT_COLORS, PAINT_PARTS, PAINTS, parseLook, SLOTS, withItem, withPaint, type PaintColor, type PaintPart, type Slot, type Style } from '../../../characters/style'
 import type { Shot } from '../../../../../engine3d/camera'
 import { merge, P, solid } from '../../../../../engine3d/geo'
@@ -41,9 +41,6 @@ const deg = Math.PI / 180
 const SIZE = 1.25
 /** How far in front of her (toward the camera, m) a dragged thing is carried, so her body never hides it. */
 const DRAG_FRONT = 0.5
-/** Where each of her pivots is in her body (model meters), so a thing on the shelf is put together like on her. */
-const PIVOTS: Record<string, [number, number, number]> = { head: [0, 0.44, 0.04], body: [0, 0, 0], legL: [-0.072, 0.16, 0.03], legR: [0.072, 0.16, 0.03], armL: [-0.11, 0.4, 0.04], armR: [0.11, 0.4, 0.04] }
-
 /** What Sparkle has already told her this visit (names, how-tos), like Guide's. */
 const told = new Set<string>()
 const isPhoto = (id: string) => id.startsWith('photo-')
@@ -295,29 +292,7 @@ export class WardrobePlugin implements HousePlugin {
       const c = PAINTS[potColor(id)].hex
       holder.add(solid(merge([P.cyl(0.1, 0.088, 0.15, c, { at: [0, 0.075, 0] }, 20), P.cyl(0.102, 0.098, 0.04, '#FFF7F0', { at: [0, 0.07, 0] }, 20), P.sphere(0.092, c, { at: [0, 0.15, 0], scale: [1, 0.45, 1] }, 18), P.capsule(0.014, 0.035, c, { at: [0.03, 0.115, 0.093] })]), bag))
     } else {
-      const w = buildClosetItem(id, bag, 0)
-      const room = shelfRoom(drawerThings(thingDrawer(id)!).length)
-      const model = new Group()
-      if (w) {
-        for (const [key, g] of Object.entries(w) as [string, Group | null | undefined][]) {
-          if (!g) continue
-          const holderAt = new Group()
-          holderAt.position.set(...PIVOTS[key])
-          holderAt.add(g)
-          model.add(holderAt)
-        }
-      }
-      model.traverse((o) => o.userData.upright && o.rotation.set(0, 0, 0))
-      model.traverse((o) => typeof o.userData.shelfTilt === 'number' && (o.rotation.x = o.userData.shelfTilt))
-      // Stand it on its base, centered, no bigger than the shelf has room for.
-      model.updateMatrixWorld(true)
-      const box = new Box3().setFromObject(model)
-      const size = box.getSize(new Vector3())
-      const k = Math.min(SIZE * 1.6, room.w / Math.max(size.x, size.z * 0.8, 1e-3), room.h / Math.max(size.y, 1e-3))
-      const center = box.getCenter(new Vector3())
-      model.position.set(-center.x * k, -box.min.y * k, -center.z * k)
-      model.scale.setScalar(k)
-      holder.add(model)
+      holder.add(shelfItem(id, bag, shelfRoom(drawerThings(thingDrawer(id)!).length)))
     }
     holder.userData.pick = `trip:ward:thing:${id}`
     holder.visible = false

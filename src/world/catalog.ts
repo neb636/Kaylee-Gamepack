@@ -5,6 +5,7 @@
 
 import type { WORLD_LINES } from './lines'
 import { GAME_IDS as TABLE_GAMES } from './places/thailand/activities/hub/board-games/list.ts'
+import { PAGES as COVE_PAGES } from './places/thailand/activities/hub/cove/list.ts'
 
 export type Kind =
   /** A whole country: opens its map. */
@@ -83,6 +84,7 @@ export const CATALOG = {
     {
       id: 'thailand', name: 'Thailand', kind: 'country', link: 'thailand', countryTile: './shelf/maps/thailand.webp',
       children: [
+        { id: 'pink-shell-cove', name: 'My beach house', kind: 'place', tags: ['playtime', 'care', 'making', 'adventure', 'water'], link: 'thailand/hub/cove', sections: COVE_PAGES.slice(1), card: 'thailand/cove', tile: './shelf/covers/thailand/cove.webp', featureTile: './shelf/covers/thailand/cove.webp', note: 'Pink Shell Cove is a pretend neighborhood. Free play, all one card.' },
         {
           id: 'bangkok', name: 'Bangkok', kind: 'place', link: 'thailand/hub/bangkok', card: 'thailand/bangkok', tile: './shelf/covers/thailand/bangkok.webp',
           children: [

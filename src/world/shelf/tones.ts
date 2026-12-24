@@ -28,6 +28,7 @@ const CARDS: Record<string, Tone> = {
   'poles/coats': 'coral',
   // Playtime
   'thailand/street': 'sky',
+  'thailand/cove': 'violet',
   'thailand/boardgames': 'yellow',
   'thailand/hall': 'violet',
   'thailand/upstairs': 'teal',

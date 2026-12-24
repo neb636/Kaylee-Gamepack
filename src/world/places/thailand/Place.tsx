@@ -9,7 +9,7 @@
 // Nan Mountain Cup, the pink mushroom sticker); and the Koh Samet trip (activities/samet-trip/: the Lost Fireflies
 // story, four stops and the fire show, the pink mermaid sticker). The finale (route `party`), the family party, isn't
 // built yet: it shows `PartySoon`.
-import { use } from 'react'
+import { lazy, use } from 'react'
 import { useStampFlow } from '../../kit/stampFlow'
 import { worldLink } from '../../../router'
 import { useSections } from '../../kit/sections'
@@ -22,12 +22,15 @@ import { Hub } from './activities/hub/Hub'
 import { BangkokMap } from './activities/hub/bangkok/BangkokMap'
 import { ThaiMap } from './activities/hub/map/ThaiMap'
 import HUB_SECTIONS from './activities/hub/sections'
+import { isCove } from './activities/hub/cove/list'
 import { MallTrip } from './activities/mall-trip/MallTrip'
 import { NanTrip } from './activities/nan-trip/NanTrip'
 import { PartySoon } from './PartySoon'
 import { SametTrip } from './activities/samet-trip/SametTrip'
 import { saidYes } from './trip/legs/Ask'
 import { MALL_FACTS, NAN_FACTS, SAMET_FACTS, TRIP_FACTS } from './trip/facts'
+
+const Cove = lazy(() => import('./activities/hub/cove/Cove'))
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, backToMap, openActivity } = props
@@ -105,5 +108,6 @@ export default function Place(props: PlaceProps) {
 function Home(props: PlaceProps) {
   const { start } = useSections(HUB_SECTIONS)
   if (start === 'bangkok') return <BangkokMap {...props} />
+  if (isCove(start)) return <Cove start={start} />
   return start && start !== 'map' ? <Hub {...props} /> : <ThaiMap {...props} />
 }

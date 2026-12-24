@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 1070">
+  <defs>
+    <linearGradient id="house" x2="0" y2="1">
+      <stop stop-color="#ff6c87"/><stop offset=".4" stop-color="#ffb0b6"/><stop offset="1" stop-color="#fc7491"/>
+    </linearGradient>
+    <linearGradient id="roof" x2=".2" y2="1">
+      <stop stop-color="#40dab9"/><stop offset="1" stop-color="#04889d"/>
+    </linearGradient>
+    <linearGradient id="candy" x2=".1" y2="1">
+      <stop stop-color="#ffbacf"/><stop offset=".33" stop-color="#ff82ae"/><stop offset="1" stop-color="#ed3a75"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".1" y2="1">
+      <stop stop-color="#fff8a0"/><stop offset=".6" stop-color="#ffc647"/><stop offset="1" stop-color="#ed8743"/>
+    </linearGradient>
+    <linearGradient id="pane" x2=".2" y2="1">
+      <stop stop-color="#44729a"/><stop offset="1" stop-color="#a3faf0"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".4" cy=".23" r=".77">
+      <stop stop-color="#ffc6d0"/><stop offset=".67" stop-color="#ff7ea9"/><stop offset="1" stop-color="#f94a87"/>
+    </radialGradient>
+    <g id="flower">
+      <g fill="#fffdec">
+        <ellipse cy="-16" rx="12" ry="15"/><ellipse cy="-16" rx="12" ry="15" transform="rotate(72)"/>
+        <ellipse cy="-16" rx="12" ry="15" transform="rotate(144)"/><ellipse cy="-16" rx="12" ry="15" transform="rotate(216)"/>
+        <ellipse cy="-16" rx="12" ry="15" transform="rotate(288)"/>
+      </g><circle r="12" fill="#ffbe32"/>
+    </g>
+    <g id="window">
+      <rect x="-99" y="-105" width="198" height="227" rx="24" fill="#cf506b"/>
+      <rect x="-99" y="-114" width="198" height="215" rx="23" fill="#fffbe3"/>
+      <rect x="-79" y="-94" width="158" height="169" rx="13" fill="url(#pane)"/>
+      <path d="M-77-85Q-22-35-64 16L-77 33ZM76-86Q20-25 76 28Z" fill="#ffc4b7"/>
+      <path d="M0-100V64M-84-12H84" stroke="#fffee6" stroke-width="13"/>
+      <path d="M-102 42Q-148-42-56 31Q-79-64-10 18Q28-61 37 25Q99-56 84 30Q156-24 104 60" fill="#179467"/>
+      <path d="M-107 52Q-115-1-69 33T7 29T97 47V72H-107" fill="#85d237"/>
+      <use xlink:href="#flower" transform="translate(-67 29) scale(.8)"/><use xlink:href="#flower" transform="translate(5 20)"/>
+      <use xlink:href="#flower" transform="translate(62 33) scale(.78)"/>
+      <path d="M-112 49H112L100 106Q99 115 83 115H-83Q-99 115-100 106Z" fill="url(#gold)"/>
+      <rect x="-117" y="43" width="234" height="26" rx="9" fill="#ffe286"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="31" ry="39" fill="#3e274b"/>
+      <ellipse cy="19" rx="22" ry="14" fill="#7a416a"/><ellipse cx="-9" cy="-16" rx="12" ry="14" fill="white"/>
+      <circle cx="11" cy="7" r="6" fill="white"/>
+    </g>
+  </defs>
+  <!-- A little mint-roofed cottage on stilts. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M119 373H842V962H119Z" fill="url(#house)"/>
+    <path d="M123 510H845M123 574H845M123 638H845M123 702H845M123 766H845M123 830H845" fill="none" stroke="#cb566d" stroke-width="8" opacity=".47"/>
+    <path d="M115 443V915M844 443V915" fill="none" stroke="#fff7d7" stroke-width="44"/>
+    <path d="M94 439 479 94 866 439" fill="#fff7d7" stroke="#fff7d7" stroke-width="46"/>
+    <path d="M137 423 480 110 825 423" fill="url(#roof)"/>
+    <path d="M58 447 448 78Q479 47 511 78L899 447" stroke="#913d55" stroke-width="75" fill="none"/>
+    <path d="M58 427 448 58Q479 27 511 58L899 427" stroke="#ffefcb" stroke-width="75" fill="none"/>
+    <path d="M54 418 448 49Q479 18 511 49L903 418" stroke="#ff6578" stroke-width="51" fill="none"/>
+    <path d="M55 407 451 39Q479 13 507 39L903 407" stroke="#ffabb0" stroke-width="15" fill="none"/>
+    <circle cx="480" cy="297" r="108" fill="#086d7c"/><circle cx="480" cy="286" r="108" fill="#fffbdf"/>
+    <circle cx="480" cy="286" r="91" fill="url(#pane)"/>
+    <g transform="translate(480 341)" fill="url(#candy)">
+      <ellipse cy="-62" rx="30" ry="61" transform="rotate(-43)"/>
+      <ellipse cy="-62" rx="30" ry="61" transform="rotate(43)"/>
+      <ellipse cy="-72" rx="28" ry="66" transform="rotate(-22)" fill="#ffd0d1"/>
+      <ellipse cy="-72" rx="28" ry="66" transform="rotate(22)" fill="#ffd0d1"/>
+      <ellipse cy="-69" rx="29" ry="73"/><ellipse rx="43" ry="14" fill="#ffd3c7"/>
+    </g>
+    <rect x="351" y="461" width="258" height="441" rx="52" fill="#d64e69"/>
+    <rect x="353" y="449" width="254" height="444" rx="47" fill="#fffae4"/>
+    <rect x="377" y="474" width="206" height="427" rx="30" fill="url(#roof)"/>
+    <rect x="399" y="689" width="162" height="192" rx="22" fill="#127997"/>
+    <rect x="410" y="701" width="139" height="172" rx="17" fill="#47d1b4"/>
+    <circle cx="480" cy="576" r="69" fill="url(#pane)" stroke="#fff8d6" stroke-width="18"/>
+    <path d="M443 583Q439 554 467 540" stroke="#fff" stroke-width="12" fill="none" opacity=".72"/>
+    <circle cx="543" cy="665" r="25" fill="url(#gold)"/>
+    <use xlink:href="#window" transform="translate(243 620) scale(.83)"/>
+    <use xlink:href="#window" transform="translate(717 620) scale(.83)"/>
+    <path d="M90 900H870" stroke="#934449" stroke-width="85"/>
+    <path d="M90 887H870" stroke="#ffe3ad" stroke-width="60"/>
+    <path d="M90 873H870" stroke="#fff9de" stroke-width="28"/>
+    <path d="M129 937V1014M832 937V1014" stroke="#99503c" stroke-width="52"/>
+    <path d="M120 755V865M192 773V878M268 773V878M336 755V868M843 755V867M766 773V878M699 773V878M622 755V868" stroke="#fffbe7" stroke-width="28"/>
+    <path d="M96 773H358M601 773H861" stroke="#fffbe7" stroke-width="36"/>
+    <path d="M337 890H616L673 1041H278Z" fill="#b66450"/>
+    <path d="M338 915H618M316 969H641M289 1024H663" stroke="#ffcf82" stroke-width="39"/>
+    <path d="M338 905H618M316 959H641M289 1014H663" stroke="#fff5d7" stroke-width="15"/>
+    <!-- Noodle peeks up from the right edge of the steps. -->
+    <path d="M873 852C1010 1033 549 1021 676 861C735 788 793 863 761 742" fill="none" stroke="#b62e71" stroke-width="109"/>
+    <path d="M873 846C1010 1020 557 1017 676 855C735 780 793 861 761 735" fill="none" stroke="url(#candy)" stroke-width="93"/>
+    <path d="M663 923C643 846 739 844 769 809" fill="none" stroke="#ffe59a" stroke-width="44"/>
+    <ellipse cx="792" cy="959" rx="19" ry="38" fill="#ffbfcf" transform="rotate(-6 792 959)"/>
+    <g transform="translate(750 707) rotate(-10)">
+      <path d="M-141-18C-141-183 133-187 156-36C183 129-147 144-141-18Z" fill="url(#face)" stroke="#ce3a6c" stroke-width="10"/>
+      <ellipse cx="-24" cy="40" rx="108" ry="60" fill="#fff0c8"/>
+      <use xlink:href="#eye" transform="translate(-96 -34) scale(.84)"/>
+      <use xlink:href="#eye" transform="translate(51 -38)"/>
+      <ellipse cx="103" cy="14" rx="27" ry="15" fill="#ff5188"/>
+      <path d="M-80 35Q-46 68 2 32" stroke="#6c3654" stroke-width="10" fill="none"/>
+      <path d="M-39 56Q-31 113-70 116M-55 109L-45 129" stroke="#eb3874" stroke-width="12" fill="none"/>
+      <path d="M-68 16L-70 11M-44 16L-41 11" stroke="#bc6875" stroke-width="7"/>
+      <use xlink:href="#flower" transform="translate(84 -108) scale(1.45)"/>
+    </g>
+  </g>
+</svg>

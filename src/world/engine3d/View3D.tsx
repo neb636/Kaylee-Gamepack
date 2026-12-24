@@ -64,7 +64,7 @@ export interface World3D extends Roamable {
 }
 
 /** Read-only state for tests and QA scripts (no jump hooks: use section links). */
-export type QAKey = '__thaiHouseQA' | '__thaiBoatQA' | '__thaiMallQA' | '__thaiNanQA' | '__thaiCastQA' | '__thaiSametQA' | '__thaiMapQA' | '__thaiBangkokQA' | '__polesGlobeQA' | '__polesFloeQA' | '__polesSlideQA' | '__polesPartyQA' | '__polesStoryQA' | '__polesNarwhalQA' | '__polesHuddleQA' | '__polesNightQA' | '__canadaMapQA' | '__canadaBikeQA' | '__canadaCanoeQA' | '__canadaWhalesQA' | '__canadaSnowmanQA' | '__canadaPartyQA' | '__canadaStoryQA' | '__canadaCabinQA' | '__canadaBathQA' | '__canadaCampfireQA' | '__chinaWallQA' | '__christmasQA'
+export type QAKey = '__thaiCoveQA' | '__thaiHouseQA' | '__thaiBoatQA' | '__thaiMallQA' | '__thaiNanQA' | '__thaiCastQA' | '__thaiSametQA' | '__thaiMapQA' | '__thaiBangkokQA' | '__polesGlobeQA' | '__polesFloeQA' | '__polesSlideQA' | '__polesPartyQA' | '__polesStoryQA' | '__polesNarwhalQA' | '__polesHuddleQA' | '__polesNightQA' | '__canadaMapQA' | '__canadaBikeQA' | '__canadaCanoeQA' | '__canadaWhalesQA' | '__canadaSnowmanQA' | '__canadaPartyQA' | '__canadaStoryQA' | '__canadaCabinQA' | '__canadaBathQA' | '__canadaCampfireQA' | '__chinaWallQA' | '__christmasQA'
 declare global {
   interface Window {
     /** QA only (under webdriver): the 3D world on screen, so a robot can find a character and photograph it up close
@@ -72,6 +72,7 @@ declare global {
     __kaylee3d?: { scene: Scene; camera: Camera; renderer: WebGLRenderer; render(): void; qa(): Record<string, unknown> }
     __christmasQA?: () => Record<string, unknown>
     __thaiHouseQA?: () => Record<string, unknown>
+    __thaiCoveQA?: () => Record<string, unknown>
     __thaiBoatQA?: () => Record<string, unknown>
     __thaiMallQA?: () => Record<string, unknown>
     __thaiNanQA?: () => Record<string, unknown>

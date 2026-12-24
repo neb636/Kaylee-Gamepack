@@ -19,7 +19,7 @@
 //     "questions": ["Is the kids' 'Close enough!' funny or mean?", "..."],   // at most three, each answerable in a tap
 //     "tableReads": [["thailand", "mall.barber"]],
 //     "reels": [{ "name": "barber", "moments": ["barber"] }],      // reel.mjs names: qa.mjs motion runs or #/links~s
-//     "links": [{ "label": "Play it", "hash": "#/world/thailand/mall-trip/barber" }],
+//     "links": [{ "label": "Play it", "hash": "#/world/thailand/mall-trip/barber" }], // "top": true puts a quick play link above the reel
 //     "scenes": [{ "label": "The beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" }],
 //                                                   // a PR that touches 3D rendering: the "New vs live" card (a link
 //                                                   // into the preview and one into the live app, with the frame rate
@@ -189,7 +189,9 @@ ${r.audio ? `<audio controls preload="metadata" src="table-read/${esc(r.audio)}"
   const qHtml = qs
     .map((q, i) => `<li><p>${esc(q)}</p><textarea rows="2" data-q="${i}" placeholder="Your answer (a word is fine)"></textarea></li>`)
     .join('\n')
-  const links = (brief.links ?? []).map((l) => `<a class="pill" href="../${esc(l.hash)}">${esc(l.label)}</a>`).join(' ')
+  const playLinks = (top) => (brief.links ?? []).filter((l) => !!l.top === top)
+    .map((l) => `<a class="pill" href="../${esc(l.hash)}">${esc(l.label)}</a>`).join(' ')
+  const quick = playLinks(true), links = playLinks(false)
   const scenesHtml = scenesCard({ scenes, pr: pr ?? '0', project: process.env.POSTHOG_PROJECT_ID, esc })
   const prLink = pr ? `https://github.com/neb636/Kaylee-Gamepack/pull/${encodeURIComponent(pr)}` : ''
   return `<!doctype html>
@@ -233,6 +235,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 ${brief.checkIn ? `<span class="chip">Check-in ${esc(brief.checkIn)}</span>` : ''}
 <h1>${esc(title)}</h1>
 ${brief.kaylee ? `<p class="kaylee">${esc(brief.kaylee)}</p>` : ''}
+${quick ? `<nav aria-label="Play now">${quick}</nav>` : ''}
 ${pitchHtml ? `<h2>Pick one</h2><div class="pitches">${pitchHtml}</div><p class="meta" id="picked"></p>` : ''}
 ${reelHtml ? `<h2>Watch</h2>${reelHtml}` : ''}
 ${picHtml ? `<h2>${(brief.pictures ?? []).some((p) => p.before) ? 'Before and after' : 'Pictures'}</h2><div class="pics">${picHtml}</div>` : ''}

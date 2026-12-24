@@ -3,6 +3,74 @@
   "Thailand Explorer. From Thailand.",
   "This is Thailand. Tap a picture to explore.",
   "This is Thailand. Click a picture to explore.",
+  "Welcome to your beach house.",
+  "Want to ride your bike?",
+  "Hold your finger where you want to ride.",
+  "Click and hold to steer.",
+  "Try your bell by the ducklings.",
+  "Bring the hammer to a nail.",
+  "A little drink for the flowers.",
+  "Music or a little stretch?",
+  "Give your unicorn a twirl.",
+  "Reach high, or lift the weights.",
+  "Can you see the boats?",
+  "Look around for a dolphin.",
+  "Sleep tight, little unicorn.",
+  "Noodle loves star cookies.",
+  "Bring a cookie to his nose.",
+  "What will you wear today?",
+  "Pick a color and roll it on.",
+  "Pour, swirl, and sip.",
+  "Where shall we go?",
+  "Follow the shells or call a taxi.",
+  {
+    "text": "Your ride is here!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Home sweet home!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Here we are! The little shop!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Beach time!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "The bike shop!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Smoothie time!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "What color shall we paint it?",
+    "voice": "otter"
+  },
+  "Pick a color and a basket.",
+  {
+    "text": "My nose makes that sound too!",
+    "voice": "otter"
+  },
+  {
+    "text": "I love pink dragon fruit!",
+    "voice": "kae"
+  },
+  "Pop some fruit in the blender.",
+  "Pour it into your cup.",
+  "Take your smoothie for a ride.",
+  {
+    "text": "Sawasdee ka! Pick a treat!",
+    "voice": "staff"
+  },
+  "It's yours to take home.",
+  "Hold your finger on the water.",
+  "Click and hold on the water.",
+  "Here comes a wave.",
   "In Thailand, we say Sawasdee to say hello.",
   "The elephant is Thailand's special animal.",
   "In Thai, chang means elephant.",
@@ -2463,8 +2531,6 @@
   "The rope keeps the swimmers safe.",
   "Tap the life jacket.",
   "Click the life jacket.",
-  "Hold your finger on the water.",
-  "Click and hold on the water.",
   "Go round the big orange buoy.",
   "Back to the flags.",
   {

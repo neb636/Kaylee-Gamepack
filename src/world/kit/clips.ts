@@ -118,7 +118,9 @@ interface Loop {
   gain: GainNode
 }
 
-function startLoop(a: AudioContext, b: AudioBuffer, vol: number, fadeIn: number): Loop {
+type LoopClock = (seconds: () => number) => void
+
+function startLoop(a: AudioContext, b: AudioBuffer, vol: number, fadeIn: number, clock?: LoopClock): Loop {
   const src = a.createBufferSource()
   src.buffer = b
   src.loop = true
@@ -128,7 +130,10 @@ function startLoop(a: AudioContext, b: AudioBuffer, vol: number, fadeIn: number)
   gain.gain.setValueAtTime(0.0001, a.currentTime)
   gain.gain.linearRampToValueAtTime(vol, a.currentTime + fadeIn)
   src.connect(gain).connect(out(a))
-  src.start(a.currentTime, src.loopStart + Math.random() * (src.loopEnd - src.loopStart))
+  const when = a.currentTime
+  const offset = Math.random() * (src.loopEnd - src.loopStart)
+  src.start(when, src.loopStart + offset)
+  clock?.(() => offset + (a.currentTime - when))
   return { src, gain }
 }
 
@@ -178,8 +183,12 @@ export function held<A extends unknown[]>(
 /**
  * An ambient bed (birds, wind, the far-off farm): loops quietly until the returned stop() (call it when the stage
  * unmounts). Starts when the clip loads, so a slow download just means it fades in a little later.
+ * For animations that follow a recording, clock receives its continuous play time in seconds
+ * from the loop's first sample, including the random starting offset. It can span many loops.
  */
-export function bed(url: string, vol = 0.35, { fadeIn = 2, fadeOut = 0.8 } = {}): () => void {
+export function bed(url: string, vol = 0.35, { fadeIn = 2, fadeOut = 0.8, clock }: {
+  fadeIn?: number; fadeOut?: number; clock?: LoopClock
+} = {}): () => void {
   const a = audio()
   if (skip() || !a) return () => {}
   let loop: Loop | undefined
@@ -188,7 +197,7 @@ export function bed(url: string, vol = 0.35, { fadeIn = 2, fadeOut = 0.8 } = {})
   const go = () => {
     if (stopped) return
     const b = buffers.get(url)
-    if (b) loop = startLoop(a, b, vol, fadeIn)
+    if (b) loop = startLoop(a, b, vol, fadeIn, clock)
     else if (tries++ < 60) {
       load(url)
       setTimeout(go, 250)

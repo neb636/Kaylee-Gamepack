@@ -31,8 +31,8 @@ export class Taxi {
   /** His blinks, and his mouth with his own voice ('sunbear'). */
   private life: FaceLife
 
-  constructor(bag: Bag, start = 0) {
-    this.st = buildSongthaew(bag, SAMET_GREEN)
+  constructor(bag: Bag, start = 0, paint = SAMET_GREEN) {
+    this.st = buildSongthaew(bag, paint)
     this.root = this.st.root
     this.driver = buildAnimal({ ...DRIVER_LOOK, height: 1.13 }, bag)
     const { legL, legR, tail, armL, armR } = this.driver

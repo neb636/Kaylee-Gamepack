@@ -23,6 +23,7 @@ import { BARE, formatLook, LOOK_KEY, type Style } from '../../characters/style'
 import { bothPlugins, type House, type HousePlugin, type Spot, type Start } from './house'
 import { HouseView, type RenderMode } from './HouseView'
 import HUB_SECTIONS from './sections'
+import { isCove } from './cove/list'
 import type { DrawerId } from './wardrobe/furniture'
 import { cleanDoor, DOOR_KEY, parseDoor, type DoorPhoto } from './wardrobe/door'
 import { WARDROBE_ANCHORS, WardrobePlugin } from './wardrobe/plugin'
@@ -58,7 +59,7 @@ export function Hub({ meta, stamps, openActivity, home }: PlaceProps) {
     onBack: () => (location.hash = worldLink(meta.id, 'hub', 'bangkok')),
   })
   const [initial, setInitial] = useState<Start>(() => {
-    const section = (start && start !== 'map' && start !== 'bangkok' ? start : null) ?? (arrivedThisVisit ? lastSpot : 'arrive')
+    const section = (start && start !== 'map' && start !== 'bangkok' && !isCove(start) ? start : null) ?? (arrivedThisVisit ? lastSpot : 'arrive')
     // The game table's links start her already sitting on her stool.
     return { section, at: isTableSection(section) ? 'game-table' : param('at') || undefined, who: param('who') || undefined }
   })

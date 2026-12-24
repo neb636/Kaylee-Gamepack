@@ -3,6 +3,7 @@
 // Loaded at startup by the section index (keep three.js out of this file).
 import { defineSections, HUB } from '../../../../kit/sections'
 import { GAMES, TABLE_PARAMS } from './board-games/list'
+import { COVE_PAGES, COVE_PARAMS, type CovePage } from './cove/list'
 
 const HUB_SECTIONS = defineSections('thailand', HUB, {
   params: {
@@ -21,6 +22,7 @@ const HUB_SECTIONS = defineSections('thailand', HUB, {
       doc: "the wardrobe with these pictures of looks on its left door (up to 4, ';' between them): crown,hearts;bow,fairy,dress-mint",
     },
     ...TABLE_PARAMS,
+    ...COVE_PARAMS,
     who: {
       default: '',
       doc: 'the family photo with one person alone, turning slowly: kaylee, agong, ji, nick, jum, joy, bird, ja, sri, gan, ken, bb, putto, putter',
@@ -38,8 +40,9 @@ const HUB_SECTIONS = defineSections('thailand', HUB, {
     { id: 'table', name: 'The game table: pick a game and a cousin', params: ['vs', 'players', 'game', 'piece'], group: 'Game night upstairs', links: [{ label: 'Sitting at the table: pick a game and a cousin (BB ready)' }, { label: 'Two players sharing the screen', params: { players: '2', vs: 'gan', game: 'chutes' } }] },
     { id: 'colors', name: 'The Unicorn Dash: pick your unicorn', params: ['vs', 'players', 'piece'], group: 'Game night upstairs', links: [{ label: 'Pick a unicorn to start racing' }, { label: 'Lavender picked, playing Gan', params: { vs: 'gan', piece: 'lavender' } }] },
     ...GAMES.map(game => ({ ...game, group: 'Game night upstairs' })),
+    ...COVE_PAGES,
   ],
 })
 export default HUB_SECTIONS
-/** The house's own spots (every hub section but the two maps). */
-export type HubSection = Exclude<(typeof HUB_SECTIONS)['sections'][number]['id'], 'map' | 'bangkok'>
+/** Agong's house has its own floor names. */
+export type HubSection = Exclude<(typeof HUB_SECTIONS)['sections'][number]['id'], 'map' | 'bangkok' | CovePage>
