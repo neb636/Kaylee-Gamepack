@@ -7,8 +7,8 @@ import { onDevice } from '../../../sdk/device.ts'
 const skipper = (text: string) => ({ text, voice: 'skipper' })
 
 export const L = {
-  trophyWin: 'You did it. You won the Flamingo Key trophy.',
-  trophyRoom: 'Flamingo Key. Your own beach house.',
+  trophyWin: 'You did it. You won the Island Explorer trophy.',
+  trophyRoom: 'Island Explorer. From Flamingo Key.',
   passport: 'This is Flamingo Key, a tiny island in the warm sea.',
   // The passport's and the stamp screen's tap-to-hear facts.
   facts: {
