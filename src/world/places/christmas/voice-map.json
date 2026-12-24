@@ -84,18 +84,18 @@
     "file": "d1703911553b.mp3"
   },
   {
-    "text": "Slide your finger to fly over the chimneys.",
+    "text": "Slide to fly over the chimneys.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3432,
-    "file": "44020f3c8c4e.mp3"
+    "ms": 2632,
+    "file": "6496035a1ccf.mp3"
   },
   {
-    "text": "Drag left and right to fly over the chimneys.",
+    "text": "Drag to fly over the chimneys.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4536,
-    "file": "1e1ec989aed0.mp3"
+    "ms": 2656,
+    "file": "fbe68ab5818d.mp3"
   },
   {
     "text": "Tap the big tree.",
@@ -329,11 +329,11 @@
     "file": "3a2c5b4f00b3.mp3"
   },
   {
-    "text": "It takes three big snowballs to make a snowman.",
+    "text": "A snowman is three big snowballs.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4320,
-    "file": "a49741b8fb1a.mp3"
+    "ms": 3482,
+    "file": "17e90929aba6.mp3"
   },
   {
     "text": "Knock knock. Someone is home.",
