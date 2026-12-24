@@ -25,6 +25,7 @@ import type { HouseSave } from './save'
 import { L } from '../../lines'
 import { houseSfx as sfx, seaBed } from './sounds'
 import { makeToys } from './toys'
+import type { Parcel } from './toys/parcel'
 
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const FILE = 'src/world/places/keys/activities/house/world.ts'
@@ -100,6 +101,7 @@ export class BeachHouse extends Stage implements Host {
   private stampAt = 0
   private stamped = false
   private sleeping = false
+  private nudged = 0
   /** What she has played with today: the more, the later it gets. */
   private played = new Set<string>()
   /** When the bed last asked for her this evening (0: not yet). */
@@ -212,9 +214,13 @@ export class BeachHouse extends Stage implements Host {
     else w.place('house', -0.6, 0.6, 0)
     if (toy) {
       // From a link: she's already standing at it.
-      const s = toy.stand?.(which)
+      const picky = toy as Toy & { pick?(w: string): void; next?: string | null }
+      const what = which || picky.next
+      // (A reload at the repairs with everything fixed: nothing to do there.)
+      if (what === null) return
+      if (what) picky.pick?.(what)
+      const s = toy.stand?.(what)
       if (s) w.place(s.floor, s.at[0], s.at[1], s.face ?? 180)
-      if (which) (toy as Toy & { pick?(w: string): void }).pick?.(which)
       this.use(toy.id)
     }
   }
@@ -402,6 +408,11 @@ export class BeachHouse extends Stage implements Host {
     const w = this.walker
     return { k: this.her, free: (x: number, z: number) => w.floor.nav.free(x, z), stop: () => w.stop() }
   }
+  /** Steering gives the camera back to her. */
+  roamStick(x: number, y: number) {
+    if (x || y) this.look = null
+    super.roamStick(x, y)
+  }
   private get toyNow() {
     return this.using ? this.toys.find((t) => t.id === this.using) : undefined
   }
@@ -458,11 +469,10 @@ export class BeachHouse extends Stage implements Host {
       now.tap?.(id, x, y)
       return
     }
-    if (id) {
-      for (const t of this.toys) if (t.tap?.(id, x, y)) return
-      if (id === 'ladder') return void this.walker.ride(this.walker.links[1])
-      if (id === 'chute') return void this.walker.ride(this.walker.links[2])
-    }
+    // (With no id too: bubbles and ducks find the finger themselves.)
+    for (const t of this.toys) if (t.tap?.(id, x, y)) return
+    if (id === 'ladder') return void this.walker.ride(this.walker.links[1])
+    if (id === 'chute') return void this.walker.ride(this.walker.links[2])
     const hit = this.floorHit(x, y)
     if (!hit) return
     if (this.walker.goTo(hit.floor, hit.at)) {
@@ -481,7 +491,7 @@ export class BeachHouse extends Stage implements Host {
   /** Nothing touched for a while: the finger points into the toy she's at, or at one she hasn't tried today. */
   protected hintAt() {
     if (this.using) return this.toyNow?.hintAt?.() ?? null
-    if (this.ride || this.vel.length() > 0.05) return null
+    if (this.ride || this.sleeping || this.vel.length() > 0.05) return null
     const seen = (t: Toy) => {
       for (const a of t.anchors) {
         const at = t.anchorAt(a.id)?.at
@@ -491,6 +501,8 @@ export class BeachHouse extends Stage implements Host {
       return null
     }
     const order = [...(this.dayTime > DUSK ? ['parcel', 'sleep'] : ['parcel']), ...FIRST]
+    // (A parcel out of sight comes first: `nudge` shows her where it is.)
+    if (this.toy<Parcel>('parcel').anchorAt() && !seen(this.toy<Parcel>('parcel'))) return null
     for (const id of order) {
       const t = this.toys.find((x) => x.id === id)
       const at = t && !this.played.has(id) && seen(t)
@@ -504,6 +516,16 @@ export class BeachHouse extends Stage implements Host {
     const busy = Math.min(1.9, this.played.size * 0.34)
     this.dayTime = Math.min(2, this.dayTime + (dt / 60) * (2 / FEEL.evening) + (this.dayTime < busy ? dt * 0.05 : 0))
   }
+  /** A parcel is waiting where she can't see it: after a while with nothing touched, the camera shows her. */
+  private nudge() {
+    if (this.using || this.ride || this.sleeping || this.look || this.time - Math.max(this.lastTouch, this.nudged) < 9) return
+    const parcel = this.toy<Parcel>('parcel')
+    const at = parcel.anchorAt()?.at
+    const p = at && this.onScreen(at)
+    if (!at || (p && p.x > 0 && p.x < this.w && p.y > 0 && p.y < this.h)) return
+    this.nudged = this.time
+    this.glance(parcel.porch(), 4)
+  }
   private evening() {
     // Asked once out loud; left alone, she's shown the bed again now and then.
     if ((this.dusk && (this.time - this.dusk < 45 || this.time - this.lastTouch < 7)) || this.using || this.ride || this.sleeping || this.dayTime < DUSK || this.floor !== 'house' || this.played.has('sleep') || this.time - this.lastTouch < 1.5) return
@@ -515,6 +537,8 @@ export class BeachHouse extends Stage implements Host {
   // ---------------------------------------------------------------- every frame
 
   protected step(dt: number, t: number) {
+    // A toy, a ride or a glance took over while she was being steered: the stick lets go of her.
+    if (this.her.steering && !this.roam()?.walk) this.her.steer(0, 0, 0, () => false)
     for (const b of [...this.beats]) {
       if (this.time < b.at) continue
       this.beats.splice(this.beats.indexOf(b), 1)
@@ -544,6 +568,7 @@ export class BeachHouse extends Stage implements Host {
     }
     this.pass(dt)
     this.evening()
+    this.nudge()
     if (this.look && this.time > this.look.until) this.look = null
     if (this.stampAt && this.time > this.stampAt && !this.using && !this.ride) {
       this.stampAt = 0

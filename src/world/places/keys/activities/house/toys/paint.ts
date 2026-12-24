@@ -269,6 +269,7 @@ export class Paint implements Toy {
   }
   close() {
     this.finish()
+    this.h.her.lookAway()
     this.roller.visible = false
   }
   private load(i: number) {

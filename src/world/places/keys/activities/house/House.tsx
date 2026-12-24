@@ -33,7 +33,7 @@ export function House({ stamped, onDone }: { stamped: boolean; onDone: () => voi
   const [section] = useState(start ?? 'house')
   // A link with a state: a pretend house, never saved.
   const [pretend] = useState(() => {
-    if (!STATE.some((k) => param(k))) return null
+    if (![...STATE, 'time' as const].some((k) => param(k))) return null
     const fixed = param('fixed')
     const paint = param('paint') === 'demo' ? 'demo' : ''
     const eggs = Math.max(0, Number(param('noodle')) || 0)

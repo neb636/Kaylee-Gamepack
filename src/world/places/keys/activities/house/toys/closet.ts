@@ -78,7 +78,10 @@ export class Closet implements Toy {
   }
   tap(id: string | null, x: number, y: number) {
     if (this.h.using !== this.id && id !== 'wardrobe') return false
-    return this.plugin.tap(x, y, id ?? undefined)
+    // Open, only its own things count: her painted walls and her bed are right behind her, and a stray tap on them must
+    // not shut it.
+    const own = id === 'wardrobe' || id === 'kaylee' || id?.startsWith('trip:ward:')
+    return this.plugin.tap(x, y, own ? id! : undefined)
   }
   down(x: number, y: number, id?: string) {
     this.plugin.pointerDown(x, y, id)

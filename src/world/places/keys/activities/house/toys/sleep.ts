@@ -103,6 +103,8 @@ export class Sleep implements Toy {
     her.faceToward(BED.x, BED.z)
     sfx.boing()
     her.hopTo(V(BED.x - 0.42, TOP + 0.02, BED.z), 0.6, 0.55, () => {
+      // (She changed her mind in the air.)
+      if (h.using !== 'sleep') return
       this.lie()
       sfx.yawn()
       h.once(L.house.sleep.open)
@@ -120,7 +122,6 @@ export class Sleep implements Toy {
     const { h } = this
     this.grab = null
     this.want = 0.12
-    if (!this.inBed && this.night < 0) return
     this.inBed = false
     this.night = -1
     h.her.setPose('stand')

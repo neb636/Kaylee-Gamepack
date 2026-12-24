@@ -68,8 +68,8 @@ export class Fix implements Toy {
     this.now = id
   }
   /** The first thing still broken (a link without one). */
-  get next(): FixId {
-    return FIX_IDS.find((f) => !this.h.saved.fixed.includes(f)) ?? 'step'
+  get next(): FixId | null {
+    return FIX_IDS.find((f) => !this.h.saved.fixed.includes(f)) ?? null
   }
   /** She steps on stair `i` going up or down: the gap wobbles her. */
   stepped(i: number) {

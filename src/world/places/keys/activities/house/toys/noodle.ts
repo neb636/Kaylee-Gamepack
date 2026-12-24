@@ -76,7 +76,7 @@ export class Noodle implements Toy {
       ...wood([-0.02, 0.84, 0], [-0.55, 0.92, 0.04], 0.042, 0.024), ...wood([0, 1.1, 0], [-0.52, 1.14, 0.04], 0.038, 0.02), ...wood([0.02, 1.14, 0], [0.32, 1.22, 0.08], 0.034, 0.02),
     ]), bag)
     tree.add(trunk)
-    tree.userData.pick = 'noodle'
+    tree.userData.pick = 'noodle:tree'
     scene.add(tree)
     this.snake = new Snake(bag, 'noodle')
     scene.add(this.snake.root)
@@ -146,15 +146,16 @@ export class Noodle implements Toy {
   tap(id: string | null) {
     const { h } = this
     if (h.using === 'noodle') {
-      if (id === 'noodle') {
+      if (id === 'noodle' || id === 'noodle:tree') {
         this.wiggle = 1
         this.snake.tongueT = 0.5
         sfx.hiss()
       } else if (id?.startsWith('family') || id === 'kaylee') this.swap(true)
       return true
     }
-    if (id !== 'noodle' && id !== 'noodle:eggs') return false
-    if (h.saved.riding) {
+    if (id !== 'noodle' && id !== 'noodle:tree' && id !== 'noodle:eggs') return false
+    // (Riding, she's fed at her tree all the same: a tap on it or on the eggs goes there.)
+    if (h.saved.riding && id === 'noodle') {
       // A tap on her while she rides: she looks round, and gives the unicorn's cheek a lick.
       this.wiggle = 1
       this.snake.tongueT = 0.5

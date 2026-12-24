@@ -12,6 +12,7 @@ import type { Lift } from './lift'
 import type { Mail } from './mail'
 import type { Noodle } from './noodle'
 import type { Paint } from './paint'
+import type { Shot } from '../../../../../engine3d/camera'
 
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 type Gift = 'paint' | 'egg' | 'song' | 'melon' | 'ducks' | 'bubbles'
@@ -63,6 +64,12 @@ export class Parcel implements Toy {
     this.box.scale.setScalar(1)
   }
 
+  /** The camera on the spot where parcels land. */
+  porch(): Shot {
+    const { h } = this
+    return { center: V(PARCEL[0] + 0.5, FLOOR + 1.15, PARCEL[1]), half: h.tall ? V(1.7, 1.7, 0.8) : V(2.6, 1.35, 0.8), yaw: 0, pitch: 12, minDist: 7 }
+  }
+
   /** In he flies with it, from over the sea, and lets go above the porch. */
   deliver() {
     const { h } = this
@@ -76,7 +83,7 @@ export class Parcel implements Toy {
     mail.bird.place(9, 6.5, 16, -120)
     mail.bird.flying = true
     // She sees it come: the porch, with him flying in over the rail.
-    h.after(1.1, () => h.glance({ center: V(PARCEL[0] + 0.5, FLOOR + 1.15, PARCEL[1]), half: h.tall ? V(1.7, 1.7, 0.8) : V(2.6, 1.35, 0.8), yaw: 0, pitch: 12, minDist: 7 }, 5))
+    h.after(1.1, () => h.glance(this.porch(), 5))
     h.after(1.6, () => {
       mail.bird.flyTo(PARCEL[0], FLOOR + 1.7, PARCEL[1] + 1.4, 2.3, -90, 0.5)
       this.box.visible = true
@@ -249,7 +256,7 @@ export class Parcel implements Toy {
     }
   }
   qa() {
-    return { state: this.state, opened: this.h.saved.parcels, bits: this.bits.length, next: giftAt(this.h.saved.parcels) }
+    return { state: this.state, opened: this.h.saved.parcels, bits: this.bits.length, bit: this.bits[0] && this.h.onScreen(this.bits[0].o.position), next: giftAt(this.h.saved.parcels) }
   }
 }
 
