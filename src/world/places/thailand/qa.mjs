@@ -2218,12 +2218,12 @@ motion.push(
     },
   },
   {
-    // The valley road's buffalo ambles across and Mom stops for it.
+    // The valley road's buffalo stays on the grass: it looks up and moos as they drive by.
     name: 'nan-buffalo-road',
     seconds: 7,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/thailand/nan-trip/drive`)
-      await page.waitForFunction(() => window.__thaiNanQA?.()?.traffic?.buffalo?.[0] === 'cross', null, { timeout: 60000 })
+      await page.waitForFunction(() => window.__thaiNanQA?.()?.traffic?.buffalo?.[0] === 'met', null, { timeout: 60000 })
     },
     act: async (page) => page.waitForTimeout(6000),
   },

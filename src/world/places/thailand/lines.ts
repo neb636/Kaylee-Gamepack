@@ -715,7 +715,6 @@ export const L = {
       drew: `Three. You drove the three.`,
       go: ji(`Steer for me!`),
       left: ji('Keep left!'),
-      buffalo: ji("A buffalo! Let's wait."),
       bend: ji('Slow round the bend.'),
       to: {
         mushrooms: ji('The mushroom farm!'),

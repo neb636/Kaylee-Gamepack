@@ -19,6 +19,8 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
 
 ## 2. The review page
 
+For changes affecting audio, complete the listening pass in `docs/qa.md` before publishing. Repeat it after the voices job supplies new clips.
+
 1. Write `review/review.json` (fields at the top of `scripts/review.mjs`):
    - `title`, `checkIn` ("Hear", "Play it", "Ship" or "fix"), `kaylee`: one line on what she gets, in her terms.
    - `questions`: **at most three**, about taste, family or Kaylee, answerable in a word. None is fine.

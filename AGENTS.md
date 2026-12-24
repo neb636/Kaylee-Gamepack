@@ -37,6 +37,7 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 - **The fix lane:** a fix or tweak is one small PR with a before-and-after reel and one line on what changed.
 - **Don't stop to ask** between check-ins: make the reasonable call and say so on the review page. Stop only for
   family facts, anything sacred (rule 8), a new package, spending money (Tripo, paid APIs), or deleting their things.
+- **Listen before review.** For new or changed sounds, voices, playback or timing, run the audio pass in `docs/qa.md` without waiting for a request. Hear the files and the gameplay mix. Report any part you could not hear.
 - **Real sounds, always:** every new or changed game gets ElevenLabs sound effects (`sfx` skill), without asking.
   Character voices are OpenAI unless the user moves one to ElevenLabs (`docs/voices.md`).
 - **No grey boxes** for the user or Kaylee. If playing says it isn't fun, change the toy, not the decoration.
