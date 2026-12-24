@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "a-day-in-pink-shell-cove",
+  "title": "Round 2 · A day in Pink Shell Cove",
+  "video": "a-day-in-pink-shell-cove.mp4",
+  "gif": "a-day-in-pink-shell-cove.gif",
+  "seconds": 103,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Pedal to the ducklings",
+      "where": "cove-day-bells-on-the-bridge",
+      "seconds": 8.266667,
+      "fps": 16.3,
+      "status": "ok"
+    },
+    {
+      "name": "A basket and a bow",
+      "where": "cove-day-visit-the-otter",
+      "seconds": 14.433333,
+      "fps": 19.5,
+      "status": "ok"
+    },
+    {
+      "name": "A smoothie to go",
+      "where": "cove-day-a-ride-for-juice",
+      "seconds": 36.6,
+      "fps": 23.8,
+      "status": "ok"
+    },
+    {
+      "name": "A little work at home",
+      "where": "cove-day-flowers-and-fixes",
+      "seconds": 10.966667,
+      "fps": 29.7,
+      "status": "ok"
+    },
+    {
+      "name": "Dance with a crab",
+      "where": "cove-day-dance-with-a-crab",
+      "seconds": 32.766667,
+      "fps": 26.2,
+      "status": "ok"
+    }
+  ]
+}
