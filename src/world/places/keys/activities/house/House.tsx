@@ -114,6 +114,8 @@ export function House({ stamped, onDone }: { stamped: boolean; onDone: () => voi
     w.setHintElement(hint.current)
     setList(w.anchorList)
     setUsing(w.using)
+    // (The picture may have been lost in the middle of her night.)
+    setAsleep(false)
     return w
   }
 

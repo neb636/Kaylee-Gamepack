@@ -22,10 +22,10 @@ export const L = {
 
   house: {
     // The first time she walks in; then it's hers.
-    welcome: 'This is your own beach house. Play with anything you like.',
+    welcome: 'Your own beach house. Play with anything.',
     // Noodle the snake: `ride` once she's had two eggs.
     noodle: {
-      open: 'Noodle is hungry. Drag an egg up to her.',
+      open: 'Noodle is hungry. Drag her an egg.',
       ride: 'Drag Noodle up onto your shoulders.',
     },
     // The walls: `print` after a few strokes.
@@ -36,23 +36,23 @@ export const L = {
     // Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.
     sleep: {
       open: 'Pull the blanket all the way up.',
-      morning: 'Good morning. It is a brand new day.',
-      evening: 'The sun is going down. Your bed looks cozy.',
+      morning: 'Good morning. A brand new day.',
+      evening: 'Sleepy? Your bed looks cozy.',
     },
     // Coffee: `foam` when the cup is nearly full, `drink` when there's foam on it.
-    coffee: { open: 'Hold the pot over the cup, and pour.', foam: 'Now make it foamy.', drink: 'Drag the cup up for a big sip.' },
+    coffee: { open: 'Hold the pot over the cup, and pour.', foam: 'Now make it foamy.', drink: 'Drag the cup up for a sip.' },
     // The three broken things, as she touches each one.
     fix: {
-      step: 'This step fell off. Drag it back.',
-      rail: 'The railing fell down. Drag it back.',
-      roof: 'The roof has a hole. Drag the tin over it.',
+      step: 'Drag the step back.',
+      rail: 'Drag the railing back up.',
+      roof: 'Drag the tin over the hole.',
     },
     // The porch radio: `next` after a good long dance.
-    radio: { open: 'Drag your unicorn around to dance.', next: onDevice('Tap the radio for a new song.', 'Click the radio for a new song.') },
+    radio: { open: 'Drag your unicorn to dance.', next: onDevice('Tap the radio for a new song.', 'Click the radio for a new song.') },
     // The manatee: when he pops up, and when she climbs on.
     swim: {
-      hello: onDevice('A manatee. Rub his round tummy.', 'A manatee. Click and wiggle on his tummy.'),
-      ride: 'He wants to give you a ride. Drag to steer.',
+      hello: onDevice('A manatee. Rub his tummy.', 'Click and wiggle on his tummy.'),
+      ride: 'Climb on. Drag to steer.',
     },
     // The coconut bar on the beach.
     lift: { open: 'Pull the bar up, up, up.' },
@@ -64,7 +64,7 @@ export const L = {
       egg: 'A rainbow egg for Noodle.',
       song: 'A new song for the radio.',
       melon: 'A watermelon to lift.',
-      ducks: 'Rubber ducks. So many rubber ducks.',
+      ducks: 'Rubber ducks. So many ducks.',
       bubbles: 'Bubbles. Pop them all.',
     },
   },
@@ -73,8 +73,8 @@ export const L = {
     // As he drops the parcel (one of these, at random).
     mail: [skipper('Mail call! This one is for you!'), skipper('Special delivery, neighbor!'), skipper('I carried this one in my beak!')],
     // When she taps him.
-    hello: [skipper('Ahoy, neighbor!'), skipper('Nice wind today. Good for flying!'), skipper('I had fish for breakfast. And lunch!')],
+    hello: [skipper('Ahoy, neighbor!'), skipper('Nice wind for flying!'), skipper('Fish for breakfast. And lunch!')],
     // Sitting on her bar as she lifts it.
-    lifted: skipper('Whoa! Higher! Higher!'),
+    lifted: skipper('Whoa! Higher!'),
   },
 }
