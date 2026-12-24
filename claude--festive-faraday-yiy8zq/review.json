@@ -1,0 +1,9 @@
+{
+  "title": "Live country tiles",
+  "checkIn": "fix",
+  "kaylee": "The country tiles on the home screen are the real maps now, moving: boats sail, clouds drift, friends wave. Tapping one still just opens the country. Give the home screen a few seconds untouched for the maps to start.",
+  "questions": ["On your iPad, does the home screen still swipe smoothly once the maps are moving?"],
+  "links": [{ "label": "Open the home screen", "hash": "#/world" }],
+  "scenes": [{ "label": "The home screen", "hash": "#/world" }],
+  "pictures": [{ "title": "The live tiles", "after": "pics/tiles.jpg", "caption": "They fade in over the old pictures. No reel: the 3D maps need a real graphics chip to film, so see them move in the preview." }]
+}
