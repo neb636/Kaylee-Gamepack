@@ -124,3 +124,11 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🛁 Misty's Bubble Bath (`bath`) | live | [activities/bath/](../src/world/places/canada/activities/bath) | [activities/bath/sections.ts](../src/world/places/canada/activities/bath/sections.ts) (5) | [qa.mjs](../src/world/places/canada/activities/bath/qa.mjs) |
 | 🐋 Whale Peek-a-Boo (`whales`) | live | [activities/whales/](../src/world/places/canada/activities/whales) | [activities/whales/sections.ts](../src/world/places/canada/activities/whales/sections.ts) (4) | [qa.mjs](../src/world/places/canada/activities/whales/qa.mjs) |
 | 🎉 Finale (`party`) | finale | [activities/party/](../src/world/places/canada/activities/party) | [activities/party/sections.ts](../src/world/places/canada/activities/party/sections.ts) (3) | [qa.mjs](../src/world/places/canada/activities/party/qa.mjs) |
+
+## 🎄 Santa's Village (`christmas`)
+
+- Code: [src/world/places/christmas/](../src/world/places/christmas): [meta.ts](../src/world/places/christmas/meta.ts), [Place.tsx](../src/world/places/christmas/Place.tsx), [lines.ts](../src/world/places/christmas/lines.ts), [cast.json](../src/world/places/christmas/cast.json)
+
+| Activity | Kind | Code | Sections | QA |
+|---|---|---|---|---|
+| 🎅 Santa's Sleigh Ride (`ride`) | live | [activities/ride/](../src/world/places/christmas/activities/ride) | [activities/ride/sections.ts](../src/world/places/christmas/activities/ride/sections.ts) (4) | [qa.mjs](../src/world/places/christmas/activities/ride/qa.mjs) |

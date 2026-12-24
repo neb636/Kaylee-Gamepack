@@ -79,6 +79,9 @@ export interface PlaceMeta {
   /** Not ready to play: off the home screen (`listed` in registry.ts). Its links still work, and
    *  `?all=1` puts it back on both to try. Remove the line (or set false) to show it again. */
   hidden?: boolean
+  /** Not a country but one toy with its own card on the home screen (Christmas): it has no map and isn't in "Visit a
+   *  country", its bare link opens the toy, and every way out goes home. */
+  noMap?: boolean
   /** Off the home screen unless this feature flag is on (`src/flags.ts`): testers only, off by
    *  default and offline. Like `hidden`, its links still work and `?all=1` shows it. Remove it when it ships. */
   featureFlag?: FeatureFlag

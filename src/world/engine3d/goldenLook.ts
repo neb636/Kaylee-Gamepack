@@ -171,6 +171,13 @@ const styles: Record<LightStyle, GoldenLook> = {
     ...GOLDEN_LOOK, sun: 0.42, sunAt: [5, 10, 7], glare: 0, haze: 0, bloom: 0.18,
     sunTint: [1, 1, 1], ground: [1, 1, 1], sky: [1, 1, 1], contrast: 0.08,
   },
+  // Christmas Eve: a cool moon, blue snow in the shade, and lights that glow into the dark around them.
+  snownight: {
+    ...GOLDEN_LOOK, sun: 0.5, sunAt: [-6, 10, 6.5], glare: 0, haze: 0, focus: 0.1,
+    sunTint: [0.94, 0.98, 1.16], sky: [0.66, 0.72, 1.06], ground: [0.74, 0.62, 0.92], shade: [0.2, 0.2, 0.5], blush: [0.03, 0.01, 0.05],
+    rim: 0.34, rimTint: [0.86, 0.92, 1.25], sheen: 0.08, bloom: 0.5, bloomFrom: 0.8, contrast: 0.14, saturation: 1.1,
+    darks: [0.95, 0.95, 1.08], brights: [1.02, 1, 1], vignette: 0.1, vignetteTint: [0.42, 0.4, 0.75], shadowMap: 2048,
+  },
 }
 export const lighting = (style: LightStyle) => styles[style]
 for (const settings of Object.values(styles)) override(settings)
