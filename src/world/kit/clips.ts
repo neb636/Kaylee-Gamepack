@@ -17,7 +17,7 @@ const loading = new Set<string>()
 
 function load(url: string) {
   const a = audio()
-  if (skip || !url || !a || buffers.has(url) || loading.has(url)) return
+  if (skip() || !url || !a || buffers.has(url) || loading.has(url)) return
   loading.add(url)
   fetch(url)
     .then((r) => {
@@ -181,7 +181,7 @@ export function held<A extends unknown[]>(
  */
 export function bed(url: string, vol = 0.35, { fadeIn = 2, fadeOut = 0.8 } = {}): () => void {
   const a = audio()
-  if (skip || !a) return () => {}
+  if (skip() || !a) return () => {}
   let loop: Loop | undefined
   let stopped = false
   let tries = 0
@@ -209,7 +209,7 @@ export function bed(url: string, vol = 0.35, { fadeIn = 2, fadeOut = 0.8 } = {})
  */
 export function cue(url: string, vol = 0.5, { fadeIn = 0.5, fadeOut = 1.4 } = {}): () => void {
   const a = audio()
-  if (skip || !a || !url) return () => {}
+  if (skip() || !a || !url) return () => {}
   const asked = a.currentTime
   let src: AudioBufferSourceNode | undefined
   let gain: GainNode | undefined

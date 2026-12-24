@@ -100,7 +100,7 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
   const text = lineText(line)
   const voice = lineVoice(line)
   if (!text) return Promise.resolve()
-  if (skipRecordedAudio) {
+  if (skipRecordedAudio()) {
     const clip = clips.get(keyOf(voice, text))
     if (!clip) console.error(`Missing voice clip: [${voice}] ${JSON.stringify(text)}`)
     ;(window.__kayleeSpeech ??= []).push({ text, voice, ms: clip?.ms ?? 0, at: performance.now() })
@@ -255,7 +255,7 @@ export function sayAlong(line: Line): void {
   const text = lineText(line)
   const voice = lineVoice(line)
   if (!text) return
-  if (skipRecordedAudio) {
+  if (skipRecordedAudio()) {
     const clip = clips.get(keyOf(voice, text))
     if (!clip) console.error(`Missing voice clip: [${voice}] ${JSON.stringify(text)}`)
     ;(window.__kayleeSpeech ??= []).push({ text, voice, ms: clip?.ms ?? 0, at: performance.now() })

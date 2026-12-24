@@ -5,5 +5,5 @@ declare global {
     __kayleeAudioQA?: boolean
   }
 }
-export const skipRecordedAudio =
+export const skipRecordedAudio = () =>
   typeof navigator !== 'undefined' && navigator.webdriver && !globalThis.window?.__kayleeAudioQA

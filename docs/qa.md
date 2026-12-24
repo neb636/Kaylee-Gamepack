@@ -27,7 +27,7 @@ The listener is the agent with audio input. Running a shell command or CI alone 
    fade and shorten clips). For loops use `--loop` with a start about three seconds before the end to hear the join.
 2. After `npm run build`, record the affected section with `node scripts/qa-audio.mjs '#/world/australia/outback/pack' 8`
    (substitute its hash and 1–60 seconds). Then use a matching robot run, e.g. `node scripts/qa-audio.mjs outback-dress`,
-   to hear repeated actions. Compare with the hands-off take and check timing against the same action in the reel.
+   to hear repeated actions. Append seconds to extend a slow run. Compare with the hands-off take and check timing against the same action in the reel.
    Real speech can change robot timing. If a run skips, reloads or misses the action, use the section link and
    report the gap. The script captures Web Audio in Chromium, including the speech and effects contexts. It can't
    hear HTML media elements, device speakers or the microphone. Keep captures local in `qa-output/audio/`.

@@ -5,11 +5,12 @@ import { chromium } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import path from 'node:path'
-import { assertCanLaunchBrowser, device, loadScenarios, openApp, out, serve, VIEWPORTS } from './qa-lib.mjs'
+import { assertCanLaunchBrowser, device, loadScenarios, openApp, out, serve, VIEWPORTS, vp } from './qa-lib.mjs'
 
-const [target, duration = '10'] = process.argv.slice(2)
+Object.assign(vp, VIEWPORTS[1])
+const [target, duration] = process.argv.slice(2)
 const motion = target?.startsWith('#/') ? null : (await loadScenarios('motion')).find(m => m.name === target)
-if ((!motion && !target?.startsWith('#/')) || !(Number(duration) >= 1 && Number(duration) <= 60)) {
+if ((!motion && !target?.startsWith('#/')) || !(Number(duration ?? 10) >= 1 && Number(duration ?? 10) <= 60)) {
   throw new Error('Expected a motion name or a quoted #/ route and optional seconds (1–60)')
 }
 
@@ -54,7 +55,7 @@ const { base, stop } = await serve(4196)
 let browser
 try {
   browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
-  const context = await device(browser, VIEWPORTS[1])
+  const context = await device(browser, vp)
   await context.addInitScript(install)
   const page = await context.newPage()
   const errors = []
@@ -66,12 +67,13 @@ try {
   await page.evaluate(() => window.startAudioQA())
   if (motion) {
     const why = await motion.setup(page, base)
-    if (why) throw new Error(why)
-    await motion.act(page, base)
+    // A successful Playwright wait can return a JSHandle. Only strings explain a skip.
+    if (typeof why === 'string' && why) throw new Error(why)
+    await Promise.all([motion.act(page, base), page.waitForTimeout(Math.max(motion.seconds, Number(duration ?? 0)) * 1000)])
     await page.waitForTimeout(1500)
   } else {
     await page.goto(base + target)
-    await page.waitForTimeout(Number(duration) * 1000)
+    await page.waitForTimeout(Number(duration ?? 10) * 1000)
   }
   const bytes = await page.evaluate(() => {
     if (!window.finishAudioQA) throw new Error('Recording lost on navigation. Capture the destination hash directly.')
