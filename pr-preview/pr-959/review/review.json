@@ -1,0 +1,14 @@
+{
+  "title": "Home page tiles match the new friends",
+  "checkIn": "fix",
+  "kaylee": "The home page tiles now show the same soft, shaded friends as the games. 23 game tiles and Australia's country tile are new.",
+  "questions": ["The Coloring book tile keeps its black lines, because it shows a coloring page. Keep it?"],
+  "links": [{ "label": "The home page", "hash": "#/" }],
+  "scenes": false,
+  "pictures": [
+    { "title": "Australia", "before": "pics/australia-before.jpg", "after": "pics/australia-after.jpg", "caption": "Pat the platypus now holds the postcard himself" },
+    { "title": "China", "before": "pics/china-before.jpg", "after": "pics/china-after.jpg" },
+    { "title": "Egypt", "before": "pics/egypt-before.jpg", "after": "pics/egypt-after.jpg" },
+    { "title": "Italy", "before": "pics/italy-before.jpg", "after": "pics/italy-after.jpg", "caption": "Gino's gondola lost its brown line too" }
+  ]
+}
