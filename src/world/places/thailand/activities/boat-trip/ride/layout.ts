@@ -2,7 +2,7 @@
 // from satellite pictures and height surveys). East is +x, north is -z, as on a map. All of it is `SCALE` of its real
 // size, heights too, so the slopes and the bends are the real ones and the ride is a short one. No three.js here.
 //
-//   the lot     off the coast road: rows of parked cars, the waiting shelter along its north side, a cream building on
+//   the lot     off the coast road: rows of parked cars, the ticket station along its north side, a cream building on
 //               the east. Visitors leave their cars here and the hill's own truck takes them up
 //   the road    leaves along the lot's south side and climbs east through the jungle, bends north past a few red-roofed
 //               huts to a hairpin, then runs back south along the ridge
@@ -38,21 +38,22 @@ export const hillRoad = () => new Road(points(), HALF)
 export const LOT_Y = HILL_ROAD[0][2] * SCALE
 /** The lot's asphalt (x and z from, to). */
 export const LOT = { x0: -4, x1: 31, z0: -43, z1: -8 }
-export const SHELTER = { x: 14, z: -38.6, w: 23, d: 6 }
+/** The ticket station (station.ts): the left end of its front, how long it is and how deep. */
+export const STATION = { x: 10.5, z: -35.6, w: 19.4, d: 6 }
 export const HOUSE = { x: 26.5, z: -21, w: 7.5, d: 15 }
-/** Where the truck waits, facing west along the shelter. */
+/** Where the truck waits, facing west, past the station's front. */
 export const PARKED: [number, number] = [9.4, -31.4]
 /** Who rides up. (Aunt Joy isn't on the rest of the trip: she surprises them in the lot and comes to see the sunset.) */
 export const WHO = ['kaylee', 'ji', 'nick', 'joy'] as const
 export type Who = (typeof WHO)[number]
 /** Where everyone waits in the lot, behind the truck (x, z, facing). */
 export const WAIT: Record<Who, [number, number, number]> = {
-  kaylee: [PARKED[0] + 4.1, PARKED[1] + 1.0, -35],
-  ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
-  nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
-  joy: [PARKED[0] + 7.8, PARKED[1] + 1.1, -40],
+  kaylee: [PARKED[0] + 4.1, PARKED[1] + 1.0, 14],
+  ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, 26],
+  nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, 18],
+  joy: [PARKED[0] + 7.8, PARKED[1] + 1.1, 12],
 }
-/** Where Aunt Joy jumps out from: just outside the shelter, off to the right. */
+/** Where Aunt Joy jumps out from: just outside the station, off to the right. */
 export const JOY_FROM: [number, number] = [PARKED[0] + 12, PARKED[1] - 2]
 /** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
@@ -60,13 +61,13 @@ export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [
 /** Then up onto the deck (the same way round): Kaylee leading, Aunt Joy beside her, Mom and Dad either side behind. (Near
  *  enough that nobody has to close up at once: Dad did, and hid her from the camera.) */
 export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-1.6, -7.2], ji: [-4.1, -8], nick: [-2.9, -6], joy: [-2.2, -8.2] }
-/** Rows of parked cars: x of each, z of the row (their noses to the north). */
+/** Rows of parked cars: x of each, z of the row (their noses to the north). The front row stops short of the lot's camera. */
 export const ROWS = [
-  { z: -21.4, x: [6, 9, 12, 15, 18] },
+  { z: -21.4, x: [6, 9, 12] },
   { z: -12.6, x: [7.5, 10.5, 13.5, 19.5] },
 ]
 
-/** The truck's way out of the lot: along the shelter, down past the cars, and left onto the hill's road. */
+/** The truck's way out of the lot: past the station, down past the cars, and left onto the hill's road. */
 export function exitRoad(road: Road) {
   const s = road.locate(14, -1).s
   const a = road.spotAt(s - 5, LANE)
