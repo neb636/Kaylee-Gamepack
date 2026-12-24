@@ -1,0 +1,570 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "house",
+  "title": "Keys › House",
+  "intro": "",
+  "page": "keys-house.html",
+  "audio": "keys-house.mp3",
+  "lines": 29,
+  "seconds": 72,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "house.welcome",
+      "text": "Your own beach house. Play with anything.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "house.noodle.open",
+      "text": "Noodle is hungry. Drag her an egg.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "house.sleep.morning",
+      "text": "Good morning. A brand new day.",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "house",
+        "welcome"
+      ],
+      "text": "Your own beach house. Play with anything.",
+      "voice": "sparkle",
+      "key": "house.welcome",
+      "part": "house",
+      "when": "The first time she walks in; then it's hers.",
+      "ms": 3445,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        0,
+        3.45
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "noodle",
+        "open"
+      ],
+      "text": "Noodle is hungry. Drag her an egg.",
+      "voice": "sparkle",
+      "key": "house.noodle.open",
+      "part": "house › noodle",
+      "when": "Noodle the snake: `ride` once she's had two eggs.",
+      "ms": 3368,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        5.07,
+        8.43
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "noodle",
+        "ride"
+      ],
+      "text": "Drag Noodle up onto your shoulders.",
+      "voice": "sparkle",
+      "key": "house.noodle.ride",
+      "part": "house › noodle",
+      "when": "Noodle the snake: `ride` once she's had two eggs.",
+      "ms": 2760,
+      "flags": [],
+      "span": [
+        8.78,
+        11.47
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "open"
+      ],
+      "text": "Pick a color, then paint the wall.",
+      "voice": "sparkle",
+      "key": "house.paint.open",
+      "part": "house › paint",
+      "when": "The walls: `print` after a few strokes.",
+      "ms": 2592,
+      "flags": [],
+      "span": [
+        13.1,
+        15.64
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "print",
+        "touch"
+      ],
+      "text": "Tap the wall to print a heart.",
+      "voice": "sparkle",
+      "key": "house.paint.print.touch",
+      "part": "house › paint › print",
+      "when": "The walls: `print` after a few strokes.",
+      "ms": 2640,
+      "flags": [],
+      "span": [
+        17.26,
+        19.84
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "print",
+        "mouse"
+      ],
+      "text": "Click the wall to print a heart.",
+      "voice": "sparkle",
+      "key": "house.paint.print.mouse",
+      "part": "house › paint › print",
+      "when": "",
+      "ms": 1848,
+      "flags": [],
+      "span": [
+        20.19,
+        21.97
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "open"
+      ],
+      "text": "Pull the blanket all the way up.",
+      "voice": "sparkle",
+      "key": "house.sleep.open",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        23.59,
+        26.03
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "morning"
+      ],
+      "text": "Good morning. A brand new day.",
+      "voice": "sparkle",
+      "key": "house.sleep.morning",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 3410,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        26.38,
+        29.79
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "evening"
+      ],
+      "text": "Sleepy? Your bed looks cozy.",
+      "voice": "sparkle",
+      "key": "house.sleep.evening",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 2741,
+      "flags": [],
+      "span": [
+        30.14,
+        32.88
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "open"
+      ],
+      "text": "Hold the pot over the cup, and pour.",
+      "voice": "sparkle",
+      "key": "house.coffee.open",
+      "part": "house › coffee",
+      "when": "Coffee: `foam` when the cup is nearly full, `drink` when there's foam on it.",
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        34.5,
+        37.34
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "foam"
+      ],
+      "text": "Now make it foamy.",
+      "voice": "sparkle",
+      "key": "house.coffee.foam",
+      "part": "house › coffee",
+      "when": "",
+      "ms": 2184,
+      "flags": [],
+      "span": [
+        37.69,
+        39.82
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "drink"
+      ],
+      "text": "Drag the cup up for a sip.",
+      "voice": "sparkle",
+      "key": "house.coffee.drink",
+      "part": "house › coffee",
+      "when": "",
+      "ms": 2066,
+      "flags": [],
+      "span": [
+        40.17,
+        42.24
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "step"
+      ],
+      "text": "Drag the step back.",
+      "voice": "sparkle",
+      "key": "house.fix.step",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 1743,
+      "flags": [],
+      "span": [
+        43.86,
+        45.6
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "rail"
+      ],
+      "text": "Drag the railing back up.",
+      "voice": "sparkle",
+      "key": "house.fix.rail",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 1955,
+      "flags": [],
+      "span": [
+        45.95,
+        47.9
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "roof"
+      ],
+      "text": "Drag the tin over the hole.",
+      "voice": "sparkle",
+      "key": "house.fix.roof",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 2349,
+      "flags": [],
+      "span": [
+        48.25,
+        50.6
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "open"
+      ],
+      "text": "Drag your unicorn to dance.",
+      "voice": "sparkle",
+      "key": "house.radio.open",
+      "part": "house › radio",
+      "when": "The porch radio: `next` after a good long dance.",
+      "ms": 2582,
+      "flags": [],
+      "span": [
+        52.22,
+        54.81
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "next",
+        "touch"
+      ],
+      "text": "Tap the radio for a new song.",
+      "voice": "sparkle",
+      "key": "house.radio.next.touch",
+      "part": "house › radio › next",
+      "when": "",
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        56.43,
+        58.86
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "next",
+        "mouse"
+      ],
+      "text": "Click the radio for a new song.",
+      "voice": "sparkle",
+      "key": "house.radio.next.mouse",
+      "part": "house › radio › next",
+      "when": "",
+      "ms": 2592,
+      "flags": [],
+      "span": [
+        59.21,
+        61.75
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "hello",
+        "touch"
+      ],
+      "text": "A manatee. Rub his tummy.",
+      "voice": "sparkle",
+      "key": "house.swim.hello.touch",
+      "part": "house › swim › hello",
+      "when": "The manatee: when he pops up, and when she climbs on.",
+      "ms": 2376,
+      "flags": [],
+      "span": [
+        63.37,
+        65.75
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "hello",
+        "mouse"
+      ],
+      "text": "Click and wiggle on his tummy.",
+      "voice": "sparkle",
+      "key": "house.swim.hello.mouse",
+      "part": "house › swim › hello",
+      "when": "",
+      "ms": 2738,
+      "flags": [],
+      "span": [
+        66.1,
+        68.84
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "ride"
+      ],
+      "text": "Climb on. Drag to steer.",
+      "voice": "sparkle",
+      "key": "house.swim.ride",
+      "part": "house › swim",
+      "when": "The manatee: when he pops up, and when she climbs on.",
+      "ms": 2581,
+      "flags": [],
+      "span": [
+        70.46,
+        73.04
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "lift",
+        "open"
+      ],
+      "text": "Pull the bar up, up, up.",
+      "voice": "sparkle",
+      "key": "house.lift.open",
+      "part": "house › lift",
+      "when": "The coconut bar on the beach.",
+      "ms": 2592,
+      "flags": [],
+      "span": [
+        74.66,
+        77.2
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "dolphins"
+      ],
+      "text": "Look, dolphins.",
+      "voice": "sparkle",
+      "key": "house.dolphins",
+      "part": "house",
+      "when": "Two dolphins leap while she's at the spyglass on the roof.",
+      "ms": 1968,
+      "flags": [],
+      "span": [
+        78.82,
+        80.73
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "paint"
+      ],
+      "text": "A brand new paint color.",
+      "voice": "sparkle",
+      "key": "house.parcel.paint",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 1896,
+      "flags": [],
+      "span": [
+        82.35,
+        84.19
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "egg"
+      ],
+      "text": "A rainbow egg for Noodle.",
+      "voice": "sparkle",
+      "key": "house.parcel.egg",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2472,
+      "flags": [],
+      "span": [
+        84.54,
+        86.97
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "song"
+      ],
+      "text": "A new song for the radio.",
+      "voice": "sparkle",
+      "key": "house.parcel.song",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2232,
+      "flags": [],
+      "span": [
+        87.32,
+        89.49
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "melon"
+      ],
+      "text": "A watermelon to lift.",
+      "voice": "sparkle",
+      "key": "house.parcel.melon",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2184,
+      "flags": [],
+      "span": [
+        89.84,
+        91.97
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "ducks"
+      ],
+      "text": "Rubber ducks. So many ducks.",
+      "voice": "sparkle",
+      "key": "house.parcel.ducks",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2250,
+      "flags": [],
+      "span": [
+        92.32,
+        94.57
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "bubbles"
+      ],
+      "text": "Bubbles. Pop them all.",
+      "voice": "sparkle",
+      "key": "house.parcel.bubbles",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2352,
+      "flags": [],
+      "span": [
+        94.92,
+        97.2
+      ]
+    }
+  ]
+}

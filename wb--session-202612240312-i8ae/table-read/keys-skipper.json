@@ -1,0 +1,141 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "skipper",
+  "title": "Keys › Skipper",
+  "intro": "Skipper the pelican, who brings the mail in his bill.",
+  "page": "keys-skipper.html",
+  "audio": "keys-skipper.mp3",
+  "lines": 7,
+  "seconds": 15,
+  "missing": 0,
+  "names": 0,
+  "flags": [],
+  "script": [
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "0"
+      ],
+      "text": "Mail call! This one is for you!",
+      "voice": "skipper",
+      "key": "skipper.mail.0",
+      "part": "skipper › mail",
+      "when": "As he drops the parcel (one of these, at random).",
+      "ms": 2640,
+      "flags": [],
+      "span": [
+        0,
+        2.57
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "1"
+      ],
+      "text": "Special delivery, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.mail.1",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2328,
+      "flags": [],
+      "span": [
+        2.92,
+        5.19
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "2"
+      ],
+      "text": "I carried this one in my beak!",
+      "voice": "skipper",
+      "key": "skipper.mail.2",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2856,
+      "flags": [],
+      "span": [
+        5.54,
+        8.33
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "0"
+      ],
+      "text": "Ahoy, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.hello.0",
+      "part": "skipper › hello",
+      "when": "When she taps him.",
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        9.95,
+        11.29
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "1"
+      ],
+      "text": "Nice wind for flying!",
+      "voice": "skipper",
+      "key": "skipper.hello.1",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 1782,
+      "flags": [],
+      "span": [
+        11.64,
+        13.42
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "2"
+      ],
+      "text": "Fish for breakfast. And lunch!",
+      "voice": "skipper",
+      "key": "skipper.hello.2",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 2294,
+      "flags": [],
+      "span": [
+        13.77,
+        16.07
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "lifted"
+      ],
+      "text": "Whoa! Higher!",
+      "voice": "skipper",
+      "key": "skipper.lifted",
+      "part": "skipper",
+      "when": "Sitting on her bar as she lifts it.",
+      "ms": 1514,
+      "flags": [],
+      "span": [
+        17.69,
+        19.2
+      ]
+    }
+  ]
+}

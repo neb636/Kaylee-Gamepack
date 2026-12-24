@@ -1,0 +1,242 @@
+{
+ "title": "Flamingo Key: her own beach house",
+ "checkIn": "Play it",
+ "kaylee": "Her own house on stilts by the sea: a pink snake to feed, walls to paint, her wardrobe, a manatee to ride, a bed to sleep in, and a new parcel every morning.",
+ "questions": [
+  "Is the name Flamingo Key right, or something else?",
+  "Is the snake's name Noodle?",
+  "Next: the taxi and the town, or more for the house?"
+ ],
+ "tableReads": [
+  [
+   "keys",
+   "house"
+  ],
+  [
+   "keys",
+   "skipper"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "beach-house",
+   "moments": [
+    "keys-chute",
+    "keys-noodle",
+    "keys-paint",
+    "keys-swim",
+    "keys-coffee",
+    "keys-radio",
+    "keys-lift",
+    "keys-fix-rail",
+    "keys-sleep"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Her beach house",
+   "hash": "#/world/keys/house"
+  },
+  {
+   "label": "Day 6: painted, fixed, a parcel waiting",
+   "hash": "#/world/keys/house/house?day=6&parcels=4&fixed=all&paint=demo&noodle=9"
+  }
+ ],
+ "scenes": false,
+ "listens": [
+  {
+   "title": "Noodle, paint and coffee",
+   "audio": "sfx/house.mp3",
+   "items": [
+    {
+     "text": "Noodle swallows an egg",
+     "at": 0,
+     "end": 0.88
+    },
+    {
+     "text": "Noodle burps",
+     "at": 1.58,
+     "end": 2.38
+    },
+    {
+     "text": "Noodle flicks her tongue",
+     "at": 3.08,
+     "end": 3.88
+    },
+    {
+     "text": "Noodle climbs on",
+     "at": 4.58,
+     "end": 5.78
+    },
+    {
+     "text": "The paint roller",
+     "at": 6.48,
+     "end": 10.48
+    },
+    {
+     "text": "Dipping in the paint",
+     "at": 11.18,
+     "end": 11.98
+    },
+    {
+     "text": "A hoof print in paint",
+     "at": 12.68,
+     "end": 13.28
+    },
+    {
+     "text": "Pouring coffee",
+     "at": 13.98,
+     "end": 17.98
+    },
+    {
+     "text": "The milk froths",
+     "at": 18.68,
+     "end": 21.68
+    },
+    {
+     "text": "Shaking sprinkles",
+     "at": 22.38,
+     "end": 23.06
+    },
+    {
+     "text": "Drinking the coffee",
+     "at": 23.76,
+     "end": 25.12
+    },
+    {
+     "text": "The cup spills over",
+     "at": 25.82,
+     "end": 27.3
+    }
+   ]
+  },
+  {
+   "title": "Fixing, lifting, the radio and bed",
+   "audio": "sfx/fix.mp3",
+   "items": [
+    {
+     "text": "Fixing it",
+     "at": 0,
+     "end": 0.8
+    },
+    {
+     "text": "The loose step",
+     "at": 1.5,
+     "end": 2.3
+    },
+    {
+     "text": "A board drops",
+     "at": 3,
+     "end": 3.68
+    },
+    {
+     "text": "The radio button",
+     "at": 4.38,
+     "end": 5.14
+    },
+    {
+     "text": "A coconut lands",
+     "at": 5.84,
+     "end": 6.72
+    },
+    {
+     "text": "Lifting the bar",
+     "at": 7.42,
+     "end": 8.42
+    },
+    {
+     "text": "The blanket",
+     "at": 9.12,
+     "end": 10.02
+    },
+    {
+     "text": "Opening the parcel",
+     "at": 10.72,
+     "end": 12.32
+    },
+    {
+     "text": "The shell chime",
+     "at": 13.02,
+     "end": 15.22
+    },
+    {
+     "text": "The sea in a shell",
+     "at": 15.92,
+     "end": 18.92
+    },
+    {
+     "text": "Down the slide",
+     "at": 19.62,
+     "end": 20.9
+    },
+    {
+     "text": "Rubber ducks",
+     "at": 21.6,
+     "end": 22.6
+    }
+   ]
+  },
+  {
+   "title": "The sea and its animals",
+   "audio": "sfx/sea.mp3",
+   "items": [
+    {
+     "text": "The sea by day (bed)",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "The sea by night (bed)",
+     "at": 6.7,
+     "end": 12.7
+    },
+    {
+     "text": "Skipper squawks",
+     "at": 13.4,
+     "end": 14.56
+    },
+    {
+     "text": "Skipper flies in",
+     "at": 15.26,
+     "end": 16.86
+    },
+    {
+     "text": "A flamingo honks",
+     "at": 17.56,
+     "end": 18.54
+    },
+    {
+     "text": "A dolphin",
+     "at": 19.24,
+     "end": 20.6
+    },
+    {
+     "text": "The manatee squeaks",
+     "at": 21.3,
+     "end": 22.3
+    },
+    {
+     "text": "The manatee breathes",
+     "at": 23,
+     "end": 24.36
+    },
+    {
+     "text": "Rubbing his tummy",
+     "at": 25.06,
+     "end": 28.06
+    },
+    {
+     "text": "A splash",
+     "at": 28.76,
+     "end": 30.36
+    },
+    {
+     "text": "Paddling",
+     "at": 31.06,
+     "end": 31.86
+    }
+   ]
+  }
+ ]
+}
