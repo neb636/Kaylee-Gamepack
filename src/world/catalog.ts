@@ -222,6 +222,7 @@ export const CATALOG = {
     },
   ],
   extras: [
+    { id: 'santa-ride', name: "Santa's Sleigh Ride", kind: 'ride', tags: ['dressup', 'fast', 'snow', 'night', 'adventure'], link: 'christmas/ride', card: 'christmas/ride', tile: './shelf/covers/christmas/ride.webp', featureTile: './shelf/covers/christmas/ride.webp', note: 'Christmas Eve. Leads the covers all December (home/picks.ts).' },
     { id: 'puzzles', name: 'Puzzles', kind: 'extra', tags: ['playtime'], link: 'puzzles', card: 'extras/puzzles', tile: './shelf/covers/extras/puzzles.webp' },
     { id: 'coloring', name: 'Coloring book', kind: 'extra', tags: ['making'], link: 'coloring', card: 'extras/coloring', tile: './shelf/covers/extras/coloring.webp' },
     { id: 'theater', name: "Sparkle's Theater", kind: 'extra', link: 'theater', card: 'extras/theater', tile: './shelf/covers/extras/theater.webp', note: 'Real videos; needs the internet.' },
@@ -254,10 +255,10 @@ export interface CatalogList {
 
 /** Starting order before the home feed mixes the rows. */
 export const LISTS: readonly CatalogList[] = [
-  { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'barber', 'bath', 'alpaca'] },
+  { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'santa-ride', 'barber', 'bath', 'alpaca'] },
   { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'harborland', 'big-frame'] },
   { id: 'yummy', title: 'Yummy things', tags: ['food'], first: ['pizzeria', 'cafe', 'dumplings', 'elephant-cafe'] },
-  { id: 'zoom', title: 'Go fast', tags: ['fast'], first: ['racing-slide', 'slide', 'bike', 'boat-race'] },
+  { id: 'zoom', title: 'Go fast', tags: ['fast'], first: ['racing-slide', 'santa-ride', 'slide', 'bike', 'boat-race'] },
   { id: 'make', title: 'Make something', tags: ['making'], first: ['ice', 'giant-blocks', 'pyramid', 'postcard'] },
   { id: 'explore', title: 'Adventures', tags: ['adventure'], first: ['koh-samet', 'campfire', 'boat-trip', 'night'] },
   { id: 'care', title: 'Take care of them', tags: ['care'], first: ['vet', 'bath', 'forest'] },

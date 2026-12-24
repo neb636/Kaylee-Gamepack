@@ -1,0 +1,86 @@
+[
+ {
+   "id": "golden",
+   "label": "Ten make a golden box",
+   "prompt": "Magical upward harp and celesta glissando ending in one bright golden chime, for a cartoon game for five-year-olds. Sparkly, short, no voices.",
+   "seconds": 1.5
+ },
+ {
+   "id": "gate",
+   "label": "Through a magic arch",
+   "prompt": "A soft whoosh with twinkling fairy bells swirling round, a magical dress-up transformation in a children's cartoon. Warm and pretty, no voices.",
+   "seconds": 1.8
+ },
+ {
+   "id": "snowman",
+   "label": "The snowman's head pops off",
+   "prompt": "A silly cork pop, a bouncy spring boing, then a soft plop into snow. Funny cartoon sound for five-year-olds, no voices.",
+   "seconds": 1.3
+ },
+ {
+   "id": "poof",
+   "label": "A snowball bursts",
+   "prompt": "A big soft snowball bursting with a fluffy poof and powder snow pattering down. Close up, gentle, no voices.",
+   "seconds": 1.1
+ },
+ {
+   "id": "munch",
+   "label": "A giant cookie",
+   "prompt": "Two big crunchy cookie bites and crumbs falling, close and yummy, cartoon style, no voices.",
+   "seconds": 1.2
+ },
+ {
+   "id": "grow",
+   "label": "She grows huge",
+   "prompt": "A cartoon growing sound: a stretchy rubber slide rising in pitch with a sparkle at the top. Playful, no voices.",
+   "seconds": 1.2
+ },
+ {
+   "id": "shrink",
+   "label": "Small again",
+   "prompt": "A cartoon shrinking sound: a quick stretchy slide falling in pitch, ending in a tiny pop. Playful, no voices.",
+   "seconds": 0.9
+ },
+ {
+   "id": "train",
+   "label": "The toy train",
+   "prompt": "A small cheerful toy steam train: two toots of a wooden train whistle, then soft chuffing passing by. Cute and gentle, no voices.",
+   "seconds": 3
+ },
+ {
+   "id": "takeoff",
+   "label": "The sleigh takes off",
+   "prompt": "A rush of cold air as a sleigh lifts off snow, with a big shimmer of sleigh bells rising and hooves leaving the ground. Exciting and magical, no music, no voices.",
+   "seconds": 2.5
+ },
+ {
+   "id": "drop",
+   "label": "A present falls down the chimney",
+   "prompt": "A light falling whistle, then a small cardboard box tumbling softly down a brick chimney. Cartoon, short, no voices.",
+   "seconds": 0.9
+ },
+ {
+   "id": "top",
+   "label": "The star lights the tree",
+   "prompt": "A grand magical shimmer building for a second, then a bright burst of chimes and warm bells as a big star lights up. Wonder, for children, no voices.",
+   "seconds": 3.5
+ },
+ {
+   "id": "firework",
+   "label": "A firework",
+   "prompt": "One small distant firework: a soft boom and a long glittering crackle. Gentle, not loud or scary, no voices.",
+   "seconds": 1.8
+ },
+ {
+   "id": "reindeer",
+   "label": "A reindeer",
+   "prompt": "A friendly young reindeer gives one short soft snort and shakes the bells on its harness. Close, gentle, no voices.",
+   "seconds": 1.3
+ },
+ {
+   "id": "knock",
+   "label": "Someone is home",
+   "prompt": "Three soft friendly knocks on a wooden cottage door from outside in the snow. Close, warm, no voices.",
+   "seconds": 0.9
+ }
+]

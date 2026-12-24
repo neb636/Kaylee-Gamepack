@@ -510,6 +510,50 @@ try {
       if (frame === 181) assert.ok(bounds.max.y < 1.8, 'Trail bear should sit again')
     }
   })
+
+  // Santa's Sleigh Ride: everywhere she can steer on the lane, everywhere the sleigh can fly, and its turn round the tree.
+  {
+    const RIDE = 'places/christmas/activities/ride/'
+    const { buildSet, air, circlePath } = await load(RIDE + 'scenery')
+    const { glowMaterials } = await load(RIDE + 'props')
+    const { base, cx, FLY, FLY_RANGE, GATES, HER_R, partWay, RANGE, SLEIGH, SPILL, spillAt, TREE_S, VILLAGE } = await load(RIDE + 'course')
+    audit("Santa's Sleigh Ride", bag => {
+      buildSet(bag, glowMaterials(bag))
+      return () => {
+        const c = bag.collisions
+        // Down the whole lane from every place across it, still steering at the post she'd hit (partWay is the game's own).
+        const pass = (part, start) => {
+          for (let s = 0, lat = start; s < SLEIGH - 4; s += 0.25) {
+            const next = part ? partWay(s + 0.25, start, lat) : start
+            const hit = c.sweep({ x: cx(s) + lat, z: -s }, { x: cx(s + 0.25) + next, z: -s - 0.25 }, HER_R, base(s) + 0.1, base(s) + 1.6, WALK)
+            if (hit) return `${hit.id} at ${s} from ${start.toFixed(1)}`
+            lat = next
+          }
+        }
+        for (let start = -RANGE; start <= RANGE + 0.001; start += 0.1) assert.equal(pass(true, start), undefined)
+        assert.match(pass(false, 0.45) ?? '', /arch post/, 'the arch posts are solid')
+        assert.ok(GATES.length === 3)
+        for (const side of [-1, 0, 1]) {
+          // The sleigh and, 7 m ahead of it, the first reindeer.
+          for (let s = SLEIGH; s < FLY.to; s += 3) {
+            const at = d => ({ x: cx(s + d) + side * FLY_RANGE * Math.min(1, (s - SLEIGH) / 20), z: -s - d })
+            for (const d of [0, 7]) assert.equal(c.sweep(at(d), at(d + 3), 1.1, air(s + d) + 0.05, air(s + d) + 2.2, DRIVE)?.id, undefined, `flight at ${s}`)
+          }
+        }
+        // The start: Santa comes over the houses with the presents tumbling off, and on up the lane out of sight.
+        for (let t = 0; t < SPILL.gone; t += 0.1) for (const ahead of [0, 3.5, 5.6]) {
+          const d = ahead / spillAt(t).v
+          const [p, q] = [spillAt(t + d), spillAt(t + d + 0.1)]
+          assert.equal(c.sweep({ x: cx(p.s) + p.lat, z: -p.s }, { x: cx(q.s) + q.lat, z: -q.s }, 1.2, Math.min(p.y, q.y) - 0.2, Math.max(p.y, q.y) + 2.2, FILM)?.id, undefined, `the presents fall off at ${t.toFixed(1)}`)
+        }
+        // The village keeps its distance: no two cottages into each other.
+        VILLAGE.forEach((a, i) => VILLAGE.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.s - b.s, cx(a.s) + a.lat - cx(b.s) - b.lat) > 8, `cottages at ${a.s.toFixed(0)} and ${b.s.toFixed(0)}`)))
+        const turn = circlePath().getSpacedPoints(160)
+        turn.slice(1).forEach((p, i) => assert.equal(c.sweep(turn[i], p, 1.2, p.y - 0.2, p.y + 2.2, FILM)?.id, undefined, `turn at ${i}`))
+        assert.ok(c.blocked(cx(TREE_S), -TREE_S, 0.5, 0, 2, DRIVE), 'the big tree is solid')
+      }
+    })
+  }
 } finally {
   await server.close()
 }

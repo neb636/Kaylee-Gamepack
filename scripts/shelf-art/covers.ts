@@ -9,6 +9,9 @@ import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
 import { chinaFriend } from '../../src/world/places/china/characters/friends'
+import { gift } from '../../src/world/places/christmas/activities/ride/props'
+import { Santa } from '../../src/world/places/christmas/activities/ride/santa'
+import { Costume } from '../../src/world/places/christmas/activities/ride/wear'
 import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/props'
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
 import { Puff } from '../../src/world/places/thailand/activities/boat-trip/hill/puffs'
@@ -612,6 +615,19 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     c.maple.scale.multiplyScalar(1.7)
     s.add(c.root)
     s.cam = { yaw: 34, pitch: 14, fov: 44 }
+  },
+  // ---- Christmas
+  'christmas/ride': (s) => {
+    // Santa cheers behind her; she's in the red dress and the hat, with the golden box.
+    const santa = new Santa(s.bag)
+    santa.cheer = 1
+    for (let i = 0; i < 40; i++) santa.update(1 / 60, i / 60)
+    s.add(santa.root, { at: [0.34, 0, -0.55], yaw: -8, scale: 1 })
+    const k = s.kaylee({ at: [-0.42, 0, 0.35], yaw: 12, gesture: 'wave', mouth: 0.6, scale: 1.08 })
+    const c = new Costume(k, s.bag, 'rh')
+    for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60, 0)
+    s.add(solid(merge(gift(6, 0.56)), s.bag), { at: [0.42, 0, 0.62], yaw: 24 })
+    s.cam = { yaw: 0, pitch: 7, fov: 26 }
   },
   // ---- The Poles
   'poles/coats': (s) => void s.who('snow-fox', { yaw: -14, mouth: 0.4, gesture: 'wave' }),

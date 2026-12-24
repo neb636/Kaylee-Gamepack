@@ -17,6 +17,8 @@ const TONES = {
 export type Tone = keyof typeof TONES
 
 const CARDS: Record<string, Tone> = {
+  // Christmas
+  'christmas/ride': 'mint',
   // Dress up
   'thailand/wardrobe': 'violet',
   'thailand/barber': 'sky',
