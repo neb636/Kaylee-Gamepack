@@ -1,0 +1,12 @@
+{
+  "title": "Khaothong Hill: the real ticket station",
+  "checkIn": "fix",
+  "kaylee": "The lot at the bottom of the hill now has the station from your photos: the round sunset window, the TICKET window under the woven lamps, and the ragged palm-leaf roof. She can tap the ticket window: the bell dings and the seller waves.",
+  "questions": ["The ticket seller is a raccoon I picked. Keep it, or another animal?"],
+  "pictures": [
+    { "title": "Where the truck waits", "before": "pics/station-old.jpg", "after": "pics/station-new.jpg", "caption": "The camera now looks from the right, like your second photo" },
+    { "title": "The porch up close", "after": "pics/station-booth.jpg" }
+  ],
+  "scenes": [{ "label": "The parking lot", "hash": "#/world/thailand/boat-trip/truck" }],
+  "links": [{ "label": "The parking lot", "hash": "#/world/thailand/boat-trip/truck" }]
+}
