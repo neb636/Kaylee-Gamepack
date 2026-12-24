@@ -190,6 +190,7 @@ test("Santa's Sleigh Ride: the bare link plays, its stamp brings the trophy, and
   const errors = trackErrors(page)
   await start(page, '#/world/christmas')
   await expect(page.locator('.world canvas').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page).toHaveURL(/#\/world\/christmas\/ride\/lane/)
   await expect(page.getByRole('button', { name: 'Back to the games' })).toBeVisible()
   await page.evaluate(() => window.__kayleeWorld?.finish?.())
   await page.getByRole('button', { name: 'On to the trophy' }).click()

@@ -1,4 +1,4 @@
-// Santa's Village: one toy, Santa's Sleigh Ride (activities/ride/), so the bare link opens it too. She is her own
+// Santa's Village: one toy, Santa's Sleigh Ride (activities/ride/), and the bare link goes to it. She is her own
 // unicorn from Thailand's house, in whatever she last put on in her wardrobe; her model loads before the world builds.
 import { use } from 'react'
 import { useStampFlow } from '../../kit/stampFlow'
@@ -9,7 +9,7 @@ import { SantaRide } from './activities/ride/SantaRide'
 export default function Place(props: PlaceProps) {
   use(kayleeReady())
   const { meta, onWin } = props
-  // (The bare link has no activity in it; and after the stamp comes the trophy, then home.)
+  // (After the stamp comes the trophy, then home.)
   const stamp = useStampFlow({ ...props, activity: meta.finale, home: false }, { layer: true, closeIcon: '🏆 ▶', closeLabel: () => 'On to the trophy', after: onWin })
   return (
     <>

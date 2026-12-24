@@ -51,6 +51,11 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   // A country's hub can have sections too (#/world/<place>/hub/<section>, kit/sections.ts): it is still the hub, with
   // the hub's top bar, but the section link keeps 'hub' so the hub's useSections finds it.
   const activity = route === HUB ? undefined : route
+  // One toy with no map: its bare link is the toy's own link (which then follows her through its sections).
+  const bare = !!meta.noMap && !route
+  useEffect(() => {
+    if (bare) location.replace(`#/world/${meta.id}/${meta.activities[0].id}${location.hash.match(/\?.*/)?.[0] ?? ''}`)
+  }, [bare, meta])
   const Place = useMemo(() => lazy(entry.load), [entry])
   // A test link to a finale (#/world/<place>/party?stamps=all) opens it as if every stamp were collected: `stamps` below
   // reads as full, so a gated finale never falls back to the hub. It's pretend: nothing is saved to her real passport,
@@ -147,7 +152,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           // Leaving an activity must discard its pending stamp/video before another one opens, and a new section link
           // (#/world/<place>/<activity>/<section>?<state>) starts the activity again from there.
           <SectionLinkProvider value={link}>
-            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}#${round}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} home={home} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />
+            {!bare && <Place key={`${route ?? 'map'}/${section ?? ''}?${query}#${round}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} home={home} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />}
           </SectionLinkProvider>
         )}
       </Suspense>
