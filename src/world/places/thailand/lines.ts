@@ -47,7 +47,7 @@ export const L = {
     // On her porch, with the front door open.
     hello: 'Welcome to your beach house.',
     // Hopping onto the bike, or beginning on the bike path.
-    cycle: onDevice('Hold your finger where you want to ride.', 'Click and hold where you want to ride.'),
+    cycle: onDevice('Hold your finger where you want to ride.', 'Click and hold to steer.'),
     // By the tiny ducks on a bridge.
     duck: 'Try your bell by the ducklings.',
     // The toolbox opens in front of the loose boards.
