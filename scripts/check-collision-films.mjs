@@ -110,7 +110,12 @@ try {
             tap('home')
             until('enter the house', s => s.set === 'room' && idle(s))
             tap('exit')
+            // A second tap began on the inside handle and ended just after the camera cut outside.
+            world.pointerDown(0, 0, 'exit')
             until('go back outside', s => s.set === 'outside' && idle(s))
+            world.pointerUp()
+            tap('exit')
+            if (!idle(world.qa())) throw Error('The old handle moved her outside')
           } else if (start.section === 'cove-room') {
             for (const toy of ['bed', 'dress', 'noodle', 'milk', 'paint']) {
               tap(toy)

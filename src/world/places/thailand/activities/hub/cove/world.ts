@@ -448,6 +448,9 @@ export class CoveWorld extends Stage {
   }
   protected onTap(hit: string | null, x: number, y: number) {
     if (this.map || this.door || this.mount) return
+    // View3D remembers the object under a finger at press time. A door can take her to another set
+    // before she lets go, so an old handle (or any other prop left behind) must no longer act.
+    if (hit && !this.current.marks.has(hit) && !this.moving.has(hit)) return
     let id = hit ?? ''
     if (this.pickup) {
       if (this.shore.ride.busy) this.shore.ride.honk()
