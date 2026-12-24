@@ -6,8 +6,8 @@
   "intro": "---- The ride (activities/ride/), in play order. ----",
   "page": "christmas-ride.html",
   "audio": null,
-  "lines": 44,
-  "seconds": 109,
+  "lines": 43,
+  "seconds": 103,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -42,17 +42,15 @@
     },
     {
       "key": "ride.hints.fly.touch",
-      "text": "Slide your finger to fly over the chimneys.",
+      "text": "Slide to fly over the chimneys.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "ride.hints.fly.mouse",
-      "text": "Drag left and right to fly over the chimneys.",
+      "text": "Drag to fly over the chimneys.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -186,13 +184,6 @@
       ]
     },
     {
-      "key": "ride.drive",
-      "text": "You steer the sleigh!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
       "key": "ride.houses.0",
       "text": "Right down the chimney!",
       "flags": [
@@ -308,7 +299,7 @@
     },
     {
       "key": "ride.pokes.snowman",
-      "text": "It takes three big snowballs to make a snowman.",
+      "text": "A snowman is three big snowballs.",
       "flags": [
         "long",
         "new"
@@ -403,14 +394,13 @@
         "fly",
         "touch"
       ],
-      "text": "Slide your finger to fly over the chimneys.",
+      "text": "Slide to fly over the chimneys.",
       "voice": "sparkle",
       "key": "ride.hints.fly.touch",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 3432,
+      "ms": 2632,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -421,14 +411,13 @@
         "fly",
         "mouse"
       ],
-      "text": "Drag left and right to fly over the chimneys.",
+      "text": "Drag to fly over the chimneys.",
       "voice": "sparkle",
       "key": "ride.hints.fly.mouse",
       "part": "ride › hints › fly",
       "when": "",
-      "ms": 4536,
+      "ms": 2656,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -722,21 +711,6 @@
     {
       "path": [
         "ride",
-        "drive"
-      ],
-      "text": "You steer the sleigh!",
-      "voice": "santa",
-      "key": "ride.drive",
-      "part": "ride",
-      "when": "",
-      "ms": 2328,
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "path": [
-        "ride",
         "houses",
         "0"
       ],
@@ -997,12 +971,12 @@
         "pokes",
         "snowman"
       ],
-      "text": "It takes three big snowballs to make a snowman.",
+      "text": "A snowman is three big snowballs.",
       "voice": "sparkle",
       "key": "ride.pokes.snowman",
       "part": "ride › pokes",
       "when": "",
-      "ms": 4320,
+      "ms": 3482,
       "flags": [
         "long",
         "new"
