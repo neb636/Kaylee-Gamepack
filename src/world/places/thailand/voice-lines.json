@@ -1101,10 +1101,6 @@
   "An elephant's trunk is its nose and its hand.",
   "Elephants eat almost all day long.",
   "In Thailand, everyone has a fun nickname.",
-  {
-    "text": "Surprise! Aunt Joy is coming too!",
-    "voice": "joy"
-  },
   "Tap the truck to hop in.",
   "Click the truck to hop in.",
   {
@@ -1118,10 +1114,6 @@
   {
     "text": "Hold on tight!",
     "voice": "nick"
-  },
-  {
-    "text": "Wheee! Again, again!",
-    "voice": "joy"
   },
   {
     "text": "We made it to the top!",

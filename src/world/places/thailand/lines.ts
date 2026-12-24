@@ -481,9 +481,7 @@ export const L = {
   hill: {
     // `truck`, the ride up from the parking lot.
     truck: {
-      // As it opens, Aunt Joy jumps out by the shelter (she isn't on the rest of the trip: she came for the sunset).
-      surprise: joy('Surprise! Aunt Joy is coming too!'),
-      // Sparkle, right after (the truck glows).
+      // Sparkle, as it opens and Aunt Joy hops over to join them (the truck glows).
       hop: onDevice('Tap the truck to hop in.', 'Click the truck to hop in.'),
       // As they all hop in the back.
       start: ji('The rain stopped! Up we go!'),
@@ -491,8 +489,6 @@ export const L = {
       steep: ji('Whoa, so steep!'),
       // Looking out of the back, over the bumps.
       turn: nick('Hold on tight!'),
-      // The truck pulls up at the top, the bumps over.
-      again: joy('Wheee! Again, again!'),
       // Down on the gravel at the top.
       top: ji('We made it to the top!'),
     },

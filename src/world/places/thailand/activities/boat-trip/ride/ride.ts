@@ -2,10 +2,10 @@
 // you leave it in the lot by the coast road and the hill's truck, number 4, takes you up. The rain has only just stopped
 // and the sun is out, so the road is still dark and wet. (The storm rolls in once they sit down: hill/hill.ts.)
 //
-//   lot      the truck waits by the ticket station, Mom, Dad and Kaylee behind it. Surprise: Aunt Joy jumps out, she's coming to
-//            see the sunset too. Kaylee taps the truck, they hop in the open back and it pulls out past the parked cars
+//   lot      the truck waits by the ticket station, Mom, Dad and Kaylee behind it. Aunt Joy hops over with a wave: she's coming
+//            to see the sunset too. Kaylee taps the truck, they hop in the open back and it pulls out past the parked cars
 //   the film the way up, about a third of the whole road (layout.ts, CLIMB): the lot's camera watches it pull out; a chase
-//            camera zooms up the bends behind it (chickens scatter, truck number 3 comes down and waves); then from
+//            camera zooms up the bends behind it (truck number 3 comes down and waves); then from
 //            inside, looking out of the open back at the road dropping away to the sea, on hard old leaf springs that
 //            throw everyone off the benches; then it pulls up at the top
 //   top      everyone hops down and up onto the planks, the bay on the right
@@ -43,9 +43,7 @@ type Phase = 'lot' | 'board' | 'out' | 'climb' | 'top' | 'summit'
 const deg = Math.PI / 180
 /** At the top the camera stands this many degrees round to the left of straight behind the truck. */
 const VIEW = 28
-/** Where the chickens peck (in the chase) and the monkey sits (seen out of the back), meters along the road. Truck number
- *  3 meets them at MEET: past the chickens, so they're off the road before it gets to them. */
-const CHICKENS = [150]
+/** Where the monkey sits (seen out of the back) and where truck number 3 meets them (in the chase), meters along the road. */
 const MONKEY = 244
 const MEET = 170
 /** The bumps under the back view: seconds into it, and how hard (1: everyone leaves the bench). */
@@ -149,7 +147,7 @@ export class TruckRide extends Stage {
     this.set = buildRideSet(road, this.world.field, bag)
     scene.add(this.set.root, this.set.view.sky)
     scene.add(buildWet(road, bag))
-    this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS, monkeys: [{ s: MONKEY, side: this.world.railed(MONKEY, -1) ? -1 : 1 }] }, bag, 0)
+    this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: [], monkeys: [{ s: MONKEY, side: this.world.railed(MONKEY, -1) ? -1 : 1 }] }, bag, 0)
     scene.add(this.traffic.root)
 
     this.truck = buildHillTruck(bag, '4', 2)
@@ -174,8 +172,8 @@ export class TruckRide extends Stage {
     this.set.lamps.forEach(() => this.lampSwing.push(0))
     this.pose(0)
     if (start.summit) this.summit(false)
-    else this.surprise()
-    this.later(3600, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
+    else this.joyJoins()
+    this.later(2000, () => this.phase === 'lot' && this.events.say(L.hill.truck.hop))
   }
 
   // ---------------------------------------------------------------- the parts
@@ -188,7 +186,7 @@ export class TruckRide extends Stage {
     this.timers.later(() => !this.disposed && fn(), ms)
   }
   /** Aunt Joy jumps out from beside the station. (Tapping the truck first is fine: she hops in from wherever she is.) */
-  private surprise() {
+  private joyJoins() {
     const { joy } = this.riders
     const [x, z, face] = WAIT.joy
     this.put(joy, JOY_FROM[0], LOT_Y + 0.02, JOY_FROM[1], 'stand', -70)
@@ -203,7 +201,6 @@ export class TruckRide extends Stage {
         },
       }),
     })
-    this.later(700, () => this.phase === 'lot' && this.events.say(L.hill.truck.surprise))
   }
   private board() {
     if (this.phase !== 'lot') return
@@ -460,7 +457,7 @@ export class TruckRide extends Stage {
         cues: BUMPS.map(([when, hard]) => [when, () => this.jolt(hard)]),
       },
       {
-        id: 'arrive', say: say.again, sayAt: 0.5, dur: arrive.dur,
+        id: 'arrive', dur: arrive.dur,
         shot: { eye: welcome(WELCOME.from), look: () => at.set(this.x, this.y + 1.5, this.z), fov: 42, to: { eye: welcome(WELCOME.to) },
           // (On a tall screen a wider lens, not a step back: behind it are the staked trees.)
           tall: { eye: welcome(WELCOME.from), fov: 56 } },
@@ -688,7 +685,7 @@ export class TruckRide extends Stage {
     toot: () => {},
     beepBack: () => {},
     moo: () => {},
-    cluck: () => sfx.cluck(),
+    cluck: () => {},
     chatter: () => sfx.chatter(),
     puff: (x, y, z) => this.leaves.burst(x, y, z, 8, 1.6, 2, 0.12),
   }

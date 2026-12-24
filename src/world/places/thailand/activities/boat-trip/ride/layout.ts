@@ -43,7 +43,7 @@ export const STATION = { x: 10.5, z: -35.6, w: 19.4, d: 6 }
 export const HOUSE = { x: 26.5, z: -21, w: 7.5, d: 15 }
 /** Where the truck waits, facing west, past the station's front. */
 export const PARKED: [number, number] = [9.4, -31.4]
-/** Who rides up. (Aunt Joy isn't on the rest of the trip: she surprises them in the lot and comes to see the sunset.) */
+/** Who rides up. (Aunt Joy isn't on the rest of the trip: she joins them in the lot and comes to see the sunset.) */
 export const WHO = ['kaylee', 'ji', 'nick', 'joy'] as const
 export type Who = (typeof WHO)[number]
 /** Where everyone waits in the lot, behind the truck (x, z, facing). */
