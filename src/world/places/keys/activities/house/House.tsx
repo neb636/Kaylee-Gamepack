@@ -95,12 +95,15 @@ export function House({ stamped, onDone }: { stamped: boolean; onDone: () => voi
             door.current = l
             saveDoor(l)
           },
-          onDrawer: () => {},
+          // (As she opens it, `section` writes the drawer too: this is for the ones she pulls after that.)
+          onDrawer: (drawer) => {
+            if (world.current?.using === 'wardrobe') enter('wardrobe', { ...state(), ...(drawer ? { drawer } : {}) })
+          },
         },
       },
       {
         say: speak,
-        section: (id, which) => enter(id as typeof section, { ...state(), ...(which ? { which } : {}) }),
+        section: (id, link) => enter(id as typeof section, { ...state(), ...link }),
         done: () => {},
         using: setUsing,
         keep: (s) => {

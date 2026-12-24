@@ -10,7 +10,7 @@ import { merge, P, sculpt, solid } from '../../../../../engine3d/geo'
 import { stick } from '../../../../thailand/trip/plants'
 import { L } from '../../../lines'
 import type { Host, Toy } from '../host'
-import { FLOOR, TREE } from '../layout'
+import { FLOOR, STOOL, TREE } from '../layout'
 import { houseSfx as sfx } from '../sounds'
 import { BANDS, Snake, type Bump } from './snake'
 
@@ -22,7 +22,7 @@ const N = DRAPE.length
  *  feet, facing +z). */
 const SHOULDERS = [V(-0.34, 0.86, 0.24), V(-0.33, 0.76, 0.2), V(-0.3, 0.68, 0.12), V(-0.24, 0.63, -0.02), V(-0.12, 0.62, -0.17), V(0.04, 0.62, -0.2), V(0.18, 0.62, -0.12), V(0.26, 0.57, 0.03), V(0.25, 0.47, 0.15), V(0.14, 0.38, 0.25), V(-0.01, 0.34, 0.275), V(-0.15, 0.32, 0.26), V(-0.23, 0.27, 0.22), V(-0.24, 0.21, 0.21), V(-0.21, 0.17, 0.23)]
 const EGG_HOME = [V(-0.12, 0.62, 0), V(0.1, 0.62, -0.04), V(0, 0.62, 0.11)]
-const BASKET = V(TREE.x + 0.66, FLOOR, TREE.z + 0.82)
+const BASKET = V(STOOL.x, FLOOR, STOOL.z)
 const RAINBOW = 3
 
 interface Egg {

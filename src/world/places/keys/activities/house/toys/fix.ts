@@ -67,8 +67,8 @@ export class Fix implements Toy {
   pick(id: FixId) {
     this.now = id
   }
-  get which() {
-    return this.now
+  get link() {
+    return { which: this.now }
   }
   /** The first thing still broken (a link without one). */
   get next(): FixId | null {

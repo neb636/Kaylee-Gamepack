@@ -18,6 +18,8 @@ export class Closet implements Toy {
   private room: WardrobeRoom
   /** The drawer a link asks for, the first time only. */
   private drawer: DrawerId | null
+  /** The drawer that's out now. */
+  private pulled: DrawerId | null = null
 
   constructor(private h: Host) {
     this.drawer = h.closet.drawer
@@ -30,6 +32,7 @@ export class Closet implements Toy {
         onLook: (s) => h.closet.onLook(s),
         onPhotos: (l) => h.closet.onPhotos(l),
         onState: (open, drawer) => {
+          this.pulled = drawer
           h.closet.onDrawer(drawer)
           h.use(open ? this.id : null)
         },
@@ -54,6 +57,9 @@ export class Closet implements Toy {
       snap: (cam, size) => h.photo(cam, size),
     }
     this.plugin.attach(this.room)
+  }
+  get link(): Record<string, string> {
+    return this.pulled ? { drawer: this.pulled } : {}
   }
   get roots(): Object3D[] {
     return [this.kit.pokes.get('wardrobe')!, ...this.plugin.roots]

@@ -5,12 +5,11 @@ import { bell, damp } from '../../../../../../sdk'
 import { merge, P, sculpt, solid } from '../../../../../engine3d/geo'
 import { L } from '../../../lines'
 import type { Host, Toy } from '../host'
-import { groundAt } from '../layout'
+import { BIRDS, groundAt } from '../layout'
 import { houseSfx as sfx } from '../sounds'
 
 const PINK = '#FF8DB8'
 const DEEP = '#F0669F'
-const BIRDS = [{ x: -0.5, z: 9.8, s: 1, face: 0.5 }, { x: 0.7, z: 9.3, s: 0.86, face: -0.6 }, { x: 1.7, z: 9.9, s: 1.06, face: -0.2 }]
 
 interface Bird {
   root: Group

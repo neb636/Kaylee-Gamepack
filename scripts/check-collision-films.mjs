@@ -86,6 +86,12 @@ try {
             ...Object.entries(at.FIXES).map(([k, f]) => ['fixing the ' + k, f.floor, f.stand]),
             ['LIFT', 'ground', at.LIFT.stand],
           ]
+          // Everything drawn where she walks is solid, and she goes round a porch post, not through it.
+          const nav = id => world.walker.floors.find(f => f.id === id).nav
+          for (const [what, floor, x, z] of [...at.POSTS.xs.map(x => ['a porch post', 'house', x, at.POSTS.z]), ['the egg stool', 'house', at.STOOL.x, at.STOOL.z], ...at.BIRDS.map(b => ['a flamingo', 'ground', b.x, b.z]), ...world.land.palms.map(p => p.position).filter(p => p.z > at.GROUND_BOX.z0).map(p => ['a palm', 'ground', p.x, p.z])])
+            if (nav(floor).free(x, z)) throw Error('She can walk through ' + what + ' at ' + [x, z])
+          const post = at.POSTS.xs[2]
+          stops.push(['in front of a post', 'house', [post, 1.5]], ['behind it', 'house', [post, -0.6]])
           const floors = new Set()
           for (const [id, floor, at] of [...stops, ['roof again', 'roof', [5.7, -0.4]], ['down the chute', 'ground', [6.4, 6.6]], ['home', 'house', [-0.6, 0.6]]]) {
             let there = false

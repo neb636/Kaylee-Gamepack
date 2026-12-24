@@ -4,7 +4,7 @@
 import { Group, type BufferGeometry, type Object3D } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../../engine3d/geo'
-import { BED, COFFEE, FLOOR, LADDER, LOOSE_STEP, PERCH, PORCH, RADIO, RIDGE, ROOF, roofAt, ROOM, SLIDE, SPYGLASS, STAIRS, stepAt, WALL_H, WING, groundAt } from '../layout'
+import { BED, COFFEE, FLOOR, LADDER, LOOSE_STEP, PERCH, PORCH, POSTS, RADIO, RIDGE, ROOF, roofAt, ROOM, SLIDE, SPYGLASS, STAIRS, stepAt, WALL_H, WING, groundAt } from '../layout'
 
 export const TRIM = '#FFFDF8'
 export const WOOD = '#EFC9A0'
@@ -107,9 +107,9 @@ export function buildShell(bag: Bag) {
 
   // ---- the porch: posts, brackets, the railing (a gap for the stairs, and one for the piece she fixes) ----
   const porch: BufferGeometry[] = []
-  for (const x of [-4.95, STAIRS.x - 1.05, STAIRS.x + 1.05 + 2.3, ROOM.x1 - 0.1]) {
-    porch.push(P.cyl(0.07, 0.08, WALL_H, TRIM, { at: [x, FLOOR + WALL_H / 2, 0.62] }, 12))
-    for (const s of [-1, 1]) porch.push(P.torus(0.24, 0.035, TRIM, { at: [x + s * 0.24, FLOOR + WALL_H - 0.24, 0.62], rot: [0, 0, s > 0 ? Math.PI / 2 : 0] }, Math.PI / 2))
+  for (const x of POSTS.xs) {
+    porch.push(P.cyl(0.07, POSTS.r, WALL_H, TRIM, { at: [x, FLOOR + WALL_H / 2, POSTS.z] }, 12))
+    for (const s of [-1, 1]) porch.push(P.torus(0.24, 0.035, TRIM, { at: [x + s * 0.24, FLOOR + WALL_H - 0.24, POSTS.z], rot: [0, 0, s > 0 ? Math.PI / 2 : 0] }, Math.PI / 2))
   }
   const rails: BufferGeometry[] = []
   const rail = (x0: number, x1: number) => {

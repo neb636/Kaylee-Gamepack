@@ -46,6 +46,12 @@ export const RADIO = { x: -4.35, z: 0.6, h: 0.7, stand: [-3.55, 1.2] as XZ, rug:
 export const LIFT = { x: -5.6, z: 6, stand: [-5.6, 6] as XZ }
 /** Where the pelican sits, and where a parcel lands. */
 export const PERCH = { x: 8.5, y: 1.75, z: 3 }
+/** The porch's posts, and how thick they are at her height. */
+export const POSTS = { xs: [-4.95, STAIRS.x - 1.05, STAIRS.x + 1.05 + 2.3, ROOM.x1 - 0.1], z: 0.62, r: 0.08 }
+/** Noodle's eggs, on a stool by her tree. */
+export const STOOL = { x: TREE.x + 0.66, z: TREE.z + 0.82, r: 0.27 }
+/** Three flamingos on the wet sand. */
+export const BIRDS = [{ x: -0.5, z: 9.8, s: 1, face: 0.5 }, { x: 0.7, z: 9.3, s: 0.86, face: -0.6 }, { x: 1.7, z: 9.9, s: 1.06, face: -0.2 }]
 export const PARCEL: XZ = [0.6, 0.35]
 
 /** The walls she paints: the middle of each one's bottom edge, its size, and where she stands. All face the sea. */

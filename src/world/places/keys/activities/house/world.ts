@@ -20,7 +20,7 @@ import { buildLand, type Land } from './build/land'
 import { buildShell, type Shell } from './build/shell'
 import { Sky } from './build/sky'
 import type { ClosetStart, Host, Toy } from './host'
-import { BED, COFFEE, FLOOR, GROUND_BOX, LADDER, PERCH, PORCH, RADIO, roofAt, ROOF, ROOM, shoreAt, SLIDE, SPYGLASS, STAIRS, stepAt, SWIM, TREE, WALLS, WARDROBE, type FloorId } from './layout'
+import { BED, BIRDS, COFFEE, FLOOR, GROUND_BOX, LADDER, PERCH, PORCH, POSTS, RADIO, roofAt, ROOF, ROOM, shoreAt, SLIDE, SPYGLASS, STAIRS, stepAt, STOOL, SWIM, TREE, WALLS, WARDROBE, type FloorId } from './layout'
 import type { HouseSave } from './save'
 import { L } from '../../lines'
 import { houseSfx as sfx, seaBed } from './sounds'
@@ -43,7 +43,7 @@ const DUSK = 1.6
 const FIRST = ['noodle', 'paint', 'coffee', 'wardrobe', 'radio', 'swim', 'lift', 'spyglass', 'fix']
 
 export interface HouseEvents extends LegEvents {
-  section(id: string, which?: string): void
+  section(id: string, link?: Record<string, string>): void
   /** She started or stopped using a toy. */
   using(id: string | null): void
   keep(s: HouseSave): void
@@ -156,8 +156,8 @@ export class BeachHouse extends Stage implements Host {
     ground.block(STAIRS.x + STAIRS.w / 2, PORCH.x1 + 0.2, G.z0, PORCH.z1 + 0.4)
     ground.block(STAIRS.x - STAIRS.w / 2 - 0.05, STAIRS.x + STAIRS.w / 2 + 0.05, G.z0, STAIRS.z1)
     ground.blockCircle(PERCH.x, PERCH.z, 0.25)
-    const palm = this.land.palms[0].position
-    ground.blockCircle(palm.x, palm.z, 0.3)
+    for (const { position: p } of this.land.palms) if (p.x > G.x0 && p.x < G.x1 && p.z > G.z0 && p.z < G.z1) ground.blockCircle(p.x, p.z, 0.3)
+    for (const b of BIRDS) ground.blockCircle(b.x, b.z, 0.16 * b.s)
     ground.commit()
     const house = new NavGrid(PORCH.x0, ROOM.z0, PORCH.x1, PORCH.z1)
     house.carve(ROOM.x0 + 0.05, ROOM.x1 - 0.05, ROOM.z0, PORCH.z1 - 0.1)
@@ -165,6 +165,8 @@ export class BeachHouse extends Stage implements Host {
     house.block(COFFEE.x - COFFEE.w / 2 - 0.1, COFFEE.x + COFFEE.w / 2 + 0.05, ROOM.z0, COFFEE.z + COFFEE.d / 2)
     house.block(WALLS.room.x - WALLS.room.w / 2, WALLS.room.x + WALLS.room.w / 2, ROOM.z0, -3.6)
     house.blockCircle(TREE.x, TREE.z, TREE.r)
+    house.blockCircle(STOOL.x, STOOL.z, STOOL.r)
+    for (const x of POSTS.xs) house.blockCircle(x, POSTS.z, POSTS.r)
     house.block(WARDROBE.x - 0.78, WARDROBE.x + 0.78, ROOM.z0, WARDROBE.z + 0.32)
     house.block(BED.x - BED.w / 2, ROOM.x1, ROOM.z0, BED.z + BED.d / 2)
     house.blockCircle(RADIO.x, RADIO.z, 0.24)
@@ -212,7 +214,8 @@ export class BeachHouse extends Stage implements Host {
     const toy = this.toys.find((t) => t.id === at)
     if (at === 'roof') w.place('roof', 5.7, -0.4, 0)
     else if (at === 'beach') w.place('ground', -2.2, 6.2, 20)
-    else w.place('house', -0.6, 0.6, 0)
+    // (Behind the porch's posts, so a push to either side walks clear of them.)
+    else w.place('house', -0.6, 0.1, 0)
     if (toy) {
       // From a link: she's already standing at it.
       const picky = toy as Toy & { pick?(w: string): void; next?: string | null }
@@ -294,7 +297,7 @@ export class BeachHouse extends Stage implements Host {
     if (id) this.played.add(id)
     this.lastTouch = this.time
     this.hev.using(id)
-    this.hev.section(id ?? 'house', now?.which)
+    this.hev.section(id ?? 'house', now?.link)
   }
   glance(at: Shot, secs: number) {
     if (!this.using && !this.ride) this.look = { at, until: this.time + secs }

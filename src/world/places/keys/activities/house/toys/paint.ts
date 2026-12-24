@@ -251,8 +251,8 @@ export class Paint implements Toy {
   pick(w: WallId) {
     this.wall = this.walls.find((x) => x.id === w)!
   }
-  get which() {
-    return this.wall.id
+  get link() {
+    return { which: this.wall.id }
   }
   stand(which?: string) {
     return { floor: 'house' as const, at: WALLS[(which as WallId) ?? this.wall.id].stand }
