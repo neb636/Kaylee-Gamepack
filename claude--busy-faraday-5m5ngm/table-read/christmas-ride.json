@@ -1,0 +1,1026 @@
+{
+  "kind": "table-read",
+  "place": "christmas",
+  "group": "ride",
+  "title": "Christmas › Ride",
+  "intro": "---- The ride (activities/ride/), in play order. ----",
+  "page": "christmas-ride.html",
+  "audio": null,
+  "lines": 44,
+  "seconds": 0,
+  "missing": 44,
+  "names": 0,
+  "flags": [
+    {
+      "key": "ride.hello",
+      "text": "Ho ho ho! Will you help me tonight?",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.lane.touch",
+      "text": "Slide your finger to catch the presents.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.lane.mouse",
+      "text": "Drag left and right to catch the presents.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.ice",
+      "text": "Catch more presents on the ice.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.fly.touch",
+      "text": "Slide your finger to fly over the chimneys.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.fly.mouse",
+      "text": "Drag left and right to fly over the chimneys.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.tree.touch",
+      "text": "Tap the big tree.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.hints.tree.mouse",
+      "text": "Click the big tree.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.golden.0",
+      "text": "Ten presents make one golden box.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.golden.1",
+      "text": "Ten more! Another golden box!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.gate",
+      "text": "Two magic arches. Pick one.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.r",
+      "text": "A red Santa dress!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.s",
+      "text": "A snow princess dress!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.h",
+      "text": "You look just like Santa!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.a",
+      "text": "Antlers! So cute!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.w",
+      "text": "Snowflake wings!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.wear.c",
+      "text": "A cape full of stars!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.bump.0",
+      "text": "Boing! Silly snowman!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.bump.1",
+      "text": "Hee hee! His head popped off!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.snowball",
+      "text": "Splat! Snow everywhere!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.cookie",
+      "text": "Whoa! You are SO big!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.train",
+      "text": "Choo choo! The toy train!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.aboard",
+      "text": "Look at all those presents! Hop in!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.takeoff",
+      "text": "Hold on tight! Up we go!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.drive",
+      "text": "You steer the sleigh!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.houses.0",
+      "text": "Right down the chimney!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.houses.1",
+      "text": "Ho ho ho! Good shot!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.houses.2",
+      "text": "Merry Christmas down there!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.halfway",
+      "text": "You are the best helper ever!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.arrive",
+      "text": "There it is! The big tree!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.dark",
+      "text": "Oh dear. The tree is all dark.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.rings.0",
+      "text": "Ooh! Pretty!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.rings.1",
+      "text": "More! More!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.rings.2",
+      "text": "It is sparkling!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.star",
+      "text": "Now for the star!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.finale",
+      "text": "Merry Christmas, everyone!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.santa.0",
+      "text": "Ho ho ho! That tickles!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.santa.1",
+      "text": "My tummy is full of cookies!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.pip.0",
+      "text": "I'm Pip, the littlest elf!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.pip.1",
+      "text": "Merry Christmas!",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.reindeer",
+      "text": "Girl reindeer have antlers too.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.snowman",
+      "text": "It takes three big snowballs to make a snowman.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.house",
+      "text": "Knock knock. Someone is home.",
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "key": "ride.pokes.penguin",
+      "text": "Penguins love to slide on the ice.",
+      "flags": [
+        "not recorded"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "ride",
+        "hello"
+      ],
+      "text": "Ho ho ho! Will you help me tonight?",
+      "voice": "santa",
+      "key": "ride.hello",
+      "part": "ride",
+      "when": "The way in: Santa asks, Sparkle shows. Her hands are busy from the first second.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "lane",
+        "touch"
+      ],
+      "text": "Slide your finger to catch the presents.",
+      "voice": "sparkle",
+      "key": "ride.hints.lane.touch",
+      "part": "ride › hints › lane",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "lane",
+        "mouse"
+      ],
+      "text": "Drag left and right to catch the presents.",
+      "voice": "sparkle",
+      "key": "ride.hints.lane.mouse",
+      "part": "ride › hints › lane",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "ice"
+      ],
+      "text": "Catch more presents on the ice.",
+      "voice": "sparkle",
+      "key": "ride.hints.ice",
+      "part": "ride › hints",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "fly",
+        "touch"
+      ],
+      "text": "Slide your finger to fly over the chimneys.",
+      "voice": "sparkle",
+      "key": "ride.hints.fly.touch",
+      "part": "ride › hints › fly",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "fly",
+        "mouse"
+      ],
+      "text": "Drag left and right to fly over the chimneys.",
+      "voice": "sparkle",
+      "key": "ride.hints.fly.mouse",
+      "part": "ride › hints › fly",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "tree",
+        "touch"
+      ],
+      "text": "Tap the big tree.",
+      "voice": "sparkle",
+      "key": "ride.hints.tree.touch",
+      "part": "ride › hints › tree",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "hints",
+        "tree",
+        "mouse"
+      ],
+      "text": "Click the big tree.",
+      "voice": "sparkle",
+      "key": "ride.hints.tree.mouse",
+      "part": "ride › hints › tree",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "golden",
+        "0"
+      ],
+      "text": "Ten presents make one golden box.",
+      "voice": "sparkle",
+      "key": "ride.golden.0",
+      "part": "ride › golden",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "golden",
+        "1"
+      ],
+      "text": "Ten more! Another golden box!",
+      "voice": "pip",
+      "key": "ride.golden.1",
+      "part": "ride › golden",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "gate"
+      ],
+      "text": "Two magic arches. Pick one.",
+      "voice": "sparkle",
+      "key": "ride.gate",
+      "part": "ride",
+      "when": "Coming up to the first arches.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "r"
+      ],
+      "text": "A red Santa dress!",
+      "voice": "pip",
+      "key": "ride.wear.r",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "s"
+      ],
+      "text": "A snow princess dress!",
+      "voice": "pip",
+      "key": "ride.wear.s",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "h"
+      ],
+      "text": "You look just like Santa!",
+      "voice": "pip",
+      "key": "ride.wear.h",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "a"
+      ],
+      "text": "Antlers! So cute!",
+      "voice": "pip",
+      "key": "ride.wear.a",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "w"
+      ],
+      "text": "Snowflake wings!",
+      "voice": "pip",
+      "key": "ride.wear.w",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "wear",
+        "c"
+      ],
+      "text": "A cape full of stars!",
+      "voice": "pip",
+      "key": "ride.wear.c",
+      "part": "ride › wear",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "bump",
+        "0"
+      ],
+      "text": "Boing! Silly snowman!",
+      "voice": "pip",
+      "key": "ride.bump.0",
+      "part": "ride › bump",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "bump",
+        "1"
+      ],
+      "text": "Hee hee! His head popped off!",
+      "voice": "pip",
+      "key": "ride.bump.1",
+      "part": "ride › bump",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "snowball"
+      ],
+      "text": "Splat! Snow everywhere!",
+      "voice": "pip",
+      "key": "ride.snowball",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "cookie"
+      ],
+      "text": "Whoa! You are SO big!",
+      "voice": "pip",
+      "key": "ride.cookie",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "train"
+      ],
+      "text": "Choo choo! The toy train!",
+      "voice": "pip",
+      "key": "ride.train",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "aboard"
+      ],
+      "text": "Look at all those presents! Hop in!",
+      "voice": "santa",
+      "key": "ride.aboard",
+      "part": "ride",
+      "when": "At the sleigh, and up.",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "takeoff"
+      ],
+      "text": "Hold on tight! Up we go!",
+      "voice": "santa",
+      "key": "ride.takeoff",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "drive"
+      ],
+      "text": "You steer the sleigh!",
+      "voice": "santa",
+      "key": "ride.drive",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "houses",
+        "0"
+      ],
+      "text": "Right down the chimney!",
+      "voice": "santa",
+      "key": "ride.houses.0",
+      "part": "ride › houses",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "houses",
+        "1"
+      ],
+      "text": "Ho ho ho! Good shot!",
+      "voice": "santa",
+      "key": "ride.houses.1",
+      "part": "ride › houses",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "houses",
+        "2"
+      ],
+      "text": "Merry Christmas down there!",
+      "voice": "santa",
+      "key": "ride.houses.2",
+      "part": "ride › houses",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "halfway"
+      ],
+      "text": "You are the best helper ever!",
+      "voice": "santa",
+      "key": "ride.halfway",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "arrive"
+      ],
+      "text": "There it is! The big tree!",
+      "voice": "santa",
+      "key": "ride.arrive",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "dark"
+      ],
+      "text": "Oh dear. The tree is all dark.",
+      "voice": "santa",
+      "key": "ride.dark",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "rings",
+        "0"
+      ],
+      "text": "Ooh! Pretty!",
+      "voice": "pip",
+      "key": "ride.rings.0",
+      "part": "ride › rings",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "rings",
+        "1"
+      ],
+      "text": "More! More!",
+      "voice": "pip",
+      "key": "ride.rings.1",
+      "part": "ride › rings",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "rings",
+        "2"
+      ],
+      "text": "It is sparkling!",
+      "voice": "pip",
+      "key": "ride.rings.2",
+      "part": "ride › rings",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "star"
+      ],
+      "text": "Now for the star!",
+      "voice": "santa",
+      "key": "ride.star",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "finale"
+      ],
+      "text": "Merry Christmas, everyone!",
+      "voice": "santa",
+      "key": "ride.finale",
+      "part": "ride",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "santa",
+        "0"
+      ],
+      "text": "Ho ho ho! That tickles!",
+      "voice": "santa",
+      "key": "ride.pokes.santa.0",
+      "part": "ride › pokes › santa",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "santa",
+        "1"
+      ],
+      "text": "My tummy is full of cookies!",
+      "voice": "santa",
+      "key": "ride.pokes.santa.1",
+      "part": "ride › pokes › santa",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "pip",
+        "0"
+      ],
+      "text": "I'm Pip, the littlest elf!",
+      "voice": "pip",
+      "key": "ride.pokes.pip.0",
+      "part": "ride › pokes › pip",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "pip",
+        "1"
+      ],
+      "text": "Merry Christmas!",
+      "voice": "pip",
+      "key": "ride.pokes.pip.1",
+      "part": "ride › pokes › pip",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "reindeer"
+      ],
+      "text": "Girl reindeer have antlers too.",
+      "voice": "sparkle",
+      "key": "ride.pokes.reindeer",
+      "part": "ride › pokes",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "snowman"
+      ],
+      "text": "It takes three big snowballs to make a snowman.",
+      "voice": "sparkle",
+      "key": "ride.pokes.snowman",
+      "part": "ride › pokes",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "house"
+      ],
+      "text": "Knock knock. Someone is home.",
+      "voice": "sparkle",
+      "key": "ride.pokes.house",
+      "part": "ride › pokes",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    },
+    {
+      "path": [
+        "ride",
+        "pokes",
+        "penguin"
+      ],
+      "text": "Penguins love to slide on the ice.",
+      "voice": "sparkle",
+      "key": "ride.pokes.penguin",
+      "part": "ride › pokes",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded"
+      ]
+    }
+  ]
+}
