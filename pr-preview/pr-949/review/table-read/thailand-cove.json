@@ -1,0 +1,415 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "cove",
+  "title": "Thailand › Cove",
+  "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
+  "page": "thailand-cove.html",
+  "audio": null,
+  "lines": 18,
+  "seconds": 36,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "cove.hello",
+      "text": "Welcome to your beach house.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.bed",
+      "text": "Sleep tight, little unicorn.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.noodle",
+      "text": "Noodle loves star cookies.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.feed",
+      "text": "Bring a cookie to his nose.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.dress",
+      "text": "What will you wear today?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.paint",
+      "text": "Pick a color and roll it on.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.milk",
+      "text": "Pour, swirl, and sip.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.map",
+      "text": "Where shall we go?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.pin",
+      "text": "Follow the shells or call a taxi.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.ride",
+      "text": "Your ride is here!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.home",
+      "text": "Home sweet home!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.shop",
+      "text": "Here we are! The little shop!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.beach",
+      "text": "Beach time!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.helloShop",
+      "text": "Sawasdee ka! Pick a treat!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.bag",
+      "text": "It's yours to take home.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.steer.touch",
+      "text": "Hold your finger on the water.",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "cove.steer.mouse",
+      "text": "Click and hold on the water.",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "cove.swim",
+      "text": "Here comes a wave.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "cove",
+        "hello"
+      ],
+      "text": "Welcome to your beach house.",
+      "voice": "sparkle",
+      "key": "cove.hello",
+      "part": "cove",
+      "when": "On her porch, with the front door open.",
+      "ms": 2355,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "bed"
+      ],
+      "text": "Sleep tight, little unicorn.",
+      "voice": "sparkle",
+      "key": "cove.bed",
+      "part": "cove",
+      "when": "At the foot of the bed.",
+      "ms": 2548,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "noodle"
+      ],
+      "text": "Noodle loves star cookies.",
+      "voice": "sparkle",
+      "key": "cove.noodle",
+      "part": "cove",
+      "when": "The very first time Noodle peeks out of the basket.",
+      "ms": 2063,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "feed"
+      ],
+      "text": "Bring a cookie to his nose.",
+      "voice": "sparkle",
+      "key": "cove.feed",
+      "part": "cove",
+      "when": "The cookie follows her hand.",
+      "ms": 2001,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "dress"
+      ],
+      "text": "What will you wear today?",
+      "voice": "sparkle",
+      "key": "cove.dress",
+      "part": "cove",
+      "when": "The little rail of clothes.",
+      "ms": 1499,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "paint"
+      ],
+      "text": "Pick a color and roll it on.",
+      "voice": "sparkle",
+      "key": "cove.paint",
+      "part": "cove",
+      "when": "The paint pots on the drop cloth.",
+      "ms": 2129,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "milk"
+      ],
+      "text": "Pour, swirl, and sip.",
+      "voice": "sparkle",
+      "key": "cove.milk",
+      "part": "cove",
+      "when": "The milk jug, chocolate and whisk.",
+      "ms": 2714,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "map"
+      ],
+      "text": "Where shall we go?",
+      "voice": "sparkle",
+      "key": "cove.map",
+      "part": "cove",
+      "when": "The three pictures on her map.",
+      "ms": 1410,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "pin"
+      ],
+      "text": "Follow the shells or call a taxi.",
+      "voice": "sparkle",
+      "key": "cove.pin",
+      "part": "cove",
+      "when": "A pink line draws itself to her pin.",
+      "ms": 2657,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "ride"
+      ],
+      "text": "Your ride is here!",
+      "voice": "sunbear",
+      "key": "cove.ride",
+      "part": "cove",
+      "when": "The driver waves as his songthaew comes to the curb.",
+      "ms": 1482,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "home"
+      ],
+      "text": "Home sweet home!",
+      "voice": "sunbear",
+      "key": "cove.home",
+      "part": "cove",
+      "when": "Pulling up at each of the three stops.",
+      "ms": 1398,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "shop"
+      ],
+      "text": "Here we are! The little shop!",
+      "voice": "sunbear",
+      "key": "cove.shop",
+      "part": "cove",
+      "when": "",
+      "ms": 2758,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "beach"
+      ],
+      "text": "Beach time!",
+      "voice": "sunbear",
+      "key": "cove.beach",
+      "part": "cove",
+      "when": "",
+      "ms": 1482,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "helloShop"
+      ],
+      "text": "Sawasdee ka! Pick a treat!",
+      "voice": "staff",
+      "key": "cove.helloShop",
+      "part": "cove",
+      "when": "The shopkeeper welcomes her inside.",
+      "ms": 2459,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "bag"
+      ],
+      "text": "It's yours to take home.",
+      "voice": "sparkle",
+      "key": "cove.bag",
+      "part": "cove",
+      "when": "Her first purchase goes into a bag that comes home with her.",
+      "ms": 1615,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "touch"
+      ],
+      "text": "Hold your finger on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.touch",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 1946,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "mouse"
+      ],
+      "text": "Click and hold on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.mouse",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 2218,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "swim"
+      ],
+      "text": "Here comes a wave.",
+      "voice": "sparkle",
+      "key": "cove.swim",
+      "part": "cove",
+      "when": "The first time her floatie pops on.",
+      "ms": 1341,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
