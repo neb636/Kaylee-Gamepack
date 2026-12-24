@@ -7,7 +7,7 @@
   "page": "thailand-cove.html",
   "audio": null,
   "lines": 37,
-  "seconds": 77,
+  "seconds": 76,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -27,9 +27,8 @@
     },
     {
       "key": "cove.cycle.mouse",
-      "text": "Click and hold where you want to ride.",
+      "text": "Click and hold to steer.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -310,14 +309,13 @@
         "cycle",
         "mouse"
       ],
-      "text": "Click and hold where you want to ride.",
+      "text": "Click and hold to steer.",
       "voice": "sparkle",
       "key": "cove.cycle.mouse",
       "part": "cove › cycle",
       "when": "",
-      "ms": 3336,
+      "ms": 2232,
       "flags": [
-        "long",
         "new"
       ]
     },
