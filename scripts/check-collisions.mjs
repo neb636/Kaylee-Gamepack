@@ -64,6 +64,34 @@ try {
     }
   }
   const thai = 'places/thailand/'
+  {
+    // Pink Shell Cove. Reach the actual marks, not the nearest walkable point on the wrong side of a rail.
+    const { floor, USE, EXIT, CURB, X, LAND, GOODS, shopX, ROAD, HAMMOCK, BED, BASKET } =
+      await load(thai + 'activities/hub/cove/layout')
+    const shore = floor('outside'), room = floor('room'), shop = floor('shop')
+    for (const [nav, points] of [
+      [shore, [...Object.values(LAND), ...Object.values(X).map(x => [x, CURB]), USE.hammock, [0, -12], [-5, -19.5], [5, -19.5]]],
+      [room, [EXIT, [0, -0.49], USE.noodle, USE.bed, USE.dress, USE.milk, USE.paint]],
+      [shop, [EXIT, [0, -0.49], ...GOODS.map(i => [shopX(i), -0.314])]],
+    ]) {
+      for (const a of points) {
+        assert(nav.free(...a), 'Blocked Cove mark ' + a)
+        for (const b of points) {
+          const path = nav.path(a, b)
+          assert.deepEqual(path?.at(-1), b, 'Unreachable Cove mark ' + a + ' to ' + b)
+          path.forEach((p, i) => assert(nav.clear(i ? path[i - 1] : a, p)))
+        }
+      }
+      nav.collisions.assertClear()
+    }
+    assert(!room.free(...BED) && !room.free(...BASKET) && !shore.free(...HAMMOCK))
+    assert(!shore.free(0, -21) && !shore.free(0, ROAD.z))
+    assert(!shore.clear(LAND.home, LAND.shop), 'The rail must send her down the steps')
+    const palm = disc('palm by the mirror', 2, ROAD.z + 1.2, 0.2, 0, 4)
+    assert(!shore.collisions.fits(palm))
+    shore.collisions.add(palm)
+    assert.throws(() => shore.collisions.assertClear(), /cove taxi hits palm/)
+  }
   // Upstairs table. The level is printed, so a lifted counter can cross every
   // other counter and decoration. Its base must fit at both ends and on a ride.
   {

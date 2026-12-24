@@ -41,6 +41,39 @@ export const L = {
   trophyWin: `You did it. You won the Thailand Explorer trophy.`,
   trophyRoom: `Thailand Explorer. From Thailand.`,
   passport: onDevice('This is Thailand. Tap a picture to explore.', 'This is Thailand. Click a picture to explore.'),
+  // Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.
+  cove: {
+    // On her porch, with the front door open.
+    hello: 'Welcome to your beach house.',
+    // At the foot of the bed.
+    bed: 'Sleep tight, little unicorn.',
+    // The very first time Noodle peeks out of the basket.
+    noodle: 'Noodle loves star cookies.',
+    // The cookie follows her hand.
+    feed: 'Bring a cookie to his nose.',
+    // The little rail of clothes.
+    dress: 'What will you wear today?',
+    // The paint pots on the drop cloth.
+    paint: 'Pick a color and roll it on.',
+    // The milk jug, chocolate and whisk.
+    milk: 'Pour, swirl, and sip.',
+    // The three pictures on her map.
+    map: 'Where shall we go?',
+    // A pink line draws itself to her pin.
+    pin: 'Follow the shells or call a taxi.',
+    // The driver waves as his songthaew comes to the curb.
+    ride: sunbear('Your ride is here!'),
+    // Pulling up at each of the three stops.
+    home: sunbear('Home sweet home!'),
+    shop: sunbear('Here we are! The little shop!'),
+    beach: sunbear('Beach time!'),
+    // The shopkeeper welcomes her inside.
+    helloShop: by('staff')('Sawasdee ka! Pick a treat!'),
+    // Her first purchase goes into a bag that comes home with her.
+    bag: "It's yours to take home.",
+    // The first time her floatie pops on.
+    swim: 'Here comes a wave.',
+  },
   facts: {
     hello: 'In Thailand, we say Sawasdee to say hello.',
     elephant: "The elephant is Thailand's special animal.",

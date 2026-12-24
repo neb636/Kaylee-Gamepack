@@ -80,6 +80,62 @@ try {
           const { walkways, reach } = world.qa()
           if (walkways.gaps || Object.values(reach).includes(null)) throw Error(JSON.stringify({ walkways, reach }))
         }
+        if (name === 'CoveWorld') {
+          const until = (event, reached) => {
+            for (let i = 0; i < 400; i++) {
+              world.update(0.05)
+              world.collisions.assertClear()
+              if (reached(world.qa())) return
+            }
+            throw Error('Cove ' + event + ' stalled ' + JSON.stringify(world.qa()))
+          }
+          const tap = id => world.tap(0, 0, id)
+          const idle = s => !s.walking && !s.door && !s.taxi
+          if (start.section === 'cove') {
+            tap('hammock')
+            until('onto hammock', s => s.pose === 'sit' && idle(s))
+            for (let i = 0; i < 60; i++) world.update(0.05)
+            world.back()
+            until('off hammock', idle)
+            // Every directed trip. Start the first at the house, then go from each drop-off mat to the next.
+            for (const pin of ['shop', 'beach', 'home', 'beach', 'shop', 'home']) {
+              world.openMap()
+              world.choose(pin)
+              world.travel(true)
+              until('taxi to ' + pin, s => s.near === pin && idle(s))
+              if (!world.collisions.routes.length) throw Error('Missing taxi clearance')
+              tap('guide')
+              until('walk from taxi to ' + pin, s => !s.pin && idle(s))
+            }
+            tap('home')
+            until('enter the house', s => s.set === 'room' && idle(s))
+            tap('exit')
+            until('go back outside', s => s.set === 'outside' && idle(s))
+          } else if (start.section === 'cove-room') {
+            for (const toy of ['bed', 'dress', 'noodle', 'milk', 'paint']) {
+              tap(toy)
+              until(toy, s => s.at === toy && idle(s))
+              world.back()
+              until('leave ' + toy, s => !s.at && idle(s))
+            }
+          } else {
+            for (const i of [2, 6, 3, 5, 4]) {
+              tap('buy-' + i)
+              until('shop item ' + i, s => s.carrying === i && idle(s))
+            }
+            // Call indoors and skip in the middle of boarding. The curb must be walkable.
+            world.openMap()
+            world.choose('home')
+            world.travel(true)
+            until('boarding', s => s.taxi === 'board')
+            world.skip()
+            tap('home')
+            until('unpack', s => s.set === 'room' && !s.carrying && s.saved.bag === '23456')
+            tap('paint')
+            until('reach paint', s => s.at === 'paint')
+          }
+          if (!world.collisions.filmSteps) throw Error('Missing travel in ' + start.section)
+        }
         if (film && world.films?.on) throw Error('Film did not finish in ' + name)
         const c = world.collisions
         if (['WallWorld', 'SaltHut', 'Hall'].includes(name) && !c.filmSteps) throw Error('Missing scripted movement in ' + name)

@@ -48,6 +48,10 @@ export const WHO: Record<string, { name: string; icon: string; color: string }> 
 }
 
 interface Props {
+  /** Keep speech above a tray of tools that fills the bottom of the screen. */
+  highCaption?: boolean
+  /** A cast voice can also play a different role, e.g. the shopkeeper. */
+  speakerName?: string
   hidden?: boolean
   /** Sit higher (over the bay's pose buttons). */
   raised?: boolean
@@ -59,7 +63,7 @@ interface Props {
   corner?: { width: string; height: string }
 }
 
-export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({ hidden, raised, patio, idle, corner }, ref) {
+export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({ hidden, raised, patio, idle, corner, highCaption, speakerName }, ref) {
   const timers = useTimers()
   const sparkle = useRef<PuppetHandle>(null)
   const [line, setLine] = useState<{ l: Line; n: number } | null>(null)
@@ -137,11 +141,14 @@ export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({
             // The gap under the bubble is padding, not margin: popLayout pins a fading bubble by its bottom, and a margin
             // would lift it by that much as it goes.
             // Over the pose buttons (on a narrow phone they sit higher, above Sparkle).
-            style={{ paddingBottom: patio ? '39vh' : raised ? (window.innerWidth < 600 ? 'calc(min(150px, 20vh, 30vw) + 96px)' : 'clamp(80px, 14vmin, 128px)') : corner && narrow ? corner.height : 'min(60px, 8vh)', transformOrigin: 'bottom left' }}
+            style={highCaption ? {
+              position: 'fixed', top: 'calc(var(--safe-top) + 12px)', left: '50%', translate: '-50% 0',
+              width: 'max-content', maxWidth: 'calc(100% - 2 * var(--target) - 24px)', transformOrigin: 'top center',
+            } : { paddingBottom: patio ? '39vh' : raised ? (window.innerWidth < 600 ? 'calc(min(150px, 20vh, 30vw) + 96px)' : 'clamp(80px, 14vmin, 128px)') : corner && narrow ? corner.height : 'min(60px, 8vh)', transformOrigin: 'bottom left' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.95)', borderRadius: 'var(--radius)', padding: who ? '6px 14px 6px 6px' : '10px 16px', boxShadow: 'var(--shadow)' }}>
               {who && (
-                <span title={who.name} style={{ flexShrink: 0, display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 23, background: who.color, fontSize: 24, border: '3px solid #fff' }}>
+                <span title={speakerName ?? who.name} style={{ flexShrink: 0, display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: 23, background: who.color, fontSize: 24, border: '3px solid #fff' }}>
                   {who.icon}
                 </span>
               )}

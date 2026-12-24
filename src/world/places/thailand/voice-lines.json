@@ -3,6 +3,37 @@
   "Thailand Explorer. From Thailand.",
   "This is Thailand. Tap a picture to explore.",
   "This is Thailand. Click a picture to explore.",
+  "Welcome to your beach house.",
+  "Sleep tight, little unicorn.",
+  "Noodle loves star cookies.",
+  "Bring a cookie to his nose.",
+  "What will you wear today?",
+  "Pick a color and roll it on.",
+  "Pour, swirl, and sip.",
+  "Where shall we go?",
+  "Follow the shells or call a taxi.",
+  {
+    "text": "Your ride is here!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Home sweet home!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Here we are! The little shop!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Beach time!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Sawasdee ka! Pick a treat!",
+    "voice": "staff"
+  },
+  "It's yours to take home.",
+  "Here comes a wave.",
   "In Thailand, we say Sawasdee to say hello.",
   "The elephant is Thailand's special animal.",
   "In Thai, chang means elephant.",

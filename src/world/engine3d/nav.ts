@@ -32,13 +32,13 @@ export class NavGrid {
     this.fill(this.base, xa + this.radius, xb - this.radius, za + this.radius, zb - this.radius, 0)
   }
   /** Blocks a rectangle (furniture), grown by Kaylee's radius. */
-  block(xa: number, xb: number, za: number, zb: number, layers = ALL) {
-    this.fixed.push(box('furniture', (xa + xb) / 2, (za + zb) / 2, (xb - xa) / 2, (zb - za) / 2, 0, 2, 0, layers))
+  block(xa: number, xb: number, za: number, zb: number, layers = ALL, id = 'furniture', top = 2) {
+    this.fixed.push(box(id, (xa + xb) / 2, (za + zb) / 2, (xb - xa) / 2, (zb - za) / 2, 0, top, 0, layers))
     this.fill(this.base, xa - this.radius, xb + this.radius, za - this.radius, zb + this.radius, 1)
   }
   /** Blocks a circle (a family member standing there), grown by Kaylee's radius. */
-  blockCircle(x: number, z: number, r: number, layers = ALL) {
-    this.fixed.push(disc('round obstacle', x, z, r, 0, 2, layers))
+  blockCircle(x: number, z: number, r: number, layers = ALL, id = 'round obstacle', top = 2) {
+    this.fixed.push(disc(id, x, z, r, 0, top, layers))
     const rr = r + this.radius
     for (let row = 0; row < this.rows; row++)
       for (let col = 0; col < this.cols; col++) {

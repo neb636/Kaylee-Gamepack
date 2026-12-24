@@ -1,0 +1,47 @@
+.cove-map {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-guide) - 1);
+  overflow: clip;
+  background: #6ee3d2;
+}
+.cove-atlas { width: 100%; height: 100%; }
+.cove-place {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  --picture: clamp(var(--target), min(24vw, 31vh), 238px);
+}
+.cove-place .hud-btn {
+  --hud-size: var(--picture);
+  background: #fffce7;
+  border-width: clamp(5px, .85vmin, 11px);
+}
+.cove-place .hud-btn[aria-pressed="true"] { border-color: #ff5395; background: #ffe2eb; }
+.cove-place .hud-btn svg { width: 99%; height: 99%; }
+.cove-pin {
+  position: absolute;
+  width: 42%;
+  top: -10%;
+  right: -12%;
+  pointer-events: none;
+}
+.cove-here {
+  position: absolute;
+  width: clamp(50px, 11vmin, 89px);
+  top: 66%;
+  pointer-events: none;
+  transform: translate(-50%, -38%);
+}
+.cove-go {
+  position: absolute;
+  right: calc(var(--safe-right, 0px) + clamp(18px, 9vw, 116px));
+  bottom: calc(var(--safe-bottom) + 16px);
+  display: flex;
+  gap: clamp(16px, 3.5vw, 42px);
+  align-items: center;
+}
+.cove-go .hud-btn svg { width: 84%; height: 84%; }
+@media (max-height: 510px) {
+  .cove-here { top: 63%; transform: translate(-50%, -100%); width: 43px; }
+  .cove-go { right: 5%; bottom: calc(var(--safe-bottom) + 6px); }
+}

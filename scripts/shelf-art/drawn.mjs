@@ -38,6 +38,7 @@ export const DRAWN = {
   'italy/trevi': [[icon('italy/trevi', 4, 37), 500, 820, 720], [place('italy', 'sticker-lupa.svg'), 500, 980, 640]],
   'italy/venice': [[still('gino'), 430, 1150, 1300], [place('italy', 'venice-boat-gondola.svg'), 500, 900, 330]],
   'thailand/mall': [[still('iconsiam'), 500, 980, 960]],
+  'thailand/cove': [[still('pink-shell-cove'), 500, 980, 960]],
   'thailand/mushrooms': [[still('mushroom-farm'), 500, 980, 960]],
   'thailand/pizza': [[still('pizza-box'), 500, 980, 960]],
   'peru/alpaca': [[icon('peru/alpaca', 5, 33), 500, 940, 860]],

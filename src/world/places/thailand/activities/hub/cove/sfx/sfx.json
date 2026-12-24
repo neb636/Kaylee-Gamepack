@@ -1,0 +1,38 @@
+[
+  {
+    "id": "home-roller",
+    "label": "Roll paint up the wall",
+    "prompt": "A tiny thick paint roller rolling up a wooden wall, soft wet textured shrrrup with a sticky lift at the end, close and cute, no music or voices.",
+    "seconds": 0.8
+  },
+  {
+    "id": "home-wiggle",
+    "label": "Noodle wiggles up",
+    "prompt": "A curious tiny magical pet wiggles up with a soft squeaky rubber stretch and a little breathy chirrup. Gentle, friendly, no words, hissing or music.",
+    "seconds": 0.9
+  },
+  {
+    "id": "home-gulp",
+    "label": "Noodle's big gulp",
+    "prompt": "One comically round little cartoon gulp, followed by an airy bubble popping. Happy soft toy sound for children. No speech or music.",
+    "seconds": 0.9
+  },
+  {
+    "id": "home-rock",
+    "label": "Ropes on the hammock",
+    "prompt": "A rope hammock gently rocking on two wooden posts, a pair of soft lazy creaks with a little fabric rustle. Clean close up. No birds, voices or music.",
+    "seconds": 1.8
+  },
+  {
+    "id": "shop-bell",
+    "label": "Open the shop door",
+    "prompt": "Single tiny bright brass bell dangling on a shop door, a quick ting-a-ling, sweet delicate short decay. No room noise, music or voices.",
+    "seconds": 1.2
+  },
+  {
+    "id": "shop-bag",
+    "label": "Tuck treasures into the bag",
+    "prompt": "A small paper bag opens with a papery rustle, a soft satisfying plunk as a toy lands inside. Clean foley. No voices or music.",
+    "seconds": 0.8
+  }
+]

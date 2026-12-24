@@ -1,0 +1,11 @@
+import { knobs } from '../../../../../kit/knobs'
+
+const FILE = 'src/world/places/thailand/activities/hub/cove/feel.ts'
+export const FEEL = knobs('cove', 'Pink Shell Cove', FILE, {
+  pace: { value: 1.43, min: 0.8, max: 2, step: 0.01, label: 'On foot', unit: '×', main: true },
+  paddle: { value: 1.02, min: 0.7, max: 1.6, step: 0.01, label: 'Paddling', unit: '×', main: true },
+  speed: { value: 6.5, min: 4, max: 10, step: 0.1, label: 'Taxi', unit: 'm/s', main: true },
+  chase: { value: 11, min: 5, max: 24, step: 1, label: 'How quickly Noodle follows', unit: '/s', main: true },
+  swing: { value: 0.388, min: 0.18, max: 0.52, step: 0.01, label: 'Hammock swing', unit: 'rad' },
+  wave: { value: 0.46, min: 0.08, max: 0.62, step: 0.01, label: 'Waves', unit: 'm' },
+}, { sections: ['cove', 'cove-room', 'cove-lane', 'cove-shop', 'cove-beach', 'cove-map', 'cove-taxi'] })

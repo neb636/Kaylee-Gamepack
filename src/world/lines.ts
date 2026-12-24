@@ -63,6 +63,7 @@ export const WORLD_LINES = {
     },
     games: {
       'thailand/street': "Agong's house.",
+      'thailand/cove': 'My beach house.',
       'thailand/wardrobe': 'Your wardrobe.',
       'thailand/boardgames': 'Board games.',
       'thailand/mall': 'The mall.',

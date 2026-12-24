@@ -18,7 +18,7 @@ assert.deepEqual(found, declared, 'Review every changed section against docs/col
 const policies = {
   // Live navigation or driving. Mount the actual world in check-collision-films or
   // build every course in check-collisions. Driver requires its world and body.
-  navigation: 'House Hall BigFrame SametIsland TruckRide',
+  navigation: 'House CoveWorld Hall BigFrame SametIsland TruckRide',
   driving: 'Bay Race JetSki NanDrive KartRace MountainBike RedCanoe WhaleWatch',
   // Story registries are replayed in full. The wall and hut also have in-game films.
   story: 'canada/StoryStage poles/StoryStage WallWorld SaltHut',
