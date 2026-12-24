@@ -25,7 +25,7 @@ export const L = {
     // The way in: Santa flies over, his presents tumble onto the lane, and he says why it matters. She's running before
     // he has finished, and Sparkle shows her how.
     spill: santa('Oh no! The presents fell off my sleigh!'),
-    why: santa('Can you catch them? Every house needs one!'),
+    why: santa('Quick! Catch one for every house!'),
     hints: {
       lane: onDevice('Slide your finger to catch the presents.', 'Drag left and right to catch the presents.'),
       ice: 'Catch more presents on the ice.',

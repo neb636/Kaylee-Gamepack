@@ -800,7 +800,8 @@ export class RideWorld implements World3D {
       this.santa.wave()
       this.events.moment('job')
     }
-    if (t > 5) {
+    // (Long enough for Santa's two lines, so Sparkle's how-to is over before the first chimney.)
+    if (t > 6.4) {
       this.setMode('fly')
       this.lastSteer = this.time
       this.flown = false
@@ -1328,7 +1329,7 @@ export class RideWorld implements World3D {
     const { tall, mode } = this
     if (mode === 'board') {
       // From the side, so she sees his face and the presents fly in; then round behind for the ride.
-      const out = smooth(clamp((this.modeT - 3.5) / 1.3))
+      const out = smooth(clamp((this.modeT - 4.7) / 1.3))
       const top = clamp(1 - this.modeT / 1.2) * Math.min(5, this.tower.height)
       const c = new Vector3(cx(SLEIGH) + 0.3, 1.35 + top * 0.3, -(SLEIGH - 0.4 + out * 1.6))
       return { center: c, half: tall ? new Vector3(2.5, 1.9 + top * 0.3, 2.6) : new Vector3(3.4, 1.6 + top * 0.3, 2.4), yaw: 128 * (1 - out), pitch: 11 + 2 * out }
