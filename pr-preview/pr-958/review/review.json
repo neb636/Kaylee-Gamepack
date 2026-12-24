@@ -1,0 +1,15 @@
+{
+  "title": "Khaothong Hill gets its own tile under Krabi",
+  "checkIn": "fix",
+  "kaylee": "A new Khaothong Hill tile in the Krabi row opens in the parking lot, with everyone waiting by the truck. Aunt Joy's \"Surprise!\" and \"Wheee! Again, again!\" are gone, and so are the chickens on the hill road.",
+  "questions": [],
+  "scenes": false,
+  "links": [
+    { "label": "Start in the parking lot", "hash": "#/world/thailand/boat-trip/truck" },
+    { "label": "The home screen (look for Krabi)", "hash": "#/world" }
+  ],
+  "pictures": [
+    { "title": "The new tile", "after": "pics/krabi-row.jpg", "caption": "Khaothong Hill, first in the Krabi row here (the order shuffles)" },
+    { "title": "Where it opens", "after": "pics/lot.jpg", "caption": "The parking lot. Aunt Joy still hops over and waves, without a line" }
+  ]
+}
