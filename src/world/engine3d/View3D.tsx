@@ -17,6 +17,7 @@ import { installDaylight } from './look'
 import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
+import { Profiler, profileOn } from './profile'
 import { finestDpr, SceneQuality } from './quality'
 import { acquireRenderer, dropRenderer, multisample, prime, releaseRenderer, warmUp } from './renderer'
 import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
@@ -150,6 +151,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
+    const made = performance.now()
     const overlay = flag('debug') === 'collisions' ? collisionOverlay(world.scene) : null
     const releaseDaylight = installDaylight(renderer, world.scene)
     worldRef.current = world
@@ -193,6 +195,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
     const report = automated ? null : new PerfReport(dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined)
+    // (`?profile=1`: everything, every 10 s, for a long test on a real device. profile.ts)
+    const prof = profileOn ? new Profiler(renderer, name) : null
+    if (report && prof) report.tap = prof
+    const note = () => world.perfNote?.() ?? ''
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false
@@ -209,6 +215,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       renderer.setPixelRatio(dpr)
       renderer.setSize(w, h, false)
       perf?.event(`resize ${Math.round(w)}x${Math.round(h)} dpr ${dpr}`)
+      prof?.look(dpr, msaa)
+      prof?.event('resize', { w: Math.round(w), h: Math.round(h), dpr })
       world.setSize(w, h, topProbe.current?.offsetHeight ?? 104)
       // Resizing the canvas clears it, and the canvas is opaque with no kept buffer on a real device (renderer.ts): draw
       // again at once, or the screen flashes black until the next frame (Dad saw it on the mountain road whenever the
@@ -240,8 +248,11 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
         if (msaa && !next.msaa && !msaaHeld) {
           perf?.event('edges msaa→fxaa')
           msaa = multisample(renderer, world.scene, next.msaa)
+          prof?.look(dpr, msaa)
+          prof?.event('quality', { what: 'msaa→fxaa', dpr })
         } else if (next.dpr < dpr && !fixedDpr) {
           perf?.event(`dpr ${dpr}→${next.dpr}`)
+          prof?.event('quality', { what: `dpr ${dpr}→${next.dpr}`, dpr: next.dpr })
           dpr = next.dpr
           measure()
         } else continue // (this step is held by the link)
@@ -261,10 +272,13 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const begin = () => {
       if (started || gone) return
       started = true
+      const t = performance.now()
+      prof?.loaded({ make_ms: Math.round(made - since), compile_ms: Math.round(compiledAt - made), prime_ms: Math.round(t - compiledAt), ready_ms: Math.round(t - since) })
       stop = frameLoop(
         (now, dt, idle) => {
           if (pausedRef.current) {
             report?.skip()
+            prof?.skip()
             return
           }
           // Frozen in the camera lab: the moment holds, only the camera moves.
@@ -278,6 +292,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           // (Hidden since the first drawing out of sight, below.)
           if (canvas.style.visibility) canvas.style.visibility = ''
           report?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls, world.stats.tris)
+          prof?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls + (report?.shadowCalls ?? 0), world.stats.tris + (report?.shadowTris ?? 0), renderer.info.programs?.length ?? 0, fingers.size > 0, note)
           if (perf) {
             perf.frame(now, { update: t1 - t0, render: t2 - t1, calls: world.stats.calls, tris: world.stats.tris, dpr, programs: renderer.info.programs?.length ?? 0, finger: fingers.size > 0, note: world.perfNote?.() ?? '' }, { m: world.rig.camera.matrixWorld.elements, focus: world.perfFocus?.() ?? null })
           }
@@ -316,7 +331,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // Compile the shaders before the first frame so the first seconds don't stutter. (It waits for every material's
     // program; an unmount waits for it, below, and warmUp drops a material another world disposed meanwhile.)
     let compiled = false
+    let compiledAt = 0
     const ready = warmUp(renderer, world.scene, world.rig.camera)
+    const doneCompiling = () => (compiledAt = performance.now())
+    ready.then(doneCompiling, doneCompiling)
     ready.then(() => (compiled = true), () => (compiled = true))
     // Then draw it all once out of sight, or the first frame does that work with the game already moving (renderer.ts).
     canvas.style.visibility = 'hidden'
@@ -525,6 +543,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       e.preventDefault()
       stop()
       report?.end('gpu_lost')
+      prof?.event('gpu_lost', {}, true)
       quality.gpuLost()
       dropRenderer(renderer)
       modeRef.current('lost')
@@ -548,6 +567,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       settle()
       document.removeEventListener('visibilitychange', onHidden)
       report?.dispose()
+      prof?.dispose()
       perf?.dispose()
       unclaimRoam?.()
       camLab.detach(lab)
