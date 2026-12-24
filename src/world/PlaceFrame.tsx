@@ -51,6 +51,11 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   // A country's hub can have sections too (#/world/<place>/hub/<section>, kit/sections.ts): it is still the hub, with
   // the hub's top bar, but the section link keeps 'hub' so the hub's useSections finds it.
   const activity = route === HUB ? undefined : route
+  // One toy with no map: its bare link is the toy's own link (which then follows her through its sections).
+  const bare = !!meta.noMap && !route
+  useEffect(() => {
+    if (bare) location.replace(`#/world/${meta.id}/${meta.activities[0].id}${location.hash.match(/\?.*/)?.[0] ?? ''}`)
+  }, [bare, meta])
   const Place = useMemo(() => lazy(entry.load), [entry])
   // A test link to a finale (#/world/<place>/party?stamps=all) opens it as if every stamp were collected: `stamps` below
   // reads as full, so a gated finale never falls back to the hub. It's pretend: nothing is saved to her real passport,
@@ -62,6 +67,8 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   const online = useOnline() // videos need the internet
   const stamps = useMemo(() => (seedAll ? meta.activities.map((a) => a.id) : passport.stamps[meta.id] ?? []), [seedAll, meta, passport])
   const [won, setWon] = useState(false)
+  /** "Again" on a toy with no map starts the same link over. */
+  const [round, setRound] = useState(0)
   // The stars belong to the activity that set them (`of`): a new activity starts with none. (Clearing them in an effect
   // here used to wipe the stars a game had just set, whenever its code was already loaded: a child's effects run first.)
   const [progressState, setProgressState] = useState<{ done: number; total: number; parts?: { done: number; total: number }; of?: string }>({ done: 0, total: 0 })
@@ -75,13 +82,13 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
   // This game was opened by its card on the home screen (home/Home.tsx): the way back, and the end of the game, bring her
   // home to the next pick, not to a country's map she never came through. Except when its stamp was the country's last:
   // the map then has the finale waiting. A game picked on the map ends on the map, so the map forgets the card.
-  const onMap = !activity && !(meta.hubHome && section && section !== meta.hubHome)
+  const onMap = !meta.noMap && !activity && !(meta.hubHome && section && section !== meta.hubHome)
   const fromHome = useMemo(() => cameFromHome(meta.id, route), [meta.id, route, section])
   useEffect(() => {
     if (onMap) leaveHome(null)
   }, [onMap])
   const [filled, setFilled] = useState(false)
-  const home = fromHome && !filled
+  const home = meta.noMap || (fromHome && !filled)
   const backToMap = useCallback(() => (home ? go.world() : go.world(meta.id)), [home, meta.id])
   const openActivity = useCallback((id: string) => go.world(meta.id, id), [meta.id])
   const earnStamp = useCallback(
@@ -145,7 +152,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           // Leaving an activity must discard its pending stamp/video before another one opens, and a new section link
           // (#/world/<place>/<activity>/<section>?<state>) starts the activity again from there.
           <SectionLinkProvider value={link}>
-            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} home={home} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />
+            {!bare && <Place key={`${route ?? 'map'}/${section ?? ''}?${query}#${round}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} home={home} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />}
           </SectionLinkProvider>
         )}
       </Suspense>
@@ -204,7 +211,10 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           meta={trophyMeta(meta)}
           onPlayAgain={() => {
             setWon(false)
-            backToMap()
+            if (meta.noMap) {
+              setRound((n) => n + 1)
+              go.world(meta.id, meta.activities[0].id)
+            } else backToMap()
           }}
           onHome={() => go.world()}
         />

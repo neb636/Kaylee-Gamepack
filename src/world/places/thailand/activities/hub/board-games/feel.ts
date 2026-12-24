@@ -11,3 +11,12 @@ export const FEEL = knobs('gameTable', 'Game table', file, {
   rideTime: { value: 0.88, min: 0.45, max: 1.6, step: 0.01, label: 'Slide or climb', unit: 's' },
   cousinWait: { value: 0.52, min: 0, max: 1.5, step: 0.05, label: 'Cousin thinking', unit: 's', main: true },
 }, { sections: ['unicorn', 'candy', 'chutes'] })
+
+/** Hungry Unicorns (rules/hungry.ts reads these every step). */
+export const HUNGRY = knobs('hungryTable', 'Hungry Unicorns', file, {
+  neck: { value: 7, min: 4, max: 14, step: 0.25, label: 'Neck speed', unit: 'plates/s', main: true },
+  chew: { value: 0.34, min: 0, max: 0.8, step: 0.02, label: 'Chewing', unit: 's', main: true },
+  plate: { value: 0.42, min: 0.1, max: 1, step: 0.02, label: 'Plate turning', unit: 'rad/s', main: true },
+  help: { value: 0.32, min: 0.1, max: 0.6, step: 0.02, label: 'Finds the treat near a finger', unit: 'plates', main: true },
+  cousins: { value: 1.75, min: 0.8, max: 4, step: 0.05, label: 'A bite from each cousin every', unit: 's', main: true },
+}, { sections: ['hungry'] })

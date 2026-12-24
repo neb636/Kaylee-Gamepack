@@ -215,7 +215,7 @@ export class TablePlugin implements HousePlugin {
 
 export function tableState(v: TableView): TableParams {
   return {
-    vs: v.vs, players: v.local ? '2' : '1', ...(v.section === 'table' ? { game: v.game } : {}),
-    ...(v.game === 'unicorn' ? { piece: v.piece } : {}), ...v.progress.params,
+    vs: v.vs, players: v.local ? '2' : '1', ...(v.section === 'table' || v.section === 'colors' ? { game: v.game } : {}),
+    ...(v.game === 'unicorn' || v.game === 'hungry' ? { piece: v.piece } : {}), ...v.progress.params,
   }
 }

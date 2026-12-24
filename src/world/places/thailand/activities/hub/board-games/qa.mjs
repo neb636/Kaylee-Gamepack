@@ -8,6 +8,18 @@ const wait = (page, phase) => page.waitForFunction(p => {
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const tool = page => page.locator('.gn-cup')
 const end = page => page.locator('.gn-destination')
+/** Her finger on a treat near her end of the plate, `n` times. */
+async function munch(page, n, gap = 520) {
+  for (let i = 0; i < n; i++) {
+    const at = await page.evaluate(() => {
+      const t = window.__thaiHouseQA?.().table
+      const near = t?.phase === 'playing' ? t.treats.filter(t => t.y > -.1) : []
+      return (near.find(t => t.kind === 'star') ?? near.sort((a, b) => b.y - a.y)[Math.floor(near.length / 3)])?.at
+    })
+    if (at) await page.touchscreen.tap(...at)
+    await page.waitForTimeout(gap)
+  }
+}
 const deal = 'candy?me=7&them=4&pack=mix~blue2,icecream,green~orange'
 
 async function drag(page, from, to, steps = 16) {
@@ -64,10 +76,15 @@ export const screens = [
   screen('unicorn?me=20&them=23&turn=cousin&rolls=2',page => wait(page,'finished')),
   screen('candy?me=31&them=28&deck=orange2',finish),
   screen('chutes?me=33&them=30&rolls=5',finish),
+  screen('hungry', page => munch(page,4)),
+  screen('hungry?players=2&vs=ken&piece=mint&course=2&me=8&them=9', page => munch(page,2)),
+  screen('hungry?course=3&me=17&them=12&piece=lavender', page => munch(page,9)),
+  screen('hungry?course=4&me=27&them=19', page => wait(page,'finished')),
+  screen('hungry?course=4&me=16&them=21&vs=gan', page => wait(page,'finished')),
 ]
 
 // These are free-play games inside the hub. They don't end with a stamp.
-export const pacing = ['table','unicorn','candy','chutes'].map(id => ({
+export const pacing = ['table','unicorn','hungry','candy','chutes'].map(id => ({
   name:'Game night, ' + id, id:'game-' + id, hash:hub + id, reset:true, play:false,
 }))
 
@@ -173,5 +190,21 @@ export const motion = [
     await drag(page,button(page,'My piece'),end(page),24)
     await page.waitForFunction(() => window.__thaiHouseQA().table.me === 14)
   }),
+  moment('hungry-munch',9,'hungry',page => munch(page,14),'playing'),
+  moment('hungry-donuts',7,'hungry?course=2&me=8&them=6&vs=gan',page => munch(page,11),'playing'),
+  moment('hungry-star',12,'hungry?course=3&me=17&them=12&piece=lavender',page => munch(page,20,480),'playing'),
+  moment('hungry-count',8,'hungry?course=4&me=27&them=19',page => wait(page,'finished'),'counting'),
+  moment('hungry-kind-loss',8,'hungry?course=4&me=16&them=21',async page => {
+    await wait(page,'finished')
+    await page.waitForTimeout(1300)
+    await button(page,'Play again').click({force:true})
+    await wait(page,'playing')
+  },'counting'),
+  moment('hungry-together',8,'hungry?players=2&vs=ken',async page => {
+    for (let i = 0; i < 12; i++) {
+      await button(page, i % 2 ? "Ken's unicorn" : 'My unicorn').click({force:true})
+      await page.waitForTimeout(330)
+    }
+  },'playing'),
   moment('table-slide',7,'chutes?me=31&them=25&rolls=2,1',ride),
 ]

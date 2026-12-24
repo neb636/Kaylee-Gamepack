@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { useId, type CSSProperties, type ReactElement } from 'react'
 
 // `poles` is the fallback for a place with no national flag (the Arctic and Antarctica belong to no one country).
-export type FlagId = 'australia' | 'china' | 'thailand' | 'egypt' | 'italy' | 'peru' | 'canada' | 'poles' | 'keys'
+export type FlagId = 'australia' | 'china' | 'thailand' | 'egypt' | 'italy' | 'peru' | 'canada' | 'poles' | 'keys' | 'christmas'
 
 /** Points of a star polygon centred on (cx, cy). */
 export function starPoints(cx: number, cy: number, outer: number, points: number, innerRatio = 4 / 9) {
@@ -196,7 +196,23 @@ function Keys() {
   )
 }
 
-const FLAGS: Record<FlagId, () => ReactElement> = { australia: () => <Australia />, china: China, thailand: Thailand, egypt: Egypt, italy: Italy, peru: Peru, canada: Canada, poles: Poles, keys: Keys }
+
+// Nor a real one: Santa's Village shows a little lit tree in the snow.
+function Christmas() {
+  return (
+    <g transform="scale(168 126)">
+      <rect width="60" height="40" fill="#4A56B8" />
+      <ellipse cx="30" cy="42" rx="40" ry="10" fill="#fff" />
+      <path d="M30 6l7 9h-3l6 8h-4l7 10H17l7-10h-4l6-8h-3z" fill="#2FA37C" />
+      <rect x="27.5" y="33" width="5" height="4" fill="#A8703F" />
+      <polygon points={starPoints(30, 6.5, 4, 5, 0.5)} fill="#FFC83D" />
+      {[[27, 17], [33, 20], [25, 25], [31, 28], [37, 30], [23, 31]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={1.4} fill={['#FF8FB8', '#FFD24A', '#8FE8FF'][i % 3]} />
+      ))}
+    </g>
+  )
+}
+const FLAGS: Record<FlagId, () => ReactElement> = { australia: () => <Australia />, china: China, thailand: Thailand, egypt: Egypt, italy: Italy, peru: Peru, canada: Canada, poles: Poles, keys: Keys, christmas: Christmas }
 
 /** A flag with a white rounded border. Width sets the size (flags here are all 2:1). */
 export function Flag({ id, width = 200, parts, style }: { id: FlagId; width?: number | string; parts?: AustraliaFlagParts; style?: CSSProperties }) {

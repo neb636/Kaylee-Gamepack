@@ -130,6 +130,7 @@ export const WORLD_LINES = {
       'poles/coats': 'Snow coats.',
       'poles/slide': 'The penguin slide.',
       'poles/night': 'The longest night.',
+      'christmas/ride': "Santa's sleigh ride.",
       'extras/puzzles': 'Puzzles.',
       'extras/coloring': 'The coloring book.',
     },

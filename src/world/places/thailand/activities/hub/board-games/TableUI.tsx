@@ -7,10 +7,11 @@ import { L } from '../../../lines'
 import { COUSINS, NAMES, UNICORNS, type CousinId, type GameId } from './list'
 import { fadeSeconds, type TablePlugin, type TableView } from './plugin'
 import { fx } from './sounds'
-import { DashBox, SlidesBox, SundaeBox } from './art/Boxes'
+import { DashBox, HungryBox, SlidesBox, SundaeBox } from './art/Boxes'
 import { Friend, TINT } from './art/Friends'
 import { Marquee, Night, Seal } from './art/Night'
 import { COATS, Pony, Star } from './art/Toys'
+import { Hungry } from './Hungry'
 import { Race } from './Race'
 import './table.css'
 
@@ -21,6 +22,7 @@ export interface TableProps { view: TableView; table: TablePlugin }
 interface Box { Cover: ComponentType; Game: ComponentType<TableProps> }
 const BOXES: Record<GameId, Box> = {
   unicorn: { Cover: DashBox, Game: props => <Race {...props} id="unicorn" /> },
+  hungry: { Cover: HungryBox, Game: Hungry },
   candy: { Cover: SundaeBox, Game: props => <Race {...props} id="candy" /> },
   chutes: { Cover: SlidesBox, Game: props => <Race {...props} id="chutes" /> },
 }
@@ -89,7 +91,9 @@ function Shelf({ view, table }: TableProps) {
   const chosen = games.findIndex(g => g.id === view.game)
   // A small phone sees one large box with the neighbours peeking in. More boxes
   // extend the same snap rail on any screen. A mouse can always use the two arrows.
-  const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, 3)
+  // Every box stands out at once wherever they'd still be a good size.
+  const room = Math.max(3, Math.floor(width / 255))
+  const count = width < 560 && height > width * .48 ? 1 : Math.min(games.length, room)
   const size = Math.min(width / (count === 1 ? 1.74 : count * 1.22), height * .7)
   const shift = (d: number) => {
     const index = (chosen + d + games.length) % games.length

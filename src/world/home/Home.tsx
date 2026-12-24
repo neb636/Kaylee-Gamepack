@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useSaved, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
+import { ChristmasSnow, ChristmasTree } from '../../shell/seasonal/Christmas'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
 import { TesterBadge } from '../../shell/TesterBadge'
@@ -25,6 +26,8 @@ import { pickCovers, type Cover } from './picks'
 import { cameFrom, readPlays } from './plays'
 
 const L = WORLD_LINES.shelf
+/** The first big cover, all through December. */
+const CHRISTMAS_GAME = 'christmas/ride'
 const TRICKS: SparkleAction[] = ['hop', 'dance', 'wiggle', 'cheer', 'wave']
 
 /** The growing card waits this long for its picture (ms). */
@@ -71,7 +74,7 @@ interface Opening {
 
 const roll = () => Math.floor(Math.random() * 2 ** 32)
 
-export function Home({ halloween }: { halloween: boolean }) {
+export function Home({ halloween, christmas }: { halloween: boolean; christmas: boolean }) {
   const passport = usePassport()
   const listed = useListed()
   const rows = useMemo(() => kindRows(listed), [listed])
@@ -80,7 +83,7 @@ export function Home({ halloween }: { halloween: boolean }) {
   const stamped = (g: Game) => !!g.activity && !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
   const [opened] = useState(() => ({ plays: readPlays(), now: Date.now() }))
-  const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, ...opened }), [games, passport, opened])
+  const { covers, again } = useMemo(() => pickCovers({ games, stamped, count: BANNERS, lead: christmas ? CHRISTMAS_GAME : undefined, ...opened }), [games, passport, opened, christmas])
 
   const [saved, save] = useSaved<Arrivals | null>('world:arrivals', null)
   // Track the catalog, independent of which countries are currently listed.
@@ -133,9 +136,10 @@ export function Home({ halloween }: { halloween: boolean }) {
   const tile = (from: string) => (g: Game) => <Tile key={g.key} href={gameLink(g)} card={g} name={g.name} fresh={fresh.has(g.key)} stamp={stamped(g)} onTap={(el) => play(g, from, el)} />
 
   return (
-    <div className={`screen decorated world-home${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
+    <div className={`screen decorated world-home${halloween ? ' halloween' : ''}${christmas ? ' christmas' : ''}`} style={{ padding: 0, overflow: 'hidden' }}>
+      {christmas && <ChristmasSnow />}
       <Refresh onRefresh={refresh}>
-        <Header halloween={halloween} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
+        <Header halloween={halloween} christmas={christmas} surprise={<Surprise games={games} onLand={(g, el) => play(g, 'surprise', el)} />} />
 
         <Strip className="home-covers" name="Games">
           {covers.map((c, i) => (
@@ -167,7 +171,7 @@ export function Home({ halloween }: { halloween: boolean }) {
 }
 
 /** Sparkle, the hello, and the present. */
-function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNode }) {
+function Header({ halloween, christmas, surprise }: { halloween: boolean; christmas: boolean; surprise: ReactNode }) {
   const sparkle = useRef<PuppetHandle>(null)
   const timers = useTimers()
   useEffect(() => {
@@ -184,7 +188,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
           void say(L.hello)
         }}
       >
-        <SparklePuppet ref={sparkle} height="100%" />
+        <SparklePuppet ref={sparkle} height="100%" santaHat={christmas} />
       </button>
       <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
       {halloween && (
@@ -194,6 +198,7 @@ function Header({ halloween, surprise }: { halloween: boolean; surprise: ReactNo
           </span>
         </span>
       )}
+      {christmas && <ChristmasTree />}
       {surprise}
     </header>
   )

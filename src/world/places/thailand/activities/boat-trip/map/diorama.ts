@@ -10,7 +10,7 @@
 // Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut).
 //
 // The pins (layout.ts PINS): over each place she can go to floats a pink pin, a toy of the place on its head (a baby
-// elephant with bananas, a longtail under a rock tower, the plane home on a cloud).
+// elephant with bananas, a longtail under a rock tower, a glass of juice with a french fry in it, the plane home on a cloud).
 //
 // To poke: Ao Nang's beach (two umbrellas and the sailfish statue), Railay's cliffs with a monkey on top, Chicken
 // Island (a rock with a chicken's head) and its sandbar, Koh Phi Phi, Koh Lanta's lighthouse and Ko Tapu (the Nail
@@ -516,39 +516,96 @@ function changParts([cx, cz]: XZ, y: Ground): BufferGeometry[] {
   ]
 }
 
-/** The pier: a ticket hut with a pink roof on the shore, and a wooden jetty on posts out into the bay (west). */
+/** The pier: a ticket hut with a pink roof on the shore, and a wooden jetty on posts out into the bay (east). */
 function pierParts([px, pz]: XZ, y: Ground): BufferGeometry[] {
-  const g = y(px + 0.05, pz)
-  const deck = 0.03
+  const g = y(px - 0.05, pz)
+  // The deck runs out level from the shore's top, a little over the sea (the toy grows from its foot by its scale).
+  const foot = y(px, pz)
+  const deck = foot + (0.12 - foot) / PLACES.pier.scale
   return [
-    ...house(px + 0.07, pz - 0.05, 0.09, 0.07, 0.07, '#FFF7F0', PAL.hotpink, y),
-    P.rbox(0.28, 0.012, 0.055, 0.004, WOOD, { at: [px - 0.12, deck, pz + 0.03] }),
-    ...[-0.24, -0.16, -0.08, 0].flatMap((dx) => [-1, 1].map((s) => P.cyl(0.005, 0.005, 0.06, WOOD_DARK, { at: [px + dx, deck - 0.02, pz + 0.03 + s * 0.026] }, 5))),
-    ...[-0.24, -0.12, 0].map((dx) => P.cyl(0.004, 0.004, 0.03, WOOD_DARK, { at: [px + dx, deck + 0.02, pz + 0.058] }, 5)),
-    P.box(0.26, 0.005, 0.005, WOOD_DARK, { at: [px - 0.12, deck + 0.033, pz + 0.058] }),
+    ...house(px - 0.07, pz - 0.05, 0.09, 0.07, 0.07, '#FFF7F0', PAL.hotpink, y),
+    P.rbox(0.28, 0.012, 0.055, 0.004, WOOD, { at: [px + 0.12, deck, pz + 0.03] }),
+    ...[0.24, 0.16, 0.08, 0].flatMap((dx) => [-1, 1].map((s) => P.cyl(0.005, 0.005, 0.09, WOOD_DARK, { at: [px + dx, deck - 0.035, pz + 0.03 + s * 0.026] }, 5))),
+    ...[0.24, 0.12, 0].map((dx) => P.cyl(0.004, 0.004, 0.03, WOOD_DARK, { at: [px + dx, deck + 0.02, pz + 0.058] }, 5)),
+    P.box(0.26, 0.005, 0.005, WOOD_DARK, { at: [px + 0.12, deck + 0.033, pz + 0.058] }),
     // A life ring on the hut, and the ribbons' basket.
-    P.torus(0.014, 0.005, '#FF6F8E', { at: [px + 0.07, g + 0.045, pz - 0.013] }),
+    P.torus(0.014, 0.005, '#FF6F8E', { at: [px - 0.07, g + 0.045, pz - 0.013] }),
     P.cyl(0.018, 0.014, 0.02, '#D9B98A', { at: [px + 0.0, g + 0.01, pz + 0.04] }, 10),
     ...[PAL.pink, PAL.butter, PAL.mint].map((c, k) => P.sphere(0.007, c, { at: [px - 0.007 + k * 0.007, g + 0.023, pz + 0.04] }, 6)),
   ]
 }
 
-/** Khaothong Hill: a green hill with a cream cliff on the bay's side (west), and the cafe's terrace out over the edge
- *  with its orange bean bags and a parasol. */
+const CAFE = { white: '#FFFDF8', glass: '#6FA6A8', plank: '#EBD3A6', walk: '#D9B06C', bag: '#FF8A2E', straw: ['#E3C592', '#DABA84', '#EACF9F'] }
+
+/** Straw laid in strips along x, each its own length and color, so the eaves come out ragged. `roof`: a gable (its ridge
+ *  along x), or one slope down toward +z. */
+function thatch(roof: 'gable' | 'slope', x: number, y: number, z: number, len: number, span: number, rise: number): BufferGeometry[] {
+  const n = Math.max(5, Math.round(len / (span * 0.16)))
+  const w = len / n
+  return Array.from({ length: n }, (_, i) => {
+    const at: [number, number, number] = [x - len / 2 + (i + 0.5) * w, y, z]
+    const c = CAFE.straw[(i * 2 + (i >> 1)) % 3]
+    const half = (span / 2) * (1 + [0, 0.12, 0.04, 0.16][i % 4])
+    if (roof === 'gable') return P.prism([[-half, 0], [-half, -rise * 0.14], [half, -rise * 0.14], [half, 0], [0, rise]], w * 1.04, c, { at, rot: [0, Math.PI / 2, 0] })
+    return P.box(w * 1.04, rise * 0.22, Math.hypot(half * 2, rise), c, { at, rot: [Math.atan2(rise, half * 2), 0, 0] })
+  })
+}
+
+/** A bean bag: a fat orange drop with its tip up. */
+const beanBag = (x: number, y: number, z: number, r: number): BufferGeometry[] => [
+  P.sphere(r, CAFE.bag, { at: [x, y + r * 0.62, z], scale: [1.1, 0.72, 1] }, 10),
+  P.cone(r * 0.72, r * 1.1, '#FFA04D', { at: [x, y + r * 1.4, z - r * 0.25], rot: [-0.3, 0, 0] }, 10),
+]
+
+/** A banana plant: big leaves arching out of one spot. */
+const banana = (x: number, y: number, z: number, s: number, turn: number): BufferGeometry[] =>
+  Array.from({ length: 5 }, (_, i) => {
+    const a = turn + (i / 5) * Math.PI * 2
+    return P.sphere(s, i % 2 ? '#8FD96A' : '#6CC65C', { at: [x + Math.cos(a) * s * 0.7, y + s * 0.75, z + Math.sin(a) * s * 0.7], rot: [0, -a, 0.75], scale: [1.05, 0.14, 0.36] }, 7)
+  })
+
+/** Khaothong Hill, from the user's picture of it: the cafe stepping down a jungle hillside over the bay. At the top the
+ *  long hall and the round hut under thatch, in the middle the white sun terrace with its orange bean bags, and under
+ *  it the glass dining room with a straw skirt, standing out over the slope on stilts. It looks out to the bay
+ *  (south-west). */
 function hillParts([hx, hz]: XZ, y: Ground): BufferGeometry[] {
-  const g = y(hx, hz)
-  const top = g + 0.15
-  return [
-    P.cyl(0.075, 0.13, 0.16, '#6CC36F', { at: [hx, g + 0.07, hz] }, 18),
-    P.sphere(0.08, '#7FD27C', { at: [hx, g + 0.145, hz], scale: [1.02, 0.35, 1.02] }, 16),
-    P.sphere(0.06, '#F3E3CC', { at: [hx - 0.07, g + 0.07, hz + 0.02], scale: [0.7, 1.3, 1] }, 12),
-    ...[[0.07, 0.05], [0.05, -0.07], [0.09, -0.02]].map(([dx, dz]) => P.sphere(0.034, '#4FAE63', { at: [hx + dx, g + 0.11, hz + dz] }, 10)),
-    // The terrace, its rail, two bean bags and a parasol.
-    P.rbox(0.11, 0.012, 0.09, 0.004, WOOD, { at: [hx - 0.045, top + 0.02, hz + 0.02] }),
-    P.box(0.004, 0.02, 0.09, WOOD_DARK, { at: [hx - 0.098, top + 0.036, hz + 0.02] }),
-    ...[0, 0.045].map((dz) => P.sphere(0.018, '#F28A3C', { at: [hx - 0.07, top + 0.035, hz + dz], scale: [1, 0.75, 1] }, 10)),
-    ...parasol(hx - 0.015, top + 0.022, hz + 0.025, PAL.pink),
+  const parts: BufferGeometry[] = [
+    // The hillside, high at the back, and the jungle on it.
+    P.sphere(0.15, '#5DBB69', { at: [0.01, 0, -0.045], scale: [1.12, 1.12, 0.72] }, 18),
+    P.sphere(0.14, '#74CC72', { at: [0, -0.005, 0.03], scale: [1.18, 0.55, 0.92] }, 18),
+    ...([[-0.1, 0.13, -0.09, 0.045], [-0.045, 0.175, -0.115, 0.05], [0.03, 0.185, -0.12, 0.055], [0.1, 0.15, -0.1, 0.048], [0.145, 0.09, -0.05, 0.04], [-0.15, 0.07, -0.05, 0.038]] as const)
+      .map(([x, up, z, r], i) => P.sphere(r, JUNGLE[i % 3], { at: [x, up, z], scale: [1, 0.85, 1] }, 9)),
+    // The long hall: open, white posts, the big straw roof.
+    P.box(0.17, 0.008, 0.07, CAFE.white, { at: [-0.03, 0.158, -0.035] }),
+    P.box(0.15, 0.03, 0.03, '#8A6A50', { at: [-0.03, 0.175, -0.045] }),
+    ...[-0.105, -0.055, -0.005, 0.045].map((x) => P.box(0.005, 0.036, 0.005, CAFE.white, { at: [x, 0.178, -0.004] })),
+    ...thatch('gable', -0.03, 0.198, -0.035, 0.19, 0.1, 0.05),
+    // The round hut beside it.
+    P.cyl(0.026, 0.026, 0.04, CAFE.white, { at: [0.1, 0.175, -0.04] }, 12),
+    P.cone(0.046, 0.06, CAFE.straw[1], { at: [0.1, 0.222, -0.04] }, 12),
+    // The dining room under the terrace: glass between white posts, the walkway round it, the stilts.
+    ...[-0.12, -0.06, 0, 0.06, 0.12].map((x) => P.cyl(0.004, 0.004, 0.12, CAFE.white, { at: [x - 0.005, 0.02, 0.135] }, 6)),
+    P.rbox(0.29, 0.01, 0.12, 0.003, CAFE.walk, { at: [-0.005, 0.073, 0.088] }),
+    P.box(0.25, 0.045, 0.085, CAFE.white, { at: [-0.005, 0.1, 0.075] }),
+    ...[-0.093, -0.031, 0.031, 0.093].map((x) => P.box(0.05, 0.027, 0.004, CAFE.glass, { at: [x - 0.005, 0.1, 0.118] })),
+    ...thatch('slope', -0.005, 0.12, 0.13, 0.29, 0.04, 0.018),
+    // The sun terrace: planks, the white rail, bean bags along the front, white tables behind.
+    P.box(0.275, 0.012, 0.115, CAFE.white, { at: [-0.005, 0.127, 0.062] }),
+    P.box(0.262, 0.004, 0.102, CAFE.plank, { at: [-0.005, 0.134, 0.062] }),
+    P.box(0.275, 0.004, 0.004, CAFE.white, { at: [-0.005, 0.154, 0.118] }),
+    P.box(0.004, 0.004, 0.115, CAFE.white, { at: [-0.141, 0.154, 0.062] }),
+    ...Array.from({ length: 9 }, (_, i) => P.box(0.003, 0.02, 0.003, CAFE.white, { at: [-0.141 + i * 0.034, 0.144, 0.118] })),
+    ...[-0.112, -0.066, -0.02, 0.026].flatMap((x, i) => beanBag(x, 0.135, 0.092 - (i % 2) * 0.012, 0.016)),
+    ...[-0.105, -0.055, -0.005].flatMap((x) => [P.cyl(0.013, 0.013, 0.004, '#FFFFFF', { at: [x, 0.152, 0.036] }, 10), P.cyl(0.003, 0.006, 0.016, '#FFFFFF', { at: [x, 0.143, 0.036] }, 6)]),
+    // The bar at its end, with a straw roof of its own.
+    P.box(0.062, 0.04, 0.06, CAFE.white, { at: [0.093, 0.155, 0.048] }),
+    P.box(0.044, 0.02, 0.004, CAFE.glass, { at: [0.093, 0.158, 0.079] }),
+    ...thatch('gable', 0.093, 0.178, 0.048, 0.08, 0.085, 0.02),
+    // Banana leaves down the slope.
+    ...([[-0.165, 0.035, 0.05, 0.034], [0.165, 0.035, 0.045, 0.036], [-0.09, 0.012, 0.165, 0.03], [0.08, 0.012, 0.17, 0.032], [0, 0.008, 0.175, 0.026]] as const).flatMap(([x, up, z, s], i) => banana(x, up, z, s, i * 1.3)),
   ]
+  for (const p of parts) p.rotateY(-0.32).translate(hx, y(hx, hz), hz)
+  return parts
 }
 
 /** How high Railay's monkey sits (on top of its tallest cliff). */
