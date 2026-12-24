@@ -38,13 +38,17 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Khaothong Hill: the real view</h1>
-<p class="kaylee">At the top of the hill she now looks out over the real bay: low green islands in calm turquoise water, and a long wooden counter with benches along the deck.</p>
+<p class="kaylee">From the deck to the painting table it's now one real bay: the same low green islands and calm water. When she paints, the sea turns dusk blue, the sun leaves a glittering path on it, and it sets behind the far hills.</p>
 
 <h2>Watch</h2><figure><video src="reel/khaothong-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Khaothong after · 19 s</figcaption></figure>
 <figure><video src="reel/khaothong-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Khaothong before · 18 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/walk-terrace-old.jpg" alt="Before: From the terrace" loading="lazy"><span>Before</span></div><div><img src="pics/walk-terrace-new.jpg" alt="After: From the terrace" loading="lazy"><span>After</span></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/terrace-day-old.jpg" alt="Before: The painting terrace, sunny" loading="lazy"><span>Before</span></div><div><img src="pics/terrace-day-new.jpg" alt="After: The painting terrace, sunny" loading="lazy"><span>After</span></div>
+<figcaption><b>The painting terrace, sunny</b>: New: the same islands as from the deck, instead of the tall towers</figcaption></figure>
+<figure class="pair"><div><img src="pics/terrace-dusk-old.jpg" alt="Before: The painting terrace, her sunset" loading="lazy"><span>Before</span></div><div><img src="pics/terrace-dusk-new.jpg" alt="After: The painting terrace, her sunset" loading="lazy"><span>After</span></div>
+<figcaption><b>The painting terrace, her sunset</b>: New: the sea goes dusk blue under her painting, with the sun's path on it</figcaption></figure>
+<figure class="pair"><div><img src="pics/walk-terrace-old.jpg" alt="Before: From the terrace" loading="lazy"><span>Before</span></div><div><img src="pics/walk-terrace-new.jpg" alt="After: From the terrace" loading="lazy"><span>After</span></div>
 <figcaption><b>From the terrace</b>: Islands placed and sized from your first photo, and the camera looks out further</figcaption></figure>
 <figure class="pair"><div><img src="pics/top0-old.jpg" alt="Before: The truck at the top" loading="lazy"><span>Before</span></div><div><img src="pics/top0-new.jpg" alt="After: The truck at the top" loading="lazy"><span>After</span></div>
 <figcaption><b>The truck at the top</b>: Calm turquoise sea, far ranges, thin cloud</figcaption></figure>
@@ -52,19 +56,21 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>The deck</b>: The counter, benches and white tables from your second photo</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Are the islands the right size now, or smaller still?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should the painting terrace get these same islands? It still has the tall towers.</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/951">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Are the islands the right size now, or smaller still?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/951">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
+<div class="card scene" data-hash="#/world/thailand/boat-trip/juices"><h3>The painting terrace</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/boat-trip/juices">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=951#/world/thailand/boat-trip/juices">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/boat-trip/summit"><h3>The deck at the top</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/boat-trip/summit">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=951#/world/thailand/boat-trip/summit">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/boat-trip/truck"><h3>The truck ride</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/boat-trip/truck">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=951#/world/thailand/boat-trip/truck">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div><p><a href="https://us.posthog.com/project/627364/activity/explore#q=%7B%22kind%22%3A%22DataTableNode%22%2C%22full%22%3Atrue%2C%22source%22%3A%7B%22kind%22%3A%22EventsQuery%22%2C%22event%22%3A%22perf_report%22%2C%22select%22%3A%5B%22timestamp%22%2C%22properties.build%22%2C%22properties.verdict%22%2C%22properties.fps%22%2C%22properties.slow_pct%22%2C%22properties.gpu_ms%22%2C%22properties.touch_ms%22%2C%22properties.touch_worst_ms%22%2C%22properties.quality_drops%22%2C%22properties.place%22%2C%22properties.activity%22%2C%22properties.section%22%2C%22properties.device%22%2C%22properties.run%22%2C%22properties.link%22%5D%2C%22where%22%3A%5B%22properties.build%20%3D%20'pr-951'%20or%20toString(properties.review)%20%3D%20'951'%22%5D%2C%22orderBy%22%3A%5B%22timestamp%20DESC%22%5D%2C%22after%22%3A%22-30d%22%7D%7D">More in PostHog</a></p>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/boat-trip/truck">Ride the truck up</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/boat-trip/truck">Ride the truck up</a> <a class="pill" href="../#/world/thailand/boat-trip/hill">Paint the sky</a></p>
 </main>
 <script>
-const qs=["Are the islands the right size now, or smaller still?","Should the painting terrace get these same islands? It still has the tall towers."],titles=[]
+const qs=["Are the islands the right size now, or smaller still?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
