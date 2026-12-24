@@ -54,9 +54,11 @@ const TILE = 160
 export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
   const K: Record<KindId, PlantKind> = smallTiles(nanKinds({ rooted: look.rootedLeaves }), look.plantTile)
+  const race = look.race !== undefined
   // (A rooted crown is a little slimmer. Plants are still fitted in by the ordinary one, so each stands where it always has.)
   const fit: Record<KindId, PlantKind> = look.rootedLeaves ? nanKinds() : K
-  const half = road.half
+  // (Beside a race track the plants begin past the karts' grass.)
+  const half = road.half + (look.race ?? 0)
   const placed = new Map<KindId, Placed[]>()
   const q = new Quaternion()
   const up = new Vector3(0, 1, 0)
@@ -102,7 +104,7 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     // (Spent, not used: it keeps every plant where it has always stood.)
     rand()
     // (Leaves you can count in the first rows, bigger clumps of them behind.)
-    const id: KindId = d > half + 18 ? 'mid' : rand() < 0.5 ? 'near' : 'near2'
+    const id: KindId = d > half + (race ? 8 : 18) ? 'mid' : rand() < 0.5 ? 'near' : 'near2'
     return d > 24 && rand() < 0.16 ? 'tall' : id
   }
 
@@ -113,12 +115,12 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
   const tone = new Color()
   for (let s = Math.max(0, span[0] - 30); s < Math.min(road.length, span[1] + 40); s += 0.5)
     for (const side of [1, -1])
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < (race ? 1 : 4); k++) {
         const out = 0.75 + rand() * rand() * 9
-        const p = road.spotAt(s + rand() * 0.5, side * (half + out))
+        const p = road.spotAt(s + rand() * 0.5, side * (road.half + out))
         if (fbm(p.x / 5, p.z / 5, look.seed + 61) < 0.12 - (out < 2 ? 0.25 : 0)) continue
         const d = field.dist(p.x, p.z)
-        if (d < half + 0.6 || blocked(p.x, p.z, 0.5)) continue
+        if (d < road.half + 0.6 || blocked(p.x, p.z, 0.5)) continue
         if (look.paddies && field.paddyAt(d) && out > (side > 0 ? 4.2 : 7.4)) continue
         const y = out < 2.2 ? road.sampleAt(s).y - 0.12 - out * 0.08 : field.at(p.x, p.z)
         const tall = 0.22 + rand() * 0.26 + (out > 3 ? rand() * 0.18 : 0)
@@ -147,6 +149,11 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       // The verge: tall grass, and bushes where the Pajero doesn't go. (Low things never hide the road: no cap.)
       const s = field.roadS(x, z)
       const seen = s > span[0] - 30 && s < span[1] + 50
+      // (A race goes by fast: one row of real leaves along the track, the simple canopy behind it.)
+      if (race && seen && d > half + 11 && !field.paddyAt(d)) {
+        if (rand() < (d < 40 ? 0.34 : 0.18) && !(field.open(x, z) && d > 60)) plant('canopy', x, z, 1.05 + rand() * 0.6, cap)
+        continue
+      }
       if (d < half + 5.5) {
         const r = rand()
         if (r < 0.28 && d > half + 2.6 && !field.paddyAt(d)) plant('fern', x, z, 0.6 + rand() * 0.6)
@@ -168,15 +175,15 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
         const edge = d < half + 12 ? 1 : 0.5
         const r = rand()
         if (r < 0.12 * edge + 0.04) plant('bamboo', x, z, 0.75 + rand() * 0.5, cap) || plant('banana', x, z, 1 + rand() * 0.3)
-        else if (r < 0.26 * edge + 0.06) plant('banana', x, z, 0.8 + rand() * 0.4)
+        else if (r < (race ? 0.18 : 0.26) * edge + 0.06) plant('banana', x, z, 0.8 + rand() * 0.4)
         else if (r < 0.36 * edge + 0.08) plant('shrub', x, z, 0.8 + rand() * 0.6)
         else {
           const t = bigTree(d)
           if (!plant(t, x, z, 0.75 + rand() * 0.55, cap)) plant(rand() < 0.5 ? 'banana' : 'shrub', x, z, 0.9 + rand() * 0.4)
         }
         // (Undergrowth between the trees.)
-        if (rand() < 0.12) plant('shrub', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.5)
-        if (d < half + 16) for (let k = 0; k < 2; k++) plant('fern', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.8)
+        if (rand() < (race ? 0.3 : 0.12)) plant('shrub', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.5)
+        if (d < half + 16) for (let k = 0; k < (race ? 1 : 2); k++) plant('fern', x + (rand() - 0.5) * G, z + (rand() - 0.5) * G, 0.7 + rand() * 0.8)
       } else if (d < 46) {
         const t = bigTree(d)
         plant(rand() < 0.1 ? 'bamboo' : t, x, z, 0.8 + rand() * 0.6, cap)

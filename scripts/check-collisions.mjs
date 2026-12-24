@@ -200,6 +200,7 @@ try {
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
   const { buildRaceground } = await load(nan + 'drive/raceground')
   const { TRACK_IDS, Track } = await load(nan + 'cup/track')
+  const { trackSolids } = await load(nan + 'cup/scenery')
   const { buildGroundSet } = await load(nan + 'cup/groundSet')
   audit('Nan race ground', bag => {
     buildGroundSet(bag)
@@ -264,7 +265,8 @@ try {
   })
   for (const id of TRACK_IDS) audit('Cup ' + id, bag => {
     const r = new Track(id)
-    buildRoadScene(r.road, r.def.look, bag)
+    const { field } = buildRoadScene(r.road, r.def.look, bag, r.clearings())
+    trackSolids(r, field, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
   const { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, HALF, hillLook, hillRoad, LANE, LOT_Y, ON_DECK, PARKED, JOY_FROM, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO } = await load(hill + 'layout')
