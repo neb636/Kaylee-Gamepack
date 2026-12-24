@@ -1,0 +1,152 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "shelf.places",
+  "title": "World › Shelf › Places",
+  "intro": "",
+  "page": "world-shelf-places.html",
+  "audio": null,
+  "lines": 9,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "shelf.places.keys",
+      "text": "Flamingo Key.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "shelf",
+        "places",
+        "thailand"
+      ],
+      "text": "Thailand.",
+      "voice": "sparkle",
+      "key": "shelf.places.thailand",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 816,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "australia"
+      ],
+      "text": "Australia.",
+      "voice": "sparkle",
+      "key": "shelf.places.australia",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 898,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "china"
+      ],
+      "text": "China.",
+      "voice": "sparkle",
+      "key": "shelf.places.china",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 689,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "egypt"
+      ],
+      "text": "Egypt.",
+      "voice": "sparkle",
+      "key": "shelf.places.egypt",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 658,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "italy"
+      ],
+      "text": "Italy.",
+      "voice": "sparkle",
+      "key": "shelf.places.italy",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 598,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "peru"
+      ],
+      "text": "Peru.",
+      "voice": "sparkle",
+      "key": "shelf.places.peru",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 699,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "canada"
+      ],
+      "text": "Canada.",
+      "voice": "sparkle",
+      "key": "shelf.places.canada",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 614,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "poles"
+      ],
+      "text": "The Poles.",
+      "voice": "sparkle",
+      "key": "shelf.places.poles",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 1080,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "places",
+        "keys"
+      ],
+      "text": "Flamingo Key.",
+      "voice": "sparkle",
+      "key": "shelf.places.keys",
+      "part": "shelf › places",
+      "when": "The countries' round pictures.",
+      "ms": 1632,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "skipper.hello",
+  "title": "Keys › Skipper › Hello",
+  "intro": "When she taps him.",
+  "page": "keys-skipper-hello.html",
+  "audio": null,
+  "lines": 3,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "skipper.hello.0",
+      "text": "Ahoy, neighbor!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.hello.1",
+      "text": "Nice wind today. Good for flying!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.hello.2",
+      "text": "I had fish for breakfast. And lunch!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "0"
+      ],
+      "text": "Ahoy, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.hello.0",
+      "part": "skipper › hello",
+      "when": "When she taps him.",
+      "ms": 1392,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "1"
+      ],
+      "text": "Nice wind today. Good for flying!",
+      "voice": "skipper",
+      "key": "skipper.hello.1",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 3432,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "2"
+      ],
+      "text": "I had fish for breakfast. And lunch!",
+      "voice": "skipper",
+      "key": "skipper.hello.2",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 3576,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1089 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "",
+  "title": "Keys › Everything",
+  "intro": "",
+  "page": "keys-all.html",
+  "audio": null,
+  "lines": 45,
+  "seconds": 141,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "trophyWin",
+      "text": "You did it. You won the Flamingo Key trophy.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "trophyRoom",
+      "text": "Flamingo Key. Your own beach house.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "passport",
+      "text": "This is Flamingo Key, a tiny island in the warm sea.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.snakes",
+      "text": "Snakes swallow their food whole. They never chew.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.manatees",
+      "text": "Manatees come up for air, just like you.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.pelicans",
+      "text": "Pelicans dive into the sea to catch fish.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.stilts",
+      "text": "Houses by the sea stand on stilts, so big waves can go under.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "sticker",
+      "text": "You slept in your own beach house.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "soon",
+      "text": "The town is still being built. Come back soon.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.welcome",
+      "text": "This is your own beach house. Play with anything you like.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.noodle.open",
+      "text": "Noodle is hungry. Drag an egg up to her.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.noodle.ride",
+      "text": "Drag Noodle up onto your shoulders.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.paint.open",
+      "text": "Pick a color, then paint the wall.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.paint.print.touch",
+      "text": "Tap the wall to print a heart.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.paint.print.mouse",
+      "text": "Click the wall to print a heart.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.sleep.open",
+      "text": "Pull the blanket all the way up.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.sleep.morning",
+      "text": "Good morning. It is a brand new day.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.sleep.evening",
+      "text": "The sun is going down. Your bed looks cozy.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.coffee.open",
+      "text": "Hold the pot over the cup, and pour.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.coffee.foam",
+      "text": "Now make it foamy.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.coffee.drink",
+      "text": "Drag the cup up for a big sip.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.fix.step",
+      "text": "This step fell off. Drag it back.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.fix.rail",
+      "text": "The railing fell down. Drag it back.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.fix.roof",
+      "text": "The roof has a hole. Drag the tin over it.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.radio.open",
+      "text": "Drag your unicorn around to dance.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.radio.next.touch",
+      "text": "Tap the radio for a new song.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.radio.next.mouse",
+      "text": "Click the radio for a new song.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.swim.hello.touch",
+      "text": "A manatee. Rub his round tummy.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.swim.hello.mouse",
+      "text": "A manatee. Click and wiggle on his tummy.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.swim.ride",
+      "text": "He wants to give you a ride. Drag to steer.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.lift.open",
+      "text": "Pull the bar up, up, up.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.dolphins",
+      "text": "Look, dolphins.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.paint",
+      "text": "A brand new paint color.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.egg",
+      "text": "A rainbow egg for Noodle.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.song",
+      "text": "A new song for the radio.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.melon",
+      "text": "A watermelon to lift.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.ducks",
+      "text": "Rubber ducks. So many rubber ducks.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "house.parcel.bubbles",
+      "text": "Bubbles. Pop them all.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.mail.0",
+      "text": "Mail call! This one is for you!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.mail.1",
+      "text": "Special delivery, neighbor!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.mail.2",
+      "text": "I carried this one in my beak!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.hello.0",
+      "text": "Ahoy, neighbor!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.hello.1",
+      "text": "Nice wind today. Good for flying!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.hello.2",
+      "text": "I had fish for breakfast. And lunch!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.lifted",
+      "text": "Whoa! Higher! Higher!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "trophyWin"
+      ],
+      "text": "You did it. You won the Flamingo Key trophy.",
+      "voice": "sparkle",
+      "key": "trophyWin",
+      "part": "",
+      "when": "",
+      "ms": 4464,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "trophyRoom"
+      ],
+      "text": "Flamingo Key. Your own beach house.",
+      "voice": "sparkle",
+      "key": "trophyRoom",
+      "part": "",
+      "when": "",
+      "ms": 3600,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "passport"
+      ],
+      "text": "This is Flamingo Key, a tiny island in the warm sea.",
+      "voice": "sparkle",
+      "key": "passport",
+      "part": "",
+      "when": "",
+      "ms": 4848,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "snakes"
+      ],
+      "text": "Snakes swallow their food whole. They never chew.",
+      "voice": "sparkle",
+      "key": "facts.snakes",
+      "part": "facts",
+      "when": "The passport's and the stamp screen's tap-to-hear facts.",
+      "ms": 5040,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "manatees"
+      ],
+      "text": "Manatees come up for air, just like you.",
+      "voice": "sparkle",
+      "key": "facts.manatees",
+      "part": "facts",
+      "when": "The passport's and the stamp screen's tap-to-hear facts.",
+      "ms": 3720,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "pelicans"
+      ],
+      "text": "Pelicans dive into the sea to catch fish.",
+      "voice": "sparkle",
+      "key": "facts.pelicans",
+      "part": "facts",
+      "when": "The passport's and the stamp screen's tap-to-hear facts.",
+      "ms": 3120,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "stilts"
+      ],
+      "text": "Houses by the sea stand on stilts, so big waves can go under.",
+      "voice": "sparkle",
+      "key": "facts.stilts",
+      "part": "facts",
+      "when": "The passport's and the stamp screen's tap-to-hear facts.",
+      "ms": 5016,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "sticker"
+      ],
+      "text": "You slept in your own beach house.",
+      "voice": "sparkle",
+      "key": "sticker",
+      "part": "",
+      "when": "",
+      "ms": 2760,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "soon"
+      ],
+      "text": "The town is still being built. Come back soon.",
+      "voice": "sparkle",
+      "key": "soon",
+      "part": "",
+      "when": "",
+      "ms": 3840,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "welcome"
+      ],
+      "text": "This is your own beach house. Play with anything you like.",
+      "voice": "sparkle",
+      "key": "house.welcome",
+      "part": "house",
+      "when": "The first time she walks in; then it's hers.",
+      "ms": 4368,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "noodle",
+        "open"
+      ],
+      "text": "Noodle is hungry. Drag an egg up to her.",
+      "voice": "sparkle",
+      "key": "house.noodle.open",
+      "part": "house › noodle",
+      "when": "Noodle the snake: `ride` once she's had two eggs.",
+      "ms": 4200,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "noodle",
+        "ride"
+      ],
+      "text": "Drag Noodle up onto your shoulders.",
+      "voice": "sparkle",
+      "key": "house.noodle.ride",
+      "part": "house › noodle",
+      "when": "Noodle the snake: `ride` once she's had two eggs.",
+      "ms": 2760,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "open"
+      ],
+      "text": "Pick a color, then paint the wall.",
+      "voice": "sparkle",
+      "key": "house.paint.open",
+      "part": "house › paint",
+      "when": "The walls: `print` after a few strokes.",
+      "ms": 2592,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "print",
+        "touch"
+      ],
+      "text": "Tap the wall to print a heart.",
+      "voice": "sparkle",
+      "key": "house.paint.print.touch",
+      "part": "house › paint › print",
+      "when": "The walls: `print` after a few strokes.",
+      "ms": 2640,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "paint",
+        "print",
+        "mouse"
+      ],
+      "text": "Click the wall to print a heart.",
+      "voice": "sparkle",
+      "key": "house.paint.print.mouse",
+      "part": "house › paint › print",
+      "when": "",
+      "ms": 1848,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "open"
+      ],
+      "text": "Pull the blanket all the way up.",
+      "voice": "sparkle",
+      "key": "house.sleep.open",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 2496,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "morning"
+      ],
+      "text": "Good morning. It is a brand new day.",
+      "voice": "sparkle",
+      "key": "house.sleep.morning",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 3240,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "sleep",
+        "evening"
+      ],
+      "text": "The sun is going down. Your bed looks cozy.",
+      "voice": "sparkle",
+      "key": "house.sleep.evening",
+      "part": "house › sleep",
+      "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
+      "ms": 4344,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "open"
+      ],
+      "text": "Hold the pot over the cup, and pour.",
+      "voice": "sparkle",
+      "key": "house.coffee.open",
+      "part": "house › coffee",
+      "when": "Coffee: `foam` when the cup is nearly full, `drink` when there's foam on it.",
+      "ms": 2880,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "foam"
+      ],
+      "text": "Now make it foamy.",
+      "voice": "sparkle",
+      "key": "house.coffee.foam",
+      "part": "house › coffee",
+      "when": "",
+      "ms": 2184,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "coffee",
+        "drink"
+      ],
+      "text": "Drag the cup up for a big sip.",
+      "voice": "sparkle",
+      "key": "house.coffee.drink",
+      "part": "house › coffee",
+      "when": "",
+      "ms": 3072,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "step"
+      ],
+      "text": "This step fell off. Drag it back.",
+      "voice": "sparkle",
+      "key": "house.fix.step",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 3144,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "rail"
+      ],
+      "text": "The railing fell down. Drag it back.",
+      "voice": "sparkle",
+      "key": "house.fix.rail",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 3432,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "fix",
+        "roof"
+      ],
+      "text": "The roof has a hole. Drag the tin over it.",
+      "voice": "sparkle",
+      "key": "house.fix.roof",
+      "part": "house › fix",
+      "when": "The three broken things, as she touches each one.",
+      "ms": 4368,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "open"
+      ],
+      "text": "Drag your unicorn around to dance.",
+      "voice": "sparkle",
+      "key": "house.radio.open",
+      "part": "house › radio",
+      "when": "The porch radio: `next` after a good long dance.",
+      "ms": 3144,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "next",
+        "touch"
+      ],
+      "text": "Tap the radio for a new song.",
+      "voice": "sparkle",
+      "key": "house.radio.next.touch",
+      "part": "house › radio › next",
+      "when": "",
+      "ms": 2496,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "radio",
+        "next",
+        "mouse"
+      ],
+      "text": "Click the radio for a new song.",
+      "voice": "sparkle",
+      "key": "house.radio.next.mouse",
+      "part": "house › radio › next",
+      "when": "",
+      "ms": 2592,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "hello",
+        "touch"
+      ],
+      "text": "A manatee. Rub his round tummy.",
+      "voice": "sparkle",
+      "key": "house.swim.hello.touch",
+      "part": "house › swim › hello",
+      "when": "The manatee: when he pops up, and when she climbs on.",
+      "ms": 3408,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "hello",
+        "mouse"
+      ],
+      "text": "A manatee. Click and wiggle on his tummy.",
+      "voice": "sparkle",
+      "key": "house.swim.hello.mouse",
+      "part": "house › swim › hello",
+      "when": "",
+      "ms": 3960,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "swim",
+        "ride"
+      ],
+      "text": "He wants to give you a ride. Drag to steer.",
+      "voice": "sparkle",
+      "key": "house.swim.ride",
+      "part": "house › swim",
+      "when": "The manatee: when he pops up, and when she climbs on.",
+      "ms": 3696,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "lift",
+        "open"
+      ],
+      "text": "Pull the bar up, up, up.",
+      "voice": "sparkle",
+      "key": "house.lift.open",
+      "part": "house › lift",
+      "when": "The coconut bar on the beach.",
+      "ms": 2592,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "dolphins"
+      ],
+      "text": "Look, dolphins.",
+      "voice": "sparkle",
+      "key": "house.dolphins",
+      "part": "house",
+      "when": "Two dolphins leap while she's at the spyglass on the roof.",
+      "ms": 1968,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "paint"
+      ],
+      "text": "A brand new paint color.",
+      "voice": "sparkle",
+      "key": "house.parcel.paint",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 1896,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "egg"
+      ],
+      "text": "A rainbow egg for Noodle.",
+      "voice": "sparkle",
+      "key": "house.parcel.egg",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2472,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "song"
+      ],
+      "text": "A new song for the radio.",
+      "voice": "sparkle",
+      "key": "house.parcel.song",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2232,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "melon"
+      ],
+      "text": "A watermelon to lift.",
+      "voice": "sparkle",
+      "key": "house.parcel.melon",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2184,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "ducks"
+      ],
+      "text": "Rubber ducks. So many rubber ducks.",
+      "voice": "sparkle",
+      "key": "house.parcel.ducks",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 3216,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "house",
+        "parcel",
+        "bubbles"
+      ],
+      "text": "Bubbles. Pop them all.",
+      "voice": "sparkle",
+      "key": "house.parcel.bubbles",
+      "part": "house › parcel",
+      "when": "What's in the parcel, as it pops open (a new one every morning).",
+      "ms": 2352,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "0"
+      ],
+      "text": "Mail call! This one is for you!",
+      "voice": "skipper",
+      "key": "skipper.mail.0",
+      "part": "skipper › mail",
+      "when": "As he drops the parcel (one of these, at random).",
+      "ms": 2640,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "1"
+      ],
+      "text": "Special delivery, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.mail.1",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2328,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "2"
+      ],
+      "text": "I carried this one in my beak!",
+      "voice": "skipper",
+      "key": "skipper.mail.2",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2856,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "0"
+      ],
+      "text": "Ahoy, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.hello.0",
+      "part": "skipper › hello",
+      "when": "When she taps him.",
+      "ms": 1392,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "1"
+      ],
+      "text": "Nice wind today. Good for flying!",
+      "voice": "skipper",
+      "key": "skipper.hello.1",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 3432,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "hello",
+        "2"
+      ],
+      "text": "I had fish for breakfast. And lunch!",
+      "voice": "skipper",
+      "key": "skipper.hello.2",
+      "part": "skipper › hello",
+      "when": "",
+      "ms": 3576,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "lifted"
+      ],
+      "text": "Whoa! Higher! Higher!",
+      "voice": "skipper",
+      "key": "skipper.lifted",
+      "part": "skipper",
+      "when": "Sitting on her bar as she lifts it.",
+      "ms": 3024,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}

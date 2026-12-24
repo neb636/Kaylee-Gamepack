@@ -1,0 +1,86 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "skipper.mail",
+  "title": "Keys › Skipper › Mail",
+  "intro": "As he drops the parcel (one of these, at random).",
+  "page": "keys-skipper-mail.html",
+  "audio": null,
+  "lines": 3,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "skipper.mail.0",
+      "text": "Mail call! This one is for you!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.mail.1",
+      "text": "Special delivery, neighbor!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "skipper.mail.2",
+      "text": "I carried this one in my beak!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "0"
+      ],
+      "text": "Mail call! This one is for you!",
+      "voice": "skipper",
+      "key": "skipper.mail.0",
+      "part": "skipper › mail",
+      "when": "As he drops the parcel (one of these, at random).",
+      "ms": 2640,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "1"
+      ],
+      "text": "Special delivery, neighbor!",
+      "voice": "skipper",
+      "key": "skipper.mail.1",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2328,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "skipper",
+        "mail",
+        "2"
+      ],
+      "text": "I carried this one in my beak!",
+      "voice": "skipper",
+      "key": "skipper.mail.2",
+      "part": "skipper › mail",
+      "when": "",
+      "ms": 2856,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}

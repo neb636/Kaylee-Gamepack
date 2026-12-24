@@ -1,0 +1,113 @@
+{
+  "kind": "table-read",
+  "place": "keys",
+  "group": "facts",
+  "title": "Keys › Facts",
+  "intro": "The passport's and the stamp screen's tap-to-hear facts.",
+  "page": "keys-facts.html",
+  "audio": null,
+  "lines": 4,
+  "seconds": 17,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "facts.snakes",
+      "text": "Snakes swallow their food whole. They never chew.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.manatees",
+      "text": "Manatees come up for air, just like you.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.pelicans",
+      "text": "Pelicans dive into the sea to catch fish.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "facts.stilts",
+      "text": "Houses by the sea stand on stilts, so big waves can go under.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "facts",
+        "snakes"
+      ],
+      "text": "Snakes swallow their food whole. They never chew.",
+      "voice": "sparkle",
+      "key": "facts.snakes",
+      "part": "facts",
+      "when": "",
+      "ms": 5040,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "manatees"
+      ],
+      "text": "Manatees come up for air, just like you.",
+      "voice": "sparkle",
+      "key": "facts.manatees",
+      "part": "facts",
+      "when": "",
+      "ms": 3720,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "pelicans"
+      ],
+      "text": "Pelicans dive into the sea to catch fish.",
+      "voice": "sparkle",
+      "key": "facts.pelicans",
+      "part": "facts",
+      "when": "",
+      "ms": 3120,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "stilts"
+      ],
+      "text": "Houses by the sea stand on stilts, so big waves can go under.",
+      "voice": "sparkle",
+      "key": "facts.stilts",
+      "part": "facts",
+      "when": "",
+      "ms": 5016,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}
