@@ -7,7 +7,7 @@
   "page": "christmas-all.html",
   "audio": null,
   "lines": 52,
-  "seconds": 139,
+  "seconds": 138,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -85,9 +85,8 @@
     },
     {
       "key": "ride.why",
-      "text": "Can you catch them? Every house needs one!",
+      "text": "Quick! Catch one for every house!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -543,14 +542,13 @@
         "ride",
         "why"
       ],
-      "text": "Can you catch them? Every house needs one!",
+      "text": "Quick! Catch one for every house!",
       "voice": "santa",
       "key": "ride.why",
       "part": "ride",
       "when": "---- The ride (activities/ride/), in play order. ----",
-      "ms": 4224,
+      "ms": 2928,
       "flags": [
-        "long",
         "new"
       ]
     },
