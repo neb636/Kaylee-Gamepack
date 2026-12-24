@@ -85,6 +85,8 @@ export function buildSet(bag: Bag, glow: Glow) {
       }
     }
   }
+  /** The strings over the lane are their own pieces: gone once she's under them, so none crosses the camera. */
+  const overhead: { s: number; g: Made; mat: MeshBasicMaterial }[] = []
   // Strings of lights: post to post along each side, and over the lane at every other pair.
   for (let i = 0; i * 14 < SLEIGH - 22; i++) {
     const s = 4 + i * 14
@@ -100,8 +102,8 @@ export function buildSet(bag: Bag, glow: Glow) {
     const [p, q] = [posts['-1:' + i], posts['1:' + i]]
     if (p && q && i % 2 === 0) {
       const g = garland([p[0], p[1] + 0.9, p[2]], [q[0], q[1] + 0.9, q[2]], 0.22, 11, i)
-      at(s).solid.main.push(...g.main, ...[p, q].map(([x, y, z]) => P.cyl(0.03, 0.03, 0.95, C.ink, { at: [x, y + 0.45, z] }, 6)))
-      ;(i % 4 ? at(s).b : at(s).a).glow.push(...g.glow)
+      g.main.push(...[p, q].map(([x, y, z]) => P.cyl(0.03, 0.03, 0.95, C.ink, { at: [x, y + 0.45, z] }, 6)))
+      overhead.push({ s, g, mat: i % 4 ? glow.b : glow.a })
     }
   }
   for (const g of GATES) {
@@ -171,8 +173,17 @@ export function buildSet(bag: Bag, glow: Glow) {
     root.add(g)
     return g
   })
+  const over = overhead.map(({ s, g, mat }) => {
+    const o = new Group()
+    o.add(solid(merge(g.main), bag, false), new Mesh(bag.add(merge(g.glow)), mat))
+    root.add(o)
+    return { s, o }
+  })
   /** Only the stretch the camera can see is drawn: a little behind her, and as far as the haze. */
-  const show = (from: number, to: number) => pieces.forEach(({ k, g }) => (g.visible = (k + 1) * CHUNK > from && k * CHUNK < to))
+  const show = (from: number, to: number, her: number) => {
+    for (const { k, g } of pieces) g.visible = (k + 1) * CHUNK > from && k * CHUNK < to
+    for (const { s, o } of over) o.visible = s > her && s < to
+  }
   return { root, awake, show }
 }
 

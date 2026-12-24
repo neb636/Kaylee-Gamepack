@@ -532,7 +532,7 @@ export class RideWorld implements World3D {
       case 'run': this.run(dt, k); break
       case 'board': this.board(dt); break
       case 'fly': this.fly(dt, k); break
-      case 'circle': if (this.modeT > 8.4) this.stage(); break
+      case 'circle': if (this.modeT > 6.8) this.stage(); break
       case 'star': this.starUp(); break
       case 'tree': case 'done': break
     }
@@ -545,7 +545,7 @@ export class RideWorld implements World3D {
     const p = this.her.getWorldPosition(tmp)
     this.lights.follow(p.x, p.y, p.z)
     this.sunAt.copy(p).z -= 14
-    this.set.show(this.mode === 'circle' ? this.s - 80 : this.s - 24, this.s + 150)
+    this.set.show(this.mode === 'circle' ? this.s - 80 : this.s - 24, this.s + 150, this.s)
     this.carol.energy = { lane: 0, ice: 1, fly: 2, tree: this.lit >= TREE.rings ? 3 : 1 }[this.section]
     if (dt) this.carol.update()
     this.glow.a.color.setScalar(1.06 + 0.3 * Math.sin(t * 2.6))
@@ -560,6 +560,21 @@ export class RideWorld implements World3D {
     this.sky.update(t, this.rig.camera, this.h, this.section === 'lane' ? 0.4 : this.section === 'ice' ? 0.55 : 0.75)
     this.wheel.draw(this.wheelEl, this.mode === 'run' || this.mode === 'fly', STEER.reach)
     this.wheel.hint(this.hintEl, (this.mode === 'run' || this.mode === 'fly') && !this.wheel.finger && t - this.lastSteer > (this.counts.steered < 0.5 ? 1.2 : 9), t, STEER.reach)
+    if (this.mode === 'tree') this.pointAtTree()
+  }
+
+  /** The dark tree asks for her finger: the 👆 on it, and a twinkle where the next ring goes, until she taps. */
+  private pointAtTree() {
+    const show = this.modeT > 1 && this.ringBusy < (this.lit ? -4 : 0)
+    if (!this.hintEl || !show) return
+    const c = this.toScreen(tmp2.set(cx(TREE_S), ringAt(Math.min(this.lit, TREE.rings - 1)).y + 5, -TREE_S + 4))
+    this.hintEl.style.display = ''
+    this.hintEl.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`
+    if (Math.random() < 0.3) {
+      const { y, r } = ringAt(Math.min(this.lit, TREE.rings - 1))
+      const a = Math.random() * Math.PI
+      this.sparks.emit(cx(TREE_S) + Math.cos(a) * r, y, -TREE_S + Math.sin(a) * r, 0, 0.9, 0.3, 0.8, 0.22)
+    }
   }
 
   // ---------------------------------------------------------------- the core verb
@@ -759,8 +774,9 @@ export class RideWorld implements World3D {
       this.steerLat = this.lat = 0
       rideSfx.takeoff()
       this.santa.laugh()
-      this.enter('fly')
+      // (Santa first: his line cuts in, and Sparkle's how-to waits its turn behind it.)
       this.events.moment('takeoff')
+      this.enter('fly')
       this.deer.forEach((d) => d.hop())
     }
   }
@@ -985,7 +1001,7 @@ export class RideWorld implements World3D {
     const flying = m === 'fly' || m === 'circle'
     /** A point `d` m ahead of the sleigh on its way, and which way it heads there. */
     const ahead = (d: number, out: Vector3) => {
-      if (m === 'circle') return this.circle.getPointAt(clamp((this.modeT * 13.5 + 6 + d) / this.circleLength), out)
+      if (m === 'circle') return this.circle.getPointAt(clamp((this.modeT * 16.7 + 6 + d) / this.circleLength), out)
       const s = (flying ? this.s : SLEIGH) + d
       return out.set(cx(s) + (flying ? this.lat + this.latV * (d / Math.max(5, this.v)) * 0.75 : 0), flying ? air(s) : 0, -s)
     }
@@ -1125,6 +1141,8 @@ export class RideWorld implements World3D {
     })
     this.cookie.visible = on && this.cookieEaten < 0 && Math.abs(COOKIE - this.s) < 90
     this.cookie.rotation.set(0, Math.sin(t * 1.3) * 0.5, Math.sin(t * 0.9) * 0.15)
+    // It slides over to wherever she is: nobody misses the giant cookie.
+    if (this.cookie.visible) this.cookie.position.x += (cx(COOKIE) + this.lat * smooth(clamp(1 - (COOKIE - this.s) / 22)) - this.cookie.position.x) * Math.min(1, dt * 8)
     this.cookie.position.y = 1.55 + 0.12 * Math.sin(t * 2)
     const near = on && Math.abs(BRIDGE - this.s) < 110
     if (this.trainGo && dt) this.trainX -= 4.4 * dt
@@ -1274,11 +1292,11 @@ export class RideWorld implements World3D {
     const top = this.tower.height * (0.8 + 0.2 * this.size) + (this.size - 1) * 1.25
     const ahead = 4 + this.v * this.rig.lag
     const s = this.s + ahead
-    const c = new Vector3(cx(s) + this.lat * 0.45, base(this.s + 2) + 1 + top * 0.26, -s)
+    const c = new Vector3(cx(s) + this.lat * 0.45, base(this.s + 2) + 1 + top * 0.18, -s)
     if (mode === 'ready') return { center: new Vector3(cx(this.s + 1.5) + this.lat, base(this.s) + 0.95, -this.s - 1.5), half: tall ? new Vector3(1.9, 1.1, 2) : new Vector3(2.8, 1.1, 2), yaw: 0, pitch: 13 }
     // (A phone on its side is so wide and low that her feet would be cut off: step back.)
-    const k = (1 + top * 0.12) * (this.w > this.h * 1.8 ? 1.3 : 1)
-    return { center: c, half: tall ? new Vector3(2.9 * k, 1.3 * k, 5.6) : new Vector3(4.4 * k, 1.3 * k, 3.9), yaw: -Math.atan(dcx(this.s)) * TO_DEG * 0.75, pitch: 12, maxDist: 22 }
+    const k = (1 + top * 0.13) * (this.w > this.h * 1.8 ? 1.3 : 1)
+    return { center: c, half: tall ? new Vector3(2.9 * k, 1.3 * k, 5.6) : new Vector3(4.4 * k, 1.3 * k, 3.9), yaw: -Math.atan(dcx(this.s)) * TO_DEG * 0.75, pitch: 12 + Math.min(8, top * 2.2), maxDist: 24 }
   }
 
   /** The tree from low down, everyone small in front of it, looking up. The star's climb lifts the view a little. */
@@ -1360,16 +1378,38 @@ export class RideWorld implements World3D {
       return poked('train')
     }
     if (staged) {
-      if (this.mode === 'tree') return this.light()
+      if (this.mode === 'tree') {
+        rideSfx.bells()
+        // (Taps while the last ring is still flying up jingle and shake off a little snow.)
+        if (this.ringBusy > 0) this.flakes.burst(cx(TREE_S) + (Math.random() - 0.5) * 5, 5 + Math.random() * 5, -TREE_S + 5, 10, 2, 1, 0.24)
+        return this.light()
+      }
       const c = tmp.set(cx(TREE_S), 6 + Math.random() * 6, -TREE_S + 4)
       this.sparks.burst(c.x + (Math.random() - 0.5) * 6, c.y, c.z, 24, 4, 4, 0.3)
       rideSfx.bells()
       return poked('tree')
     }
-    // The snow puffs where she pokes it.
+    // Under the sleigh every house answers: a knock, and magic up its chimney.
+    if (this.mode === 'fly' || this.mode === 'circle') {
+      const near = this.houses
+        .map((h) => ({ h, at: h.root.localToWorld(new Vector3(...HOUSE.chimney)) }))
+        .map((o) => ({ ...o, c: this.toScreen(o.at) }))
+        .filter((o) => o.c.z < 1 && Math.hypot(o.c.x - x, o.c.y + 40 - y) < 90)
+        .sort((a, b) => b.h.s - a.h.s)[0]
+      if (near) {
+        this.pulses.push({ x: near.at.x, y: near.at.y, z: near.at.z, t: 1 })
+        rideSfx.knock()
+        return poked('house')
+      }
+    }
+    // The snow puffs where she pokes it, and the sky twinkles.
     this.raycaster.setFromCamera(new Vector2((x / this.w) * 2 - 1, -(y / this.h) * 2 + 1), this.rig.camera)
     const hit = this.raycaster.intersectObject(this.floor)[0]
-    if (!hit || hit.distance > 60) return
+    if (!hit || hit.distance > 60) {
+      const p = this.raycaster.ray.at(24, tmp)
+      this.sparks.burst(p.x, p.y, p.z, 18, 4, 3, 0.3, 0)
+      return rideSfx.star(this.counts.taps % 10)
+    }
     this.flakes.burst(hit.point.x, hit.point.y + 0.1, hit.point.z, 12, 2, 3.2, 0.24)
     rideSfx.snow()
   }
@@ -1378,6 +1418,7 @@ export class RideWorld implements World3D {
     const min = Math.min(this.w, this.h) < 500 ? 64 : 88
     const running = this.mode === 'run' || this.mode === 'ready'
     const staged = this.mode === 'tree' || this.mode === 'star' || this.mode === 'done'
+    const riding = this.mode === 'board' || this.mode === 'fly' || this.mode === 'circle'
     const place = (el: HTMLElement, at: Vector3 | null, height: number) => {
       let show = false
       if (at) {
@@ -1398,10 +1439,10 @@ export class RideWorld implements World3D {
       const n = +(id.split(':')[1] ?? 0)
       const near = (s: number, far = 34) => running && s > this.s + 1 && s < this.s + far
       if (id === 'tree') place(el, staged ? new Vector3(cx(TREE_S), 8.5, -TREE_S) : null, 9)
-      else if (id === 'santa') place(el, staged || this.mode === 'board' ? over(this.santa.root, 1) : null, 1.7)
+      else if (id === 'santa') place(el, staged || riding ? over(this.santa.root, 1) : null, 1.7)
       else if (id.startsWith('elf:')) place(el, staged ? over(this.elves[n].root, 0.5) : null, 0.9)
       else if (id.startsWith('fan:')) place(el, near(FANS[n][0]) ? over(this.fans[n].root, 0.5) : null, 1)
-      else if (id.startsWith('deer:')) place(el, staged ? over(this.deer[n].root, 0.8) : null, 1.1)
+      else if (id.startsWith('deer:')) place(el, staged || riding ? over(this.deer[n].root, 0.8) : null, 1.1)
       else if (id.startsWith('snowman:')) place(el, near(this.men[n].s, 28) && !this.men[n].away ? over(this.men[n].root, 0.8) : null, 1.4)
       else if (id.startsWith('skater:')) place(el, near(this.skaters[n].s) ? over(this.skaters[n].a.root, 0.5) : null, 1)
       else if (id.startsWith('house:')) place(el, near(LANE_HOUSES[n].s) ? new Vector3(cx(LANE_HOUSES[n].s) + LANE_HOUSES[n].lat, ground(LANE_HOUSES[n].s, LANE_HOUSES[n].lat) + 1.8, -LANE_HOUSES[n].s) : null, 2.2)

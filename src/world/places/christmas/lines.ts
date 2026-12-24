@@ -27,7 +27,7 @@ export const L = {
     hints: {
       lane: onDevice('Slide your finger to catch the presents.', 'Drag left and right to catch the presents.'),
       ice: 'Catch more presents on the ice.',
-      fly: onDevice('Slide your finger to fly over the chimneys.', 'Drag left and right to fly over the chimneys.'),
+      fly: onDevice('Slide to fly over the chimneys.', 'Drag to fly over the chimneys.'),
       tree: onDevice('Tap the big tree.', 'Click the big tree.'),
     },
     golden: ['Ten presents make one golden box.', pip('Ten more! Another golden box!')],
@@ -48,7 +48,6 @@ export const L = {
     // At the sleigh, and up.
     aboard: santa('Look at all those presents! Hop in!'),
     takeoff: santa('Hold on tight! Up we go!'),
-    drive: santa('You steer the sleigh!'),
     houses: [santa('Right down the chimney!'), santa('Ho ho ho! Good shot!'), santa('Merry Christmas down there!')],
     halfway: santa('You are the best helper ever!'),
     arrive: santa('There it is! The big tree!'),
@@ -60,7 +59,7 @@ export const L = {
       santa: [santa('Ho ho ho! That tickles!'), santa('My tummy is full of cookies!')],
       pip: [pip("I'm Pip, the littlest elf!"), pip('Merry Christmas!')],
       reindeer: 'Girl reindeer have antlers too.',
-      snowman: 'It takes three big snowballs to make a snowman.',
+      snowman: 'A snowman is three big snowballs.',
       house: 'Knock knock. Someone is home.',
       penguin: 'Penguins love to slide on the ice.',
     },

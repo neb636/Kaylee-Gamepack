@@ -14,8 +14,8 @@
   "Slide your finger to catch the presents.",
   "Drag left and right to catch the presents.",
   "Catch more presents on the ice.",
-  "Slide your finger to fly over the chimneys.",
-  "Drag left and right to fly over the chimneys.",
+  "Slide to fly over the chimneys.",
+  "Drag to fly over the chimneys.",
   "Tap the big tree.",
   "Click the big tree.",
   "Ten presents make one golden box.",
@@ -74,10 +74,6 @@
   },
   {
     "text": "Hold on tight! Up we go!",
-    "voice": "santa"
-  },
-  {
-    "text": "You steer the sleigh!",
     "voice": "santa"
   },
   {
@@ -140,7 +136,7 @@
     "text": "Merry Christmas!",
     "voice": "pip"
   },
-  "It takes three big snowballs to make a snowman.",
+  "A snowman is three big snowballs.",
   "Knock knock. Someone is home.",
   "Penguins love to slide on the ice."
 ]

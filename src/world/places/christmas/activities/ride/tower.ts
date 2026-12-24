@@ -8,7 +8,7 @@ import { merge, solid } from '../../../../engine3d/geo'
 import { GIFT, gift, GOLD } from './props'
 
 interface Box { kind: number; g: Group; p: Vector3; from: Vector3 | null; t: number; lift: number; v: number; pop: number }
-const GOLD_SIZE = 0.52
+const GOLD_SIZE = 0.44
 const FLY_S = 0.3
 const p0 = new Vector3()
 
