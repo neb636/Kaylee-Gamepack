@@ -1,6 +1,6 @@
 // The Trevi level is drawn by hand in code, in the flat look of the game shelf (src/world/shelf/STYLE.md), like the
-// pizzeria: scenery has no dark outlines (a base, a shade and a light tone, light from the top left); the critters she
-// plays with keep Italy's brown ink line.
+// pizzeria: scenery has no dark outlines (a base, a shade and a light tone, light from the top left); only the coin
+// she throws keeps Italy's brown ink line.
 import { motion, type TargetAndTransition } from 'motion/react'
 import type { ReactNode } from 'react'
 import { INK, inkPass } from '../../../puppets/ink'

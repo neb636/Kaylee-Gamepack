@@ -27,11 +27,9 @@ import { noise, sfx, tone } from '../../../../kit/sfx'
 import { art } from '../../art'
 import { L } from '../../lines'
 import type { ActivityProps } from '../../Place'
-import { COAT_IDS, coatGrid, DARK, GROUPS, inShape, SHAPES, TALL, VOICE, WIDE, type CoatGrid, type CoatId, type Detail, type Group, type Part, type Shape, type StageDef } from './animals'
+import { COAT_IDS, coatGrid, DARK, GROUPS, inShape, SHAPES, TALL, underside, VOICE, WIDE, winterClip, type CoatGrid, type CoatId, type Detail, type Form, type Group, type Shape, type StageDef, type Tone } from './animals'
 import COATS_SECTIONS, { type CoatsSection } from './sections'
 import { smooth } from '../../../../../sdk/math'
-
-type Geo = { e: [number, number, number, number, number?] } | { p: number[] }
 
 const FILE = 'src/world/places/poles/activities/coats/SnowCoats.tsx'
 /** Her finger's brush (live in the feel lab: ?feel=1). Sizes are stage units: the wide stage is 1600 x 1000, the tall
@@ -54,9 +52,17 @@ const COAT = knobs('coats', 'Coats and hiding', FILE, {
   flowers: { value: 0.3, min: 0, max: 1, step: 0.05, label: 'Flowers', note: 'chance a melted patch of ground pops a flower' },
 })
 
-const INK = [0x4a, 0x3b, 0x57]
-const PALE = [0xd4, 0xdd, 0xec]
 const SNOW = '#F7FAFE'
+/** The white coat's tones, no outline: cool lavender shades that stand out on the snow [0], and the same paled nearly to
+ *  the snow's own white [1] for a hidden animal, so only its eyes and nose are easy to see. `line` is the whiskers. */
+const WHITES = {
+  base: ['#FEFEFF', '#F8FAFE'],
+  light: ['#FFFFFF', '#FBFCFF'],
+  shade: ['#D3D7F0', '#E9EEF9'],
+  deep: ['#B4BAE0', '#DCE3F3'],
+  line: ['#5B4A66', '#C3CDE2'],
+}
+type White = keyof typeof WHITES
 const GROUND_CELL = 40
 
 /** What Sparkle says as each part starts, and again when nothing's been touched for a while. */
@@ -67,7 +73,14 @@ type Phase = 'play' | 'bear' | 'dusk' | 'end'
 const DONE_AFTER_S = 4.5
 
 type Mode = 'snow' | 'sun'
-const lerpInk = (t: number) => `rgb(${INK.map((c, i) => Math.round(c + (PALE[i] - c) * t)).join(',')})`
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const WHITE_RGB = Object.entries(WHITES).map(([k, [seen, hidden]]) => [k, rgb(seen), rgb(hidden)] as const)
+/** Sets the white coat's tones on an animal: `hide` 0 stands out, 1 fades into the snow. */
+const setWhites = (el: SVGElement, hide: number) => {
+  for (const [k, a, b] of WHITE_RGB) el.style.setProperty(`--w-${k}`, `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * hide)).join(',')})`)
+}
+const white = (k: White) => `var(--w-${k})`
+const WINTER: Record<Tone, string> = { base: white('base'), light: white('light'), shade: white('shade'), deep: white('deep'), belly: white('base'), bellyShade: white('shade'), mark: white('base'), markShade: white('shade'), tip: SHAPES.hare.tones.tip, ear: SHAPES.hare.tones.ear }
 
 function outline(points: number[][], size: number, last: boolean): string {
   const stroke = getStroke(points, { size, thinning: BRUSH.thinning, smoothing: BRUSH.smoothing, streamline: BRUSH.streamline, simulatePressure: true, last })
@@ -83,23 +96,24 @@ function outline(points: number[][], size: number, last: boolean): string {
 
 // ---------------------------------------------------------------- drawing the animals
 
-const partEl = (pt: Geo, key: number, props: Record<string, unknown>) =>
-  'e' in pt ? (
-    <ellipse key={key} cx={pt.e[0]} cy={pt.e[1]} rx={pt.e[2]} ry={pt.e[3]} transform={pt.e[4] ? `rotate(${pt.e[4]} ${pt.e[0]} ${pt.e[1]})` : undefined} {...props} />
-  ) : (
-    <polygon key={key} points={pt.p.join(' ')} strokeLinejoin="round" {...props} />
-  )
-
-/** The 5-unit ink outline: every part filled and stroked in ink, under the fills (so no lines inside the shape). */
-const Silhouette = ({ parts, s }: { parts: Geo[]; s: number }) => <g style={{ fill: 'var(--ci)', stroke: 'var(--ci)' }}>{parts.map((pt, i) => partEl(pt, i, { strokeWidth: 10 / s }))}</g>
-/** The white coat. Its thin edge of the same white covers the summer coat's soft edge under it, which otherwise shows
- *  through as a grey hairline round every part. */
-const Fill = ({ parts, color }: { parts: Geo[]; color: string }) => (
-  <g fill={color} stroke={color} strokeWidth={3}>
-    {parts.map((pt, i) => partEl(pt, i, {}))}
+/** A group's forms in one coat's tones. `edge` spreads each form a hair: the white coat covers the summer coat's soft
+ *  edge under it, which otherwise shows through as a brown hairline round every form. */
+const CoatArt = ({ forms, tones, clip, edge }: { forms: Form[]; tones: Record<Tone, string>; clip: string; edge?: boolean }) => (
+  <g>
+    {forms.map((f, i) => (
+      <g key={i}>
+        <path d={f.d} fill={tones[f.t]} stroke={edge ? tones[f.t] : undefined} strokeWidth={edge ? 1.2 : undefined} />
+        {f.on && (
+          <g clipPath={`url(#${clip}-${i})`}>
+            {f.on.map(([t, d], n) => (
+              <path key={n} d={d} fill={tones[t]} />
+            ))}
+          </g>
+        )}
+      </g>
+    ))}
   </g>
 )
-const coatColor = (sh: Shape, pt: Part) => (pt.c === 'l' ? sh.light : pt.c === 'd' ? sh.dark : sh.brown)
 const inGroup = (g: Group) => (x: { g?: Group }) => (x.g ?? 'body') === g
 
 /** What sits on top of the coat whatever the season: eyes (they blink and look at her finger), nose, mouth, blush. */
@@ -111,7 +125,7 @@ function DetailEl({ d, k }: { d: Detail; k: string }) {
           <g data-k={`${k}-pupil`}>
             {d.iris ? (
               <>
-                <circle cx={d.x} cy={d.y} r={d.r} fill={d.iris} stroke={DARK} strokeWidth={3} />
+                <circle cx={d.x} cy={d.y} r={d.r} fill={d.iris} stroke="#F0B437" strokeWidth={3} />
                 <circle cx={d.x} cy={d.y} r={d.r * 0.6} fill={DARK} />
               </>
             ) : (
@@ -139,61 +153,64 @@ function DetailEl({ d, k }: { d: Detail; k: string }) {
             data-k={`${k}-open`}
             d={`M${d.x - d.w * 1.1} ${d.y - 1} Q${d.x} ${d.y - 3} ${d.x + d.w * 1.1} ${d.y - 1} C${d.x + d.w * 1.1} ${d.y + d.w * 1.3} ${d.x - d.w * 1.1} ${d.y + d.w * 1.3} ${d.x - d.w * 1.1} ${d.y - 1}Z`}
             fill="#7A2745"
-            stroke={DARK}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
             style={{ display: 'none' }}
           />
         </g>
       )
     case 'ell':
-      return partEl({ e: d.e }, 0, { fill: d.color })
+      return <ellipse cx={d.e[0]} cy={d.e[1]} rx={d.e[2]} ry={d.e[3]} transform={d.e[4] ? `rotate(${d.e[4]} ${d.e[0]} ${d.e[1]})` : undefined} fill={d.color} />
     case 'poly':
       return <polygon points={d.p.join(' ')} fill={d.color} stroke={d.color} strokeWidth={3} strokeLinejoin="round" />
     case 'line':
-      return <path d={d.d} fill="none" stroke={d.color ?? 'var(--ci)'} strokeWidth={d.w ?? 4} strokeLinecap="round" strokeLinejoin="round" />
+      return <path d={d.d} fill="none" stroke={d.color ?? white('line')} strokeWidth={d.w ?? 4} strokeLinecap="round" strokeLinejoin="round" />
   }
 }
 
-/** A puppet: its tail, body and head on their own pivots (back to front), each drawn as an ink silhouette, the fluff
- *  (paintable coats only), the summer coat, the white coat under her strokes (`mid`), then the details. The bear and
- *  the owl pass no grid and no mask: they're white all year. A `oneOutline` shape draws every silhouette first (each
- *  on a twin of its pivot group), so no ink line crosses the coat where the head or the tail joins the body. */
-function AnimalEl({ id, sh, grid, mid, s = 1 }: { id: string; sh: Shape; grid?: CoatGrid; mid?: string; s?: number }) {
+/** A puppet: its tail, body and head on their own pivots (back to front), each drawn as the fluff (paintable coats
+ *  only: a shade and a white puff per tuft), the summer coat, the white coat under her strokes (the mask `coat`), then
+ *  the details. The bear and the owl pass no grid and no mask: they're white all year. `mid` keeps ids apart. */
+function AnimalEl({ id, sh, grid, mid, coat }: { id: string; sh: Shape; grid?: CoatGrid; mid: string; coat?: string }) {
   return (
     <g data-k={`${id}-body`}>
-      {sh.oneOutline &&
-        GROUPS.map((g) => (
-          <g key={`ink-${g}`} data-k={`${id}-g-${g}`}>
-            <Silhouette parts={sh.parts.filter(inGroup(g))} s={s} />
-          </g>
-        ))}
       {GROUPS.map((g) => {
-        const parts = sh.parts.filter(inGroup(g))
+        const forms = sh.forms.filter(inGroup(g))
         const details = sh.details.filter(inGroup(g))
-        if (!parts.length && !details.length) return null
-        const edge = grid ? grid.edge.map((e, i) => [e, i] as const).filter(([, i]) => grid.edgeGroup[i] === g) : []
+        if (!forms.length && !details.length) return null
+        const edge = grid ? grid.edge.map((e, i) => [e, i] as const).filter(([e, i]) => grid.edgeGroup[i] === g && grid.ys[e] > (sh.sleek ?? -Infinity)) : []
+        const clip = `${mid}-${id}-${g}`
         return (
           <g key={g} data-k={`${id}-g-${g}`}>
-            {!sh.oneOutline && <Silhouette parts={parts} s={s} />}
+            <defs>
+              {forms.map((f, i) => f.on && (
+                <clipPath key={i} id={`${clip}-${i}`}>
+                  <path d={f.d} />
+                </clipPath>
+              ))}
+              {coat &&
+                forms.map((f, i) => f.on && (
+                  <clipPath key={i} id={`${clip}-w-${i}`}>
+                    <path d={winterClip(f.d)} />
+                  </clipPath>
+                ))}
+            </defs>
             {grid && (
               <>
-                <g style={{ fill: 'var(--ci)' }}>
+                <g style={{ fill: white('shade') }}>
                   {edge.map(([e, i]) => (
                     <circle key={e} data-k={`${id}-fi`} data-i={i} cx={grid.xs[e]} cy={grid.ys[e]} r={0} />
                   ))}
                 </g>
-                <g fill={SNOW}>
+                <g>
                   {edge.map(([e, i]) => (
-                    <circle key={e} data-k={`${id}-fw`} data-i={i} cx={grid.xs[e]} cy={grid.ys[e]} r={0} />
+                    <circle key={e} data-k={`${id}-fw`} data-i={i} cx={grid.xs[e] - 3} cy={grid.ys[e] - 4} r={0} style={{ fill: white(underside(sh, grid.xs[e], grid.ys[e]) ? 'shade' : 'base') }} />
                   ))}
                 </g>
               </>
             )}
-            <g>{parts.map((pt, i) => partEl(pt, i, { fill: coatColor(sh, pt) }))}</g>
-            {mid && (
-              <g mask={`url(#${mid}-${id})`}>
-                <Fill parts={parts} color={SNOW} />
+            <CoatArt forms={forms} tones={sh.tones} clip={clip} />
+            {coat && (
+              <g mask={`url(#${coat})`}>
+                <CoatArt forms={forms} tones={WINTER} clip={`${clip}-w`} edge />
               </g>
             )}
             {details.map((d, i) => (
@@ -220,7 +237,7 @@ function CoatEl({ id, mid, base }: { id: CoatId; mid: string; base: 'white' | 'b
           <rect data-k={`${id}-finish`} x={x - m} y={y - m} width={w + 2 * m} height={h + 2 * m} fill={base === 'black' ? 'white' : 'black'} opacity={0} />
         </mask>
       </defs>
-      <AnimalEl id={id} sh={sh} grid={GRIDS[id]} mid={mid} />
+      <AnimalEl id={id} sh={sh} grid={GRIDS[id]} mid={mid} coat={`${mid}-${id}`} />
     </g>
   )
 }
@@ -239,7 +256,7 @@ interface Anim {
 }
 /** A puppet's moving bits, found once in the SVG: the head and tail pivots, the eyes, the mouth. */
 interface Rig {
-  /** The head's and the tail's pivot groups (two each on a `oneOutline` shape: the ink twin and the coat). */
+  /** The head's and the tail's pivot groups. */
   head: SVGGElement[]
   tail: SVGGElement[]
   eyes: { el: SVGGElement; pupil: SVGGElement; x: number; y: number; r: number }[]
@@ -302,7 +319,8 @@ interface Coat {
   anim: Anim | null
   seg: Seg | null
   finishT: number
-  ink: number
+  /** How far the white coat has faded into the snow (0 stands out, 1 hidden). */
+  hide: number
   step: number
   rig: Rig
   fluff: Float32Array
@@ -398,7 +416,7 @@ class CoatsWorld {
         anim: null,
         seg: null,
         finishT: section === 'hide' && white ? -100 : -1,
-        ink: section === 'fox' ? 0 : white ? 1 : 0,
+        hide: section === 'fox' ? 0 : white ? 1 : 0,
         step: white && section !== 'summer' ? 5 : 0,
         rig: findRig(svg, id, SHAPES[id]),
         fluff: new Float32Array(grid.edge.length),
@@ -873,16 +891,15 @@ class CoatsWorld {
         c.finishT = -100
       }
     }
-    // Ink: in hide and seek a white coat fades into the snow; in the summer brown brings the outline back.
+    // In hide and seek a white coat's shades pale into the snow; in the summer the brown brings them back.
     const share = this.share(c)
-    let inkT = 0
-    if (this.section === 'hide') inkT = c.done ? 1 : smooth((share - 0.3) / Math.max(0.05, COAT.finish - 0.3)) * 0.55
-    else if (this.section === 'summer') inkT = c.done ? 0 : 1 - Math.min(1, share * 3.5)
-    c.ink += (inkT - c.ink) * Math.min(1, dt * 3)
-    c.els.root.style.setProperty('--ci', lerpInk(c.ink))
+    let hideT = 0
+    if (this.section === 'hide') hideT = c.done ? 1 : smooth((share - 0.3) / Math.max(0.05, COAT.finish - 0.3)) * 0.55
+    else if (this.section === 'summer') hideT = c.done ? 0 : 1 - Math.min(1, share * 3.5)
+    c.hide += (hideT - c.hide) * Math.min(1, dt * 3)
+    setWhites(c.els.root, c.hide)
     // Fluff where the coat is white.
     const fr = COAT.fluff
-    const sw = 5 / c.s
     c.grid.edge.forEach((e, i) => {
       const target = c.cells[e] ? 1 : 0
       let f = c.fluff[i]
@@ -892,7 +909,7 @@ class CoatsWorld {
       c.fluff[i] = f
       const r = fr * f
       c.els.fw[i]?.setAttribute('r', r > 0.01 ? r.toFixed(2) : '0')
-      c.els.fi[i]?.setAttribute('r', r > 0.5 ? (r + sw).toFixed(2) : '0')
+      c.els.fi[i]?.setAttribute('r', r > 0.01 ? (r + 1).toFixed(2) : '0')
     })
     // The puppet: the head looks round (toward her finger), the tail swishes and flops after a hop or streams back in a
     // run, the eyes blink (more often at dusk, when only the eyes show) and squeeze in a giggle. While she rubs it, it
@@ -1289,16 +1306,18 @@ export function SnowCoats({ onDone }: ActivityProps) {
         </g>
         {/* The snowy owl on its rock (summer). */}
         {summer && (
-          <g data-k="owl-root" transform={`translate(${stage.owl.x} ${stage.owl.y}) scale(${stage.owl.s})`} style={{ ['--ci' as string]: 'rgb(74,59,87)' }}>
-            <path d="M -110 30 Q -100 -20 -40 -20 L 50 -22 Q 110 -16 112 30 Z" fill="#9C93A8" stroke="#4A3B57" strokeWidth={5 / stage.owl.s} strokeLinejoin="round" />
-            <AnimalEl id="owl" sh={SHAPES.owl} s={stage.owl.s} />
+          <g data-k="owl-root" transform={`translate(${stage.owl.x} ${stage.owl.y}) scale(${stage.owl.s})`}>
+            <path d="M -110 30 Q -100 -20 -40 -20 L 50 -22 Q 110 -16 112 30 Z" fill="#A79FC0" />
+            <path d="M 60 -21 Q 110 -14 112 30 L 34 30 Q 74 12 60 -21 Z" fill="#877EA6" />
+            <path d="M -98 6 Q -88 -14 -40 -14 L 20 -15 Q -50 -6 -98 6 Z" fill="#C5BFDA" />
+            <AnimalEl id="owl" sh={SHAPES.owl} mid={mid} />
           </g>
         )}
         {/* The polar bear (hide and seek): white all year, behind the animals. */}
         {section === 'hide' && (
           <>
-            <g data-k="bear-root" opacity={0} style={{ ['--ci' as string]: 'rgb(74,59,87)' }}>
-              <AnimalEl id="bear" sh={SHAPES.bear} s={stage.bear.s} />
+            <g data-k="bear-root" opacity={0}>
+              <AnimalEl id="bear" sh={SHAPES.bear} mid={mid} />
             </g>
             <text data-k="bear-q" opacity={0} fontSize={110} fontWeight={700} textAnchor="middle" fill="#4A3B57" stroke="#fff" strokeWidth={8} paintOrder="stroke" style={{ fontFamily: 'Fredoka, sans-serif' }}>
               ?

@@ -1,6 +1,6 @@
 // The Great Barrier Reef, drawn by hand in the flat look of the game shelf (src/world/shelf/STYLE.md): no outlines, a
-// base, a shade and a light tone, light from the top left, far things paler and bluer. The friends who live here keep
-// Australia's ink line (puppets/reef.tsx, puppets/Shelly.tsx), so they stand out from their reef.
+// base, a shade and a light tone, light from the top left, far things paler and bluer. The friends who live here
+// (puppets/reef.tsx, puppets/Shelly.tsx) are drawn the same way, brighter than their reef, so they stand out from it.
 //
 // The picture is drawn for the box it is in, never stretched: the short side of the box is 1000 units and the long
 // side is whatever the screen makes it. Everything is placed from layout.ts, the same numbers the game puts its

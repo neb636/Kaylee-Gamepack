@@ -2,9 +2,10 @@
 // She stands up on her hind legs like Lupa, a bit shorter and rounder. Her crest of banded quills is the star: eight fans
 // that ride on springs (they lag, flop and settle), PUFF out when she is startled and RATTLE when she shakes. She is bouncy
 // and a bit clumsy, so olives get stuck on her quill tips (`stuck`), and a wet-dog `shake` sends them flying.
-import { forwardRef, useEffect, useRef, useState, type CSSProperties } from 'react'
+// Flat shapes with no outline: each quill, limb and the head has a base and a shade side, and that's what separates them.
+import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { BLUSH, EYE, INK, inkPass, line, TONGUE, useInk } from './ink'
+import { EYE, INK, line, TONGUE } from './ink'
 
 export const SPINA_ACTIONS: Record<string, number> = { shake: 1.6, puff: 1.4, hop: 0.8, bleh: 1.5, crunch: 1.5, cheer: 1.2, wave: 1.4, dance: 1.8, nod: 0.7 }
 
@@ -19,83 +20,58 @@ type Part =
   | 'cheekL' | 'cheekR' | 'sprig' | 'mouth' | 'tongueOpen' | 'tongueOut' | 'smile'
   | `fan${number}` | `olive${number}`
 
-const FUR = '#A2673F'
-const FUR_SHADE = '#8C5534'
-const CREAM = '#FBE4C6'
-const CREAM_SHADE = '#F3D2AC'
+const FUR = '#AD7047'
+const FUR_SHADE = '#8F5735'
+const FUR_DEEP = '#774529'
+const FUR_LIGHT = '#C4885C'
+const CREAM = '#FCE6CA'
+const CREAM_SHADE = '#F2CDA6'
+const CREAM_DEEP = '#E2B286'
 const EAR_IN = '#F4A9A0'
+const EAR_IN_SHADE = '#E08D86'
+const BLUSH = '#F9B5B3'
 const IRIS = '#7A4526'
-const LEAF = '#9DAA4E'
-const LEAF_SHADE = '#7F8C3A'
-const QUILL = '#7A4C33'
-const QUILL_TIP = '#FCEBD2'
-const OLIVE_GREEN = '#9DAA4E'
-const OLIVE_DARK = '#4A2B3F'
-
-/** A closed shape with a tufty (fluffy fur) edge: every side between two points becomes a little pointed tuft. */
-function tufts(points: [number, number][], amp = 0.2) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  const f = (v: number) => v.toFixed(1)
-  let d = `M${f(points[0][0])} ${f(points[0][1])}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    const tx = mx + nx * len * amp + (x2 - x1) * 0.12
-    const ty = my + ny * len * amp + (y2 - y1) * 0.12
-    const b = len * 0.1
-    d += ` Q${f((x1 + tx) / 2 + nx * b)} ${f((y1 + ty) / 2 + ny * b)} ${f(tx)} ${f(ty)} Q${f((tx + x2) / 2 + nx * b * 0.4)} ${f((ty + y2) / 2 + ny * b * 0.4)} ${f(x2)} ${f(y2)}`
-  }
-  return d + 'Z'
-}
-/** A closed shape with a soft rounded edge: each side bulges out a little. */
-function soft(points: [number, number][], amp = 0.12) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  let d = `M${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    d += ` Q${(mx + nx * len * amp).toFixed(1)} ${(my + ny * len * amp).toFixed(1)} ${x2} ${y2}`
-  }
-  return d + 'Z'
-}
+const LEAF = '#A9BA55'
+const LEAF_SHADE = '#83953B'
+const STEM = '#6F7D34'
+/** Quill tones: [dark band, its shade, cream band, its shade]. The front quill of each fan is lighter than the two behind. */
+const QUILL_FRONT = ['#85533A', '#73452F', '#FCE6C8', '#EFCAA0'] as const
+const QUILL_BACK = ['#633A27', '#573121', '#E6BC90', '#D9A97B'] as const
+const OLIVE_GREEN = { base: '#A9BA55', shade: '#83953B', light: '#D3DE94' }
+const OLIVE_DARK = { base: '#5E3850', shade: '#45263B', light: '#93688A' }
 
 // --- Quills ---------------------------------------------------------------------------------------------------------
 // One quill points up from its base at 0,0 to its tip at 0,-len. Its width swells a little past the base and tapers to
-// a rounded point. `quillPart` gives the outline of the stretch between fractions s0..s1 (for the banding).
+// a rounded point. `quillPart` gives the shape of the stretch between fractions s0..s1 (for the banding), with curved
+// ends so it looks round; with `side` (-1 left, 1 right) it gives only the shade strip down that side.
 const quillW = (s: number, w: number) => w * Math.pow(Math.sin(Math.PI * (0.16 + 0.78 * Math.min(1, s))), 0.6)
-function quillPart(len: number, w: number, s0: number, s1: number) {
-  const n = 10
-  const left: string[] = []
-  const right: string[] = []
+/** How far a band's ends bow up, and where the shade strip starts (a fraction of the half width). */
+const BOW = 3
+const SHADE_AT = 0.3
+function quillPart(len: number, w: number, [s0, s1]: readonly [number, number], side: 0 | -1 | 1 = 0) {
+  const n = 6
+  const f = (v: number) => v.toFixed(1)
+  const near: string[] = []
+  const far: string[] = []
+  const lift = side ? BOW * (1 - SHADE_AT * SHADE_AT) : 0
   for (let i = 0; i <= n; i++) {
     const s = s0 + ((s1 - s0) * i) / n
     const hw = quillW(s, w) / 2
-    left.push(`${(-hw).toFixed(1)} ${(-s * len).toFixed(1)}`)
-    right.unshift(`${hw.toFixed(1)} ${(-s * len).toFixed(1)}`)
+    near.push(`${f(side ? side * hw * SHADE_AT : -hw)} ${f(-s * len - lift)}`)
+    far.unshift(`${f((side || 1) * hw)} ${f(-s * len)}`)
   }
   // The tip gets a soft round cap (kawaii quills, not needles).
-  const cap = s1 >= 1 ? ` Q0 ${(-(len + quillW(1, w) * 1.1)).toFixed(1)} ${right[0]}` : ''
-  return `M${left.join(' L')}${cap} L${right.join(' L')}Z`
+  const tipW = quillW(1, w)
+  const top = -(len + tipW * 0.55)
+  const cap = s1 < 1
+    ? side ? ' L' : ` Q0 ${f(-s1 * len - BOW * 2)} `
+    : side ? ` L${f(side * tipW * 0.1)} ${f(top)} Q${f(side * tipW * 0.28)} ${f(top)} ` : ` Q0 ${f(-(len + tipW * 1.1))} `
+  return `M${near.join(' L')}${cap}${far.join(' L')}${side ? '' : ` Q0 ${f(-s0 * len - BOW * 2)} ${near[0]}`}Z`
 }
 
-/** The cream stripes along a quill (fractions of its length); the rest is dark brown. The tip is cream. */
-const BANDS: [number, number][] = [[0.47, 0.57], [0.68, 0.78], [0.88, 1]]
+/** The cream stripes along a quill (fractions of its length) and the dark brown between them. The tip is cream. */
+const PALE_BANDS = [[0.47, 0.57], [0.68, 0.78], [0.88, 1]] as const
+const DARK_BANDS = [[0, 0.475], [0.565, 0.685], [0.775, 0.885]] as const
 
 interface Fan {
   /** Rest angle (degrees, 0 = straight up, negative = toward her left / our left). */
@@ -139,20 +115,14 @@ const OLIVES = [
 ]
 
 // --- Body shapes (viewBox 400 x 480, feet at y 470) ----------------------------------------------------------------
-const HEAD = tufts(
-  Array.from({ length: 20 }, (_, i) => {
-    const th = (i / 20) * Math.PI * 2 - Math.PI / 2
-    const s = Math.sin(th)
-    return [200 + Math.cos(th) * (s > 0 ? 116 : 108), 206 + s * (s > 0 ? 92 : 98)] as [number, number]
-  }),
-  0.07,
-)
+const HEAD = 'M200 105 C268 105 314 148 317 208 C319 266 272 300 200 300 C128 300 81 266 83 208 C86 148 132 105 200 105Z'
 // The cream face: a soft heart with a brown widow's peak on the forehead, like the reference.
-const FACE = soft([[200, 152], [232, 134], [270, 146], [296, 178], [306, 216], [296, 254], [264, 282], [200, 294], [136, 282], [104, 254], [94, 216], [104, 178], [130, 146], [168, 134]], 0.1)
-const TORSO = soft([[134, 286], [200, 274], [266, 286], [298, 336], [308, 396], [292, 440], [250, 456], [150, 456], [108, 440], [92, 396], [102, 336]], 0.1)
-const BELLY = soft([[200, 300], [242, 314], [262, 366], [252, 418], [200, 440], [148, 418], [138, 366], [158, 314]], 0.12)
-const ARM = soft([[-17, -8], [0, -14], [17, -8], [19, 16], [15, 32], [-15, 32], [-19, 16]], 0.1)
-const LEG = soft([[-26, -22], [26, -22], [28, 10], [24, 26], [-24, 26], [-28, 10]], 0.1)
+const FACE = 'M200 153 C212 138 230 130 248 134 C284 142 307 178 307 218 C307 266 262 295 200 295 C138 295 93 266 93 218 C93 178 116 142 152 134 C170 130 188 138 200 153Z'
+const TORSO = 'M200 272 C246 272 274 290 290 322 C303 348 310 380 307 406 C302 442 270 458 200 458 C130 458 98 442 93 406 C90 380 97 348 110 322 C126 290 154 272 200 272Z'
+const BELLY = 'M200 290 C240 290 262 328 264 372 C266 416 240 441 200 441 C160 441 134 416 136 372 C138 328 160 290 200 290Z'
+/** One plump arm: a round shoulder tapering to the wrist, then a round paw. */
+const ARM = 'M0 -18 C12 -18 20 -9 20 3 C20 13 16 20 15 27 C19 32 19 42 14 48 C7 55 -7 55 -14 48 C-19 42 -19 32 -15 27 C-16 20 -20 13 -20 3 C-20 -9 -12 -18 0 -18Z'
+const FOOT = 'M0 10 C20 10 33 17 33 27 C33 37 20 41 0 41 C-20 41 -33 37 -33 27 C-33 17 -20 10 0 10Z'
 
 /** Spina the crested porcupine. Actions: shake, puff, hop, bleh, crunch, cheer, wave, dance, nod. Voice: spina. */
 export const Spina = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; stuck?: number }>(function Spina({ height, style, flip, onTap, stuck = 0 }, ref) {
@@ -173,7 +143,7 @@ export const Spina = forwardRef<PuppetHandle, { height?: string; style?: CSSProp
   useEffect(() => {
     m.gone = 0
   }, [stuck, m])
-  const ink = useInk<Part>()
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'spina',
     actions: SPINA_ACTIONS,
@@ -436,155 +406,179 @@ export const Spina = forwardRef<PuppetHandle, { height?: string; style?: CSSProp
       show(p.smile, mo <= 0.05)
       show(p.tongueOut, tongue > 0.1)
       setT(p.tongueOut, `translate(200 262) rotate(${Math.sin(t * 22) * 8 * tongue}) scale(1 ${0.4 + tongue * 0.6})`)
-      ink.sync(p)
     },
   })
-
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
 
   const quills = FANS.map((fan, i) => (
     <g key={i} ref={part(`fan${i}`)}>
       {QUILLS.map((qd, j) => {
         const len = fan.len * qd.k
+        const [dark, darkShade, tip, tipShade] = j === 2 ? QUILL_FRONT : QUILL_BACK
+        // The light comes from the top left, so quills that lean far to the left are shaded on their other (lower) side.
+        const side = fan.a + qd.a < -45 ? -1 : 1
         return (
           <g key={j} transform={`translate(${qd.dx} 0) rotate(${qd.a})`}>
-            <path fill={QUILL} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" d={quillPart(len, fan.w, 0, 1)} />
-            {BANDS.map(([s0, s1]) => (
-              <path key={s0} fill={QUILL_TIP} d={quillPart(len, fan.w - 4.5, s0, s1)} />
-            ))}
+            <path fill={dark} d={DARK_BANDS.map((b) => quillPart(len, fan.w, b)).join('')} />
+            <path fill={darkShade} d={DARK_BANDS.map((b) => quillPart(len, fan.w, b, side)).join('')} />
+            <path fill={tip} d={PALE_BANDS.map((b) => quillPart(len, fan.w, b)).join('')} />
+            <path fill={tipShade} d={PALE_BANDS.map((b) => quillPart(len, fan.w, b, side)).join('')} />
           </g>
         )
       })}
       {OLIVES.map((o, k) =>
         o.fan === i ? (
-          <g key={`o${k}`}>
-          <g ref={part(`olive${k}`)} style={{ display: 'none' }}>
+          <g key={`o${k}`} ref={part(`olive${k}`)} style={{ display: 'none' }}>
             <g transform="rotate(28)">
-              <ellipse fill={o.color} stroke={INK} strokeWidth="4.5" rx="16" ry="20" />
-              <ellipse fill="#fff" opacity={o.color === OLIVE_DARK ? 0.45 : 0.6} cx="-5.5" cy="-7" rx="4.4" ry="6.4" />
-              {o.color === OLIVE_GREEN && <circle fill="#E8574F" stroke={INK} strokeWidth="3" cy="-20" r="4.2" />}
+              <ellipse fill={o.color.base} rx="18" ry="22" />
+              <path fill={o.color.shade} d="M10 -18.3 C21 -8 21 10 11 17.5 C3 24 -9 23 -14 14 C0 17 12 4 10 -18.3Z" />
+              <ellipse fill={o.color.light} cx="-7" cy="-8" rx="4.4" ry="6.6" transform="rotate(18 -7 -8)" />
+              {o.color === OLIVE_GREEN && (
+                <>
+                  <ellipse fill="#E8574F" cy="-20" rx="5.6" ry="4.2" />
+                  <ellipse fill="#F58A7E" cx="-1.4" cy="-21" rx="2.2" ry="1.4" />
+                </>
+              )}
             </g>
-          </g>
           </g>
         ) : null,
       )}
     </g>
   ))
 
-  const leg = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'legL' : 'legR', pass)}>
-      <path fill={FUR} d={LEG} />
-      <ellipse fill={FUR} cx={s === 'L' ? -4 : 4} cy="26" rx="31" ry="14" />
-      {!pass && <path {...line(3)} d={`M${s === 'L' ? -14 : -4} 30 L${s === 'L' ? -14 : -4} 38 M${s === 'L' ? 4 : 14} 30 L${s === 'L' ? 4 : 14} 38`} />}
+  const leg = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'legL' : 'legR')}>
+      <g transform={`translate(${s === 'L' ? -4 : 4} 0)`}>
+        <path fill={FUR} d={FOOT} />
+        <path clipPath={`url(#${id}-foot)`} fill={FUR_SHADE} d="M22 6 C27 32 0 37 -34 31 V46 H36 V6Z" />
+        <path {...line(3, FUR_DEEP)} d="M-9 31 V37 M9 31 V37" />
+      </g>
     </g>
   )
-  const lower = (pass: boolean) => (
+
+  const arm = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'armL' : 'armR')}>
+      <path fill={FUR} d={ARM} />
+      {/* The shade runs down the outer side, so a paw resting on her body still reads. */}
+      <g clipPath={`url(#${id}-arm)`}>
+        <path fill={FUR_SHADE} d="M-26 -14 C-12 -8 -11 14 -8 28 C-13 38 -8 49 8 56 L-26 60Z" />
+      </g>
+      <ellipse fill={CREAM_SHADE} cx="1" cy="36.5" rx="8.5" ry="7.5" />
+      <path {...line(2.8, FUR_DEEP)} d="M-4 47.5 V51 M6 47.5 V51" />
+    </g>
+  )
+
+  const ear = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'earL' : 'earR')}>
+      <circle fill={s === 'L' ? FUR : FUR_SHADE} cy="-10" r="26" />
+      <ellipse fill={s === 'L' ? EAR_IN : EAR_IN_SHADE} cx="1" cy="-9" rx="14" ry="15" />
+    </g>
+  )
+
+  const leaf = (len: number, w: number) => (
     <>
-      {leg('L', pass)}
-      {leg('R', pass)}
-      <path fill={FUR} d={TORSO} />
-      {!pass && (
-        <>
-          <path fill={FUR_SHADE} opacity="0.5" d="M104 404 C114 436 150 452 200 452 C150 444 118 428 104 404Z" />
-          <path fill={CREAM} d={BELLY} />
-          <path fill={CREAM_SHADE} opacity="0.7" d="M150 410 C166 432 234 432 250 410 C244 426 224 438 200 438 C176 438 156 426 150 410Z" />
-        </>
-      )}
+      <path fill={LEAF} d={`M0 0 Q${-w} ${-len * 0.45} 0 ${-len} Q${w} ${-len * 0.45} 0 0Z`} />
+      <path fill={LEAF_SHADE} d={`M0 0 L0 ${-len} Q${w} ${-len * 0.45} 0 0Z`} />
     </>
   )
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
-      <path fill={FUR} d={ARM} />
-      <circle fill={FUR} cx="0" cy="36" r="16" />
-      {!pass && (
-        <>
-          <ellipse fill={CREAM_SHADE} cx="0" cy="38" rx="9" ry="8" />
-          <path {...line(3)} d="M-6 44 L-6 51 M5 44 L5 51" />
-        </>
-      )}
-    </g>
-  )
-  const ear = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
-      <circle fill={FUR} cx="0" cy="-10" r="24" />
-      {!pass && <ellipse fill={EAR_IN} cx="2" cy="-10" rx="12" ry="13" />}
-    </g>
-  )
-  const headG = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      {ear('L', pass)}
-      {ear('R', pass)}
+
+  const headG = (
+    <g ref={part('head')}>
+      {ear('L')}
+      {ear('R')}
       <path fill={FUR} d={HEAD} />
-      {!pass && (
-        <>
-          <path fill={CREAM} d={FACE} />
-          {/* Her signature: a little olive-leaf sprig tucked on her head */}
-          <g ref={part('sprig')}>
-            <g transform="scale(1.45)">
-            <path {...line(3.5)} d="M0 6 Q2 -6 -2 -16" />
-            <g transform="rotate(-38)">
-              <path fill={LEAF} stroke={INK} strokeWidth="4" strokeLinejoin="round" d="M0 0 Q-13 -20 0 -44 Q13 -20 0 0Z" />
-              <path {...line(2.4, LEAF_SHADE)} d="M0 -6 L0 -36" />
-            </g>
-            <g transform="rotate(34)">
-              <path fill={LEAF} stroke={INK} strokeWidth="4" strokeLinejoin="round" d="M0 0 Q-12 -18 0 -40 Q12 -18 0 0Z" />
-              <path {...line(2.4, LEAF_SHADE)} d="M0 -6 L0 -32" />
-            </g>
-            </g>
+      <g clipPath={`url(#${id}-head)`}>
+        <path fill={FUR_SHADE} d="M264 96 C312 140 322 200 306 246 C290 292 150 312 92 254 L80 330 H340 V96Z" />
+        <path fill={FUR_LIGHT} d="M81 236 C70 140 132 96 206 102 C146 112 98 156 81 236Z" />
+      </g>
+      <path fill={CREAM} d={FACE} />
+      <g clipPath={`url(#${id}-face)`}>
+        <path fill={CREAM_SHADE} d="M286 140 C302 214 288 262 236 276 C190 287 128 280 90 232 V310 H320 V140Z" />
+      </g>
+      {/* A few short hairs on the forehead peak */}
+      <path {...line(3, FUR_DEEP)} d="M192 146 Q195 138 194 130 M208 146 Q205 138 206 130" />
+      {/* Her signature: a little olive-leaf sprig tucked on her head */}
+      <g ref={part('sprig')}>
+        <g transform="scale(1.45)">
+          <path {...line(3.5, STEM)} d="M0 6 Q2 -2 0 -8" />
+          <g transform="rotate(-38)">{leaf(46, 15)}</g>
+          <g transform="rotate(34)">{leaf(42, 14)}</g>
+        </g>
+      </g>
+      <path {...line(3.4, FUR_SHADE)} d="M134 174 Q148 166 164 171 M236 171 Q252 166 266 174" />
+      <g clipPath={`url(#${id}-face)`}>
+        {(['L', 'R'] as const).map((s) => (
+          <g key={s} ref={part(s === 'L' ? 'cheekL' : 'cheekR')}>
+            <ellipse fill={BLUSH} rx="17" ry="10" />
           </g>
-          {/* A few short brown hairs on the forehead peak */}
-          <path {...line(3)} d="M192 152 Q196 142 194 132 M208 152 Q204 142 206 132" />
-          <path {...line(3.2)} d="M134 174 Q148 166 164 171 M236 171 Q252 166 266 174" />
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'cheekL' : 'cheekR')}>
-              <ellipse fill={BLUSH} rx="17" ry="10" />
+        ))}
+      </g>
+      {(['L', 'R'] as const).map((s) => (
+        <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
+          <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+            <ellipse fill={EYE} rx="22" ry="25" />
+            <ellipse fill={IRIS} cy="3" rx="17.5" ry="19.5" />
+            <ellipse fill={EYE} cy="3" rx="9.5" ry="11" />
+            <g ref={part(s === 'L' ? 'shineL' : 'shineR')}>
+              <circle fill="#fff" cx="-7" cy="-9" r="7.5" />
+              <circle fill="#fff" cx="8" cy="8" r="3.4" />
             </g>
-          ))}
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
-              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                <ellipse fill={EYE} rx="22" ry="25" />
-                <ellipse fill={IRIS} cy="3" rx="17.5" ry="19.5" />
-                <ellipse fill={EYE} cy="3" rx="9.5" ry="11" />
-                <g ref={part(s === 'L' ? 'shineL' : 'shineR')}>
-                  <circle fill="#fff" cx="-7" cy="-9" r="7.5" />
-                  <circle fill="#fff" cx="8" cy="8" r="3.4" />
-                </g>
-                <path {...line(3, EYE)} d={s === 'L' ? 'M-17 -16 L-27 -22 M-21 -7 L-30 -10' : 'M17 -16 L27 -22 M21 -7 L30 -10'} />
-              </g>
-              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4.5, EYE)} d="M-18 4 Q0 -15 18 4" />
-              <path ref={part(s === 'L' ? 'scrunchL' : 'scrunchR')} {...line(4.5, EYE)} d={s === 'L' ? 'M-15 -12 L11 0 L-15 12' : 'M15 -12 L-11 0 L15 12'} />
-            </g>
-          ))}
-          <ellipse fill={EYE} cx="200" cy="240" rx="11" ry="8" />
-          <ellipse fill="#fff" opacity="0.6" cx="196" cy="237" rx="3.6" ry="2.2" />
-          <path {...line(2.8, EYE)} d="M200 248 L200 254" />
-          <path ref={part('mouth')} {...line(3, EYE)} fill="#8E3432" d="" />
-          <path ref={part('tongueOpen')} fill={TONGUE} d="" />
-          <g ref={part('tongueOut')} style={{ display: 'none' }}>
-            <path fill={TONGUE} stroke={EYE} strokeWidth="3" strokeLinejoin="round" d="M-15 -4 Q-17 32 0 35 Q17 32 15 -4Z" />
-            <path {...line(2.6, EYE)} d="M0 4 L0 20" />
+            <path {...line(3, EYE)} d={s === 'L' ? 'M-17 -16 L-27 -22 M-21 -7 L-30 -10' : 'M17 -16 L27 -22 M21 -7 L30 -10'} />
           </g>
-          <path ref={part('smile')} {...line(3.4, EYE)} d="M184 252 Q192 262 200 254 Q208 262 216 252" />
-        </>
-      )}
+          <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4.5, EYE)} d="M-18 4 Q0 -15 18 4" />
+          <path ref={part(s === 'L' ? 'scrunchL' : 'scrunchR')} {...line(4.5, EYE)} d={s === 'L' ? 'M-15 -12 L11 0 L-15 12' : 'M15 -12 L-11 0 L15 12'} />
+        </g>
+      ))}
+      <ellipse fill={EYE} cx="200" cy="240" rx="11" ry="8" />
+      <ellipse fill="#fff" opacity="0.6" cx="196" cy="237" rx="3.6" ry="2.2" />
+      <path {...line(2.8, EYE)} d="M200 248 L200 255" />
+      <path ref={part('mouth')} fill="#8E3432" d="" />
+      <path ref={part('tongueOpen')} fill={TONGUE} d="" />
+      <g ref={part('tongueOut')} style={{ display: 'none' }}>
+        <path fill={TONGUE} d="M-15 -4 Q-17 32 0 35 Q17 32 15 -4Z" />
+        <path fill="#DF7078" d="M-15 -4 H15 L14.6 4 Q0 9 -15.4 4Z M9 5 Q12 26 -7 33 Q-3 35 0 35 Q17 32 14.8 4Z" />
+        <path {...line(2.6, '#DF7078')} d="M-1 8 L-1 20" />
+      </g>
+      <path ref={part('smile')} {...line(3.4, EYE)} d="M184 252 Q192 262 200 254 Q208 262 216 252" />
     </g>
   )
+
   return (
     <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Spina' : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+      <defs>
+        {(
+          [
+            ['torso', TORSO],
+            ['belly', BELLY],
+            ['arm', ARM],
+            ['foot', FOOT],
+            ['head', HEAD],
+            ['face', FACE],
+          ] as const
+        ).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
       <ellipse ref={part('shadow')} rx="104" ry="12" fill={INK} opacity="0.16" />
       <g ref={part('root')}>
         {quills}
-        <g {...inkPass()}>{lower(true)}</g>
-        {lower(false)}
-        <g {...inkPass()}>{headG(true)}</g>
-        {headG(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
-          </g>
-        ))}
+        {leg('L')}
+        {leg('R')}
+        {/* Her body: darker underneath and on the right, with her head's shade across the shoulders */}
+        <path fill={FUR} d={TORSO} />
+        <g clipPath={`url(#${id}-torso)`}>
+          <path fill={FUR_SHADE} d="M280 300 C300 380 286 434 200 442 C150 444 112 432 90 402 V470 H320 V300Z" />
+          <path fill={FUR_DEEP} d="M90 260 H310 V312 Q200 340 90 312Z" />
+        </g>
+        <path fill={CREAM} d={BELLY} />
+        <g clipPath={`url(#${id}-belly)`}>
+          <path fill={CREAM_SHADE} d="M248 320 C260 392 236 428 188 428 C166 428 148 420 136 404 V450 H270 V320Z" />
+          <path fill={CREAM_DEEP} d="M120 280 H280 V310 Q200 334 120 310Z" />
+        </g>
+        {headG}
+        {arm('L')}
+        {arm('R')}
       </g>
     </svg>
   )

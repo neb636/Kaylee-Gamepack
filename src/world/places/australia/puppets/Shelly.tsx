@@ -1,28 +1,37 @@
-// Shelly the sea turtle, drawn by hand in Australia's ink line: a baby turtle seen three-quarters on, with a big head
-// on a soft neck, big dark eyes with lashes (the same eyes as Koko, Pip and Sparkle), a pink spotty bow, a purple shell with a gold star on every plate, a
-// cream tummy and pointed flippers with a mosaic of scales. She paddles, blinks, watches a finger, squeezes her eyes
-// shut when she's happy and talks in her own voice (`shelly`). On the reef she swims (`pose="swim"`); at Pip's party
-// she rests on the promenade. Her sticker (assets/sticker-shelly.svg) is a still of this puppet.
-import { forwardRef, useId, useMemo } from 'react'
+// Shelly the sea turtle, drawn by hand in the flat look (no outline: a base, a cool shade and a light on every
+// part): a baby turtle seen three-quarters on, with a big head on a soft neck, big dark eyes with lashes (the same
+// eyes as Koko, Pip and Sparkle), a pink spotty bow, a purple shell with gold stars on its plates, a cream tummy and
+// pointed flippers with a mosaic of scales. She paddles, blinks, watches a finger, squeezes her eyes shut when she's
+// happy and talks in her own voice (`shelly`). On the reef she swims (`pose="swim"`); at Pip's party she rests on
+// the promenade. Her sticker (assets/sticker-shelly.svg) is a still of this puppet.
+import { forwardRef, useId, useMemo, type ReactNode } from 'react'
 import { bell, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { env, INK, Inked, line, type CritterProps } from './reef'
+import { env, INK, line, type CritterProps } from './reef'
 
 const SKIN = '#96E4CB'
-const SKIN_SHADE = '#66C9AC'
-const SKIN_FAR = '#7AD3B7'
-const SKIN_LIGHT = '#C4F4E3'
-const SCALE = '#4DB79C'
+const SKIN_SHADE = '#6BCDB1'
+const SKIN_FAR = '#74D0B5'
+const SKIN_LIGHT = '#B9F1DE'
+const SKIN_DEEP = '#4CB195'
+const SCALE = '#56BEA3'
+const SCALE_SHADE = '#3FA68B'
 const SHELL = '#A98DEC'
 const SHELL_LIGHT = '#C2ABF7'
 const SHELL_DEEP = '#7F62D2'
-const RIM = '#9274E0'
-const RIM_LIGHT = '#B79EF3'
+const SHELL_SHADE = '#9275DF'
+const RIM = '#9E82E8'
+const RIM_LIGHT = '#BBA3F5'
+const RIM_SHADE = '#8769D6'
+const GLINT = '#DDD0FF'
 const STAR = '#FFE37E'
 const TUMMY = '#FCEFC6'
-const TUMMY_SHADE = '#EBD397'
+const TUMMY_SHADE = '#F0CE93'
+const TUMMY_DEEP = '#DDB175'
 const BOW = '#FF9CC6'
+const BOW_LIGHT = '#FFBBD8'
 const BOW_SHADE = '#F36FA4'
-const CHEEK = '#FF9DB8'
+const BOW_DEEP = '#DB5089'
+const CHEEK = '#FFADC3'
 const MOUTH = '#B8325F'
 const TONGUE = '#FF8FAE'
 
@@ -34,14 +43,18 @@ export const SHELLY_RATIO = 1
 // The shell: the dome, and the rim of little plates round its foot.
 const DOME = 'M22 170C20 144 36 116 62 103C90 90 122 100 136 127C140 135 141 143 139 149C112 167 66 179 22 170Z'
 const RIM_D = 'M22 168C14 172 13 184 22 189C66 199 118 186 143 163C148 158 147 150 139 147C112 167 66 179 22 168Z'
-/** The dome's plates: three big ones across its face and a row along its top, each with a lighter middle. */
-const PLATES: { d: string; inner: string; star?: [number, number, number] }[] = [
-  { d: 'M28 163C28 147 36 130 48 120L62 126L64 168C52 169 40 168 28 163Z', inner: 'M36 158C37 148 42 137 50 130L56 133L57 162C50 162 43 161 36 158Z', star: [46, 148, 5.4] },
-  { d: 'M70 168L68 125L84 113L104 118L112 153C100 160 86 165 70 168Z', inner: 'M77 160L75 129L86 121L99 124L104 149C96 154 87 158 77 160Z', star: [89, 141, 7.4] },
-  { d: 'M118 150L110 117L122 113C130 119 135 128 137 138C137 142 136 145 134 148C129 149 124 150 118 150Z', inner: 'M122 143L117 122L122 120C127 125 130 131 131 138C131 140 130 141 129 142Z' },
-  { d: 'M52 115C60 107 70 102 80 100L80 108L64 120Z', inner: 'M60 113C65 109 70 106 75 105L75 107L65 115Z' },
-  { d: 'M86 99C96 98 106 100 114 105L104 112L87 108Z', inner: 'M91 103C97 103 102 104 107 106L102 109L91 106Z' },
+/** The seams between the dome's plates: three big plates across its face and a row along its top. */
+const SEAMS = 'M38 111L65 123L83 110L106 115L122 102M83 110L82 90M65 123L66 178M106 115L118 162'
+/** Each plate's lighter middle, some with a star. */
+const PLATES: { d: string; star?: [number, number, number] }[] = [
+  { d: 'M36 158C37 148 42 137 50 130L56 133L57 162C50 162 43 161 36 158Z', star: [46, 148, 5.4] },
+  { d: 'M77 160L75 129L86 121L99 124L104 149C96 154 87 158 77 160Z', star: [89, 141, 7.4] },
+  { d: 'M122 143L117 122L122 120C127 125 130 131 131 138C131 140 130 141 129 142Z' },
+  { d: 'M60 113C65 109 70 106 75 105L75 107L65 115Z' },
+  { d: 'M91 103C97 103 102 104 107 106L102 109L91 106Z' },
 ]
+/** The dome's shade: its foot, and the side her head leans over. */
+const DOME_SHADE = 'M14 160C46 171 90 168 104 144C111 131 108 112 99 90H156V196H14Z'
 const star = ([x, y, r]: [number, number, number]) =>
   `M${Array.from({ length: 10 }, (_, i) => {
     const a = (-90 + i * 36 - 12) * (Math.PI / 180)
@@ -50,24 +63,39 @@ const star = ([x, y, r]: [number, number, number]) =>
   }).join('L')}Z`
 /** Her tummy plate, like the hull of a little boat under the rim. */
 const TUMMY_D = 'M44 189C60 208 126 212 174 174C177 169 173 163 167 165C128 190 84 196 44 189Z'
-const NECK = 'M126 132C128 150 124 166 116 180L176 176C180 164 186 152 190 138Z'
+const NECK = 'M126 132C128 150 124 166 116 180L160 177C173 173 182 158 190 134Z'
 
 // A flipper, drawn pointing right from its shoulder at 0,0 with its round leading edge on top and a pointed tip.
-const FRONT = 'M-10 -6C0 -27 34 -35 60 -25C76 -18 86 -5 89 6C72 9 50 13 28 15C12 16 -2 13 -9 6C-12 2 -12 -3 -10 -6Z'
+const FRONT = 'M-10 -6C0 -27 34 -35 60 -25C75 -18 84 -7 88 2.4C89.6 6 87.6 7.2 84.6 7.7C68 10 50 13 28 15C12 16 -2 13 -9 6C-12 2 -12 -3 -10 -6Z'
 type Patch = [x: number, y: number, rx: number, ry: number, turn: number]
 const FRONT_SCALES: Patch[] = [[17, -15, 7, 5, -30], [33, -22, 7.6, 5.2, -10], [50, -20, 7.6, 5.2, 12], [65, -12, 6.6, 4.8, 30], [77, -2, 5, 3.6, 40], [25, -4, 6.2, 4.4, -8], [41, -8, 6.6, 4.4, 4], [56, -3, 5.8, 4, 16], [11, -3, 4, 3.2, 0], [35, 6, 5, 3, 0], [49, 6, 4.2, 2.8, 6], [21, 7, 3.8, 2.6, 0], [66, 4, 3.4, 2.4, 14]]
 const FAR_SCALES: Patch[] = [[20, -16, 6, 4.2, -26], [36, -22, 6.4, 4.4, -6], [52, -19, 6.2, 4.2, 14], [66, -11, 5, 3.6, 30]]
-const BACK = 'M-6 -8C6 -19 30 -21 44 -11C52 -5 55 3 51 8C36 13 14 12 -4 9C-10 5 -10 -3 -6 -8Z'
+const BACK = 'M-6 -8C6 -19 30 -21 44 -11C51 -6 55.4 0 54 4.6C53 8 49.6 8.6 46 9.4C34 12.4 14 12 -4 9C-10 5 -10 -3 -6 -8Z'
 const BACK_SCALES: Patch[] = [[13, -7, 5.2, 3.8, -18], [27, -11, 5.4, 3.8, 0], [39, -5, 4.8, 3.6, 20], [22, 1, 4.4, 3, 0], [36, 4, 3.4, 2.4, 8], [9, 2, 3, 2.4, 0]]
 
-function Flipper({ d, scales, far, light }: { d: string; scales: Patch[]; far?: boolean; light?: string }) {
+/** A flipper: the whole shape in shade, then the same shape nudged off the shaded side (`lit`) in its base tone, so the
+ *  scales darken where the shade crosses them. */
+function Flipper({ id, d, scales, far, lit, children }: { id: string; d: string; scales: Patch[]; far?: boolean; lit: string; children?: ReactNode }) {
+  const patches = (fill: string) =>
+    scales.map(([x, y, rx, ry, turn]) => <ellipse key={`${x} ${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${turn} ${x} ${y})`} fill={fill} />)
   return (
-    <Inked shape={<path d={d} fill={far ? SKIN_FAR : SKIN} />}>
-      {scales.map(([x, y, rx, ry, turn]) => (
-        <ellipse key={`${x} ${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${turn} ${x} ${y})`} fill={SCALE} opacity={far ? 0.7 : 0.95} />
-      ))}
-      {light && <path d={light} fill="none" stroke={SKIN_LIGHT} strokeWidth="3" strokeLinecap="round" />}
-    </Inked>
+    <>
+      <clipPath id={id}>
+        <path d={d} />
+      </clipPath>
+      <clipPath id={`${id}-lit`}>
+        <path d={d} transform={lit} />
+      </clipPath>
+      <path d={d} fill={far ? SKIN_DEEP : SKIN_SHADE} />
+      <g clipPath={`url(#${id})`}>
+        {patches(SCALE_SHADE)}
+        <g clipPath={`url(#${id}-lit)`}>
+          <path d={d} fill={far ? SKIN_FAR : SKIN} />
+          {patches(SCALE)}
+        </g>
+        {children}
+      </g>
+    </>
   )
 }
 
@@ -162,11 +190,17 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
         <clipPath id={`${id}-tummy`}>
           <path d={TUMMY_D} />
         </clipPath>
+        <clipPath id={`${id}-domeShade`}>
+          <path d={DOME_SHADE} />
+        </clipPath>
         <clipPath id={`${id}-neck`}>
           <path d={NECK} />
         </clipPath>
         <clipPath id={`${id}-head`}>
           <path d={HEAD_D} />
+        </clipPath>
+        <clipPath id={`${id}-loop`}>
+          <path d={LOOP} />
         </clipPath>
         <clipPath id={`${id}-mouth`}>
           <path ref={part('mouthClip')} />
@@ -177,75 +211,69 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
         <g transform={FIT}>
         {/* the back flippers and the far front one, behind her */}
         <g ref={part('backS')} transform="translate(66 196) rotate(72) scale(0.56)">
-          <Flipper d={BACK} scales={[]} far />
+          <Flipper id={`${id}-backS`} d={BACK} scales={[]} far lit="translate(9 5)" />
         </g>
         <g ref={part('backL')} transform="translate(48 188) rotate(156)">
-          <Flipper d={BACK} scales={BACK_SCALES} />
+          <Flipper id={`${id}-backL`} d={BACK} scales={BACK_SCALES} lit="translate(1 5)" />
         </g>
         <g ref={part('far')} transform="translate(176 158) rotate(25) scale(0.8)">
-          <Flipper d={FRONT} scales={FAR_SCALES} far />
+          <Flipper id={`${id}-far`} d={FRONT} scales={FAR_SCALES} far lit="translate(-1 -5)">
+            {/* the shade of her head over its root */}
+            <path d="M-16 -40H20C31 -26 25 4 6 22H-16Z" fill={SKIN_DEEP} />
+          </Flipper>
         </g>
-        {/* her neck and her cream tummy */}
-        <Inked
-          shape={
-            <>
-              <path d={NECK} fill={SKIN} />
-              <path d={TUMMY_D} fill={TUMMY} />
-            </>
-          }
-        >
-          <g clipPath={`url(#${id}-neck)`}>
-            <path d="M120 126H200V150C176 142 150 142 120 150Z" fill={SKIN_SHADE} opacity="0.7" />
-            <path d="M134 158C148 162 164 162 180 157M130 168C146 172 162 172 176 168" {...line(1.8)} opacity="0.35" />
-          </g>
-          <g clipPath={`url(#${id}-tummy)`}>
-            <path d="M40 200C90 216 150 204 180 172V220H40Z" fill={TUMMY_SHADE} opacity="0.75" />
-            <path d="M78 190C80 196 82 202 86 208M112 186C114 193 117 199 121 204M144 176C147 182 150 187 154 192" {...line(1.8)} opacity="0.3" />
-          </g>
-          <path d="M44 189C84 196 128 190 167 165" {...line(2.2)} />
-        </Inked>
-        {/* her shell */}
-        <Inked
-          shape={
-            <>
-              <path d={RIM_D} fill={RIM} />
-              <path d={DOME} fill={SHELL_DEEP} />
-            </>
-          }
-        >
-          <g clipPath={`url(#${id}-rim)`}>
-            <path d="M18 172C60 184 114 172 146 150V160C116 180 62 192 18 180Z" fill={RIM_LIGHT} opacity="0.75" />
-            <path d="M40 174L38 194M62 177L62 197M84 175L86 195M105 169L109 188M124 160L130 177" {...line(2)} opacity="0.55" />
-          </g>
-          <g clipPath={`url(#${id}-dome)`}>
+        {/* her neck, in the shade of her chin, and her cream tummy */}
+        <path d={NECK} fill={SKIN_SHADE} />
+        <g clipPath={`url(#${id}-neck)`}>
+          <path d="M110 120H200V141C184 153 152 158 118 155Z" fill={SKIN_DEEP} />
+          <path d="M132 168C146 171 160 170 176 163" {...line(1.8, SKIN_DEEP)} />
+        </g>
+        <path d={TUMMY_D} fill={TUMMY} />
+        <g clipPath={`url(#${id}-tummy)`}>
+          <path d="M40 186C64 206 126 206 180 168V220H40Z" fill={TUMMY_SHADE} />
+          <path d="M40 180C84 194 122 188 150 162L154 168C130 194 84 202 40 190Z" fill={TUMMY_SHADE} />
+          <path d="M78 190C80 196 82 202 86 208M112 186C114 193 117 199 121 204M144 176C147 182 150 187 154 192" {...line(1.8, TUMMY_DEEP)} />
+        </g>
+        {/* her shell: the rim, then the dome with its plates */}
+        <path d={RIM_D} fill={RIM} />
+        <g clipPath={`url(#${id}-rim)`}>
+          <path d="M10 187C66 197 116 185 150 157V204H10Z" fill={RIM_SHADE} />
+          <path d="M10 172C60 184 114 172 150 142V150C116 179 62 190 10 179Z" fill={RIM_LIGHT} />
+          <path d="M10 166C60 181 114 169 150 138V142C116 172 62 183 10 170Z" fill={SHELL_DEEP} />
+          <path d="M40 174L38 196M62 177L62 199M84 175L86 197M105 169L109 190M124 160L130 179" {...line(2, SHELL_DEEP)} />
+        </g>
+        <path d={DOME} fill={SHELL} />
+        <g clipPath={`url(#${id}-dome)`}>
+          {PLATES.map((pl) => (
+            <path key={pl.d} d={pl.d} fill={SHELL_LIGHT} stroke={SHELL_LIGHT} strokeWidth="2.4" strokeLinejoin="round" />
+          ))}
+          <g clipPath={`url(#${id}-domeShade)`}>
+            <path d={DOME} fill={SHELL_SHADE} />
             {PLATES.map((pl) => (
-              <g key={pl.d}>
-                <path d={pl.d} fill={SHELL} stroke={SHELL} strokeWidth="3" strokeLinejoin="round" />
-                <path d={pl.inner} fill={SHELL_LIGHT} stroke={SHELL_LIGHT} strokeWidth="2.4" strokeLinejoin="round" opacity="0.8" />
-                {pl.star && <path d={star(pl.star)} fill={STAR} stroke={STAR} strokeWidth="1.6" strokeLinejoin="round" />}
-              </g>
+              <path key={pl.d} d={pl.d} fill={SHELL} stroke={SHELL} strokeWidth="2.4" strokeLinejoin="round" />
             ))}
-            <path d="M96 176C116 170 134 160 146 146V186H90Z" fill={SHELL_DEEP} opacity="0.35" />
-            <circle cx="60" cy="140" r="1.5" fill="#fff" opacity="0.9" />
-            <circle cx="102" cy="130" r="1.7" fill="#fff" opacity="0.9" />
-            <circle cx="78" cy="152" r="1.3" fill="#fff" opacity="0.9" />
-            <circle cx="96" cy="103" r="1.3" fill="#fff" opacity="0.9" />
-            <path d="M32 138C38 124 48 114 60 108" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
           </g>
-          <path d="M22 169C66 179 112 167 139 148" {...line(2.4)} />
-        </Inked>
+          <path d={SEAMS} {...line(3.6, SHELL_DEEP)} />
+          {PLATES.map((pl) => pl.star && <path key={pl.d} d={star(pl.star)} fill={STAR} stroke={STAR} strokeWidth="1.6" strokeLinejoin="round" />)}
+          <circle cx="60" cy="140" r="1.5" fill="#fff" />
+          <circle cx="102" cy="130" r="1.7" fill="#fff" />
+          <circle cx="78" cy="152" r="1.3" fill="#fff" />
+          <circle cx="96" cy="103" r="1.3" fill="#fff" />
+          <path d="M31 139C36 125 46 114 59 107.5" {...line(3.4, GLINT)} />
+        </g>
         {/* her big head, with its bow */}
         <g ref={part('head')}>
           <g transform="translate(-10 -17) scale(1.08)">
-          <Inked shape={<path d={HEAD_D} fill={SKIN} />}>
+            <path d={HEAD_D} fill={SKIN_SHADE} />
             <g clipPath={`url(#${id}-head)`}>
-              <path d={HEAD_D} fill={SKIN_SHADE} />
-              <path d={HEAD_D} fill={SKIN} transform="translate(-4 -5)" />
-              <ellipse cx="127" cy="110" rx="14" ry="10" fill={CHEEK} opacity="0.75" />
-              <ellipse cx="225" cy="98" rx="11" ry="9" fill={CHEEK} opacity="0.75" />
-              <path d="M121 106L118 112M127 105L124 112M133 105L130 112M219 94L217 100M225 93L223 100" fill="none" stroke="#F0769E" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+              <path d={HEAD_D} fill={SKIN} transform="translate(-7 -8)" />
+              <path d="M96 100C90 48 124 16 168 20C134 27 107 52 104 82C103 89 100 96 96 100Z" fill={SKIN_LIGHT} />
+              {/* the bow's shade on her head */}
+              <path d="M100 66C116 72 130 62 134 50C146 54 162 50 166 36L150 14L96 40Z" fill={SKIN_SHADE} />
+              <ellipse cx="127" cy="110" rx="14" ry="10" fill={CHEEK} />
+              <ellipse cx="225" cy="98" rx="11" ry="9" fill={CHEEK} />
+              <path d="M121 106L118 112M127 105L124 112M133 105L130 112M219 94L217 100M225 93L223 100" {...line(1.6, '#F27FA5')} />
             </g>
-            <path d="M107 70C110 56 117 45 126 38" fill="none" stroke={SKIN_LIGHT} strokeWidth="4.5" strokeLinecap="round" />
             <ellipse cx="172" cy="33" rx="10" ry="6.2" transform="rotate(8 172 33)" fill={SCALE} />
             <ellipse cx="192" cy="41" rx="7" ry="5" transform="rotate(30 192 41)" fill={SCALE} />
             <ellipse cx="179" cy="48" rx="5.4" ry="4" transform="rotate(10 179 48)" fill={SCALE} />
@@ -278,33 +306,36 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
             })}
             <circle cx="185" cy="96" r="1.4" fill={INK} opacity="0.75" />
             <circle cx="194" cy="94.6" r="1.4" fill={INK} opacity="0.75" />
-            <path d="M164 105C165.5 108 168 109.4 171 110C180 113.2 192 112.4 200 107.6C202.4 106 204 104 205 101.4" {...line(2.6)} />
-            <path ref={part('mouth')} fill={MOUTH} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+            <path ref={part('mouth')} fill={MOUTH} />
             <g clipPath={`url(#${id}-mouth)`}>
               <ellipse ref={part('tongue')} cx="186" cy="121" rx="10" ry="6" fill={TONGUE} />
             </g>
+            <path d="M164 105C165.5 108 168 109.4 171 110C180 113.2 192 112.4 200 107.6C202.4 106 204 104 205 101.4" {...line(2.6)} />
             <g transform={`translate(${BOW_AT.x} ${BOW_AT.y}) rotate(${BOW_AT.turn})`}>
               {(['bowL', 'bowR'] as const).map((name) => (
                 <g key={name} ref={part(name)} transform={name === 'bowR' ? 'scale(-1 1)' : undefined}>
-                  <Inked shape={<path d={LOOP} fill={BOW} />}>
-                    <path d="M-3 0C-10 6 -20 14 -31 19C-22 12 -14 6 -8 -2Z" fill={BOW_SHADE} opacity="0.7" />
+                  <path d={LOOP} fill={BOW} />
+                  <g clipPath={`url(#${id}-loop)`}>
+                    <path d="M-44 -2C-44 -16 -36 -22 -26 -19C-34 -15 -38 -8 -38 4Z" fill={BOW_LIGHT} />
+                    <path d="M2 -12C-10 4 -26 12 -46 9V26H4Z" fill={BOW_SHADE} />
                     {LOOP_DOTS.map(([x, y, r]) => (
-                      <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill="#fff" />
+                      <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill={y > 8 ? '#FFD9E8' : '#fff'} />
                     ))}
-                    <path d="M-6 -3C-12 -6 -18 -7 -23 -6" {...line(1.8)} opacity="0.45" />
-                  </Inked>
+                    <path d="M-6 -3C-12 -6 -18 -7 -23 -6" {...line(1.8, BOW_DEEP)} />
+                  </g>
                 </g>
               ))}
-              <Inked shape={<ellipse rx="7.5" ry="9" fill={BOW} />}>
-                <path d="M-2.5 -6C-4 -2 -4 2 -2.5 6M2.5 -6C4 -2 4 2 2.5 6" {...line(1.6)} opacity="0.4" />
-              </Inked>
+              <ellipse rx="7.5" ry="9" fill={BOW_DEEP} />
+              <ellipse cx="-0.9" cy="-1.1" rx="6.4" ry="7.7" fill={BOW} />
+              <path d="M-2.5 -6C-4 -2 -4 2 -2.5 5M2 -6C3.4 -2 3.4 2 2 5" {...line(1.6, BOW_SHADE)} />
             </g>
-          </Inked>
           </g>
         </g>
         {/* the near front flipper, over her tummy */}
         <g ref={part('near')} transform="translate(116 172) rotate(130)">
-          <Flipper d={FRONT} scales={FRONT_SCALES} light="M4 10C22 12 44 10 64 7" />
+          <Flipper id={`${id}-near`} d={FRONT} scales={FRONT_SCALES} lit="translate(-1 6)">
+            <path d="M0 9.6C20 13.4 46 11 68 7.4C46 15 20 18 0 13Z" fill={SKIN_LIGHT} />
+          </Flipper>
         </g>
         </g>
       </g>

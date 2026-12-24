@@ -1,11 +1,12 @@
 // Cesare, a big fluffy orange tabby from the ruins of Rome who thinks he is the emperor: a layered SVG puppet (reference:
-// art/source/world/italy/cesare.png). He sits like a real cat (front legs straight down, big haunches, a curled striped
+// art/source/world/italy/cesare.png) in flat tones with no outline: a base, a shade (right and below) and a light (top left).
+// He sits like a real cat (front legs straight down, big haunches, a curled striped
 // tail) and wears a laurel crown that rides on a spring. His eyes are half-closed and proud most of the time, and he does
 // the slow cat blink. Big moments: `call` (one paw high, then points: "Door two!"), `bow` (a slow, grand bow) and `flick`
 // (an annoyed tail flick with the ears back). `hot` makes him fan himself with a paw, ears drooping, tongue out.
 import { forwardRef, useId, useRef, useState, type CSSProperties } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { BLUSH, EYE, INK, inkPass, line, TONGUE, useInk } from './ink'
+import { BLUSH, EYE, INK, line, TONGUE } from './ink'
 
 export const CESARE_ACTIONS: Record<string, number> = { hop: 0.8, cheer: 1.2, wave: 1.4, call: 1.2, flick: 0.9, bow: 1.8, nod: 0.7, wiggle: 0.8, blink: 1.2 }
 
@@ -16,78 +17,59 @@ type Part =
 
 const FUR = '#F7A85C'
 const FUR_SHADE = '#EC9045'
+const FUR_LIGHT = '#FFC384'
 const STRIPE = '#E27F34'
-const CREAM = '#FCE7C6'
-const CREAM_SHADE = '#F4D3A6'
+const STRIPE_SHADE = '#CC6826'
+const CREAM = '#FFEBCD'
+const CREAM_SHADE = '#F3CE9F'
+const CREAM_LINE = '#D69C66'
 const EAR_IN = '#F8B4B4'
+const EAR_DEEP = '#EC9498'
 const IRIS = '#8DB25A'
-const NOSE = '#F09A9A'
+const NOSE = '#EE8590'
 const LEAF = '#86AE4E'
+const LEAF_LIGHT = '#A9CB6C'
 const LEAF_SHADE = '#6A9238'
-const DROP = '#8FD3F2'
-
-/** A closed shape with a tufty (fluffy fur) edge: every side between two points becomes a little pointed tuft. */
-function tufts(points: [number, number][], amp = 0.2) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  const f = (v: number) => v.toFixed(1)
-  let d = `M${f(points[0][0])} ${f(points[0][1])}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    const tx = mx + nx * len * amp + (x2 - x1) * 0.12
-    const ty = my + ny * len * amp + (y2 - y1) * 0.12
-    const b = len * 0.1
-    d += ` Q${f((x1 + tx) / 2 + nx * b)} ${f((y1 + ty) / 2 + ny * b)} ${f(tx)} ${f(ty)} Q${f((tx + x2) / 2 + nx * b * 0.4)} ${f((ty + y2) / 2 + ny * b * 0.4)} ${f(x2)} ${f(y2)}`
-  }
-  return d + 'Z'
-}
-/** A closed shape with a soft rounded edge: each side bulges out a little. */
-function soft(points: [number, number][], amp = 0.12) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  let d = `M${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    d += ` Q${(mx + nx * len * amp).toFixed(1)} ${(my + ny * len * amp).toFixed(1)} ${x2} ${y2}`
-  }
-  return d + 'Z'
-}
+const LEAF_DEEP = '#527829'
+const DROP = '#7CC8EE'
+const DROP_SHADE = '#55AEDD'
 
 // Shapes (viewBox 400 x 480, paws at y 470). A big wide fluffy head with cheek ruffs, on a pear-shaped sitting body.
-const HEAD = tufts([
-  [200, 64], [244, 68], [280, 86], [304, 116], [318, 150], [336, 176], [318, 194], [326, 214], [298, 230], [286, 250], [244, 266], [200, 270],
-  [156, 266], [114, 250], [102, 230], [74, 214], [82, 194], [64, 176], [82, 150], [96, 116], [120, 86], [156, 68],
-], 0.14)
-const MUZZLE = soft([[200, 178], [232, 186], [252, 206], [244, 228], [218, 240], [200, 242], [182, 240], [156, 228], [148, 206], [168, 186]], 0.12)
+const HEAD = 'M200 66 C250 64 292 84 308 124 C313 138 317 150 324 160 C330 168 337 174 346 182 C338 188 332 190 326 192 C329 202 333 210 339 219 C330 223 322 225 315 229 C303 256 256 276 200 276 C144 276 97 256 85 229 C78 225 70 223 61 219 C67 210 71 202 74 192 C68 190 62 188 54 182 C63 174 70 168 76 160 C83 150 87 138 92 124 C108 84 150 64 200 66Z'
+const HEAD_SHADE = 'M270 56 C312 104 322 168 288 214 C262 246 226 257 168 258 C142 258 116 250 92 230 V290 H360 V56Z'
+const HEAD_LIGHT = 'M84 168 C84 112 126 76 196 74 C150 88 118 116 108 158 C104 172 92 176 84 168Z'
+const FACE_STRIPES = 'M200 114 C194 104 191 92 190 78 C196 74 204 74 210 78 C209 92 206 104 200 114Z M183 114 C174 106 167 95 164 83 C168 80 173 79 178 79 C178 92 180 103 183 114Z M217 114 C226 106 233 95 236 83 C232 80 227 79 222 79 C222 92 220 103 217 114Z M58 180 C82 177 100 180 116 189 C98 191 80 192 62 194Z M58 214 C80 206 98 204 116 206 C102 213 86 219 66 226Z M342 180 C318 177 300 180 284 189 C302 191 320 192 338 194Z M342 214 C320 206 302 204 284 206 C298 213 314 219 334 226Z'
+const MUZZLE = 'M200 180 C222 180 254 190 254 212 C254 234 226 244 200 244 C174 244 146 234 146 212 C146 190 178 180 200 180Z'
+const MUZZLE_SHADE = 'M250 196 C250 222 226 234 200 234 C176 234 158 228 148 218 L140 250 H262 V196Z'
 // Ear, drawn with its base at 0,0 pointing up.
-const EAR = 'M-38 16 C-36 -22 -22 -60 -2 -82 C4 -86 10 -84 14 -78 C30 -50 40 -18 40 16 Z'
-const EAR_INNER = 'M-24 8 C-22 -18 -12 -48 2 -64 C14 -44 24 -18 24 8 Z'
-const BODY = tufts([[156, 232], [244, 232], [282, 268], [304, 326], [326, 388], [334, 440], [314, 468], [86, 468], [66, 440], [74, 388], [96, 326], [118, 268]], 0.05)
-const CHEST = tufts([[136, 236], [170, 246], [200, 242], [230, 246], [264, 236], [268, 286], [256, 336], [238, 384], [200, 426], [162, 384], [144, 336], [132, 286]], 0.16)
+const EAR = 'M-42 24 C-40 -20 -24 -62 -5 -85 C0 -91 9 -90 13 -83 C30 -52 42 -16 43 24Z'
+const EAR_INNER = 'M-26 20 C-24 -14 -12 -46 3 -65 C16 -42 26 -14 27 20Z'
+const BODY = 'M200 232 C222 232 244 232 260 236 C288 262 302 300 309 342 C318 366 336 390 338 426 C340 456 330 471 304 471 C270 471 235 471 200 471 C165 471 130 471 96 471 C70 471 60 456 62 426 C64 390 82 366 91 342 C98 300 112 262 140 236 C156 232 178 232 200 232Z'
+// His lower half and right side; the soft shade under his head joins it.
+const BODY_SHADE = 'M96 220 V262 C150 300 214 306 262 282 C272 306 276 326 274 346 C232 340 176 338 134 350 C108 358 84 372 50 400 V480 H350 V220Z'
+const FLANK_STRIPES = 'M90 330 C104 317 118 314 133 319 C119 324 108 331 98 343Z M104 296 C114 287 122 284 132 286 C124 292 116 299 110 308Z M310 330 C296 317 282 314 267 319 C281 324 292 331 302 343Z M296 296 C286 287 278 284 268 286 C276 292 284 299 290 308Z'
+const CHEST = 'M200 228 C222 228 244 230 256 236 C264 262 269 282 279 300 C274 303 271 304 268 304 C264 352 238 410 200 428 C162 410 136 352 132 304 C129 304 126 303 121 300 C131 282 136 262 144 236 C156 230 178 228 200 228Z'
 // The fluffy front of his chest ruff: drawn over the tops of his front legs, so they grow out of the fluff.
-const CHEST_FRONT = tufts([[146, 300], [174, 312], [200, 306], [226, 312], [254, 300], [250, 334], [230, 356], [200, 364], [170, 356], [150, 334]], 0.18)
-const HAUNCH = soft([[-70, 10], [-56, -46], [-10, -72], [40, -56], [62, -6], [56, 48], [-62, 48]], 0.14)
-// A front leg, from the shoulder (0,0) straight down to the paw (about 160 long).
-const LEG = soft([[-15, -6], [0, -12], [15, -6], [18, 56], [18, 116], [-18, 116], [-18, 56]], 0.06)
-const PAW = soft([[-30, 4], [-24, -12], [0, -18], [24, -12], [30, 4], [20, 16], [-20, 16]], 0.14)
+const CHEST_FRONT = 'M200 292 C224 292 246 296 268 300 C271 320 268 338 259 356 C253 353 248 350 244 346 C242 360 236 371 228 382 C222 377 218 372 214 367 C211 378 206 387 200 396 C194 387 189 378 186 367 C182 372 178 377 172 382 C164 371 158 360 156 346 C152 350 147 353 141 356 C132 338 129 320 132 300 C154 296 176 292 200 292Z'
+const CHEST_SIDE = 'M236 270 C248 300 246 334 226 356 C220 363 212 368 204 370 L199 400 H300 V270Z'
+const HAUNCH_L = 'M62 428 C62 388 86 362 114 362 C144 362 162 390 162 426 C162 452 154 471 136 471 H92 C70 471 62 454 62 428Z'
+const HAUNCH_R = 'M338 428 C338 388 314 362 286 362 C256 362 238 390 238 426 C238 452 246 471 264 471 H308 C330 471 338 454 338 428Z'
+const HAUNCH_L_SHADE = 'M124 352 C140 392 142 424 116 440 C104 450 82 448 58 440 V480 H170 V356Z'
+const HAUNCH_R_SHADE = 'M304 356 C328 392 328 426 304 440 C288 450 256 442 230 398 V480 H346 V356Z'
+const HAUNCH_L_LIGHT = 'M66 414 C68 386 90 366 116 368 C94 376 80 392 76 414 L50 420Z'
+const HAUNCH_R_LIGHT = 'M242 414 C244 386 266 366 292 368 C270 376 256 392 252 414 L226 420Z'
+const HAUNCH_L_STRIPES = 'M56 408 C78 394 98 393 118 404 C100 403 82 408 58 422Z M72 380 C88 370 102 369 118 377 C104 378 90 382 72 394Z'
+const HAUNCH_R_STRIPES = 'M344 408 C322 394 302 393 282 404 C300 403 318 408 342 422Z M328 380 C312 370 298 369 282 377 C296 378 310 382 328 394Z'
+// A front leg, from the shoulder (0,0) straight down to the paw (about 160 long). Outer side at -x.
+const LEG = 'M-20 0 C-20 -18 20 -18 20 0 C20 42 17 84 17 126 H-17 C-17 84 -20 42 -20 0Z'
+const LEG_STRIPES = 'M-24 46 C-12 43 -2 46 6 53 C-4 54 -14 56 -24 60Z M-24 76 C-12 73 -3 76 4 82 C-5 83 -14 85 -24 89Z'
+const PAW = 'M-30 3 C-30 -12 -16 -20 0 -20 C16 -20 30 -12 30 3 C30 14 22 18 12 18 H-12 C-22 18 -30 14 -30 3Z'
+const PAW_SHADE = 'M14 -24 C24 -8 20 6 2 9 C-10 11 -22 10 -34 6 V24 H34 V-24Z'
 // The tail curls up the right side from its base (0,0).
-const TAIL = 'M-10 8 C30 14 78 -4 90 -50 C102 -96 88 -142 60 -160 C42 -172 22 -164 24 -148 C26 -136 44 -130 50 -116 C62 -88 58 -52 38 -34 C22 -20 -4 -14 -16 -12 Z'
+const TAIL = 'M-20 12 C32 20 84 2 95 -52 C105 -102 92 -150 60 -168 C38 -180 14 -170 17 -152 C19 -138 42 -134 50 -112 C60 -82 56 -52 38 -35 C22 -20 -4 -14 -20 -14Z'
+const TAIL_SHADE = 'M-20 2 C26 8 70 -8 80 -56 C88 -100 78 -140 52 -160 L70 -190 L130 -100 L90 20 H-20Z'
+const TAIL_STRIPES = 'M34 -40 C48 -28 58 -12 62 14 L78 4 C70 -18 58 -36 44 -50Z M48 -72 C66 -70 84 -62 102 -46 L106 -62 C88 -76 70 -84 50 -86Z M46 -112 C62 -114 82 -112 106 -100 L104 -118 C84 -126 64 -128 44 -124Z'
+const TAIL_TIP = 'M0 -190 H76 C84 -166 70 -142 40 -126 L0 -120Z'
 // The laurel crown: two leafy sprigs that meet at the back of his head.
 // Each sprig runs from near the top of his head down the side (a quadratic curve), with leaves on both sides of it.
 const STEM = { a: [-22, -6], c: [-84, -14], b: [-112, 60] } as const
@@ -100,7 +82,8 @@ const SPRIG: [number, number, number, number][] = [0.1, 0.32, 0.54, 0.76, 0.98].
   // [x, y, rotation, size]: one leaf on the outside of the stem (bigger), one on the inside (smaller); the last caps it.
   return i === 4 ? [[x, y, ang, 1]] : [[x, y, ang + 42, 1], [x, y, ang - 42, 0.78]]
 })
-const LEAF_D = 'M0 0 C11 -10 12 -30 0 -44 C-12 -30 -11 -10 0 0Z'
+const LEAF_D = 'M0 2 C14 -9 15 -31 0 -48 C-15 -31 -14 -9 0 2Z'
+const LEAF_HALF = 'M0 2 C14 -9 15 -31 0 -48 Q3 -22 0 2Z'
 
 /** Cesare the Roman cat. Actions: hop, cheer, wave, call, flick, bow, nod, wiggle, blink. Voice: cesare. */
 export const Cesare = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; hot?: boolean }>(function Cesare({ height, style, flip, onTap, hot = false }, ref) {
@@ -108,7 +91,6 @@ export const Cesare = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
   const hotRef = useRef(hot)
   hotRef.current = hot
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const ink = useInk<Part>()
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'cesare',
     actions: CESARE_ACTIONS,
@@ -294,162 +276,162 @@ export const Cesare = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       show(p.smile, mo <= 0.05)
       show(p.tongueOut, tongue > 0.3 && mo <= 0.05)
       setT(p.tongueOut, `translate(200 214) scale(1 ${0.8 + Math.abs(Math.sin(t * 8)) * 0.3}) translate(-200 -214)`)
-      ink.sync(p)
     },
   })
 
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
-
-  const tail = (pass: boolean) => (
-    <g ref={r('tail', pass)}>
-      <path fill={FUR} d={TAIL} />
-      {!pass && (
-        <>
-          <path fill={STRIPE} d="M40 -2 C48 -6 56 -12 62 -18 L72 -6 C64 2 54 8 46 10Z" />
-          <path fill={STRIPE} d="M70 -40 L92 -44 L94 -30 L72 -26Z" />
-          <path fill={STRIPE} d="M64 -86 L92 -96 L94 -80 L66 -72Z" />
-          <path fill={STRIPE} d="M58 -128 L80 -144 L88 -130 L64 -116Z" />
-          <path fill={CREAM} d="M18 -166 C18 -184 40 -190 56 -176 C46 -170 34 -160 30 -150 C22 -152 18 -158 18 -166Z" />
-        </>
-      )}
-    </g>
-  )
-  const body = (pass: boolean) => (
+  /** One piece of tabby coat: the shape, its light and shade, and stripes that turn darker where the shade crosses them. */
+  const coat = (id: string, d: string, shade: string, stripes: string, light?: string) => (
     <>
-      <path fill={FUR} d={BODY} />
-      <path fill={FUR} d={HAUNCH} transform="translate(114 422) scale(0.88)" />
-      <path fill={FUR} d={HAUNCH} transform="translate(286 422) scale(-0.88 0.88)" />
-      <path fill={CREAM} d={PAW} transform="translate(92 456)" />
-      <path fill={CREAM} d={PAW} transform="translate(308 456)" />
-      {!pass && (
-        <>
-          <path fill={FUR_SHADE} opacity="0.55" d="M70 436 C80 456 110 462 140 462 C110 454 84 446 70 436Z M330 436 C320 456 290 462 260 462 C290 454 316 446 330 436Z" />
-          {/* Tabby stripes on the haunches and sides */}
-          <path fill={STRIPE} d="M68 404 C82 394 98 394 110 400 L106 410 C94 406 82 408 72 414Z M76 368 C88 358 102 356 114 360 L112 370 C100 368 88 370 80 376Z M98 330 C108 322 118 320 128 324 L124 334 C116 332 108 334 102 340Z" />
-          <path fill={STRIPE} d="M332 404 C318 394 302 394 290 400 L294 410 C306 406 318 408 328 414Z M324 368 C312 358 298 356 286 360 L288 370 C300 368 312 370 320 376Z M302 330 C292 322 282 320 272 324 L276 334 C284 332 292 334 298 340Z" />
-          <path {...line(3)} d="M84 452 L84 466 M100 452 L100 466 M316 452 L316 466 M300 452 L300 466" />
-          <path fill={CREAM} d={CHEST} />
-          <path fill={CREAM_SHADE} opacity="0.7" d="M168 388 C180 402 220 402 232 388 C220 396 180 396 168 388Z" />
-          <path {...line(3)} d="M184 290 Q190 302 184 314 M216 290 Q210 302 216 314 M200 334 Q204 346 198 356" />
-        </>
-      )}
+      <clipPath id={`${uid}${id}`}>
+        <path d={d} />
+      </clipPath>
+      <clipPath id={`${uid}${id}Shade`}>
+        <path d={shade} />
+      </clipPath>
+      <path fill={FUR} d={d} />
+      <g clipPath={`url(#${uid}${id})`}>
+        {light && <path fill={FUR_LIGHT} d={light} />}
+        <path fill={FUR_SHADE} d={shade} />
+        <path fill={STRIPE} d={stripes} />
+        <path fill={STRIPE_SHADE} d={stripes} clipPath={`url(#${uid}${id}Shade)`} />
+      </g>
     </>
   )
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
-      <path fill={FUR} d={LEG} />
-      <path fill={CREAM} d={PAW} transform="translate(0 132) scale(0.82)" />
-      {!pass && (
-        <>
-          <path fill={STRIPE} d="M-18 30 L-2 26 L-4 35 L-18 39Z M-18 62 L-2 58 L-4 67 L-18 71Z M-18 92 L-4 90 L-6 98 L-18 100Z" />
-          <path {...line(3)} d="M-8 134 L-8 144 M8 134 L8 144" />
-        </>
-      )}
+  const paw = (transform: string) => (
+    <g transform={transform}>
+      <path fill={CREAM} d={PAW} />
+      <path fill={CREAM_SHADE} d={PAW_SHADE} clipPath={`url(#${uid}paw)`} />
+      <path {...line(3.2, CREAM_LINE)} d="M-9 4 V14 M9 4 V14" />
     </g>
   )
-  const ear = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
-      <path fill={FUR} d={EAR} />
-      {!pass && (
-        <>
-          <path fill={EAR_IN} d={EAR_INNER} />
-          <path {...line(2.6)} d="M-14 4 Q-12 -14 -6 -28 M6 4 Q8 -12 12 -24" stroke={CREAM} />
-        </>
-      )}
+  const arm = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'armL' : 'armR')}>
+      {/* The right one is mirrored by its move, so its shade is drawn on the other side. */}
+      {coat(`arm${s}`, LEG, s === 'L' ? 'M8 -24 C10 30 7 80 5 130 H30 V-24Z' : 'M-8 -24 C-10 30 -7 80 -5 130 H-30 V-24Z', LEG_STRIPES)}
+      {paw(`translate(0 131) scale(${s === 'L' ? 0.86 : -0.86} 0.86)`)}
     </g>
   )
-  const crown = (pass: boolean) => (
-    <g ref={r('crown', pass)}>
-      {([1, -1] as const).map((dir) => (
-        <g key={dir} transform={`translate(200 74) scale(${dir} 1)`}>
-          <path fill="none" stroke={pass ? INK : LEAF_SHADE} strokeWidth={pass ? 12 : 5} strokeLinecap="round" d={`M${STEM.a[0]} ${STEM.a[1]} Q${STEM.c[0]} ${STEM.c[1]} ${STEM.b[0]} ${STEM.b[1]}`} />
-          {SPRIG.map(([x, y, rot, k], i) => (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
-              <path fill={i % 2 ? LEAF_SHADE : LEAF} d={LEAF_D} {...(pass ? {} : { stroke: INK, strokeWidth: 3.5, strokeLinejoin: 'round' as const })} />
-              {!pass && <path {...line(2.2, LEAF_SHADE)} d="M0 -4 L0 -34" />}
-            </g>
-          ))}
-        </g>
-      ))}
-    </g>
-  )
-  const headG = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      {ear('L', pass)}
-      {ear('R', pass)}
-      <path fill={FUR} d={HEAD} />
-      {!pass && (
-        <>
-          {/* Tabby "M" on the forehead, and stripes on the cheeks */}
-          <path fill={STRIPE} d="M190 76 L200 112 L210 76 L206 74 L200 96 L194 74Z M168 82 L180 112 L186 108 L176 80Z M232 82 L220 112 L214 108 L224 80Z" />
-          <path fill={STRIPE} d="M82 180 L114 186 L112 194 L82 192Z M90 206 L118 204 L118 212 L94 216Z M318 180 L286 186 L288 194 L318 192Z M310 206 L282 204 L282 212 L306 216Z" />
-          <path fill={CREAM} d={MUZZLE} />
-          {/* Pale patches over the eyes */}
-          <ellipse fill={CREAM} opacity="0.6" cx="152" cy="150" rx="28" ry="14" transform="rotate(-10 152 150)" />
-          <ellipse fill={CREAM} opacity="0.6" cx="248" cy="150" rx="28" ry="14" transform="rotate(10 248 150)" />
-          <ellipse fill={BLUSH} cx="132" cy="206" rx="17" ry="10" />
-          <ellipse fill={BLUSH} cx="268" cy="206" rx="17" ry="10" />
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')} transform={`translate(${s === 'L' ? 154 : 246} 168) rotate(${s === 'L' ? 6 : -6})`}>
-              <clipPath id={`${uid}eye${s}`}>
-                <ellipse rx="22" ry="19" />
-              </clipPath>
-              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                <g clipPath={`url(#${uid}eye${s})`}>
-                  <ellipse fill={IRIS} rx="22" ry="19" />
-                  <g ref={part(s === 'L' ? 'pupilL' : 'pupilR')}>
-                    <ellipse fill={EYE} rx="8" ry="13" />
-                    <circle fill="#fff" cx="-7" cy="-4" r="5" />
-                    <circle fill="#fff" cx="6" cy="7" r="2.4" />
-                  </g>
-                  <path ref={part(s === 'L' ? 'lidL' : 'lidR')} fill={FUR} d="" />
-                </g>
-                <ellipse rx="22" ry="19" fill="none" stroke={EYE} strokeWidth="3.4" />
-                <path ref={part(s === 'L' ? 'lidLineL' : 'lidLineR')} {...line(5, EYE)} d="" />
-                <path {...line(3.2, EYE)} d={s === 'L' ? 'M-22 -2 L-32 -8' : 'M22 -2 L32 -8'} />
-              </g>
-              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, EYE)} d="M-19 4 Q0 -14 19 4" />
-            </g>
-          ))}
-          <path fill={NOSE} stroke={EYE} strokeWidth="3" strokeLinejoin="round" d="M188 194 Q200 190 212 194 Q206 204 200 206 Q194 204 188 194Z" />
-          <path {...line(3, EYE)} d="M200 206 L200 212" />
-          {/* Whiskers */}
-          <path {...line(2.6)} d="M146 210 L104 202 M146 218 L106 222 M254 210 L296 202 M254 218 L294 222" />
-          <path ref={part('mouth')} {...line(3.2, EYE)} fill="#8E3432" d="" />
-          <path ref={part('tongueOpen')} fill={TONGUE} d="" />
-          <g ref={part('smile')}>
-            <path {...line(3.6, EYE)} d="M178 210 Q188 222 200 212 Q212 222 222 210" />
-          </g>
-          <path ref={part('tongueOut')} fill={TONGUE} stroke={EYE} strokeWidth="3" strokeLinejoin="round" style={{ display: 'none' }} d="M192 216 Q200 213 208 216 Q210 236 200 238 Q190 236 192 216Z" />
-          <g ref={part('sweat')} style={{ display: 'none' }}>
-            <path fill={DROP} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" d="M300 108 Q312 126 312 134 A12 12 0 0 1 288 134 Q288 126 300 108Z" />
-            <ellipse fill="#fff" cx="296" cy="132" rx="3" ry="4.5" />
-          </g>
-        </>
-      )}
-      {crown(pass)}
+  const ear = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'earL' : 'earR')}>
+      <path fill={s === 'L' ? FUR : FUR_SHADE} d={EAR} />
+      <path fill={EAR_IN} d={EAR_INNER} />
+      <path fill={EAR_DEEP} d="M3 -65 C16 -42 26 -14 27 20 H10 C14 -12 12 -40 3 -65Z" />
+      <path fill={CREAM} d="M-30 22 C-28 4 -24 -12 -16 -28 C-14 -16 -10 -8 -6 -2 C-4 -10 -2 -16 2 -22 C6 -8 8 6 8 22Z" />
     </g>
   )
   return (
     <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Cesare' : undefined} style={{ height, overflow: 'visible', display: 'block', cursor: onTap ? 'pointer' : undefined, transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+      <defs>
+        <clipPath id={`${uid}paw`}>
+          <path d={PAW} />
+        </clipPath>
+        <clipPath id={`${uid}chest`}>
+          <path d={CHEST} />
+        </clipPath>
+        <clipPath id={`${uid}front`}>
+          <path d={CHEST_FRONT} />
+        </clipPath>
+        <clipPath id={`${uid}muzzle`}>
+          <path d={MUZZLE} />
+        </clipPath>
+        <clipPath id={`${uid}eye`}>
+          <ellipse rx="24" ry="21" />
+        </clipPath>
+      </defs>
       <ellipse ref={part('shadow')} rx="150" ry="13" fill={INK} opacity="0.16" />
       <g ref={part('root')}>
-        <g {...inkPass()}>{tail(true)}</g>
-        {tail(false)}
-        <g ref={part('body')}>
-          <g {...inkPass()}>{body(true)}</g>
-          {body(false)}
-        </g>
-        <g {...inkPass()}>{headG(true)}</g>
-        {headG(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
+        <g ref={part('tail')}>
+          {coat('tail', TAIL, TAIL_SHADE, TAIL_STRIPES)}
+          <g clipPath={`url(#${uid}tail)`}>
+            <path fill={CREAM} d={TAIL_TIP} />
+            <path fill={CREAM_SHADE} d={TAIL_TIP} clipPath={`url(#${uid}tailShade)`} />
           </g>
-        ))}
+        </g>
+        <g ref={part('body')}>
+          {coat('body', BODY, BODY_SHADE, FLANK_STRIPES)}
+          {/* His pale chest: the part under the ruff is in shade, and so is the part under his chin. */}
+          <path fill={CREAM} d={CHEST} />
+          <g clipPath={`url(#${uid}chest)`} fill={CREAM_SHADE}>
+            <path d="M110 220 V270 C156 300 238 300 290 266 V220Z M120 330 H280 V440 H120Z" />
+            <path d={CHEST_SIDE} />
+          </g>
+          {coat('haunchL', HAUNCH_L, HAUNCH_L_SHADE, HAUNCH_L_STRIPES, HAUNCH_L_LIGHT)}
+          {coat('haunchR', HAUNCH_R, HAUNCH_R_SHADE, HAUNCH_R_STRIPES, HAUNCH_R_LIGHT)}
+          {paw('translate(94 454)')}
+          {paw('translate(306 454)')}
+        </g>
+        <g ref={part('head')}>
+          {ear('L')}
+          {ear('R')}
+          {coat('head', HEAD, HEAD_SHADE, FACE_STRIPES, HEAD_LIGHT)}
+          <path fill={CREAM} d={MUZZLE} />
+          <path fill={CREAM_SHADE} d={MUZZLE_SHADE} clipPath={`url(#${uid}muzzle)`} />
+          {/* Pale patches over the eyes */}
+          <ellipse fill={FUR_LIGHT} cx="150" cy="138" rx="21" ry="9" transform="rotate(-12 150 138)" />
+          <ellipse fill={FUR_LIGHT} cx="250" cy="138" rx="21" ry="9" transform="rotate(12 250 138)" />
+          <ellipse fill={BLUSH} cx="128" cy="207" rx="17" ry="10" />
+          <ellipse fill={BLUSH} cx="272" cy="207" rx="17" ry="10" />
+          {(['L', 'R'] as const).map((s) => (
+            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')} transform={`translate(${s === 'L' ? 154 : 246} 168) rotate(${s === 'L' ? 1 : -1})`}>
+              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+                <g clipPath={`url(#${uid}eye)`}>
+                  <ellipse fill={EYE} rx="23.5" ry="20.5" />
+                  <ellipse fill={IRIS} rx="20.5" ry="17.5" />
+                  <g ref={part(s === 'L' ? 'pupilL' : 'pupilR')}>
+                    <ellipse fill={EYE} cy="1" rx="10.5" ry="15" />
+                    <circle fill="#fff" cx="-5" cy="6" r="4.6" />
+                    <circle fill="#fff" cx="5" cy="11" r="2.2" />
+                  </g>
+                  <path ref={part(s === 'L' ? 'lidL' : 'lidR')} fill={FUR} d="" />
+                </g>
+                {/* The fold of his heavy eyelid */}
+                <path {...line(2.6, STRIPE)} d="M-24 -6 C-19 -26 19 -26 24 -6" />
+                <path ref={part(s === 'L' ? 'lidLineL' : 'lidLineR')} {...line(5, EYE)} d="" />
+                {/* The outer corner and lash: it meets the lid line wherever the lid is */}
+                <path {...line(3.4, EYE)} d={s === 'L' ? 'M-23 7 Q-26 0 -34 -4' : 'M23 7 Q26 0 34 -4'} />
+              </g>
+              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, EYE)} d="M-19 4 Q0 -14 19 4" />
+            </g>
+          ))}
+          <path fill={NOSE} d="M187 195 C187 189 213 189 213 195 C212 202 205 207 200 208 C195 207 188 202 187 195Z" />
+          <path {...line(3, '#FFC0C4')} d="M193 195 Q196 193 200 193" />
+          <path {...line(3, EYE)} d="M200 208 L200 212" />
+          {/* Whiskers */}
+          <path {...line(2.6, STRIPE_SHADE)} d="M144 210 L102 202 M144 219 L104 223 M256 210 L298 202 M256 219 L296 223" />
+          <path ref={part('mouth')} fill="#8E3432" d="" />
+          <path ref={part('tongueOpen')} fill={TONGUE} d="" />
+          <g ref={part('smile')}>
+            <path {...line(3.6, EYE)} d="M178 210 Q188 222 200 212 Q212 222 222 210" />
+          </g>
+          <g ref={part('tongueOut')} style={{ display: 'none' }}>
+            <path fill={TONGUE} d="M190 216 Q200 213 210 216 Q212 240 200 242 Q188 240 190 216Z" />
+            <path {...line(2.6, '#D96C74')} d="M200 219 V229" />
+          </g>
+          {/* The laurel crown */}
+          <g ref={part('crown')}>
+            {([1, -1] as const).map((dir) => (
+              <g key={dir} transform={`translate(200 74) scale(${dir} 1)`}>
+                <path {...line(5, LEAF_DEEP)} d={`M${STEM.a[0] - 12} ${STEM.a[1]} Q${STEM.c[0]} ${STEM.c[1]} ${STEM.b[0]} ${STEM.b[1]}`} />
+                {SPRIG.map(([x, y, rot, k], i) => (
+                  <g key={i} transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
+                    <path fill={i % 2 ? LEAF_SHADE : LEAF_LIGHT} d={LEAF_D} />
+                    <path fill={i % 2 ? LEAF_DEEP : LEAF} d={LEAF_HALF} />
+                  </g>
+                ))}
+              </g>
+            ))}
+          </g>
+          <g ref={part('sweat')} style={{ display: 'none' }}>
+            <path fill={DROP} d="M300 106 Q314 126 314 134 A14 14 0 0 1 286 134 Q286 126 300 106Z" />
+            <path fill={DROP_SHADE} d="M300 106 Q314 126 314 134 A14 14 0 0 1 290 144 Q306 142 306 128 Q306 118 300 106Z" />
+            <ellipse fill="#fff" cx="294" cy="132" rx="3" ry="4.5" />
+          </g>
+        </g>
+        {arm('L')}
+        {arm('R')}
         <path fill={CREAM} d={CHEST_FRONT} />
-        <path {...line(3)} d="M186 326 Q192 338 186 348 M214 326 Q208 338 214 348" />
+        <path fill={CREAM_SHADE} d={CHEST_SIDE} clipPath={`url(#${uid}front)`} />
+        <path {...line(3, CREAM_LINE)} d="M182 318 Q187 330 181 341 M214 314 Q209 326 215 337 M198 346 Q202 356 197 365" />
       </g>
     </svg>
   )
