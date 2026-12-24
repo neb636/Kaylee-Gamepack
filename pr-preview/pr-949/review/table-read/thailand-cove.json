@@ -6,14 +6,85 @@
   "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
   "page": "thailand-cove.html",
   "audio": null,
-  "lines": 18,
-  "seconds": 36,
+  "lines": 37,
+  "seconds": 77,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "cove.hello",
       "text": "Welcome to your beach house.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.cycle.touch",
+      "text": "Hold your finger where you want to ride.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.cycle.mouse",
+      "text": "Click and hold where you want to ride.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "cove.duck",
+      "text": "Try your bell by the ducklings.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.repairs",
+      "text": "Bring the hammer to a nail.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.flowers",
+      "text": "A little drink for the flowers.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.porch",
+      "text": "Music or a little stretch?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.dance",
+      "text": "Give your unicorn a twirl.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.exercise",
+      "text": "Reach high, or lift the weights.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.roof",
+      "text": "Can you see the boats?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.binoculars",
+      "text": "Look around for a dolphin.",
       "flags": [
         "new"
       ]
@@ -103,6 +174,69 @@
       ]
     },
     {
+      "key": "cove.bikes",
+      "text": "The bike shop!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.juice",
+      "text": "Smoothie time!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.mechanic",
+      "text": "What color shall we paint it?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.custom",
+      "text": "Pick a color and a basket.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.squeak",
+      "text": "My nose makes that sound too!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.barista",
+      "text": "Mango is my favorite!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.blend",
+      "text": "Pop some fruit in the blender.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.drink",
+      "text": "Pour it into your cup.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.toGo",
+      "text": "Take your smoothie for a ride.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
       "key": "cove.helloShop",
       "text": "Sawasdee ka! Pick a treat!",
       "flags": [
@@ -150,6 +284,159 @@
       "part": "cove",
       "when": "On her porch, with the front door open.",
       "ms": 2355,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "cycle",
+        "touch"
+      ],
+      "text": "Hold your finger where you want to ride.",
+      "voice": "sparkle",
+      "key": "cove.cycle.touch",
+      "part": "cove › cycle",
+      "when": "Hopping onto the bike, or beginning on the bike path.",
+      "ms": 2472,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "cycle",
+        "mouse"
+      ],
+      "text": "Click and hold where you want to ride.",
+      "voice": "sparkle",
+      "key": "cove.cycle.mouse",
+      "part": "cove › cycle",
+      "when": "",
+      "ms": 3336,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "duck"
+      ],
+      "text": "Try your bell by the ducklings.",
+      "voice": "sparkle",
+      "key": "cove.duck",
+      "part": "cove",
+      "when": "By the tiny ducks on a bridge.",
+      "ms": 2496,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "repairs"
+      ],
+      "text": "Bring the hammer to a nail.",
+      "voice": "sparkle",
+      "key": "cove.repairs",
+      "part": "cove",
+      "when": "The toolbox opens in front of the loose boards.",
+      "ms": 2184,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "flowers"
+      ],
+      "text": "A little drink for the flowers.",
+      "voice": "sparkle",
+      "key": "cove.flowers",
+      "part": "cove",
+      "when": "A watering can tilts above a flowerpot.",
+      "ms": 2328,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "porch"
+      ],
+      "text": "Music or a little stretch?",
+      "voice": "sparkle",
+      "key": "cove.porch",
+      "part": "cove",
+      "when": "The back porch, with the radio and mat out together.",
+      "ms": 2496,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "dance"
+      ],
+      "text": "Give your unicorn a twirl.",
+      "voice": "sparkle",
+      "key": "cove.dance",
+      "part": "cove",
+      "when": "She turns the radio on.",
+      "ms": 2184,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "exercise"
+      ],
+      "text": "Reach high, or lift the weights.",
+      "voice": "sparkle",
+      "key": "cove.exercise",
+      "part": "cove",
+      "when": "She steps onto her mat.",
+      "ms": 2400,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "roof"
+      ],
+      "text": "Can you see the boats?",
+      "voice": "sparkle",
+      "key": "cove.roof",
+      "part": "cove",
+      "when": "She steps through the gate at the top of the stairs.",
+      "ms": 1560,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "binoculars"
+      ],
+      "text": "Look around for a dolphin.",
+      "voice": "sparkle",
+      "key": "cove.binoculars",
+      "part": "cove",
+      "when": "Through the two lenses.",
+      "ms": 1824,
       "flags": [
         "new"
       ]
@@ -253,7 +540,7 @@
       "voice": "sparkle",
       "key": "cove.map",
       "part": "cove",
-      "when": "The three pictures on her map.",
+      "when": "The pictures on her map.",
       "ms": 1410,
       "flags": [
         "new"
@@ -298,7 +585,7 @@
       "voice": "sunbear",
       "key": "cove.home",
       "part": "cove",
-      "when": "Pulling up at each of the three stops.",
+      "when": "Pulling up at each stop.",
       "ms": 1398,
       "flags": [
         "new"
@@ -330,6 +617,141 @@
       "part": "cove",
       "when": "",
       "ms": 1482,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "bikes"
+      ],
+      "text": "The bike shop!",
+      "voice": "sunbear",
+      "key": "cove.bikes",
+      "part": "cove",
+      "when": "Outside the bike shop.",
+      "ms": 1320,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "juice"
+      ],
+      "text": "Smoothie time!",
+      "voice": "sunbear",
+      "key": "cove.juice",
+      "part": "cove",
+      "when": "Outside the smoothie shop.",
+      "ms": 1224,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "mechanic"
+      ],
+      "text": "What color shall we paint it?",
+      "voice": "otter",
+      "key": "cove.mechanic",
+      "part": "cove",
+      "when": "The otter in the bike shop waves from behind the counter.",
+      "ms": 2304,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "custom"
+      ],
+      "text": "Pick a color and a basket.",
+      "voice": "sparkle",
+      "key": "cove.custom",
+      "part": "cove",
+      "when": "The bicycle goes on the stand.",
+      "ms": 2256,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "squeak"
+      ],
+      "text": "My nose makes that sound too!",
+      "voice": "otter",
+      "key": "cove.squeak",
+      "part": "cove",
+      "when": "The otter tries the horn when she visits him.",
+      "ms": 2736,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "barista"
+      ],
+      "text": "Mango is my favorite!",
+      "voice": "kae",
+      "key": "cove.barista",
+      "part": "cove",
+      "when": "Kae fans out a tray of fruit at the smoothie shop.",
+      "ms": 1680,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "blend"
+      ],
+      "text": "Pop some fruit in the blender.",
+      "voice": "sparkle",
+      "key": "cove.blend",
+      "part": "cove",
+      "when": "She steps up to the blender.",
+      "ms": 2256,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "drink"
+      ],
+      "text": "Pour it into your cup.",
+      "voice": "sparkle",
+      "key": "cove.drink",
+      "part": "cove",
+      "when": "Her first smoothie is ready.",
+      "ms": 1656,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "toGo"
+      ],
+      "text": "Take your smoothie for a ride.",
+      "voice": "sparkle",
+      "key": "cove.toGo",
+      "part": "cove",
+      "when": "She leaves with a full cup. Her drink fits in the basket, too.",
+      "ms": 2256,
       "flags": [
         "new"
       ]
