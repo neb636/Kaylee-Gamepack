@@ -1,0 +1,1 @@
+import{t as e}from"./HomeMap3D-CmtnhvLl.js";import{C as t,n,r}from"./world-B61Q8QBr.js";import{Sp as i}from"./index-DVuWEfGg.js";var a=i(),o=()=>{};function s(i){let{meta:s,stamps:c}=i;return(0,a.jsx)(e,{...i,settle:n.hold+n.intro,make:e=>{let n=new r(e,{pin:o,poked:o,touched:o,revealed:o}),{pins:i,done:a}=t(s,c);return n.setPins(i.map(e=>e.id),a,!1),n}})}export{s as default};

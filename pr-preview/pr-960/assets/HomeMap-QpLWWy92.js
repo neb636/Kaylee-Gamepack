@@ -1,0 +1,1 @@
+import{t as e}from"./HomeMap3D-CmtnhvLl.js";import{g as t,r as n,t as r}from"./world-DtNZiPsH.js";import{Sp as i}from"./index-DVuWEfGg.js";var a=i(),o=()=>{},s={pick:o,locked:o,team:o,poked:o,spot:o,moved:o,cabin:o,touched:o,revealed:o};function c(i){return(0,a.jsx)(e,{...i,settle:n.hold+n.intro,make:e=>new r(e,s,t(i.stamps),null)})}export{c as default};

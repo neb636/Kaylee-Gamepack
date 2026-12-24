@@ -1,0 +1,1 @@
+import{t as e}from"./DrawnHomeMap-Dch86gXu.js";import{n as t}from"./MapPin-CQnGkPRS.js";import{Sp as n,rd as r}from"./index-DVuWEfGg.js";import{n as i,t as a}from"./AustraliaMap-DESWhHe3.js";var o=n();function s(n){return(0,o.jsx)(e,{...n,ratio:i,width:802,picture:r.map,pin:e=>(0,o.jsx)(t,{src:e.sticker.img}),children:(0,o.jsx)(a,{})})}export{s as default};
