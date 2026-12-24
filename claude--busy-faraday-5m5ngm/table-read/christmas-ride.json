@@ -5,78 +5,29 @@
   "title": "Christmas › Ride",
   "intro": "---- The ride (activities/ride/), in play order. ----",
   "page": "christmas-ride.html",
-  "audio": null,
-  "lines": 44,
-  "seconds": 0,
-  "missing": 44,
+  "audio": "christmas-ride.mp3",
+  "lines": 43,
+  "seconds": 94,
+  "missing": 3,
   "names": 0,
   "flags": [
     {
       "key": "ride.hello",
       "text": "Ho ho ho! Will you help me tonight?",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.hints.lane.touch",
-      "text": "Slide your finger to catch the presents.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.hints.lane.mouse",
-      "text": "Drag left and right to catch the presents.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.hints.ice",
-      "text": "Catch more presents on the ice.",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.hints.fly.touch",
-      "text": "Slide your finger to fly over the chimneys.",
+      "text": "Slide to fly over the chimneys.",
       "flags": [
         "not recorded"
       ]
     },
     {
       "key": "ride.hints.fly.mouse",
-      "text": "Drag left and right to fly over the chimneys.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.hints.tree.touch",
-      "text": "Tap the big tree.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.hints.tree.mouse",
-      "text": "Click the big tree.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.golden.0",
-      "text": "Ten presents make one golden box.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.golden.1",
-      "text": "Ten more! Another golden box!",
+      "text": "Drag to fly over the chimneys.",
       "flags": [
         "not recorded"
       ]
@@ -85,236 +36,40 @@
       "key": "ride.gate",
       "text": "Two magic arches. Pick one.",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.r",
-      "text": "A red Santa dress!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.s",
-      "text": "A snow princess dress!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.h",
-      "text": "You look just like Santa!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.a",
-      "text": "Antlers! So cute!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.w",
-      "text": "Snowflake wings!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.wear.c",
-      "text": "A cape full of stars!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.bump.0",
-      "text": "Boing! Silly snowman!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.bump.1",
-      "text": "Hee hee! His head popped off!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.snowball",
-      "text": "Splat! Snow everywhere!",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.cookie",
       "text": "Whoa! You are SO big!",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.train",
-      "text": "Choo choo! The toy train!",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.aboard",
       "text": "Look at all those presents! Hop in!",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.takeoff",
-      "text": "Hold on tight! Up we go!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.drive",
-      "text": "You steer the sleigh!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.houses.0",
-      "text": "Right down the chimney!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.houses.1",
-      "text": "Ho ho ho! Good shot!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.houses.2",
-      "text": "Merry Christmas down there!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.halfway",
-      "text": "You are the best helper ever!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.arrive",
-      "text": "There it is! The big tree!",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.dark",
       "text": "Oh dear. The tree is all dark.",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.rings.0",
-      "text": "Ooh! Pretty!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.rings.1",
-      "text": "More! More!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.rings.2",
-      "text": "It is sparkling!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.star",
-      "text": "Now for the star!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.finale",
-      "text": "Merry Christmas, everyone!",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.pokes.santa.0",
       "text": "Ho ho ho! That tickles!",
       "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.santa.1",
-      "text": "My tummy is full of cookies!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.pip.0",
-      "text": "I'm Pip, the littlest elf!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.pip.1",
-      "text": "Merry Christmas!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.reindeer",
-      "text": "Girl reindeer have antlers too.",
-      "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "ride.pokes.snowman",
-      "text": "It takes three big snowballs to make a snowman.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.house",
-      "text": "Knock knock. Someone is home.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "ride.pokes.penguin",
-      "text": "Penguins love to slide on the ice.",
+      "text": "A snowman is three big snowballs.",
       "flags": [
         "not recorded"
       ]
@@ -331,9 +86,13 @@
       "key": "ride.hello",
       "part": "ride",
       "when": "The way in: Santa asks, Sparkle shows. Her hands are busy from the first second.",
-      "ms": 0,
+      "ms": 3336,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        0,
+        3.19
       ]
     },
     {
@@ -348,9 +107,11 @@
       "key": "ride.hints.lane.touch",
       "part": "ride › hints › lane",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 3000,
+      "flags": [],
+      "span": [
+        4.87,
+        7.73
       ]
     },
     {
@@ -365,9 +126,11 @@
       "key": "ride.hints.lane.mouse",
       "part": "ride › hints › lane",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        8.13,
+        10.51
       ]
     },
     {
@@ -381,9 +144,11 @@
       "key": "ride.hints.ice",
       "part": "ride › hints",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2352,
+      "flags": [],
+      "span": [
+        12.2,
+        14.44
       ]
     },
     {
@@ -393,7 +158,7 @@
         "fly",
         "touch"
       ],
-      "text": "Slide your finger to fly over the chimneys.",
+      "text": "Slide to fly over the chimneys.",
       "voice": "sparkle",
       "key": "ride.hints.fly.touch",
       "part": "ride › hints › fly",
@@ -401,7 +166,8 @@
       "ms": 0,
       "flags": [
         "not recorded"
-      ]
+      ],
+      "span": null
     },
     {
       "path": [
@@ -410,7 +176,7 @@
         "fly",
         "mouse"
       ],
-      "text": "Drag left and right to fly over the chimneys.",
+      "text": "Drag to fly over the chimneys.",
       "voice": "sparkle",
       "key": "ride.hints.fly.mouse",
       "part": "ride › hints › fly",
@@ -418,7 +184,8 @@
       "ms": 0,
       "flags": [
         "not recorded"
-      ]
+      ],
+      "span": null
     },
     {
       "path": [
@@ -432,9 +199,11 @@
       "key": "ride.hints.tree.touch",
       "part": "ride › hints › tree",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1968,
+      "flags": [],
+      "span": [
+        16.14,
+        18.02
       ]
     },
     {
@@ -449,9 +218,11 @@
       "key": "ride.hints.tree.mouse",
       "part": "ride › hints › tree",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1728,
+      "flags": [],
+      "span": [
+        18.41,
+        20.05
       ]
     },
     {
@@ -465,9 +236,11 @@
       "key": "ride.golden.0",
       "part": "ride › golden",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2712,
+      "flags": [],
+      "span": [
+        21.75,
+        24.33
       ]
     },
     {
@@ -481,9 +254,11 @@
       "key": "ride.golden.1",
       "part": "ride › golden",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2664,
+      "flags": [],
+      "span": [
+        24.72,
+        27.26
       ]
     },
     {
@@ -496,9 +271,13 @@
       "key": "ride.gate",
       "part": "ride",
       "when": "Coming up to the first arches.",
-      "ms": 0,
+      "ms": 3432,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        28.96,
+        32.23
       ]
     },
     {
@@ -512,9 +291,11 @@
       "key": "ride.wear.r",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1944,
+      "flags": [],
+      "span": [
+        33.92,
+        35.77
       ]
     },
     {
@@ -528,9 +309,11 @@
       "key": "ride.wear.s",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1704,
+      "flags": [],
+      "span": [
+        36.17,
+        37.79
       ]
     },
     {
@@ -544,9 +327,11 @@
       "key": "ride.wear.h",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1944,
+      "flags": [],
+      "span": [
+        38.18,
+        40.04
       ]
     },
     {
@@ -560,9 +345,11 @@
       "key": "ride.wear.a",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1656,
+      "flags": [],
+      "span": [
+        40.42,
+        42
       ]
     },
     {
@@ -576,9 +363,11 @@
       "key": "ride.wear.w",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1416,
+      "flags": [],
+      "span": [
+        42.39,
+        43.74
       ]
     },
     {
@@ -592,9 +381,11 @@
       "key": "ride.wear.c",
       "part": "ride › wear",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1776,
+      "flags": [],
+      "span": [
+        44.13,
+        45.83
       ]
     },
     {
@@ -608,9 +399,11 @@
       "key": "ride.bump.0",
       "part": "ride › bump",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2232,
+      "flags": [],
+      "span": [
+        47.52,
+        49.65
       ]
     },
     {
@@ -624,9 +417,11 @@
       "key": "ride.bump.1",
       "part": "ride › bump",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2568,
+      "flags": [],
+      "span": [
+        50.03,
+        52.48
       ]
     },
     {
@@ -639,9 +434,11 @@
       "key": "ride.snowball",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2712,
+      "flags": [],
+      "span": [
+        54.18,
+        56.77
       ]
     },
     {
@@ -654,9 +451,13 @@
       "key": "ride.cookie",
       "part": "ride",
       "when": "",
-      "ms": 0,
+      "ms": 3072,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        57.16,
+        60.09
       ]
     },
     {
@@ -669,9 +470,11 @@
       "key": "ride.train",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        60.48,
+        62.49
       ]
     },
     {
@@ -684,9 +487,13 @@
       "key": "ride.aboard",
       "part": "ride",
       "when": "At the sleigh, and up.",
-      "ms": 0,
+      "ms": 3624,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        62.88,
+        66.33
       ]
     },
     {
@@ -699,24 +506,11 @@
       "key": "ride.takeoff",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "path": [
-        "ride",
-        "drive"
-      ],
-      "text": "You steer the sleigh!",
-      "voice": "santa",
-      "key": "ride.drive",
-      "part": "ride",
-      "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2760,
+      "flags": [],
+      "span": [
+        66.72,
+        69.36
       ]
     },
     {
@@ -730,9 +524,11 @@
       "key": "ride.houses.0",
       "part": "ride › houses",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1656,
+      "flags": [],
+      "span": [
+        71.05,
+        72.63
       ]
     },
     {
@@ -746,9 +542,11 @@
       "key": "ride.houses.1",
       "part": "ride › houses",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        73.02,
+        75.77
       ]
     },
     {
@@ -762,9 +560,11 @@
       "key": "ride.houses.2",
       "part": "ride › houses",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2688,
+      "flags": [],
+      "span": [
+        76.16,
+        78.72
       ]
     },
     {
@@ -777,9 +577,11 @@
       "key": "ride.halfway",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2664,
+      "flags": [],
+      "span": [
+        80.41,
+        82.96
       ]
     },
     {
@@ -792,9 +594,11 @@
       "key": "ride.arrive",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2784,
+      "flags": [],
+      "span": [
+        83.34,
+        86
       ]
     },
     {
@@ -807,9 +611,13 @@
       "key": "ride.dark",
       "part": "ride",
       "when": "",
-      "ms": 0,
+      "ms": 3216,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        86.39,
+        89.45
       ]
     },
     {
@@ -823,9 +631,11 @@
       "key": "ride.rings.0",
       "part": "ride › rings",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1704,
+      "flags": [],
+      "span": [
+        91.15,
+        92.77
       ]
     },
     {
@@ -839,9 +649,11 @@
       "key": "ride.rings.1",
       "part": "ride › rings",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1608,
+      "flags": [],
+      "span": [
+        93.16,
+        94.7
       ]
     },
     {
@@ -855,9 +667,11 @@
       "key": "ride.rings.2",
       "part": "ride › rings",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1200,
+      "flags": [],
+      "span": [
+        95.09,
+        96.23
       ]
     },
     {
@@ -870,9 +684,11 @@
       "key": "ride.star",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1608,
+      "flags": [],
+      "span": [
+        97.92,
+        99.46
       ]
     },
     {
@@ -885,9 +701,11 @@
       "key": "ride.finale",
       "part": "ride",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2400,
+      "flags": [],
+      "span": [
+        99.85,
+        102.14
       ]
     },
     {
@@ -902,9 +720,13 @@
       "key": "ride.pokes.santa.0",
       "part": "ride › pokes › santa",
       "when": "",
-      "ms": 0,
+      "ms": 3264,
       "flags": [
-        "not recorded"
+        "long"
+      ],
+      "span": [
+        103.82,
+        106.94
       ]
     },
     {
@@ -919,9 +741,11 @@
       "key": "ride.pokes.santa.1",
       "part": "ride › pokes › santa",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2328,
+      "flags": [],
+      "span": [
+        107.33,
+        109.55
       ]
     },
     {
@@ -936,9 +760,11 @@
       "key": "ride.pokes.pip.0",
       "part": "ride › pokes › pip",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1968,
+      "flags": [],
+      "span": [
+        111.24,
+        113.12
       ]
     },
     {
@@ -953,9 +779,11 @@
       "key": "ride.pokes.pip.1",
       "part": "ride › pokes › pip",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1272,
+      "flags": [],
+      "span": [
+        113.51,
+        114.73
       ]
     },
     {
@@ -969,9 +797,11 @@
       "key": "ride.pokes.reindeer",
       "part": "ride › pokes",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2736,
+      "flags": [],
+      "span": [
+        116.41,
+        119.03
       ]
     },
     {
@@ -980,7 +810,7 @@
         "pokes",
         "snowman"
       ],
-      "text": "It takes three big snowballs to make a snowman.",
+      "text": "A snowman is three big snowballs.",
       "voice": "sparkle",
       "key": "ride.pokes.snowman",
       "part": "ride › pokes",
@@ -988,7 +818,8 @@
       "ms": 0,
       "flags": [
         "not recorded"
-      ]
+      ],
+      "span": null
     },
     {
       "path": [
@@ -1001,9 +832,11 @@
       "key": "ride.pokes.house",
       "part": "ride › pokes",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2688,
+      "flags": [],
+      "span": [
+        119.42,
+        121.98
       ]
     },
     {
@@ -1017,9 +850,11 @@
       "key": "ride.pokes.penguin",
       "part": "ride › pokes",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2448,
+      "flags": [],
+      "span": [
+        122.37,
+        124.7
       ]
     }
   ]
