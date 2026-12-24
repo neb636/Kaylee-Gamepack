@@ -11,7 +11,7 @@ const meta: PlaceMeta = {
   emoji: '🎄',
   flag: 'christmas',
   friend: { name: 'Santa', img: art.friend },
-  trophyTitle: "Santa's Helper",
+  trophyTitle: 'Christmas Helper',
   finale: 'ride',
   noMap: true,
   activities: [ride],

@@ -101,7 +101,8 @@ test('every card on the home screen is a link that opens in a new tab', async ({
 test('a game opened from the home screen goes back to it, and she finds it there again', async ({ page }) => {
   // One she played a while ago, so a cover offers it.
   await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'italy/pizzeria': { score: 300, last: Date.now() - 1000 } })))
-  await page.goto('./')
+  // (The year-round home: at Christmas the season's own game comes first.)
+  await page.goto('./?theme=default')
   await expect(page.locator('.home-cover').first()).toHaveAttribute('aria-label', 'Pizzeria in Naples')
   await page.locator('.home-cover').first().click()
   await expect(page).toHaveURL(/#\/world\/italy\/pizzeria/)
@@ -112,7 +113,8 @@ test('a game opened from the home screen goes back to it, and she finds it there
 test('a Thailand trip opened from the home screen ends there too, stamp and all', async ({ page }) => {
   test.setTimeout(60_000)
   await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'thailand/barber': { score: 300, last: Date.now() - 1000 } })))
-  await page.goto('./')
+  // (The year-round home: at Christmas the season's own game comes first.)
+  await page.goto('./?theme=default')
   await page.locator('.home-cover').first().click()
   await expect(page).toHaveURL(/#\/world\/thailand\/mall-trip\/barber/)
   // (A stamp earned while the 3D scene is still loading is lost with it: finish again until the stamp shows.)
@@ -124,6 +126,13 @@ test('a Thailand trip opened from the home screen ends there too, stamp and all'
   }).toPass({ timeout: 40_000 })
   await onward.first().click({ force: true })
   await expect(page.getByTestId('home')).toBeVisible()
+})
+
+test('at Christmas the home screen leads with the sleigh ride, then what she played last', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kaylee-gamepack:/:saved:world:plays', JSON.stringify({ 'italy/pizzeria': { score: 300, last: Date.now() - 1000 } })))
+  await page.goto('./?theme=christmas')
+  await expect(page.locator('.home-cover').nth(0)).toHaveAttribute('aria-label', "Santa's Sleigh Ride")
+  await expect(page.locator('.home-cover').nth(1)).toHaveAttribute('aria-label', 'Pizzeria in Naples')
 })
 
 test('a game picked on a country\'s map ends on that map', async ({ page }) => {

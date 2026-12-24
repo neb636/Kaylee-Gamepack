@@ -9,8 +9,8 @@ export const santa = by('santa')
 export const pip = by('pip')
 
 export const L = {
-  trophyWin: "You did it. You won Santa's Helper trophy.",
-  trophyRoom: "Santa's Helper. From Christmas Eve.",
+  trophyWin: "You did it. You won the Christmas Helper trophy.",
+  trophyRoom: "Christmas Helper. From Santa's Village.",
   passport: "This is Santa's Village, on Christmas Eve.",
   facts: {
     snowflake: 'Every snowflake has six arms.',
