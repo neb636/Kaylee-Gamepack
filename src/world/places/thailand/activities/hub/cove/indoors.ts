@@ -31,15 +31,16 @@ function garden(parent: Group, bag: Bag) {
   g.userData.castShadow = false
 }
 
-export function indoors(root: Group, bag: Bag, marks: Targets, shop: boolean) {
+export function indoors(root: Group, bag: Bag, marks: Targets, shop: boolean | 'bikes' | 'juice') {
   garden(root, bag)
   const things = new Group()
   root.add(things)
-  const trim = shop ? C.rose : C.teal
+  const trim = shop === 'bikes' ? C.iris : shop === 'juice' ? C.mango : shop ? C.rose : C.teal
+  const wall = shop === 'bikes' ? C.paleBlue : shop === 'juice' ? '#FFCCA2' : shop ? C.mint : C.brown
   const wood: BufferGeometry[] = [
     plank(0, -0.24, 0, 9.94, 0.35, 6.13, C.brown),
     plank(0, -0.084, 3, 9.87, 0.14, 0.12, C.milk),
-    plank(0, 1.92, -3.06, 9.76, 3.87, 0.18, shop ? C.mint : C.brown),
+    plank(0, 1.92, -3.06, 9.76, 3.87, 0.18, wall),
     plank(0, 3.84, -2.947, 9.88, 0.13, 0.26, C.milk),
     plank(0, 0.079, -2.932, 9.76, 0.158, 0.18, C.milk),
   ]
@@ -51,7 +52,7 @@ export function indoors(root: Group, bag: Bag, marks: Targets, shop: boolean) {
       plank(x / 2 + 2.45, -0.038, z, 4.888 - x, 0.074, 0.293, color))
   }
   for (const s of [-1, 1]) {
-    wood.push(plank(s * 4.823, 1.16, 0, 0.15, 2.32, 6, shop ? C.pale : C.paleBlue),
+    wood.push(plank(s * 4.823, 1.16, 0, 0.15, 2.32, 6, shop === 'juice' ? C.mint : shop ? C.pale : C.paleBlue),
       plank(s * 4.823, 2.32, 0, 0.22, 0.09, 6, C.milk),
       plank(s * 4.73, 0.08, 0, 0.1, 0.16, 6, C.milk),
       plank(s * 4.76, 1.91, -2.88, 0.19, 3.82, 0.18, C.milk),
@@ -65,7 +66,7 @@ export function indoors(root: Group, bag: Bag, marks: Targets, shop: boolean) {
   const leaf = door(things, bag, marks, 'exit', 1.18, 0, -2.782, trim)
   const base = [oval(0, 0.002, 0, 1.79, 0.024, 1.12, trim, 0, 36),
     oval(0, 0.012, 0, 1.67, 0.024, 1.009, C.milk, 0, 36),
-    oval(0, 0.021, 0, 1.59, 0.024, 0.921, shop ? C.pale : C.paleBlue, 0, 36),
+    oval(0, 0.021, 0, 1.59, 0.024, 0.921, shop === 'juice' ? C.mint : shop ? C.pale : C.paleBlue, 0, 36),
     shell(0.685).scale(1.29, 1, 0.12).rotateX(-Math.PI / 2).translate(0, 0.056, 0.02)]
   for (let i = -3; i <= 3; i++) for (const s of [-1, 1]) {
     const x = 1.76 * Math.sqrt(1 - (i * 0.212) ** 2)

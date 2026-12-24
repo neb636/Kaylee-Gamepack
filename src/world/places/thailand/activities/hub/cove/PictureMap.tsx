@@ -1,12 +1,14 @@
 // The sea is at the top, the house on the left, the shop on the right, just like the walk.
 // The glowing shell is her pin. The little unicorn stands where she is now.
+import { useLandscape } from '../../../../../../sdk'
 import { motion } from 'motion/react'
 import { HudButton } from '../../../../../kit/Hud'
 import { STOPS, type Stop } from './list'
 import './map.css'
 
-const locations = { home: [18, 52], beach: [50, 29], shop: [82, 52] }
-const names = { home: 'Beach house', beach: 'Beach', shop: 'Little shop' }
+const wide = { bikes: [11, 51], home: [30.5, 47], beach: [50, 27], shop: [69.5, 47], juice: [89, 51] }
+const tall = { bikes: [19, 59], home: [25, 33], beach: [50, 15], shop: [75, 33], juice: [81, 59] }
+const names = { home: 'Beach house', beach: 'Beach', shop: 'Little shop', bikes: 'Bike shop', juice: 'Smoothie shop' }
 const cream = '#fff9e1', pink = '#ff538e', purple = '#613963'
 
 function Shell() {
@@ -34,11 +36,45 @@ export function CoveTrips() {
   </>
 }
 
+export function BikePicture() {
+  return <svg viewBox="0 0 108 90" width="85%" height="85%" aria-hidden>
+    <g stroke={purple} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill={cream}>
+      <circle cx="25" cy="60" r="19"/><circle cx="82" cy="60" r="19"/>
+      <path d="M34 30 25 60H52L70 38M32 27H43M82 60 66 19H56" fill="none"/>
+      <path d="M36 32 52 60 70 38" stroke={pink} fill="none"/>
+      <path d="M74 20H96L91 36H79Z" fill="#ffba33" strokeWidth="4"/>
+    </g>
+    <path d="M84 20Q66 7 79 7L84 11Q93 1 95 10Q95 15 84 20" fill={pink}/>
+  </svg>
+}
+
+export function BellPicture() {
+  return <svg viewBox="0 0 80 80" width="86%" height="86%" aria-hidden>
+    <g stroke={purple} strokeWidth="4.6" strokeLinejoin="round" strokeLinecap="round">
+      <circle cx="40" cy="59" r="9" fill="#ff9a4a"/>
+      <path fill="#ffd44e" d="M12 54Q21 47 21 34A19 19 0 0 1 59 34Q59 47 68 54Z"/>
+      <path fill="none" d="M10 38Q5 27 13 20M70 38Q75 27 67 20"/>
+      <path fill="none" stroke={cream} d="M30 32Q31 25 39 24"/>
+    </g>
+  </svg>
+}
+
 function Place({ stop }: { stop: Stop }) {
-  const shop = stop === 'shop'
+  const shop = stop === 'shop' || stop === 'bikes' || stop === 'juice'
   return <svg viewBox="0 0 160 160" width="100%" height="100%" aria-hidden>
     <ellipse cx="80" cy="138" rx="66" ry="9" fill="#954f4b" opacity=".2"/>
-    {stop === 'beach' ? <>
+    {stop === 'bikes' ? <>
+      <circle cx="80" cy="80" r="67" fill="#baacf8" stroke={cream} strokeWidth="7"/>
+      <g transform="translate(8 18) scale(1.06)"><BikePicture/></g>
+    </> : stop === 'juice' ? <>
+      <path d="M36 46H126L112 139H50Z" fill="#f75c91" stroke={cream} strokeWidth="7" strokeLinejoin="round"/>
+      <path d="M88 45 99 18 127 9" fill="none" stroke="#259777" strokeWidth="10" strokeLinecap="round"/>
+      <rect x="29" y="42" width="105" height="17" rx="8" fill="#ffca3a" stroke={cream} strokeWidth="6"/>
+      <circle cx="46" cy="41" r="23" fill="#ffab20" stroke={cream} strokeWidth="6"/>
+      <path d="M46 19V62M25 41H67M31 25 62 57M31 58 62 26" stroke={cream} strokeWidth="3"/>
+      <path d="M75 109Q54 78 79 82T106 88Q101 123 84 119" fill="#fe414d" stroke={cream} strokeWidth="5"/>
+      <path d="M82 87 68 72 82 76 89 65 92 76 108 73 94 89Z" fill="#22b576"/>
+    </> : stop === 'beach' ? <>
       <path d="M10 109Q6 61 68 70Q96 33 138 69Q170 117 116 130Q40 151 10 109" fill="#ffe491" stroke={cream} strokeWidth="6"/>
       <path d="M137 92Q97 89 98 121L130 110" fill="#eabb62" />
       <path d="M42 122L69 45" stroke={cream} strokeWidth="11" strokeLinecap="round"/>
@@ -90,7 +126,7 @@ function TaxiPicture() {
     <circle cx="104" cy="55" r="5" fill="#ffdf52"/>
   </svg>
 }
-function Footprints() {
+export function Footprints() {
   return <svg width="79%" height="79%" viewBox="0 0 80 80" aria-hidden>
     {[-1,1].map(s => <g key={s} transform={'translate(' + (40 + 14 * s) + ' ' + (37 + 12 * s) + ') rotate(30)'}>
       <rect x="-10" y="-19" width="20" height="26" rx="10" fill={purple}/>
@@ -122,20 +158,24 @@ function Palm({ x, y }: { x: number; y: number }) {
   </g>
 }
 
-export function PictureMap({ here, pin, choose, go }: {
+export function PictureMap({ here, pin, choose, go, riding, bicycle }: {
+  riding: boolean
+  bicycle: () => void
   here: Stop; pin?: Stop; choose: (s: Stop) => void; go: (taxi: boolean) => void
 }) {
-  // Each leg joins the same junction. Draw it in travel order, even when starting at the water.
-  const hub = '500 390'
-  const legs = {
-    home: { end: '180 374', curve: 'Q330 368 ' },
-    beach: { end: '500 174', curve: 'Q458 272 ' },
-    shop: { end: '820 396', curve: 'Q661 412 ' },
-  }
-  const outward = (stop: Stop) => legs[stop].curve + legs[stop].end
-  const inward = (stop: Stop) => 'M' + legs[stop].end + legs[stop].curve + hub
-  const path = 'M-40 380L180 374' + legs.home.curve + hub + outward('shop') + 'L1040 380'
-  const route = pin && pin !== here ? inward(here) + outward(pin) : ''
+  const landscape = useLandscape()
+  const locations = landscape ? wide : tall
+  const point = (s: Stop) => locations[s].map((p, i) => p * (i ? 6 : 10)).join(' ')
+  const hub = '500 366'
+  const legs = { home: 'Q362 373 ', beach: 'Q471 268 ', shop: 'Q638 373 ', bikes: 'Q120 413 ', juice: 'Q880 413 ' }
+  const outward = (s: Stop) => legs[s] + point(s)
+  const inward = (s: Stop) => 'M' + point(s) + legs[s] + hub
+  const path = inward('bikes') + outward('juice')
+  const adjacent = landscape ? 'Q204 396 ' : 'Q132 256 '
+  const opposite = landscape ? 'Q796 396 ' : 'Q868 256 '
+  const direct = pin && [pin, here].every(p => p === 'bikes' || p === 'home') ? adjacent
+    : pin && [pin, here].every(p => p === 'juice' || p === 'shop') ? opposite : null
+  const route = !pin || pin === here ? '' : direct ? 'M' + point(here) + direct + point(pin) : inward(here) + outward(pin)
   return <div className="cove-map" role="group" aria-label="Pink Shell Cove">
     <svg className="cove-atlas" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
       <defs>
@@ -148,6 +188,8 @@ export function PictureMap({ here, pin, choose, go }: {
       <path d="M-50 180Q224 118 373 235T701 208Q894 102 1050 200V630H-50" fill="#ffe4a1" stroke="#f5ffef" strokeWidth="16"/>
       <path d="M-50 268Q86 181 257 254T672 310Q901 146 1050 274V640H-50" fill="#afe483"/>
       <path d="M-50 471Q245 440 551 489T1050 443V630H-50" fill="#8ad888"/>
+      <path d={'M' + point('bikes') + adjacent + point('home') + 'M' + point('shop') + opposite + point('juice')} stroke="#fff4bc" strokeWidth="41" fill="none"/>
+      <path d={inward('home') + outward('shop')} stroke="#fff4bc" strokeWidth="43" fill="none"/>
       <path d={inward('beach')} stroke="#fff4bc" strokeWidth="45" strokeLinecap="round" fill="none"/>
       <path d={path} stroke="#fff6d7" fill="none" strokeWidth="73"/>
       <path d={path} stroke="#ae93aa" fill="none" strokeWidth="52"/>
@@ -164,10 +206,11 @@ export function PictureMap({ here, pin, choose, go }: {
         <Pin />
       </motion.svg>}
     </div>)}
-    <div className="cove-here" style={{ left: locations[here][0] + '%' }}><Here/></div>
-    {pin && <div className="cove-go">
-      <HudButton role="done" label="Follow the shells" onClick={() => go(false)}><Footprints /></HudButton>
-      {pin !== here && <HudButton role="open" size="lg" label="Call a taxi" onClick={() => go(true)}><TaxiPicture /></HudButton>}
+    <div className="cove-here" style={{ left: locations[here][0] + '%', top: locations[here][1] + '%' }}><Here/></div>
+    {(pin || !riding) && <div className="cove-go">
+      {pin && <HudButton role="done" label="Follow the shells" onClick={() => go(false)}>{riding ? <BikePicture/> : <Footprints />}</HudButton>}
+      {!riding && <HudButton role="open" label="Ride your bike" onClick={bicycle}><BikePicture/></HudButton>}
+      {pin && pin !== here && <HudButton role="open" size="lg" label="Call a taxi" onClick={() => go(true)}><TaxiPicture /></HudButton>}
     </div>}
   </div>
 }

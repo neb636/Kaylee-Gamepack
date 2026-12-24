@@ -5,6 +5,22 @@ const url = stop => root + stop
 const ready = page => page.waitForFunction(() => window.__thaiCoveQA?.().stats?.calls > 0, undefined, { timeout: 25000 })
 export const screens = [
   ['cove', 'cove'],
+  ['cove-bike', 'cove-bike'],
+  ['cove-bike-shop', 'cove-bikes'],
+  ['cove-custom', 'cove-bikes?at=custom&cycle=321'],
+  ['cove-bikes-front', 'cove-lane?near=bikes'],
+  ['cove-smoothies', 'cove-juice'],
+  ['cove-blend', 'cove-juice?at=blend'],
+  ['cove-juice-front', 'cove-lane?near=juice'],
+  ['cove-tools', 'cove?at=repairs'],
+  ['cove-garden', 'cove?garden=111112312&cycle=321'],
+  ['cove-porch', 'cove-porch'],
+  ['cove-dance', 'cove-porch?at=dance&look=bow,tutu'],
+  ['cove-exercise', 'cove-porch?at=exercise'],
+  ['cove-roof', 'cove-roof'],
+  ['cove-sunset', 'cove-roof?at=lounge&dusk=1'],
+  ['cove-binoculars', 'cove-roof?at=binoculars&dusk=1'],
+  ['cove-map-stores', 'cove-map?near=bikes&pin=juice'],
   ['cove-swing', 'cove?at=hammock'],
   ['cove-room', 'cove-room'],
   ['cove-noodle', 'cove-room?at=noodle&bag=56'],
@@ -38,6 +54,13 @@ export const screens = [
 
 export const pacing = [
   { id: 'cove', name: 'thailand beach house', hash: url('cove-room'), reset: true },
+  { id: 'cove-bike', name: 'thailand bike path', hash: url('cove-bike?near=home'), reset: true },
+  { id: 'cove-custom', name: 'thailand bicycle stand', hash: url('cove-bikes?at=custom'), reset: true },
+  { id: 'cove-blend', name: 'thailand fruit bar', hash: url('cove-juice?at=blend'), reset: true },
+  { id: 'cove-tools', name: 'thailand porch repairs', hash: url('cove?at=repairs'), reset: true },
+  { id: 'cove-dance', name: 'thailand dancing', hash: url('cove-porch?at=dance'), reset: true },
+  { id: 'cove-mat', name: 'thailand little weights', hash: url('cove-porch?at=exercise'), reset: true },
+  { id: 'cove-roof', name: 'thailand rooftop', hash: url('cove-roof'), reset: true },
   { id: 'cove-noodle', name: 'thailand pet Noodle', hash: url('cove-room?at=noodle&bag=56'), reset: true },
   // The pacing watcher matches the full address, including the pickup curb added when the ride starts.
   { id: 'cove-taxi', name: 'thailand beach taxi', hash: url('cove-taxi?near=home&pin=shop'), next: 'cove-lane', reset: true },
@@ -74,7 +97,146 @@ async function drag(page, id, points) {
   await page.mouse.up()
 }
 
+const place = (page, id) => mark(page, id).waitFor({ state: 'visible', timeout: 6500 })
+async function carry(page, from, to) {
+  const center = async id => {
+    const b = await mark(page, id).boundingBox()
+    return [b.x + b.width / 2, b.y + b.height / 2]
+  }
+  await page.mouse.move(...await center(from))
+  const p = await center(to)
+  await page.mouse.down()
+  await page.mouse.move(...p, { steps: 12 })
+  await page.waitForTimeout(221)
+  await page.mouse.up()
+}
+
 export const motion = [
+  shot('day-bells-on-the-bridge', 'cove', 6.6, async page => {
+    await tap(page, 'bicycle')
+    const bell = page.getByRole('button', { name: 'Ring the bicycle bell' })
+    await bell.waitFor({ state: 'visible', timeout: 4900 })
+    await page.waitForTimeout(447)
+    const { width, height } = page.viewportSize()
+    await page.mouse.move(width * 0.42, height * 0.61)
+    await page.mouse.down()
+    await page.mouse.move(width * 0.063, height * 0.595, { steps: 6 })
+    await page.waitForFunction(() => window.__thaiCoveQA().bike.at[0] < -19.81, undefined, { timeout: 6000 })
+    await page.mouse.up()
+    await bell.click()
+    await page.waitForTimeout(1053)
+    await press(page, 'Hop off')
+    await page.waitForFunction(() => window.__thaiCoveQA().bike.mode === 'parked')
+  }),
+  shot('day-visit-the-otter', 'cove-lane?near=bikes', 5.1, async page => {
+    await tap(page, 'bikes')
+    await place(page, 'pump')
+    await page.waitForTimeout(656)
+    await tap(page, 'pump', 1220)
+    await tap(page, 'horn')
+  }),
+  shot('day-a-basket-and-a-bow', 'cove-bikes', 5.8, async page => {
+    await tap(page, 'custom')
+    await place(page, 'ribbon')
+    await page.waitForTimeout(380)
+    await carry(page, 'enamel-3', 'sample-bike')
+    await tap(page, 'bike-basket', 687)
+    await tap(page, 'bike-basket', 660)
+    await carry(page, 'ribbon', 'sample-bike')
+    await page.waitForFunction(() => window.__thaiCoveQA().saved.cycle === '321', undefined, { timeout: 1750 })
+    await tap(page, 'sample-bike')
+  }),
+  shot('day-a-ride-for-juice', 'cove-bike?near=shop&cycle=321', 7.8, async page => {
+    await press(page, 'Open map')
+    await page.waitForTimeout(386)
+    await press(page, 'Smoothie shop')
+    await page.waitForTimeout(729)
+    await press(page, 'Follow the shells')
+    await page.waitForFunction(() => {
+      const s = window.__thaiCoveQA()
+      return s.near === 'juice' && !s.pin && s.riding && !s.bike.following
+    }, undefined, { timeout: 9700 })
+    await page.waitForTimeout(535)
+    await tap(page, 'juice')
+    await place(page, 'blend')
+  }),
+  shot('day-smoothies-with-kae', 'cove-juice', 7.3, async page => {
+    await tap(page, 'blend')
+    await place(page, 'pitcher')
+    await page.waitForTimeout(431)
+    await carry(page, 'fruit-0', 'pitcher')
+    await tap(page, 'fruit-2', 637)
+    await tap(page, 'fruit-1', 634)
+    await tap(page, 'whirl', 1253)
+    await carry(page, 'pitcher', 'cup')
+    await page.waitForFunction(() => window.__thaiCoveQA().smoothie.serves === 1, undefined, { timeout: 3400 })
+    await tap(page, 'cup')
+  }),
+  shot('day-flowers-and-fixes', 'cove?at=repairs', 7.6, async page => {
+    for (const [i, tool] of ['hammer', 'driver', 'can'].entries()) {
+      await carry(page, tool, 'fix-' + i * 2)
+      await page.waitForTimeout(381)
+      await tap(page, 'fix-' + (i * 2 + 1), 693)
+    }
+    await page.waitForFunction(() => window.__thaiCoveQA().saved.garden?.startsWith('111111'), undefined, { timeout: 1700 })
+    await press(page, 'Done')
+    await page.waitForTimeout(481)
+    await tap(page, 'awning', 390)
+    await tap(page, 'home-light')
+  }),
+  shot('day-dance-with-a-crab', 'cove-porch?look=bow,tutu', 7.6, async page => {
+    await tap(page, 'radio')
+    await place(page, 'tune')
+    await page.waitForTimeout(786)
+    await drag(page, 'unicorn', [[0.595, 0.5], [0.711, 0.5]])
+    await page.waitForTimeout(399)
+    await tap(page, 'duck-dance', 1460)
+    await tap(page, 'tune', 524)
+    await tap(page, 'crab')
+    await page.waitForFunction(() => window.__thaiCoveQA().porch.step === 'crab-dance', undefined, { timeout: 1750 })
+  }),
+  shot('day-jump-and-stretch', 'cove-porch?at=exercise', 5.6, async page => {
+    await page.waitForTimeout(986)
+    await tap(page, 'jacks', 1609)
+    await tap(page, 'rack', 427)
+    await drag(page, 'unicorn', [[0.5, 0.42], [0.5, 0.227]])
+    await page.waitForFunction(() => window.__thaiCoveQA().porch.step === 'weights', undefined, { timeout: 1750 })
+  }),
+  shot('day-up-to-the-roof', 'cove-porch', 6.5, async page => {
+    await tap(page, 'stairs')
+    await place(page, 'binoculars')
+    await page.waitForTimeout(684)
+    await tap(page, 'lantern')
+  }),
+  shot('day-dolphin-watching', 'cove-roof?dusk=1', 6.5, async page => {
+    await tap(page, 'binoculars')
+    await page.waitForFunction(() => window.__thaiCoveQA().at === 'binoculars')
+    await page.waitForTimeout(940)
+    const { width, height } = page.viewportSize()
+    await page.mouse.move(width * 0.61, height * 0.5)
+    await page.mouse.down()
+    await page.mouse.move(width * 0.32, height * 0.53, { steps: 19 })
+    await page.mouse.up()
+    await page.waitForTimeout(997)
+    await press(page, 'Done')
+    await page.waitForTimeout(533)
+    await tap(page, 'lounge')
+  }),
+  shot('errand-smoothie-to-go', 'cove-juice?at=blend', 10.7, async page => {
+    await tap(page, 'fruit-1', 354)
+    await tap(page, 'fruit-2', 609)
+    await tap(page, 'whirl', 1281)
+    await tap(page, 'pitcher', 1653)
+    await press(page, 'Done')
+    await place(page, 'takeaway')
+    await page.waitForTimeout(531)
+    await tap(page, 'takeaway', 1388)
+    await tap(page, 'exit')
+  }),
+  shot('errand-map-to-the-bike', 'cove-map?pin=juice&near=home', 9.2, async page => {
+    await press(page, 'Ride your bike')
+    await page.waitForFunction(() => window.__thaiCoveQA().near === 'juice' && !window.__thaiCoveQA().pin, undefined, { timeout: 16000 })
+  }),
   shot('come-inside', 'cove', 4.6, async page => {
     await tap(page, 'home')
     await mark(page, 'noodle').waitFor({ state: 'visible', timeout: 4000 })

@@ -1,3 +1,10 @@
+/* Like the game table, count the white border in the small button's
+   extended touch area. The shell's back button sits beside the set. */
+.cove-play :is(.hud-sm, .hud-skip)::after,
+.cove-play + div > .hud-sm::after {
+  inset: calc((var(--hud-size) - var(--target)) / 2 - var(--hud-ring));
+}
+.cove-play button[aria-label="Sparkle"] { min-width: 64px; min-height: 64px; }
 .cove-map {
   position: absolute;
   inset: 0;
@@ -9,7 +16,7 @@
 .cove-place {
   position: absolute;
   transform: translate(-50%, -50%);
-  --picture: clamp(var(--target), min(24vw, 31vh), 238px);
+  --picture: clamp(var(--target), min(17.3vw, 30vh), 238px);
 }
 .cove-place .hud-btn {
   --hud-size: var(--picture);
@@ -28,7 +35,7 @@
 .cove-here {
   position: absolute;
   width: clamp(50px, 11vmin, 89px);
-  top: 66%;
+  margin-top: min(7.8vw, 13.5vh);
   pointer-events: none;
   transform: translate(-50%, -38%);
 }
@@ -41,7 +48,42 @@
   align-items: center;
 }
 .cove-go .hud-btn svg { width: 84%; height: 84%; }
+@media (orientation: portrait) {
+  .cove-place { --picture: clamp(var(--target), min(29vw, 19vh), 228px); }
+  .cove-here { margin-top: min(12vw, 8vh); }
+}
 @media (max-height: 510px) {
-  .cove-here { top: 63%; transform: translate(-50%, -100%); width: 43px; }
+  .cove-here { width: 43px; margin-left: 5vw; margin-top: 8vh; }
   .cove-go { right: 5%; bottom: calc(var(--safe-bottom) + 6px); }
+}
+@media (max-width: 520px) {
+  .cove-go { right: calc(var(--safe-right, 0px) + 9px); gap: 7px; }
+  .cove-go .hud-btn { --hud-size: clamp(64px, 18vw, 82px); }
+}
+.cove-bike-controls {
+  position: absolute;
+  z-index: var(--z-hud);
+  right: calc(var(--safe-right, 0px) + 14px);
+  bottom: calc(var(--safe-bottom) + 12px);
+  display: flex;
+  gap: 13px;
+}
+
+/* Two overlapping fields of view. Leave the hands on the real objects under the glass. */
+.cove-lenses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #201735;
+  --lens: min(47vh, 35vw);
+  mask-image: radial-gradient(circle var(--lens) at 36% 50%, transparent 96%, #000 100%),
+              radial-gradient(circle var(--lens) at 64% 50%, transparent 96%, #000 100%);
+  mask-composite: intersect;
+}
+@media (orientation:portrait) {
+  .cove-lenses {
+    --lens: 46vw;
+    mask-image: radial-gradient(circle var(--lens) at 39% 50%, transparent 96%, #000 100%),
+                radial-gradient(circle var(--lens) at 61% 50%, transparent 96%, #000 100%);
+  }
 }

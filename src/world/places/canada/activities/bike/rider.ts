@@ -17,6 +17,7 @@ import { FaceLife } from '../../../../engine3d/characters/face'
 import { Bone } from '../../../../engine3d/characters/limbs'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
+import { bikeWheel, WHEEL_R } from '../../../../engine3d/bikeWheel'
 import { PAL } from '../../../../engine3d/toon'
 import { CANADA_COLORS, CANADA_LOOKS } from '../../characters/looks'
 
@@ -26,12 +27,10 @@ const MH = 1.0
 const FRAME = '#FF5FA2'
 const FRAME_DARK = '#E2408A'
 const WHITE = '#FFFFFF'
-const TIRE = '#3E3646'
 const SILVER = '#D6D2E2'
 const BLACK = '#3A3242'
 /** The helmet's vent slots and strap. */
 const VENT = '#5A4878'
-const WHEEL_R = 0.31
 const REAR_Z = -0.5
 const BB: V3 = [0, 0.29, -0.03]
 const CRANK = 0.12
@@ -241,7 +240,7 @@ export class Rider {
     this.fork.add(this.front)
     this.rear.position.set(...rearAxle)
     this.bike.add(this.rear)
-    for (const [w, disc] of [[this.front, 1], [this.rear, 0]] as const) w.add(this.wheel(bag, !!disc))
+    for (const [w, disc] of [[this.front, 1], [this.rear, 0]] as const) w.add(bikeWheel(bag, !!disc))
 
     this.crank.position.set(...BB)
     this.bike.add(this.crank)
@@ -370,26 +369,6 @@ export class Rider {
     )
     this.leaves.visible = false
     rig.body.add(this.leaves)
-  }
-
-  private wheel(bag: Bag, front: boolean) {
-    const spokes = Array.from({ length: 8 }, (_, i) => P.box(0.008, (WHEEL_R - 0.06) * 2, 0.008, '#F2EEF8', { rot: [(i * Math.PI) / 8, 0, 0] }))
-    // Knobbly tire: chunky bumps all the way round the tread.
-    const knobs = Array.from({ length: 22 }, (_, i) => {
-      const a = (i / 22) * Math.PI * 2
-      const x = i % 2 ? 0.022 : -0.022
-      return P.rbox(0.035, 0.03, 0.04, 0.01, TIRE, { at: [x, Math.cos(a) * (WHEEL_R - 0.002), Math.sin(a) * (WHEEL_R - 0.002)], rot: [a, 0, 0] })
-    })
-    const parts = [
-      P.torus(WHEEL_R - 0.04, 0.045, TIRE, { rot: [0, Math.PI / 2, 0] }),
-      P.torus(WHEEL_R - 0.085, 0.016, WHITE, { rot: [0, Math.PI / 2, 0] }),
-      P.cyl(0.03, 0.03, 0.13, PAL.hotpink, { rot: [0, 0, Math.PI / 2] }, 10),
-      ...spokes,
-      ...knobs,
-    ]
-    // The front wheel's disc rotor (the rear one is on the frame, so it doesn't spin with the spokes).
-    if (front) parts.push(P.cyl(0.075, 0.075, 0.008, SILVER, { at: [-0.07, 0, 0], rot: [0, 0, Math.PI / 2] }, 16))
-    return solid(merge(parts), bag)
   }
 
   /** Where her hip is (bike-local), for the pedalling legs. */

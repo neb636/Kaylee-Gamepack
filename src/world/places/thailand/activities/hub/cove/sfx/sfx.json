@@ -34,5 +34,65 @@
     "label": "Tuck treasures into the bag",
     "prompt": "A small paper bag opens with a papery rustle, a soft satisfying plunk as a toy lands inside. Clean foley. No voices or music.",
     "seconds": 0.8
+  },
+  {
+    "id": "tools-knock",
+    "label": "Seat a nail",
+    "prompt": "A single warm woody tock as a tiny rubber mallet drives a nail into a pine board. Close, satisfying and gentle. No voices, music or reverb.",
+    "seconds": 0.5
+  },
+  {
+    "id": "tools-screw",
+    "label": "Turn the screwdriver",
+    "prompt": "A hand screwdriver tightening a screw in a wood plank, two gentle turns with a soft wooden squeak and a neat little click. No voices or music.",
+    "seconds": 0.8
+  },
+  {
+    "id": "tools-water",
+    "label": "Tip the watering can",
+    "prompt": "Tiny garden watering can sprinkling into soil. Clear pattering droplets and soft glug at the end. Gentle isolated foley, no music or voice.",
+    "seconds": 1.5
+  },
+  {
+    "id": "shop-pump",
+    "label": "Pump the tire",
+    "prompt": "One pump of a small hand bicycle pump, a soft piston push and playful puff of air as it goes down. No voice, music or sharp noises.",
+    "seconds": 0.7
+  },
+  {
+    "id": "shop-honk",
+    "label": "Squeeze the horn",
+    "prompt": "A tiny rubber squeeze horn makes one funny little nasal squeak. Short, rounded and gentle, no music or voices.",
+    "seconds": 0.7
+  },
+  {
+    "id": "shop-blend",
+    "label": "Whizz up the fruit",
+    "prompt": "Soft little kitchen blender whirring through juicy fresh fruit, short rising whirr, bubbly swirl, spins down and stops. Cute toy motor, no harsh buzz, music or voices.",
+    "seconds": 1.6
+  },
+  {
+    "id": "porch-dial",
+    "label": "Tune the radio",
+    "prompt": "A small plastic radio power knob clicked on, one quick tactile clunk, clean and gentle. No static, music or voices.",
+    "seconds": 0.5
+  },
+  {
+    "id": "porch-lift",
+    "label": "Lift the little weights",
+    "prompt": "Two tiny rubber exercise weights gently knocked together once, soft bouncy clunk. Cartoon toy feeling, no music or speech.",
+    "seconds": 0.5
+  },
+  {
+    "id": "roof-focus",
+    "label": "Focus the binoculars",
+    "prompt": "A pair of small binoculars focus with a short gentle ratcheting zoom that settles with a click. Soft and close. No speech or music.",
+    "seconds": 0.7
+  },
+  {
+    "id": "path-duck",
+    "label": "Ducklings answer the bell",
+    "prompt": "Two sweet tiny duckling quacks and peeps, high and curious, close by in a little pond. No voices, background or music.",
+    "seconds": 1.1
   }
 ]

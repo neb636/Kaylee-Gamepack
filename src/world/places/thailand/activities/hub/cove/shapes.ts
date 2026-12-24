@@ -69,8 +69,8 @@ export function cookie(id: number) {
   return merge(a)
 }
 
-export function tin(id: number) {
-  const color = PAINT[id]
+export function tin(id: number, colors = PAINT) {
+  const color = colors[id]
   return merge([
     P.cyl(0.245, 0.21, 0.44, C.white, { at: [0, 0.22, 0] }),
     P.cyl(0.248, 0.233, 0.27, color, { at: [0, 0.22, 0] }),

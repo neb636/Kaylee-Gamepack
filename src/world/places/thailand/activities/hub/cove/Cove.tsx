@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { motion } from 'motion/react'
 import type { WebGLRenderer } from 'three'
 import { HudGlyph, useSaved } from '../../../../../../sdk'
@@ -16,7 +16,20 @@ import type { CovePage } from './list'
 import { COVE_KEY, EMPTY, WALLS, readStart } from './state'
 import { ANCHORS } from './targets'
 import { CoveWorld, type View } from './world'
-import { CoveTrips, PictureMap } from './PictureMap'
+import { BellPicture, CoveTrips, Footprints, PictureMap } from './PictureMap'
+
+// A second finger on the bell or footprints gets pointer events but no click
+// while her first finger is steering. Keep ordinary taps and keyboard clicks.
+function ridingControl(press: () => void) {
+  return {
+    onClick: press,
+    onPointerDown(e: PointerEvent<HTMLButtonElement>) {
+      if (e.pointerType !== 'touch' || e.isPrimary) return
+      e.preventDefault()
+      press()
+    },
+  }
+}
 
 export default function Cove({ start }: { start: CovePage }) {
   const { param, enter } = useSections(HUB_SECTIONS)
@@ -32,10 +45,11 @@ export default function Cove({ start }: { start: CovePage }) {
   const map = view?.section === 'cove-map', taxi = view?.section === 'cove-taxi'
   const close = view?.at && view.at !== 'swim'
   const inside = view && view.set !== 'outside'
-  const label = map ? 'Close map' : taxi ? 'Finish ride' : close ? 'Back to playing' : 'Go outside'
-  useTopLeft(map || taxi || close || inside ? {
+  const riding = view?.riding && !map && !taxi
+  const label = riding ? 'Get off the bike' : map ? 'Close map' : taxi ? 'Finish ride' : close ? 'Back to playing' : 'Go outside'
+  useTopLeft(riding || map || taxi || close || inside ? {
     icon: <HudGlyph icon="back" size="58%" style={{ color: 'var(--lavender-dark)' }} />,
-    label, onBack: () => world.current?.back(),
+    label: view?.set === 'roof' && !close && !map && !taxi ? 'Walk downstairs' : label, onBack: () => world.current?.back(),
   } : null)
 
   const make = (renderer: WebGLRenderer) => {
@@ -51,9 +65,10 @@ export default function Cove({ start }: { start: CovePage }) {
         setView(state)
         const { section, saved, pin, near, at } = state
         enter(section, {
-          near: mapSection(section) || section === 'cove-lane' ? near : '',
-          pin, at: mapSection(section) ? '' : at,
+          near: mapSection(section) || section === 'cove-lane' || section === 'cove-bike' ? near : '',
+          pin, from: state.from, at: mapSection(section) ? '' : at,
           bag: saved.bag, walls: saved.walls === WALLS ? '' : saved.walls,
+          cycle: saved.cycle ?? '', garden: saved.garden ?? '', dusk: (section === 'cove-roof' || state.from === 'roof') && state.dusk ? '1' : '',
           brush: saved.brush ? String(saved.brush) : '',
         })
       },
@@ -63,7 +78,7 @@ export default function Cove({ start }: { start: CovePage }) {
   }
 
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#93E6EF', overflow: 'clip' }}>
+    <div className="cove-play" style={{ position: 'absolute', inset: 0, background: '#93E6EF', overflow: 'clip' }}>
       {/* View3D reveals the opaque canvas only after its first real frame. Keep her shelf picture in view until then. */}
       <img src={cover} alt="" draggable={false} style={{
         position: 'absolute', inset: 0, margin: 'auto', width: 'min(44vmin, 280px)',
@@ -79,13 +94,15 @@ export default function Cove({ start }: { start: CovePage }) {
             </div>
           </>
         )} />
+      {view?.at === 'binoculars' && <div className="cove-lenses" aria-hidden />}
       {mode === 'lost' ? (
         <HudButton role="again" icon="again" label="Wake up the cove" slot="bottom-center" onClick={() => {
           setMode('webgl')
           setKey(n => n + 1)
         }} />
       ) : map ? (
-        <PictureMap here={view.near} pin={view.pin} choose={stop => world.current?.choose(stop)} go={ride => world.current?.travel(ride)} />
+        <PictureMap riding={view.riding} here={view.near} pin={view.pin} choose={stop => world.current?.choose(stop)}
+          bicycle={() => world.current?.findBike()} go={ride => world.current?.travel(ride)} />
       ) : taxi ? (
         <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ride" onClick={() => world.current?.skip()} />
       ) : close ? (
@@ -95,8 +112,12 @@ export default function Cove({ start }: { start: CovePage }) {
           <CoveTrips />
         </HudButton>
       )}
+      {riding && <div className="cove-bike-controls">
+        <HudButton role="done" label="Hop off" {...ridingControl(() => world.current?.dismount())}><Footprints/></HudButton>
+        <HudButton role="open" label="Ring the bicycle bell" pop={false} {...ridingControl(() => world.current?.ring())}><BellPicture/></HudButton>
+      </div>}
       <TripGuide ref={guide} idle={L.cove.hello} highCaption={!!close}
-        speakerName={view?.set === 'shop' && !taxi ? 'Shopkeeper' : undefined} corner={map
+        speakerName={taxi ? undefined : view?.set === 'shop' ? 'Shopkeeper' : view?.set === 'bikes' ? 'Bike mechanic' : undefined} corner={riding ? { width: 'calc(2.4 * var(--target))', height: 'var(--target)' } : map
         ? { width: 'calc(2.4 * var(--target) + 14vw)', height: 'calc(1.25 * var(--target) + 18px)' }
         : { width: 'var(--target)', height: 'var(--target)' }} />
     </div>

@@ -82,7 +82,7 @@ try {
         }
         if (name === 'CoveWorld') {
           const until = (event, reached) => {
-            for (let i = 0; i < 400; i++) {
+            for (let i = 0; i < 700; i++) {
               world.update(0.05)
               world.collisions.assertClear()
               if (reached(world.qa())) return
@@ -92,13 +92,27 @@ try {
           const tap = id => world.tap(0, 0, id)
           const idle = s => !s.walking && !s.door && !s.taxi
           if (start.section === 'cove') {
+            tap('repairs')
+            until('reach the toolbox', s => s.at === 'repairs' && idle(s))
+            for (let i = 0; i < 6; i++) tap('fix-' + i)
+            world.back()
+            tap('home-light')
+            tap('mat-color')
+            tap('awning')
+            if (world.qa().saved.garden !== '111111111') throw Error('Home improvements did not persist')
             tap('hammock')
             until('onto hammock', s => s.pose === 'sit' && idle(s))
             for (let i = 0; i < 60; i++) world.update(0.05)
             world.back()
             until('off hammock', idle)
             // Every directed trip. Start the first at the house, then go from each drop-off mat to the next.
-            for (const pin of ['shop', 'beach', 'home', 'beach', 'shop', 'home']) {
+            const stops = [
+              'juice', 'bikes', 'juice', 'beach', 'bikes', 'beach', 'juice', 'shop', 'bikes', 'shop',
+              'beach', 'shop', 'juice', 'home', 'bikes', 'home', 'beach', 'home', 'shop', 'home',
+            ]
+            const routes = new Set()
+            for (const pin of stops) {
+              routes.add(world.qa().near + '-' + pin)
               world.openMap()
               world.choose(pin)
               world.travel(true)
@@ -111,6 +125,7 @@ try {
                 until('paddle out to the fish', s => s.swimming && idle(s))
               }
             }
+            if (routes.size !== 20) throw Error('Missing a pair of taxi stops')
             tap('home')
             until('enter the house', s => s.set === 'room' && idle(s))
             tap('exit')
@@ -127,7 +142,129 @@ try {
               world.back()
               until('leave ' + toy, s => !s.at && idle(s))
             }
-          } else {
+            tap('porch')
+            until('back porch from room', s => s.set === 'porch' && idle(s))
+            tap('front')
+            until('back inside', s => s.set === 'room' && idle(s))
+            world.openMap()
+            world.choose('juice')
+            world.findBike()
+            until('walk to the parked bike and ride across town', s => s.riding && s.near === 'juice' && !s.pin && !s.bike.following)
+          } else if (start.section === 'cove-bike') {
+            const rideTo = stop => {
+              world.openMap()
+              world.choose(stop)
+              world.travel(false)
+              until('pedal to ' + stop, s => !s.pin && s.riding && !s.bike.following && s.near === stop)
+            }
+            const startX = world.qa().bike.at[0]
+            world.roamStick(-1, 0)
+            world.update(0.05)
+            const left = world.qa().bike.at[0]
+            world.roamStick(1, 0)
+            world.update(0.05)
+            const right = world.qa().bike.at[0]
+            world.roamStick(0, 0)
+            world.update(0.05)
+            if (!(left < startX && right > left && world.qa().bike.at[0] === right)) throw Error('Late turn or brake')
+            rideTo('bikes')
+            world.dismount()
+            until('feet on the path', s => s.bike.mode === 'parked' && idle(s))
+            tap('bicycle')
+            until('back in the saddle', s => s.riding)
+            for (const id of ['bikes', 'juice']) {
+              rideTo(id)
+              tap(id)
+              until('park and walk into ' + id, s => s.set === id && idle(s))
+              const toy = id === 'bikes' ? 'custom' : 'blend'
+              tap(toy)
+              until('reach ' + toy, s => s.at === toy && idle(s))
+              if (id === 'bikes') {
+                for (const part of ['enamel-3', 'bike-basket', 'bike-basket']) tap(part)
+                // Return the bow to its peg in a single stroke. View3D sends a tap
+                // when the release is within 14 px of the press. Fit the bow just once.
+                world.pointerDown(170, 530, 'ribbon')
+                world.pointerMove(410, 530, 170, 530, true)
+                world.pointerMove(170, 530, 170, 530, true)
+                world.pointerUp()
+                world.tap(170, 530, 'ribbon')
+                if (world.qa().saved.cycle !== '321') throw Error('Missing bicycle style')
+              } else {
+                for (const item of ['fruit-1', 'fruit-0', 'whirl', 'pitcher']) tap(item)
+                until('pour', s => s.smoothie.full === 1 && s.smoothie.serves)
+                tap('cup')
+                until('drink', s => s.smoothie.full === 0 && s.smoothie.drinks)
+                for (const item of ['fruit-3', 'whirl', 'pitcher']) tap(item)
+                until('one to go', s => s.smoothie.full === 1 && s.smoothie.serves === 2)
+              }
+              world.back()
+              tap('exit')
+              until('leave ' + id, s => s.set === 'outside' && idle(s))
+              tap('bicycle')
+              until('mount at ' + id, s => s.riding)
+            }
+            if (!world.qa().takeaway) throw Error('The smoothie did not make it into the basket')
+            world.dismount()
+            until('take the cup out', s => s.bike.mode === 'parked')
+            tap('takeaway')
+            until('sip the smoothie', s => !s.takeaway)
+            tap('bicycle')
+            until('ride again', s => s.riding)
+            if (world.qa().bike.travel < 69) throw Error('The bike did not cross the promenade')
+            world.openMap()
+            world.choose('home')
+            world.travel(true)
+            until('dismount and take the taxi', s => s.near === 'home' && idle(s))
+          } else if (start.section === 'cove-porch') {
+            tap('radio')
+            until('dance', s => s.at === 'dance' && s.porch.radio)
+            tap('tune')
+            tap('duck-dance')
+            tap('crab')
+            if (world.qa().porch.step !== 'crab-dance') throw Error('The crab did not lead a dance')
+            tap('unicorn')
+            if (world.qa().porch.step !== 'twist') throw Error('A tap on the unicorn should start a twirl')
+            world.back()
+            tap('rack')
+            until('weights', s => s.at === 'exercise' && s.porch.step === 'weights')
+            if (!world.qa().porch.station || !world.qa().porch.radio) throw Error('Lost the radio station on the mat')
+            // Lift directly, without touching the picture buttons. Releasing
+            // her hands must keep the weights out until she chooses another move.
+            world.pointerDown(480, 322, 'unicorn')
+            world.pointerMove(482, 144, 480, 322, true)
+            for (let i = 0; i < 8; i++) {
+              world.update(0.05)
+              world.collisions.assertClear()
+            }
+            world.pointerUp()
+            if (world.qa().porch.step !== 'weights') throw Error('The lift changed moves on release')
+            tap('jacks')
+            tap('unicorn')
+            if (world.qa().porch.step !== 'reach') throw Error('She should follow the stretch cue')
+            world.back()
+            tap('stairs')
+            until('climb', s => s.set === 'porch' && s.pos[1] > 2)
+            until('arrive upstairs', s => s.set === 'roof' && idle(s))
+            tap('down')
+            until('descend', s => s.set === 'porch' && Math.abs(s.pos[1]) < 0.001 && idle(s))
+            if (world.qa().porch.radio) throw Error('Radio leaked across decks')
+            tap('front')
+            until('outside', s => s.set === 'outside' && idle(s))
+            tap('porch')
+            until('reach the back porch', s => s.set === 'porch' && idle(s))
+          } else if (start.section === 'cove-roof') {
+            tap('binoculars')
+            until('binoculars', s => s.at === 'binoculars' && idle(s))
+            world.back()
+            tap('lounge')
+            until('sit on the cushion', s => s.pose === 'sit' && s.dusk && idle(s))
+            world.back()
+            until('stand beside lounger', idle)
+            world.openMap()
+            world.choose('juice')
+            world.travel(true)
+            until('down the stairs to catch the taxi', s => s.near === 'juice' && idle(s))
+          } else if (start.section === 'cove-shop') {
             for (const i of [2, 6, 3, 5, 4]) {
               tap('buy-' + i)
               until('shop item ' + i, s => s.carrying === i && idle(s))

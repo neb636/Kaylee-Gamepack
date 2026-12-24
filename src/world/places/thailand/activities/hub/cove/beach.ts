@@ -10,7 +10,7 @@ import { tower } from '../../boat-trip/bay/scenery'
 import { palmGeo, rng } from '../../../trip/plants'
 import { restingLongtail } from '../../../trip/vehicles/krabi-hull'
 import { C, FLAT, flower, oval, plank, pot, rod, shell, toy, v } from './shapes'
-import { LANE, LIMIT, PALMS, ROAD, SANDCASTLE, UMBRELLA, floorAt, landHeight, shoreAt } from './layout'
+import { END, LANE, LIMIT, PALMS, ROAD, SANDCASTLE, UMBRELLA, floorAt, landHeight, shoreAt } from './layout'
 import type { Targets } from './targets'
 import { sfx } from './sounds'
 
@@ -54,7 +54,7 @@ function castle(parent: Group, bag: Bag, marks: Targets) {
   return g
 }
 
-function crab(parent: Group, bag: Bag, marks: Targets) {
+export function crab(parent: Group, bag: Bag, marks: Targets) {
   const g = toy(parent, bag, [-1.7, 0, -7], oval(0, 0.16, 0, 0.24, 0.145, 0.17, '#F44842'))
   const claws = [-1, 1].map(s => {
     const a = [oval(0.1 * s, 0.3, 0.048, 0.076, 0.093, 0.08, C.white),
@@ -113,7 +113,7 @@ export function beach(root: Group, bag: Bag, marks: Targets) {
   const foam = new Particles({ kind: 'foam', count: 70, opacity: 0.81 }, bag)
   root.add(spray.mesh, foam.mesh)
   const a: BufferGeometry[] = [
-    plank(0, ROAD.y - 0.08, ROAD.z, 93, 0.16, 3.49, '#968AA5'),
+    plank(0, ROAD.y - 0.08, ROAD.z, 106, 0.16, 3.49, '#968AA5'),
     plank(0, LANE - 0.109, 2.87, 93, 0.22, 0.24, C.milk),
     plank(0, ROAD.y - 0.078, 18.39, 93, 0.15, 24, '#B1D86B'),
   ]
@@ -123,7 +123,7 @@ export function beach(root: Group, bag: Bag, marks: Targets) {
     if (j % 4 === 0) a.push(plank(x, ROAD.y + 0.007, 6.09, 1.29, 0.02, 0.093, C.milk))
   }
   // Flowers beyond the road, clear of the car and both its mirrors.
-  for (let i = -17; i <= 17; i++) {
+  for (let i = -30; i <= 30; i++) {
     const x = i * 1.25, z = 8.34 + rand() * 0.82
     a.push(oval(x, 0.42, z, 1.031, 0.741 + rand() * 0.544, 0.886, i % 2 ? '#54AF62' : '#90CD4F', 0, 9))
     a.push(...flower(x + 0.36, 1.244, z + 0.014, 0.213, i % 3 ? C.rose : C.gold))
@@ -135,12 +135,12 @@ export function beach(root: Group, bag: Bag, marks: Targets) {
   }
   toy(coast, bag, [0, 0, 0], ...headlands)
   for (const s of [-1, 1]) {
-    a.push(plank(s * 18.91, 0.855, 1.48, 1, 0.61, 2.68, C.honey))
-    for (let j = 0; j < 3; j++) a.push(pot(C.teal).translate(s * 18.9, 1.15, 0.62 + 0.86 * j))
+    a.push(plank(s * END, 0.855, 1.48, 1, 0.61, 2.68, C.honey))
+    for (let j = 0; j < 3; j++) a.push(pot(C.teal).translate(s * END, 1.15, 0.62 + 0.86 * j))
     for (let j = 0; j < 18; j++) a.push(oval(s * (7.57 + 0.51 * rand()), 0.14, -7.38 - j * 0.94,
       1.48, 0.51 + rand() * 0.78, 1.12, j % 2 ? '#9286A0' : '#776F8A', rand() * 0.25, 8))
     for (let j = 0; j < 31; j++) {
-      const x = s * (7.8 + rand() * 21), z = -8.4 - rand() * 2.5
+      const x = s * (7.8 + rand() * 21), z = -9.325 - rand() * 2.5
       a.push(oval(x, 1.2, z, 1.65, 1.74 + rand() * 1.5, 1.6, ['#238376', '#52AF63', '#87CF66'][j % 3], 0, 9))
     }
   }
@@ -154,7 +154,8 @@ export function beach(root: Group, bag: Bag, marks: Targets) {
   toy(root, bag, [0, 0, 0], ...a)
   const palms = PALMS.map(([x, z, h], i) => {
     const palm = toy(root, bag, [x, LANE, z], ...palmGeo(rand, v(), h, v(0, 0, -0.18), 0.72))
-    marks.add('palm-' + i, palm, [0, h - 0.8, 0], 0.66, 1)
+    // Let her shake the trunk where she can reach it, below the corner controls.
+    marks.add('palm-' + i, palm, [0, h * 0.54, 0], 0.66, 1)
     return palm
   })
   const sign = toy(root, bag, [-2.14, LANE, -0.64],
@@ -245,5 +246,5 @@ export function beach(root: Group, bag: Bag, marks: Targets) {
     spray.update(dt)
     foam.update(dt)
   }
-  return { coast, update, poke, seaY, sea, rope, spray, ball, crabby }
+  return { coast, boat, update, poke, seaY, sea, rope, spray, ball, crabby }
 }

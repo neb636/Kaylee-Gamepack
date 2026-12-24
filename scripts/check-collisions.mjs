@@ -66,12 +66,18 @@ try {
   const thai = 'places/thailand/'
   {
     // Pink Shell Cove. Reach the actual marks, not the nearest walkable point on the wrong side of a rail.
-    const { floor, USE, EXIT, CURB, X, LAND, GOODS, shopX, ROAD, HAMMOCK, BED, BASKET } =
+    const { floor, USE, EXIT, CURB, X, LAND, GOODS, shopX, ROAD, HAMMOCK, BED, BASKET,
+      FIRST_STEP, ARCH, PORCH_EXIT, DOWN, SEAT, BRIDGE, BIKE_START, BIKE_RADIUS, parkAt } =
       await load(thai + 'activities/hub/cove/layout')
     const shore = floor('outside'), room = floor('room'), shop = floor('shop')
     for (const [nav, points] of [
-      [shore, [...Object.values(LAND), ...Object.values(X).map(x => [x, CURB]), USE.hammock, [0, -12], [-5, -19.5], [5, -19.5]]],
-      [room, [EXIT, [0, -0.49], USE.noodle, USE.bed, USE.dress, USE.milk, USE.paint]],
+      [shore, [...Object.values(LAND), ...Object.values(X).map(x => [x, CURB]), USE.repairs, ARCH, USE.hammock, BIKE_START, [0, -12], [-5, -19.5], [5, -19.5]]],
+      [room, [EXIT, [0, -0.49], USE.noodle, USE.bed, USE.dress, USE.milk, USE.paint, PORCH_EXIT]],
+      [floor('bikes'), [EXIT, [0, -0.49], USE.custom, [3, 1.369]]],
+      [floor('juice'), [EXIT, [0, -0.49], USE.blend, [3, 1.369]]],
+      [floor('porch'), [FIRST_STEP, PORCH_EXIT, USE.dance, USE.exercise]],
+      [floor('roof'), [DOWN, USE.binoculars, USE.lounge]],
+      [floor('outside', true), [BIKE_START, ...Object.keys(X).map(parkAt), [-BRIDGE, -5.87], [BRIDGE, -5.87], [0, -5.13]]],
       [shop, [EXIT, [0, -0.49], ...GOODS.map(i => [shopX(i), -0.314])]],
     ]) {
       for (const a of points) {
@@ -87,6 +93,62 @@ try {
     assert(!room.free(...BED) && !room.free(...BASKET) && !shore.free(...HAMMOCK))
     assert(!shore.free(0, -21) && !shore.free(0, ROAD.z))
     assert(!shore.clear(LAND.home, LAND.shop), 'The rail must send her down the steps')
+    assert(!floor('porch').free(-3.72, -0.31) && !floor('roof').free(...SEAT))
+    for (const id of ['roof', 'porch']) assert(!floor(id).clear([0, 1], [0, 3.21]), 'Fence at ' + id)
+    const { CyclePath } = await load(thai + 'activities/hub/cove/cycle-path')
+    const walk = floor('outside')
+    const ride = new CyclePath(walk)
+    // Both bridges and both complete circuits. Take the kickstand down and back up at each stop.
+    for (const goal of [parkAt('bikes'), [-23.2, -5.78], [-17.86, -5.78], parkAt('home'),
+      [0, -5.63], parkAt('shop'), [17.86, -5.78], [23.2, -5.78], parkAt('juice'), parkAt('home')]) {
+      assert(ride.go(goal), 'No bicycle path to ' + goal)
+      for (let i = 0; i < 390 && ride.following; i++) ride.step(0.05)
+      assert.deepEqual(ride.at, goal)
+      ride.park()
+      assert(!walk.free(...goal), 'The parked bike must have a footprint')
+      assert(walk.free(...ride.foot()), 'No landing beside the bike at ' + goal)
+      assert.deepEqual(walk.path(ride.foot(), LAND.home)?.at(-1), LAND.home)
+      ride.unpark()
+    }
+    // Aim on the far side of the parasol, where the palm trunks leave
+    // narrow gaps. The bike must reach the marker without crossing the canopy.
+    for (const tap of [[5.91, -5.55], [5.91, -3.17]]) {
+      const target = ride.go(tap)
+      assert(target, 'A tap behind the parasol had no route')
+      for (let i = 0; i < 150 && ride.following; i++) ride.step(0.05)
+      assert.deepEqual(ride.at, target)
+    }
+    for (const tap of [[-16.07, -1.25], [-10.75, -2.65]]) assert(shore.path(LAND.home, tap))
+    // Steer straight down both banks, including the narrow line that used to
+    // run into the rail on the return from the pinwheel. Keep the posts solid.
+    for (const x of [-BRIDGE, BRIDGE]) for (const side of [-1, 1]) {
+      ride.park(x + side * 2.08, -2.86, true)
+      for (let i = 0; i < 16; i++) ride.step(0.05, [0, 1])
+      assert(ride.z > 1.25, 'Caught a pedal on the bridge rail at ' + ride.at)
+      for (let i = 0; i < 16; i++) ride.step(0.05, [-side, 0])
+      assert((ride.x - x) * side < -1.65, 'Could not take the bridge from the bank at ' + ride.at)
+    }
+    // At the far rail, honour the kickstand's *future* footprint before she hops.
+    // The destination cell as well as the precise point must be clear afterwards.
+    for (const yaw of [-1, 1]) {
+      ride.yaw = yaw
+      ride.park(-23.21, -6.39, true)
+      const landing = ride.foot()
+      ride.block()
+      assert(walk.free(...landing), 'Her feet landed on the kickstand')
+      assert.deepEqual(ride.foot(), landing)
+      assert.deepEqual(walk.path(landing, LAND.bikes)?.at(-1), LAND.bikes)
+      ride.unpark()
+    }
+    ride.park(...parkAt('home'))
+    ride.unpark()
+    // A brand new solid, after a tap has planned the entire route, still stops a fast turn.
+    assert(ride.go(parkAt('juice')))
+    walk.collisions.add(disc('closed path', -8, 1.52, 0.287, 0, 1.561))
+    for (let i = 0; i < 19; i++) ride.step(0.147)
+    assert(ride.x > -9.23 && ride.x <= -8 - BIKE_RADIUS - 0.287, 'The wheels passed through a new solid')
+    for (let i = 0; i < 60; i++) ride.step(0.1, [0, 1])
+    assert(ride.z < 2.95, 'A bike left the path for the taxi lane')
     const palm = disc('palm by the mirror', 2, ROAD.z + 1.2, 0.2, 0, 4)
     assert(!shore.collisions.fits(palm))
     shore.collisions.add(palm)

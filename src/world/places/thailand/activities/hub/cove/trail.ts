@@ -41,7 +41,7 @@ export function trail(bag: Bag, marks: Targets) {
     update(nav: NavGrid, from: XZ, to: XZ | undefined, t: number, height: (x: number, z: number) => number) {
       root.visible = !!to
       if (!to) { end = undefined; return }
-      if (end !== to || Math.hypot(last[0] - from[0], last[1] - from[1]) > 0.387) lay(nav, from, to)
+      if (!end || end[0] !== to[0] || end[1] !== to[1] || Math.hypot(last[0] - from[0], last[1] - from[1]) > 0.387) lay(nav, from, to)
       steps.forEach((s, i) => {
         if (!s.visible) return
         const p = s.position

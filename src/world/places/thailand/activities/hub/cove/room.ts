@@ -1,3 +1,4 @@
+import { porchSign } from './decks'
 import { Group, type BufferGeometry } from 'three'
 import { clamp, smoothstep } from '../../../../../../sdk/math'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -129,6 +130,7 @@ function paintKit(root: Group, things: Group, bag: Bag, marks: Targets) {
 export function room(root: Group, bag: Bag, marks: Targets) {
   const set = indoors(root, bag, marks, false)
   const { things } = set
+  porchSign(things, bag, marks, true)
   const night = bed(things, bag, marks)
   const clothes = rail(things, bag, marks)
   const noodle = makeNoodle(things, bag, marks)

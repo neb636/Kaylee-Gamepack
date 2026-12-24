@@ -1,10 +1,11 @@
 // A front door that swings away from the porch. The hinges and the brass knob move with it.
 // The blue gap behind the door is a cut to the other set, only ever taken from the welcome mat.
-import { Group, type BufferGeometry } from 'three'
-import { P } from '../../../../../engine3d/geo'
+import { Color, Group, type BufferGeometry } from 'three'
+import { merge, P, solid } from '../../../../../engine3d/geo'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { C, cookie, flower, oval, plank, pot, rod, round, shell, siding, tin, toy } from './shapes'
-import { DECK, FRONT, HAMMOCK, LANE, X } from './layout'
+import { porchSign } from './decks'
+import { DECK, FRONT, HAMMOCK, LANE, X, type Building } from './layout'
 import type { Targets } from './targets'
 
 export function door(root: Group, bag: Bag, marks: Targets, id: string, w: number, y: number, z: number, paint: string) {
@@ -49,25 +50,55 @@ function windowBox(x: number, c: string) {
   return a
 }
 
-export function building(parent: Group, bag: Bag, marks: Targets, shop: boolean) {
-  const id = shop ? 'shop' : 'home'
+// Giant cut-out emblems in the gables and matching little displays under the awnings.
+function emblem(id: Building) {
+  if (id === 'home') return [shell(0.643).translate(0, -0.096, 0.24)]
+  if (id === 'shop') return [cookie(5).scale(2.45, 2.45, 2.45).translate(0, 0.06, 0.24)]
+  if (id === 'bikes') return [
+    ...[-1, 1].map(s => P.torus(0.245, 0.049, C.milk, { at: [s * 0.378, -0.125, 0.255] })),
+    rod([-0.378, -0.125, 0.256], [-0.16, 0.189, 0.256], 0.041, C.rose),
+    rod([-0.16, 0.189, 0.256], [-0.039, -0.125, 0.256], 0.041, C.rose),
+    rod([-0.378, -0.125, 0.256], [-0.039, -0.125, 0.256], 0.041, C.rose),
+    rod([-0.039, -0.125, 0.256], [0.252, 0.172, 0.256], 0.051, C.rose),
+    rod([0.378, -0.125, 0.256], [0.199, 0.355, 0.256], 0.039, C.rose),
+    round(-0.161, 0.214, 0.256, 0.286, 0.088, 0.12, 0.039, C.gold),
+    round(0.213, 0.37, 0.256, 0.245, 0.074, 0.115, 0.033, C.milk),
+    ...flower(0.346, 0.315, 0.311, 0.149, C.gold),
+  ]
+  return [
+    P.cyl(0.39, 0.264, 0.756, C.rose, { at: [0, -0.125, 0.255] }),
+    P.cyl(0.411, 0.39, 0.094, C.milk, { at: [0, 0.239, 0.255] }),
+    rod([0, 0.244, 0.258], [0.136, 0.575, 0.258], 0.045, C.milk),
+    rod([0.132, 0.569, 0.258], [0.306, 0.614, 0.258], 0.045, C.milk),
+    oval(-0.263, 0.309, 0.241, 0.216, 0.232, 0.083, C.gold),
+    ...flower(0.01, -0.108, 0.593, 0.191, C.milk),
+  ]
+}
+
+export function building(parent: Group, bag: Bag, marks: Targets, id: Building) {
+  const shop = id !== 'home'
+  const cycle = id === 'bikes', juice = id === 'juice'
   const x = X[id], y = shop ? LANE : DECK
-  const accent = shop ? C.rose : C.teal
-  const trim = shop ? C.mango : C.rose
+  const accent = cycle ? C.iris : juice ? C.leaf : shop ? C.rose : C.teal
+  const trim = cycle ? C.mint : juice ? '#FF814F' : shop ? C.mango : C.rose
   const b = new Group()
   parent.add(b)
   b.position.set(x, y, FRONT)
   const a: BufferGeometry[] = [
-    plank(0, 1.82, -2.59, 9, 3.7, 4.99, shop ? C.bread : C.pale),
+    plank(0, 1.82, -2.59, 9, 3.7, 4.99, cycle ? C.paleBlue : juice ? '#FFF19C' : shop ? C.bread : C.pale),
     plank(0, 3.5, -2.26, 9.46, 0.26, 5.98, C.milk),
-    P.prism([[-4.7, 0], [0, 1.92], [4.7, 0]], 5.4, shop ? C.mint : '#F690AA', { at: [0, 3.59, -2.43] }),
+    P.prism([[-4.7, 0], [0, 1.92], [4.7, 0]], 5.4, cycle ? '#BE8EEC' : juice ? C.mango : shop ? C.mint : '#F690AA', { at: [0, 3.59, -2.43] }),
     round(0, -0.18, 1.52, 9.2, 0.27, 3.38, 0.067, C.brown),
   ]
   const sidingAtFront = shop ? null : siding(bag, 9, 3.54, -0.02)
   if (sidingAtFront) b.add(...sidingAtFront.panels)
   const front = door(b, bag, marks, id, 1.52, 0, 0.095, accent)
+  if (!shop) porchSign(b, bag, marks, false)
   // Real boards with light joints, and a scalloped runner on the steps.
-  for (let j = 0; j < 15; j++) a.push(plank(0, -0.034, 0.112 + j * 0.22, 9.18, 0.068, 0.213, j % 2 ? '#D89164' : '#E49D70'))
+  for (let j = 0; j < 15; j++) {
+    const short = !shop && (j === 10 || j === 12)
+    a.push(plank(short ? -1.615 : 0, -0.034, 0.112 + j * 0.22, short ? 5.95 : 9.18, 0.068, 0.213, j % 2 ? '#D89164' : '#E49D70'))
+  }
   for (let j = 0; j < 4; j++) {
     const drop = (y - LANE) * j / 4
     a.push(plank(0, -drop - 0.082, 3.305 + j * 0.27, 2.24, 0.16, 0.29, C.honey),
@@ -79,7 +110,7 @@ export function building(parent: Group, bag: Bag, marks: Targets, shop: boolean)
     // A ridged metal roof with an iced white bargeboard on each gable.
     for (let j = 0; j < 8; j++) {
       const span = j * 0.622 + 0.26
-      a.push(P.box(0.73, 0.139, 6.21, j % 2 ? accent : (shop ? '#FD80A8' : '#37B3AD'),
+      a.push(P.box(0.73, 0.139, 6.21, j % 2 ? accent : (cycle ? '#A577DF' : juice ? C.mint : shop ? '#FD80A8' : '#37B3AD'),
         { at: [s * span, 5.57 - span * 0.408, -2.34], rot: [0, 0, -s * 0.388] }))
     }
     a.push(rod([0, 5.57, 0.81], [s * 5.0, 3.54, 0.81], 0.124, C.milk))
@@ -90,14 +121,44 @@ export function building(parent: Group, bag: Bag, marks: Targets, shop: boolean)
     }
     a.push(plank(s * 2.8, 0.78, 3.17, 3.39, 0.118, 0.194, C.milk), plank(s * 4.46, 0.78, 1.62, 0.18, 0.12, 3.15, C.milk))
     for (let j = 0; j < 10; j++) a.push(
-      plank(s * (1.32 + j * 0.331), 0.38, 3.17, 0.086, 0.76, 0.09, C.milk),
+      ...(!shop && s === 1 && (j === 3 || j === 7) ? [] : [plank(s * (1.32 + j * 0.331), 0.38, 3.17, 0.086, 0.76, 0.09, C.milk)]),
       plank(s * 4.46, 0.38, 0.13 + j * 0.299, 0.078, 0.76, 0.074, C.milk))
     for (let j = 0; j < 5; j++) a.push(plank(s * (1.27 + j * 0.76), -0.465, 3.08, 0.18, 0.97, 0.2, C.brown))
   }
+  // Facing the tide gardens, shutters and flower tiles on the side walls
+  // are tucked against the house, well behind the edge of the carved path.
+  for (const s of [-1, 1]) {
+    for (const z of [-1.291, -3.653]) {
+      const side = [round(0, 1.956, 0, 1.528, 1.598, 0.124, 0.062, C.milk),
+        round(0, 1.949, 0.043, 1.314, 1.399, 0.103, 0.043, C.ocean),
+        plank(0, 1.948, 0.096, 0.069, 1.407, 0.071, C.milk),
+        plank(0, 1.948, 0.099, 1.34, 0.064, 0.074, C.milk),
+        round(0, 1.214, 0.063, 1.549, 0.219, 0.117, 0.042, trim)]
+      for (let j = -2; j <= 2; j++) side.push(...flower(j * 0.288, 1.358, 0.141, 0.127, j % 2 ? C.gold : trim))
+      for (const piece of side) a.push(piece.rotateY(s * Math.PI / 2).translate(s * 4.49, 0, z))
+    }
+  }
+  const valance: BufferGeometry[] = []
   for (let j = -11; j <= 11; j++) {
     const color = j % 2 ? C.milk : trim
-    a.push(P.box(0.423, 0.12, 3.96, color, { at: [j * 0.42, 3.24, 1.66], rot: [0.246, 0, 0] }),
+    const strips = !shop && !(j % 2) ? valance : a
+    strips.push(P.box(0.423, 0.12, 3.96, color, { at: [j * 0.42, 3.24, 1.66], rot: [0.246, 0, 0] }),
       oval(j * 0.42, 2.718, 3.579, 0.21, 0.23, 0.053, color))
+  }
+  const stripes = !shop ? merge(valance) : undefined
+  if (stripes) {
+    const shade = solid(stripes, bag)
+    b.add(shade)
+    marks.add('awning', shade, [0, 3.051, 3.496], 0.449, 3)
+  }
+  let lastShade = 0
+  function shade(n: number) {
+    if (lastShade === n || !stripes) return
+    lastShade = n
+    const c = new Color([C.rose, C.iris, C.mint, C.mango][n])
+    const attr = stripes.attributes.color
+    for (let i = 0; i < attr.count; i++) attr.setXYZ(i, c.r, c.g, c.b)
+    attr.needsUpdate = true
   }
   // Paper lanterns over the verandah, strung on a curved cord.
   const lamp = toy(b, bag, [0, 0, 0], ...Array.from({ length: 11 }, (_, j) => {
@@ -108,19 +169,32 @@ export function building(parent: Group, bag: Bag, marks: Targets, shop: boolean)
   }).flat())
   marks.add(id + '-light', lamp, [-2.4, 2.42, 3.28], 0.28, 1)
   const badge = toy(b, bag, [0, 4.31, 0.9], oval(0, 0, 0, 0.91, 0.91, 0.12, C.milk, 0, 28),
-    oval(0, 0, 0.064, 0.8, 0.8, 0.12, shop ? C.teal : C.paleBlue, 0, 28),
-    ...(shop ? [cookie(5).scale(2.45, 2.45, 2.45).translate(0, 0.06, 0.24)] : [shell(0.643).translate(0, -0.096, 0.24)]))
-  marks.add(shop ? 'shop-sign' : 'shell', badge, [0, 0, 0.17], 0.71)
-  const flowers = toy(b, bag, [3, 0, 1.19], pot(trim))
+    oval(0, 0, 0.064, 0.8, 0.8, 0.12, cycle ? '#563FA4' : juice ? C.leaf : shop ? C.teal : C.paleBlue, 0, 28),
+    ...emblem(id))
+  marks.add(shop ? id + '-sign' : 'shell', badge, [0, 0, 0.17], 0.71)
+  const flowers = toy(b, bag, [3, 0, 1.19], shop ? pot(trim) : round(0, 0.289, 0, 0.917, 0.551, 0.641, 0.091, C.teal))
   marks.add(id + '-pot', flowers, [0, 0.68, 0], 0.5)
-  if (shop) {
+  if (cycle || juice) {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const u = 2.016 + i * 0.607
+        const color = [C.rose, C.mango, C.mint][i]
+        if (cycle) a.push(P.torus(0.241, 0.043, color, { at: [s * u, 1.571, 0.528] }),
+          ...[-0.84, 0, 0.84].map(q => P.box(0.016, 0.474, 0.016, C.milk, { at: [s * u, 1.571, 0.528], rot: [0, 0, q] })),
+          oval(s * u, 1.571, 0.539, 0.049, 0.049, 0.052, C.gold))
+        else a.push(oval(s * u, 1.319, 0.517, 0.254, 0.293, 0.184, color),
+          oval(s * u + 0.085, 1.635, 0.508, 0.077, 0.185, 0.093, C.leaf, -0.81),
+          oval(s * u - 0.087, 1.413, 0.693, 0.042, 0.075, 0.018, C.milk))
+      }
+    }
+  } else if (shop) {
     for (const s of [-1, 1]) a.push(...[0, 1, 2].map(j => s < 0
       ? tin(j + 2).scale(1.4, 1.4, 1.4).translate(-3.1 + 0.69 * j, 1, 0.59)
       : cookie(j === 0 ? 0 : j + 4).scale(1.48, 1.48, 1.48).translate(1.94 + 0.74 * j, 1.46, 0.57)))
   }
   const house = toy(b, bag, [0, 0, 0], ...a)
   house.userData.pick = id
-  return { front, paint: (walls: string) => sidingAtFront?.paint(walls), lamp, badge, flowers }
+  return { front, root: b, shade, paint: (walls: string) => sidingAtFront?.paint(walls), lamp, badge, flowers }
 }
 
 export function swing(parent: Group, bag: Bag, marks: Targets) {
