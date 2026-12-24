@@ -13,7 +13,7 @@
   "flags": [
     {
       "key": "trophyWin",
-      "text": "You did it. You won Santa's Helper trophy.",
+      "text": "You did it. You won the Christmas Helper trophy.",
       "flags": [
         "long",
         "new"
@@ -21,8 +21,9 @@
     },
     {
       "key": "trophyRoom",
-      "text": "Santa's Helper. From Christmas Eve.",
+      "text": "Christmas Helper. From Santa's Village.",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -389,12 +390,12 @@
       "path": [
         "trophyWin"
       ],
-      "text": "You did it. You won Santa's Helper trophy.",
+      "text": "You did it. You won the Christmas Helper trophy.",
       "voice": "sparkle",
       "key": "trophyWin",
       "part": "",
       "when": "",
-      "ms": 3936,
+      "ms": 3820,
       "flags": [
         "long",
         "new"
@@ -404,13 +405,14 @@
       "path": [
         "trophyRoom"
       ],
-      "text": "Santa's Helper. From Christmas Eve.",
+      "text": "Christmas Helper. From Santa's Village.",
       "voice": "sparkle",
       "key": "trophyRoom",
       "part": "",
       "when": "",
-      "ms": 2928,
+      "ms": 3079,
       "flags": [
+        "long",
         "new"
       ]
     },
