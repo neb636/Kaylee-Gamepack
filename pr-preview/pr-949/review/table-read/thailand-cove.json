@@ -6,14 +6,21 @@
   "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
   "page": "thailand-cove.html",
   "audio": null,
-  "lines": 37,
-  "seconds": 76,
+  "lines": 38,
+  "seconds": 77,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "cove.hello",
       "text": "Welcome to your beach house.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "cove.bikeHere",
+      "text": "Want to ride your bike?",
       "flags": [
         "new"
       ]
@@ -283,6 +290,21 @@
       "part": "cove",
       "when": "On her porch, with the front door open.",
       "ms": 2355,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "bikeHere"
+      ],
+      "text": "Want to ride your bike?",
+      "voice": "sparkle",
+      "key": "cove.bikeHere",
+      "part": "cove",
+      "when": "Only if she pauses outside the house. The bell twinkles with the invitation.",
+      "ms": 1440,
       "flags": [
         "new"
       ]
