@@ -1,0 +1,13 @@
+{
+  "title": "Krabi map: a Khaothong Hill cafe, and room between the pins",
+  "checkIn": "fix",
+  "kaylee": "Khaothong Hill is now the real cafe (straw roofs, sun terrace, orange bean bags, the sun going down), and the three pins stand where the places really are.",
+  "questions": [],
+  "pictures": [
+    { "title": "On the iPad", "before": "pics/map-before.jpg", "after": "pics/map-after.jpg", "caption": "The boat now leaves from under Samet Nangshe, across the bay. The elephants moved down to Ao Nang." },
+    { "title": "On the iPhone", "before": "pics/phone-before.jpg", "after": "pics/phone-after.jpg", "caption": "The pins no longer overlap" },
+    { "title": "The cafe up close, as the camera dives in", "after": "pics/cafe.jpg", "caption": "Modeled on your photo" }
+  ],
+  "links": [{ "label": "Open the Krabi map", "hash": "#/world/thailand/boat-trip/map" }],
+  "scenes": [{ "label": "The Krabi map", "hash": "#/world/thailand/boat-trip/map" }]
+}
