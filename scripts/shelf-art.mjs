@@ -20,7 +20,7 @@ const [WIDE, TALL, CARD] = [640, 768, 640]
 const WHOLE = new Set(['australia/forest', 'canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/cafe', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'poles/slide', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot', 'thailand/bangkok', 'thailand/mall', 'thailand/mushrooms', 'thailand/pizza', 'thailand/nan', 'thailand/cup', 'poles/huddle', 'extras/puzzles', 'extras/coloring', 'extras/theater', 'extras/passport', 'thailand/three'])
 
 /** Long or busy pictures, closer (and a square box, a little further): [how much, which way (px)]. What runs past the sides is cut off by the card. */
-const CLOSER = { 'thailand/pizza': [0.9, 0], 'thailand/bangkok': [1.05, 0], 'thailand/nan': [1.08, 0], 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
+const CLOSER = { 'keys/house': [1.12, 0], 'thailand/pizza': [0.9, 0], 'thailand/bangkok': [1.05, 0], 'thailand/nan': [1.08, 0], 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
 
 /** Pictures with a ground of their own (a splash): as wide as the card, standing on its bottom edge. [how much wider]. */
 const GROUND = { 'poles/narwhal': 1.12, 'thailand/krabi': 1.22 }

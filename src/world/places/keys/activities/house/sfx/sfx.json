@@ -1,0 +1,218 @@
+[
+ {
+  "id": "sea-day",
+  "label": "The sea by day (bed)",
+  "prompt": "Small gentle waves rolling onto a sunny tropical beach, a light breeze in palm leaves, one or two distant seabirds. Calm. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "sea-night",
+  "label": "The sea by night (bed)",
+  "prompt": "Calm tropical night by the sea: soft slow waves, gentle crickets and a tree frog now and then. Cozy and quiet. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "gulp",
+  "label": "Noodle swallows an egg",
+  "prompt": "A cute cartoon gulp, one big round swallow. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.9
+ },
+ {
+  "id": "burp",
+  "label": "Noodle burps",
+  "prompt": "One tiny cute cartoon burp from a small animal, funny and soft. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "tongue",
+  "label": "Noodle flicks her tongue",
+  "prompt": "A small friendly snake flicking its tongue, two quick soft slithery flutters, gentle, not scary. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "slither",
+  "label": "Noodle climbs on",
+  "prompt": "A small smooth snake sliding softly over wood and cloth, silky rustle. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "roller",
+  "label": "The paint roller",
+  "prompt": "A wet foam paint roller rolling back and forth on a wooden wall, sticky soft squelch. Seamless loop, no music, no voices.",
+  "seconds": 4,
+  "loop": true
+ },
+ {
+  "id": "dip",
+  "label": "Dipping in the paint",
+  "prompt": "A paint roller dunked into a pot of thick paint, one soft wet plop. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "handprint",
+  "label": "A hoof print in paint",
+  "prompt": "A wet painted hand slapped gently on a wall, one soft splat. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "pour",
+  "label": "Pouring coffee",
+  "prompt": "Warm coffee poured steadily into a ceramic cup, close and cozy. Seamless loop, no music, no voices.",
+  "seconds": 4,
+  "loop": true
+ },
+ {
+  "id": "froth",
+  "label": "The milk froths",
+  "prompt": "A coffee machine wand frothing milk, soft bubbly hiss, gentle. Seamless loop, no music, no voices.",
+  "seconds": 3,
+  "loop": true
+ },
+ {
+  "id": "shaker",
+  "label": "Shaking sprinkles",
+  "prompt": "A little shaker of sugar sprinkles shaken twice. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.7
+ },
+ {
+  "id": "slurp",
+  "label": "Drinking the coffee",
+  "prompt": "One long funny cartoon slurp from a cup, cute. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.4
+ },
+ {
+  "id": "fountain",
+  "label": "The cup spills over",
+  "prompt": "Liquid bubbling up and spilling over the rim of a full cup, splashy and playful. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.5
+ },
+ {
+  "id": "hammer",
+  "label": "Fixing it",
+  "prompt": "Two quick light taps of a small hammer on a wooden board. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "creak",
+  "label": "The loose step",
+  "prompt": "One short funny squeaky creak of a loose wooden step. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "clonk",
+  "label": "A board drops",
+  "prompt": "A small wooden plank dropped on a wooden floor, one hollow friendly clonk. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.7
+ },
+ {
+  "id": "radio-click",
+  "label": "The radio button",
+  "prompt": "An old portable radio switched on: a chunky button click and a very short crackle. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "coconut",
+  "label": "A coconut lands",
+  "prompt": "A coconut landing on soft sand, one round dull thud with a little roll. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.9
+ },
+ {
+  "id": "bamboo",
+  "label": "Lifting the bar",
+  "prompt": "A bamboo pole bending under a weight, one short creaky strain. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.0
+ },
+ {
+  "id": "pelican",
+  "label": "Skipper squawks",
+  "prompt": "A friendly pelican, two short low croaky squawks, comical and cute. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "wings",
+  "label": "Skipper flies in",
+  "prompt": "A large bird flapping its wings slowly as it lands, soft feathery whooshes. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.6
+ },
+ {
+  "id": "flamingo",
+  "label": "A flamingo honks",
+  "prompt": "One flamingo making two short soft goose-like honks, funny. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.0
+ },
+ {
+  "id": "dolphin",
+  "label": "A dolphin",
+  "prompt": "One happy dolphin whistle and a quick chatter of clicks, playful. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.4
+ },
+ {
+  "id": "manatee",
+  "label": "The manatee squeaks",
+  "prompt": "A manatee calling under water: one or two short round chirpy squeaks, very cute. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.0
+ },
+ {
+  "id": "manatee-breath",
+  "label": "The manatee breathes",
+  "prompt": "A manatee coming up to breathe at the water surface: one soft puff of air and a little water. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.4
+ },
+ {
+  "id": "tummy-rub",
+  "label": "Rubbing his tummy",
+  "prompt": "A hand rubbing wet smooth rubbery skin in circles, soft little squeaks, water dripping. Seamless loop, no music, no voices.",
+  "seconds": 3,
+  "loop": true
+ },
+ {
+  "id": "splash",
+  "label": "A splash",
+  "prompt": "One child jumping into shallow sea water, a big happy splash and a few drops. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.6
+ },
+ {
+  "id": "paddle",
+  "label": "Paddling",
+  "prompt": "A small hand paddling through calm water, one gentle swish. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "blanket",
+  "label": "The blanket",
+  "prompt": "A soft cotton blanket pulled up slowly over a bed, cozy fabric rustle. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.0
+ },
+ {
+  "id": "parcel",
+  "label": "Opening the parcel",
+  "prompt": "A cardboard box with ribbon and paper being opened quickly: a rip, a rustle and a little pop. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.6
+ },
+ {
+  "id": "shell-chime",
+  "label": "The shell chime",
+  "prompt": "A wind chime made of seashells, a light tinkling clatter touched once. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 2.2
+ },
+ {
+  "id": "shell-ear",
+  "label": "The sea in a shell",
+  "prompt": "Listening to the sea inside a big seashell, a soft hollow rushing hum, swelling and fading. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 3
+ },
+ {
+  "id": "chute",
+  "label": "Down the slide",
+  "prompt": "A child sliding fast down a smooth metal playground slide, one rising whoosh. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.3
+ },
+ {
+  "id": "ducks",
+  "label": "Rubber ducks",
+  "prompt": "Three small rubber ducks squeaked quickly one after another, funny. Clean close recording, soft and toy-like, no music, no voices.",
+  "seconds": 1.0
+ }
+]

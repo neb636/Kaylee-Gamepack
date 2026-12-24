@@ -124,3 +124,12 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🛁 Misty's Bubble Bath (`bath`) | live | [activities/bath/](../src/world/places/canada/activities/bath) | [activities/bath/sections.ts](../src/world/places/canada/activities/bath/sections.ts) (5) | [qa.mjs](../src/world/places/canada/activities/bath/qa.mjs) |
 | 🐋 Whale Peek-a-Boo (`whales`) | live | [activities/whales/](../src/world/places/canada/activities/whales) | [activities/whales/sections.ts](../src/world/places/canada/activities/whales/sections.ts) (4) | [qa.mjs](../src/world/places/canada/activities/whales/qa.mjs) |
 | 🎉 Finale (`party`) | finale | [activities/party/](../src/world/places/canada/activities/party) | [activities/party/sections.ts](../src/world/places/canada/activities/party/sections.ts) (3) | [qa.mjs](../src/world/places/canada/activities/party/qa.mjs) |
+
+## 🦩 Flamingo Key (`keys`)
+
+- Code: [src/world/places/keys/](../src/world/places/keys): [meta.ts](../src/world/places/keys/meta.ts), [Place.tsx](../src/world/places/keys/Place.tsx), [lines.ts](../src/world/places/keys/lines.ts), [cast.json](../src/world/places/keys/cast.json), [qa.mjs](../src/world/places/keys/qa.mjs)
+
+| Activity | Kind | Code | Sections | QA |
+|---|---|---|---|---|
+| 🏖️ Your Beach House (`house`) | live | [activities/house/](../src/world/places/keys/activities/house): [build](../src/world/places/keys/activities/house/build), [toys](../src/world/places/keys/activities/house/toys) | [activities/house/sections.ts](../src/world/places/keys/activities/house/sections.ts) (13) | country qa.mjs |
+| 🎉 Finale (`party`) | finale |  | [activities/Party.sections.ts](../src/world/places/keys/activities/Party.sections.ts) (1) | country qa.mjs |

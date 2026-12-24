@@ -5,6 +5,8 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 
 export interface TopLeft {
   icon: ReactNode
+  /** Its own tile (HomeIcons' `homeBack`: a place with no map goes straight home). */
+  tile?: { color: string; shade: string }
   label: string
   onBack(): void
 }
@@ -38,6 +40,9 @@ export function useTopLeft(t: TopLeft | null) {
     const mine: TopLeft = {
       get icon() {
         return latest.current?.icon
+      },
+      get tile() {
+        return latest.current?.tile
       },
       label: label ?? '',
       onBack: () => latest.current?.onBack(),

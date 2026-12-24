@@ -25,6 +25,7 @@ const CARDS: Record<string, Tone> = {
   'canada/snowman': 'blue',
   'poles/coats': 'coral',
   // Playtime
+  'keys/house': 'sky',
   'thailand/street': 'sky',
   'thailand/boardgames': 'yellow',
   'thailand/hall': 'violet',
@@ -112,6 +113,7 @@ const CARDS: Record<string, Tone> = {
   'places/italy': 'mint',
   'places/peru': 'violet',
   'places/poles': 'blue',
+  'places/keys': 'coral',
   surprise: 'yellow',
 }
 

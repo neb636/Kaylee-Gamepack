@@ -15,6 +15,7 @@ export const TUNED: Record<string, '*' | string[]> = {
   'china/tea': '*',
   'china/wall': ['kite', 'leg1', 'leg2', 'leg3'],
   'egypt/nile': ['farm-1', 'farm-2', 'sail-1', 'sail-2'],
+  'keys/house': ['house', 'roof', 'swim'],
   'peru/river': '*',
   'poles/coats': '*',
   'poles/floe': ['drift', 'melt', 'steady'],

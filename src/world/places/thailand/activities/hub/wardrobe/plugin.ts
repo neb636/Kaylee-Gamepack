@@ -27,13 +27,13 @@ import { photoCamera } from '../../../../../engine3d/photo'
 import { Particles } from '../../../../../engine3d/particles'
 import { sfx } from '../../../sfx'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
-import type { House, HousePlugin } from '../house'
-import { DIM, STARTS, WARDROBE_YAW } from '../layout'
+import type { HousePlugin } from '../house'
 import type { Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { markNew, type Kind } from '../notice'
 import { DOOR_MAX, DOOR_SIZE, type DoorPhoto } from './door'
 import { DOOR_OPEN, DRAWER_OUT, DRAWERS, PHOTO_SIZE, photoPin, shelfRoom, shelfSlot, type DrawerId } from './furniture'
+import { AGONGS, aroundWardrobe, type WardrobeRoom } from './room'
 
 const deg = Math.PI / 180
 /** Kaylee's size over the 1 m model (kaylee-model.ts's KAYLEE_SIZE): small things (the crown) stand on the shelf a bit
@@ -48,10 +48,6 @@ const PIVOTS: Record<string, [number, number, number]> = { head: [0, 0.44, 0.04]
 const told = new Set<string>()
 const isPhoto = (id: string) => id.startsWith('photo-')
 const photoSlot = (id: string) => +id.slice(6)
-/** Where the game's camera is, as a direction from her (WARDROBE_YAW): the pictures are taken from there. */
-const TOWARD = new Vector3(Math.sin(WARDROBE_YAW * deg), 0, Math.cos(WARDROBE_YAW * deg))
-/** Where Sparkle's wand floats: beside the wardrobe, between it and her rug (world x, z; y above her floor). */
-const WAND_AT = { x: -1.75, z: -15.62 }
 /** A bit of silliness is fine for this long between her hints (seconds with nothing touched). */
 const IDLE_S = 8
 const MAX_HINTS = 3
@@ -113,7 +109,8 @@ export interface WardrobeEvents {
 }
 
 export class WardrobePlugin implements HousePlugin {
-  private house!: House
+  private house!: WardrobeRoom
+  private around = aroundWardrobe(AGONGS)
   private root!: Object3D
   private inside!: Group
   private doors: Object3D[] = []
@@ -155,10 +152,13 @@ export class WardrobePlugin implements HousePlugin {
     private events: WardrobeEvents,
     /** A deep link to the wardrobe: start with the doors open (and this drawer out), and these pictures on the door. */
     private start: { open: boolean; drawer: DrawerId | null; door?: DoorPhoto[] } = { open: false, drawer: null },
+    /** Which wardrobe it is: the rug, the wand and the camera go around it. */
+    private spot = AGONGS,
   ) {}
 
-  attach(house: House) {
+  attach(house: WardrobeRoom) {
     this.house = house
+    this.around = aroundWardrobe(this.spot)
     const parts = house.kit.parts
     this.root = house.kit.pokes.get('wardrobe')!
     this.inside = parts.get('wardrobe.inside') as Group
@@ -208,7 +208,7 @@ export class WardrobePlugin implements HousePlugin {
     this.house.trying = true
     if (now) this.doorK = 1
     else sfx.latch()
-    this.kaylee.face(WARDROBE_YAW * deg)
+    this.kaylee.face(this.around.yaw * deg)
     this.kaylee.lookAway()
     if (now) this.house.snapCamera()
     this.idle = 0
@@ -220,15 +220,16 @@ export class WardrobePlugin implements HousePlugin {
   }
 
   /** The mirror button (the house's top bar): a sparkle, and she's on the rug beside her wardrobe with its doors open,
-   *  from anywhere in the house. */
-  openHere() {
+   *  from anywhere in the house. `drawer`: with that one already out (a link's). */
+  openHere(drawer: DrawerId | null = null) {
     if (this.open) return
-    const { rug } = DIM.wardrobe
-    this.house.teleport('upstairs', rug.x, rug.z, STARTS.wardrobe.face)
+    const { rug } = this.around
+    this.house.teleport('upstairs', rug.x, rug.z, this.around.yaw)
     this.openUp(true)
     const k = this.kaylee.position
     this.sparkle.burst(k.x, k.y + this.kaylee.height * 0.5, k.z, 40, 1.6, 1.6, 0.05)
     this.kaylee.twirl()
+    if (drawer) this.pull(drawer, true)
   }
 
   /** The doors close, the drawers slide shut, and the camera goes back to following her. */
@@ -248,7 +249,7 @@ export class WardrobePlugin implements HousePlugin {
       t.holder.visible = false
     }
     sfx.thump()
-    this.kaylee.face(WARDROBE_YAW * deg)
+    this.kaylee.face(this.around.yaw * deg)
     this.events.onState(false, null)
   }
 
@@ -406,7 +407,7 @@ export class WardrobePlugin implements HousePlugin {
   private photoCam(): PerspectiveCamera {
     const k = this.kaylee
     const target = k.position.clone().add(new Vector3(0, k.height * 0.5, 0))
-    const at = target.clone().addScaledVector(TOWARD, 2.7).add(new Vector3(0, 0.12, 0))
+    const at = target.clone().addScaledVector(this.around.toward, 2.7).add(new Vector3(0, 0.12, 0))
     return photoCamera(30, at.x, at.y, at.z, target.x, target.y, target.z)
   }
 
@@ -479,7 +480,7 @@ export class WardrobePlugin implements HousePlugin {
     g.add(solid(merge([...stick, P.prism(star(0.17), 0.04, '#FFC83D', { at: [0, 0.86, 0] }), P.sphere(0.04, '#FFFFFF', { at: [0, 0.86, 0.03] }, 10), P.torus(0.045, 0.012, '#FF4F9A', { at: [0, 0.68, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
     g.scale.setScalar(0.6)
     g.userData.pick = 'trip:ward:wand'
-    g.position.set(WAND_AT.x, DIM.g0 + 0.18, WAND_AT.z)
+    g.position.copy(this.around.wand).setY(this.spot.y + 0.18)
     g.visible = false
     return g
   }
@@ -672,7 +673,7 @@ export class WardrobePlugin implements HousePlugin {
       const box = new Box3().setFromObject(this.tail)
       if (!box.isEmpty()) return box.getCenter(new Vector3())
     }
-    return k.position.clone().addScaledVector(TOWARD, -0.3).add(new Vector3(0, k.height * 0.3, 0))
+    return k.position.clone().addScaledVector(this.around.toward, -0.3).add(new Vector3(0, k.height * 0.3, 0))
   }
 
   /** Is a finger near her tail on the screen (a thin strip behind her skirt)? */
@@ -854,7 +855,7 @@ export class WardrobePlugin implements HousePlugin {
       // Held a little above the finger, so she can see what she's carrying.
       if (p) this.things.get(d.id)!.holder.position.copy(p).add(new Vector3(0, 0.05, 0))
     } else if (d.kind === 'spin') {
-      this.kaylee.face(WARDROBE_YAW * deg + (x - d.x) * 0.014)
+      this.kaylee.face(this.around.yaw * deg + (x - d.x) * 0.014)
     }
     return true
   }
@@ -865,7 +866,7 @@ export class WardrobePlugin implements HousePlugin {
     this.drag = null
     if (d.kind === 'spin') {
       // Let go: she springs back to face you.
-      this.kaylee.face(WARDROBE_YAW * deg)
+      this.kaylee.face(this.around.yaw * deg)
       sfx.fwip()
       return true
     }
@@ -902,7 +903,7 @@ export class WardrobePlugin implements HousePlugin {
         return true
       }
       if (item.slot === 'face' && ((hit && /^tail/.test(hit.name)) || this.overTail(d.lastX, d.lastY))) {
-        this.silly(t, at, this.tailAt(), () => k.position.clone().add(new Vector3(0, k.height * 0.78, 0)).addScaledVector(TOWARD, 0.12), 'silly:glasses', L.wardrobe.silly.glasses)
+        this.silly(t, at, this.tailAt(), () => k.position.clone().add(new Vector3(0, k.height * 0.78, 0)).addScaledVector(this.around.toward, 0.12), 'silly:glasses', L.wardrobe.silly.glasses)
         this.after(0.8, () => k.react('wiggle'))
         return true
       }
@@ -940,7 +941,7 @@ export class WardrobePlugin implements HousePlugin {
       if (id !== 'wardrobe') return false
       // Over to the rug in front of it, then the doors open.
       this.house.pokeThing('wardrobe')
-      const { rug } = DIM.wardrobe
+      const { rug } = this.around
       const k = this.kaylee.position
       if (Math.hypot(k.x - rug.x, k.z - rug.z) < 0.15) this.openUp()
       else if (!this.house.walkTo([rug.x, rug.z], () => this.openUp())) return false
@@ -1027,18 +1028,8 @@ export class WardrobePlugin implements HousePlugin {
 
   shot(): Shot | null {
     if (!this.open) return null
-    const { rug } = DIM.wardrobe
     const { w, h } = this.house.size
-    const tall = w < h
-    // The wardrobe and her beside it, side by side across the screen (the box is the wardrobe's front and the rug).
-    return {
-      // (A tall screen is narrow: it fits the open left door (and its pictures) to her rug across the width.)
-      center: new Vector3(-2.1, DIM.g0 + (tall ? 0.85 : 1.0), (DIM.wardrobe.z + rug.z) / 2 + (tall ? 0.5 : 0.2)),
-      half: new Vector3(0.5, 1.0, tall ? 1.72 : 1.4),
-      yaw: WARDROBE_YAW,
-      pitch: 9,
-      minDist: 2.2,
-    }
+    return { ...this.around.frame(w < h), yaw: this.around.yaw, pitch: 9, minDist: 2.2 }
   }
 
   update(dt: number) {
@@ -1077,7 +1068,7 @@ export class WardrobePlugin implements HousePlugin {
     // The wand bobs in the air and wiggles when it's tapped (a glint every so often says "me!").
     if (this.wand.visible) {
       const t = performance.now() / 1000
-      this.wand.position.y = DIM.g0 + 0.2 + Math.sin(t * 2) * 0.03
+      this.wand.position.y = this.spot.y + 0.2 + Math.sin(t * 2) * 0.03
       this.wand.rotation.z = 0.18 + Math.sin(t * 1.3) * 0.04
       this.wand.rotation.y += dt * 0.6
       if (this.wandK >= 0) {

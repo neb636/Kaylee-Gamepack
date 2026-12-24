@@ -19,6 +19,8 @@ const SECTIONS = [
   ['thailand downstairs', '#/world/thailand/hub/downstairs'],
   ['thailand upstairs', '#/world/thailand/hub/upstairs'],
   ['samet island', '#/world/thailand/samet-trip/island?at=nadan&flags=all'],
+  ['keys house', '#/world/keys/house/house?day=6&parcels=4&fixed=all&paint=demo'],
+  ['keys beach', '#/world/keys/house/beach?day=6&fixed=all&paint=demo'],
   ['samet speedboat', '#/world/thailand/samet-trip/speedboat'],
   ['boat bay', '#/world/thailand/boat-trip/bay'],
   ['nan race', '#/world/thailand/nan-trip/race'],

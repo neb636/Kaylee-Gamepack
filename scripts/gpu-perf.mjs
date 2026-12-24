@@ -28,6 +28,8 @@ const SCENES = [
   ['street', '#/world/thailand/hub/street'],
   ['barber', '#/world/thailand/mall-trip/barber'],
   ['samet', '#/world/thailand/samet-trip/island?at=nadan&flags=all'],
+  ['keys-house', '#/world/keys/house/house?day=6&parcels=4&fixed=all&paint=demo'],
+  ['keys-beach', '#/world/keys/house/beach?day=6&fixed=all&paint=demo'],
   ['rice', '#/world/thailand/nan-trip/rice?round=plant'],
   ['nan-city', '#/world/thailand/nan-trip/drive?road=city&to=cup&weather=sun&packed=teddy,raincoat,boots,umbrella'],
   ['nan-valley', '#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&weather=sun&packed=teddy,raincoat,boots,umbrella'],

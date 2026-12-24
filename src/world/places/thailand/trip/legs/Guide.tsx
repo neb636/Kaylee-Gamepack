@@ -44,6 +44,7 @@ export const WHO: Record<string, { name: string; icon: string; color: string }> 
   kae: { name: 'Kae', icon: '🦎', color: '#7FD3B0' },
   taeng: { name: 'Grandma Taeng', icon: '🐢', color: '#7BBF8E' },
   pao: { name: 'Pao', icon: '🐦', color: '#FF9A3C' },
+  skipper: { name: 'Skipper', icon: '🐦', color: '#FFC49A' },
   moon: { name: 'Moon', icon: '🐻', color: '#8A6450' },
 }
 

@@ -30,7 +30,7 @@
       "before": ["voice.lines"],
       "command": ["node", "scripts/generate-voice.mjs", "--plan", "--only=${place}"],
       "args": {
-        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "keys", "peru", "poles", "thailand"] }
       },
       "outputs": ["qa-output/lab/voice-plan-*.json"],
       "concurrency": "queue",
@@ -43,7 +43,7 @@
       "before": ["voice.lines"],
       "command": ["node", "scripts/generate-voice.mjs", "--only=${place}"],
       "args": {
-        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "keys", "peru", "poles", "thailand"] }
       },
       "secrets": ["OPENAI_API_KEY", "ELEVENLABS_API_KEY"],
       "inputs": ["src/sdk/voice-request.ts", "scripts/task-progress.mjs", "scripts/keys/credentials.mjs"],
