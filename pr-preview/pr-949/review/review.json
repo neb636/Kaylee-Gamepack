@@ -1,0 +1,101 @@
+{
+  "title": "My beach house · Pink Shell Cove",
+  "checkIn": "Hear",
+  "kaylee": "Her own pretend neighborhood on the Thai coast. She can feed Noodle, take a pink taxi to the shop and paint the house with the colors she brings back. Her colors, treats and clothes stay on this device.",
+  "questions": [
+    "Which did she go back to first — Noodle, the shop or the sea?"
+  ],
+  "tableReads": [],
+  "reels": [
+    {
+      "name": "pink-shell-cove",
+      "moments": [
+        "cove"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Start on the porch",
+      "hash": "#/world/thailand/hub/cove"
+    },
+    {
+      "label": "Try the full shopping bag",
+      "hash": "#/world/thailand/hub/cove-room?at=noodle&bag=23456"
+    },
+    {
+      "label": "Tune the walking, waves and taxi",
+      "hash": "#/world/thailand/hub/cove?feel=1"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "In the house",
+      "hash": "#/world/thailand/hub/cove-room"
+    },
+    {
+      "label": "Pick a place",
+      "hash": "#/world/thailand/hub/cove-map"
+    },
+    {
+      "label": "In the pink taxi",
+      "hash": "#/world/thailand/hub/cove-taxi"
+    },
+    {
+      "label": "The little shop",
+      "hash": "#/world/thailand/hub/cove-shop"
+    },
+    {
+      "label": "At the beach",
+      "hash": "#/world/thailand/hub/cove-beach"
+    },
+    {
+      "label": "Follow the shells",
+      "hash": "#/world/thailand/hub/cove-lane?near=shop&pin=home"
+    }
+  ],
+  "listens": [
+    {
+      "title": "At the beach house",
+      "audio": "sfx/home.mp3",
+      "items": [
+        {
+          "text": "Roll paint up the wall",
+          "at": 0,
+          "end": 0.8
+        },
+        {
+          "text": "Noodle wiggles up",
+          "at": 1.5,
+          "end": 2.38
+        },
+        {
+          "text": "Noodle's big gulp",
+          "at": 3.08,
+          "end": 3.96
+        },
+        {
+          "text": "Ropes on the hammock",
+          "at": 4.66,
+          "end": 6.42
+        }
+      ]
+    },
+    {
+      "title": "At the little shop",
+      "audio": "sfx/shop.mp3",
+      "items": [
+        {
+          "text": "Open the shop door",
+          "at": 0,
+          "end": 1.2
+        },
+        {
+          "text": "Tuck treasures into the bag",
+          "at": 1.9,
+          "end": 2.7
+        }
+      ]
+    }
+  ]
+}
