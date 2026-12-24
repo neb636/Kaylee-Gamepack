@@ -21,32 +21,21 @@ test('a damaged save and a shared link both open with usable supplies', () => {
   expect(EMPTY.walls).toBe(WALLS)
 })
 
-test('the shopping bag goes home by taxi and the wall survives a fresh visit', async ({ page }) => {
+// The world fixture in check-collision-films exercises the whole shop → taxi → paint trip.
+// This browser contract is the part that needs real device storage and a fresh page.
+test('paint from a section link survives a fresh visit without the link', async ({ page }) => {
   test.slow()
-  // Like the Thailand maps, keep every touch at full iPad size. Only the software renderer in CI
-  // draws fewer pixels as the camera moves through the shop, the whole coastline and the house.
+  // As on the Thailand maps, keep the iPad touch surface and shade fewer pixels in software.
   const query = process.env.CI ? '?dpr=0.25&aa=fxaa' : ''
-  const button = (name: string) => page.getByRole('button', { name, exact: true })
   const state = () => page.evaluate(() => window.__thaiCoveQA?.())
-  const open = async (section: string) => {
+  const open = async (section: string, params = '') => {
     await page.goto('about:blank')
-    await page.goto('./' + query + '#/world/thailand/hub/' + section)
+    await page.goto('./' + query + '#/world/thailand/hub/' + section + params)
     await page.getByRole('button', { name: /let's play/i }).click()
     await expect.poll(state, { timeout: 20000 }).toMatchObject({ mode: 'webgl', section })
   }
-  await open('cove-shop')
-  await button('Take Lilac').tap()
-  await expect.poll(state, { timeout: 15000 }).toMatchObject({ carrying: 3 })
-  await button('Open map').tap()
-  await button('Beach house').tap()
-  await button('Call a taxi').tap()
-  await button('Skip ride').tap()
-  await expect.poll(state).toMatchObject({ near: 'home', pin: 'home', carrying: 3, set: 'outside' })
-  await button('Beach house door').tap()
-  await expect.poll(state, { timeout: 20000 }).toMatchObject({ set: 'room', carrying: 0 })
-  await button('Paint the walls').tap()
-  await expect.poll(state, { timeout: 15000 }).toMatchObject({ at: 'paint' })
-  await button('Right wall').tap()
+  await open('cove-room', '?at=paint&bag=3&brush=3')
+  await page.getByRole('button', { name: 'Right wall' }).press('Enter')
   const saved = { walls: '000000111111333333', bag: '3', brush: 3 }
   await expect.poll(state).toMatchObject({ saved, hits: [] })
   await open('cove')

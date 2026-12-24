@@ -138,10 +138,18 @@ try {
             world.travel(true)
             until('boarding', s => s.taxi === 'board')
             world.skip()
+            const drop = world.qa()
+            if (drop.near !== 'home' || drop.pin !== 'home' || drop.carrying !== 4 || drop.set !== 'outside')
+              throw Error('The taxi did not deliver her and the bag to the home curb')
             tap('home')
             until('unpack', s => s.set === 'room' && !s.carrying && s.saved.bag === '23456')
             tap('paint')
             until('reach paint', s => s.at === 'paint')
+            tap('pot-3')
+            tap('wall-2')
+            const { saved } = world.qa()
+            if (saved.bag !== '23456' || saved.brush !== 3 || saved.walls !== '000000111111333333')
+              throw Error('The paint from the shop was not usable at home')
           }
           if (!world.collisions.filmSteps) throw Error('Missing travel in ' + start.section)
         }
