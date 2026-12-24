@@ -360,6 +360,12 @@ test.describe('Hungry Unicorns rules', () => {
     expect(reaches(1, 0, -0.7)).toBe(true)
   })
 
+  test('a link to the count keeps all four towers, so a side unicorn that won still wins', () => {
+    const p = setPlate({ course: 4, me: 19, them: 18, left: 14, right: 25 })
+    expect(p.scores).toEqual([19, 18, 14, 25])
+    expect(winners(p.scores)).toEqual([3])
+  })
+
   test('level towers share the crown', () => {
     expect(winners([9, 9, 3, 1])).toEqual([0, 1])
     expect(winners([2, 5, 3, 1])).toEqual([1])

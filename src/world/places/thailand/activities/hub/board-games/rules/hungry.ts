@@ -104,6 +104,9 @@ export interface Plate {
 const hyp = Math.hypot
 const rest = (s: Seat) => [OUT[s][0] * MOUTH, OUT[s][1] * MOUTH] as const
 
+/** Every bite there is: the most one unicorn could eat. */
+export const FULL = MENU.reduce((n, _, i) => n + bites(i + 1), 0)
+
 /** A tower for a round picked up from a link: that many bites of what was on the menu. */
 const tower = (n: number, seat: number) => Array.from({ length: n }, (_, i): Kind => (['strawberry', 'macaron', 'blueberry', 'donut', 'candy'] as const)[(i * 2 + seat) % 5])
 
@@ -111,13 +114,16 @@ export interface Start {
   course?: number
   me?: number
   them?: number
+  /** The two at the sides. A link that leaves them out gets a guess a little behind the cousin across. */
+  left?: number
+  right?: number
   two?: boolean
   ease?: number
   feel?: Feel
   random?: () => number
 }
-export function setPlate({ course = 1, me = 0, them = 0, two = false, ease = 0, feel = FEEL_DEFAULTS, random = Math.random }: Start = {}): Plate {
-  const scores: Plate['scores'] = [me, them, Math.round(them * 0.8), Math.round(them * 0.7)]
+export function setPlate({ course = 1, me = 0, them = 0, left = Math.round(them * 0.8), right = Math.round(them * 0.7), two = false, ease = 0, feel = FEEL_DEFAULTS, random = Math.random }: Start = {}): Plate {
+  const scores: Plate['scores'] = [me, them, left, right]
   const p: Plate = {
     course: Math.min(course, COURSES), phase: 'playing', t: 0, scores, eaten: scores.map(tower), treats: [], waiting: [],
     necks: SEATS.map((s) => {

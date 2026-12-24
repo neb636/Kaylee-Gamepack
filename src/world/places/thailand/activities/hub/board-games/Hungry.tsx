@@ -11,7 +11,7 @@ import { drawCount, drawCrumbs, drawPlate, FLAT, loadImages, project, R, ROW_Y, 
 import { Friend } from './art/Friends'
 import { HUNGRY } from './feel'
 import { COUSINS, NAMES, UNICORNS, cousinUnicorn, type CousinId, type TableParams, type UnicornColor } from './list'
-import { chomp, COURSES, jiggle, OUT, SEATS, setPlate, step, winners, type Kind, type Plate, type Seat } from './rules/hungry'
+import { chomp, COURSES, FULL, jiggle, OUT, SEATS, setPlate, step, winners, type Kind, type Plate, type Seat } from './rules/hungry'
 import { fx } from './sounds'
 import type { TableProps } from './TableUI'
 import './hungry.css'
@@ -26,6 +26,14 @@ export const MANE: Record<UnicornColor, string> = { pink: '#F2689A', lavender: '
 let ease = 0
 const whole = (v: string | undefined, most: number) => clamp(Math.floor(Number(v)) || 0, 0, most)
 
+/** What everyone had eaten, from a link and back into one. */
+const eaten = ({ me, them, left, right }: TableParams) => ({
+  me: whole(me, FULL), them: whole(them, FULL), left: left ? whole(left, FULL) : undefined, right: right ? whole(right, FULL) : undefined,
+})
+const checkpoint = (course: number, [me, them, left, right]: readonly number[]): TableParams => ({
+  course: String(course), me: String(me), them: String(them), left: String(left), right: String(right),
+})
+
 /** Who sits where: her, the cousin she picked, then the other two; and everyone's own unicorn. */
 function seating(vs: CousinId, piece: UnicornColor) {
   const cousins = [vs, ...COUSINS.filter((c) => c !== vs)]
@@ -39,7 +47,7 @@ function seating(vs: CousinId, piece: UnicornColor) {
 
 export function Hungry({ view, table }: TableProps) {
   const { vs, piece, local, params, round, portrait } = view
-  const [plate] = useState<Plate>(() => setPlate({ course: clamp(whole(params.course, COURSES + 1), 1, COURSES + 1), me: whole(params.me, 45), them: whole(params.them, 45), two: local, ease, feel: HUNGRY }))
+  const [plate] = useState<Plate>(() => setPlate({ course: clamp(whole(params.course, COURSES + 1), 1, COURSES + 1), ...eaten(params), two: local, ease, feel: HUNGRY }))
   const [{ cousins, coats }] = useState(() => seating(vs, piece))
   const [phase, setPhase] = useState<'playing' | 'counting' | 'finished'>(plate.phase === 'done' ? 'counting' : 'playing')
   const [scores, setScores] = useState<readonly number[]>(plate.phase === 'done' ? [0, 0, 0, 0] : [...plate.scores])
@@ -120,7 +128,7 @@ export function Hungry({ view, table }: TableProps) {
         if (e.course > 1) fx.pour()
         look.current.cake = 0
         setCourse(e.course)
-        setFrom({ course: String(e.course), me: String(plate.scores[0]), them: String(plate.scores[1]) })
+        setFrom(checkpoint(e.course, plate.scores))
       } else if (e.is === 'chomp') {
         if (plate.people.includes(e.seat)) fx.stretch()
       } else if (e.is === 'far') {
@@ -155,7 +163,7 @@ export function Hungry({ view, table }: TableProps) {
 
   const begin = () => {
     setScores([0, 0, 0, 0])
-    setFrom({ course: String(COURSES + 1), me: String(plate.scores[0]), them: String(plate.scores[1]) })
+    setFrom(checkpoint(COURSES + 1, plate.scores))
     setPhase('counting')
     fx.pour()
     table.say(L.games.most)

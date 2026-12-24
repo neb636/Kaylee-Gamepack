@@ -19,7 +19,7 @@ export const GAMES = [
     id: 'hungry',
     name: 'Hungry Unicorns',
     setup: 'colors',
-    params: ['vs', 'players', 'piece', 'me', 'them', 'course'],
+    params: ['vs', 'players', 'piece', 'me', 'them', 'left', 'right', 'course'],
     links: [
       { label: 'Hungry Unicorns with BB across the plate, from the start', also: [{ label: 'Gan', params: { vs: 'gan' } }, { label: 'Ken', params: { vs: 'ken' } }] },
       { label: 'Two players: one at each end of the iPad', params: { players: '2', vs: 'gan' } },
@@ -89,6 +89,8 @@ export const TABLE_PARAMS = {
   piece: { default: 'pink', values: UNICORNS, doc: 'Your unicorn. The cousin takes another colour.' },
   me: { default: '0', doc: 'Your space, starting before space 1. In Hungry Unicorns, your bites so far.' },
   them: { default: '0', doc: "The cousin's space, or their bites so far." },
+  left: { default: '', doc: "Hungry Unicorns: the left unicorn's bites so far. Left out, a little fewer than the cousin's." },
+  right: { default: '', doc: "Hungry Unicorns: the right unicorn's bites so far. Left out, a little fewer than the cousin's." },
   turn: { default: 'kaylee', values: ['kaylee', 'cousin'], doc: 'Who goes first from here.' },
   rolls: { default: '', doc: 'The next die or spinner results, e.g. 4,3,2, then random.' },
   deck: { default: '', doc: 'Deal these cards in order, then shuffle the discards. Use a colour, blue2 or a picture like icecream.' },
