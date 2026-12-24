@@ -580,7 +580,7 @@ export class KartRace implements World3D {
   private cloud() {
     const { y0, y1 } = this.track.def.cloud!
     const b = this.track.road.bounds(120)
-    // (Banks of it among the trees either side, none over the road: the haze does that part, as on the sky road.)
+    // (Banks of it among the trees either side, none centred near any stretch of the road, which folds back on itself: the haze does that part, as on the sky road.)
     const banks: [number, number, number, number][] = []
     const rand = rng(this.track.def.look.seed * 5 + 11)
     const { road } = this.track
@@ -589,6 +589,7 @@ export class KartRace implements World3D {
       if (y < y0 - 5 || y > y1 - 1) continue
       const p = road.spotAt(s, (rand() < 0.5 ? -1 : 1) * (15 + rand() * rand() * 40))
       const w = 26 + rand() * 26
+      if (road.locate(p.x, p.z).d < 15) continue
       banks.push([p.x, Math.max(y, this.world.field.at(p.x, p.z)) + w * 0.17 + rand() * 4, p.z, w])
     }
     this.scene.add(buildWisps(banks, 0.75, this.bag))
@@ -961,7 +962,10 @@ export class KartRace implements World3D {
     if (!L) return
     const list = this.track.lanterns
     // (Seen from a good way off, but not from the start line.)
-    L.mesh.visible = list.some((l) => Math.abs(l.s - this.k.s) < 160)
+    L.mesh.visible = list.some((l) => {
+      const p = this.track.road.sampleAt(l.s)
+      return Math.hypot(p.x - this.k.d.x, p.z - this.k.d.z) < 160
+    })
     if (!L.mesh.visible) return
     for (let i = 0; i < list.length; i++) {
       const l = list[i]

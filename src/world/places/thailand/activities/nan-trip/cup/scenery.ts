@@ -119,15 +119,17 @@ interface Grazer {
   mooed: boolean
 }
 
-/** Props are drawn only this near her along the road (m): a duck further off is a pixel or two in the haze. */
+/** Props are drawn only this near her (m, straight across: the road folds back on itself): a duck further off is a
+ *  pixel or two in the haze. */
 const NEAR = 200
 
 export class Scenery {
   readonly root = new Group()
-  /** Small detailed props, and where along the road they stand. */
-  private props: { at: Object3D; s: number }[] = []
+  /** Small detailed props, and the spot on the road they stand by. */
+  private props: { at: Object3D; x: number; z: number }[] = []
   private prop(s: number, at: Object3D) {
-    this.props.push({ at, s })
+    const { x, z } = this.track.road.sampleAt(s)
+    this.props.push({ at, x, z })
     this.root.add(at)
   }
   private water: CanvasTexture[] = []
@@ -579,7 +581,8 @@ export class Scenery {
 
   update(dt: number, t: number, her: KartAt, karts: KartAt[], ev: SceneryEvents) {
     for (const w of this.water) w.offset.y -= dt * 0.5
-    for (const p of this.props) p.at.visible = Math.abs(p.s - her.s) < NEAR
+    const { x, z } = this.road.sampleAt(her.s)
+    for (const p of this.props) p.at.visible = Math.hypot(p.x - x, p.z - z) < NEAR
     // The summit's flags fly in the wind (all one way, fluttering).
     this.summit.forEach((f, i) => (f.rotation.y = 0.6 + Math.sin(t * 3.3 + i * 0.8) * 0.22 + Math.sin(t * 8 + i) * 0.05))
     // ---- The fireflies blink and drift ----
