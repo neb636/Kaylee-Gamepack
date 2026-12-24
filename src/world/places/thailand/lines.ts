@@ -97,7 +97,7 @@ export const L = {
     // The otter tries the horn when she visits him.
     squeak: otter('My nose makes that sound too!'),
     // Kae fans out a tray of fruit at the smoothie shop.
-    barista: kae('Mango is my favorite!'),
+    barista: kae('I love pink dragon fruit!'),
     // She steps up to the blender.
     blend: 'Pop some fruit in the blender.',
     // Her first smoothie is ready.
