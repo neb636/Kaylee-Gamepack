@@ -1,0 +1,41 @@
+{
+  "kind": "table-read",
+  "place": "christmas",
+  "group": "stickers",
+  "title": "Christmas › Stickers",
+  "intro": "",
+  "page": "christmas-stickers.html",
+  "audio": null,
+  "lines": 1,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "stickers.santa",
+      "text": "Reindeer noses warm up the cold air they breathe.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "stickers",
+        "santa"
+      ],
+      "text": "Reindeer noses warm up the cold air they breathe.",
+      "voice": "sparkle",
+      "key": "stickers.santa",
+      "part": "stickers",
+      "when": "",
+      "ms": 4296,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}

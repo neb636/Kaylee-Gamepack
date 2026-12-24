@@ -1,0 +1,17 @@
+{
+  "title": "Santa's Sleigh Ride: a Christmas level",
+  "checkIn": "Play it",
+  "kaylee": "It's Christmas Eve and Santa needs a helper. She runs down a snowy street stacking presents on her head, picks a dress, hat and wings at the magic arches, drives Santa's sleigh over the village lighting up every house, then lights the big tree. It takes about two minutes. Until December 26 it's the first card on a snowy home screen.",
+  "questions": [
+    "Is the snowy home screen for all of December, or just this week?",
+    "Santa's voice: jolly enough? (Table read, once the voices are recorded.)",
+    "Should Dad, Mom and the family be waiting at the big tree next?"
+  ],
+  "tableReads": [["christmas", "ride"]],
+  "links": [
+    { "label": "Play it from the start", "hash": "#/world/christmas/ride" },
+    { "label": "Straight to Santa's sleigh", "hash": "#/world/christmas/ride/fly?gifts=45&wear=rhw" },
+    { "label": "The feel lab (steering and speed)", "hash": "#/world/christmas/ride?feel=1" }
+  ],
+  "scenes": false
+}
