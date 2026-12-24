@@ -1,0 +1,14 @@
+{
+  "title": "Khaothong Hill: the real view",
+  "checkIn": "fix",
+  "kaylee": "At the top of the hill she now looks out over the real bay: low green islands in calm turquoise water, and a long wooden counter with benches along the deck.",
+  "questions": ["Are the islands the right size now, or smaller still?", "Should the painting terrace get these same islands? It still has the tall towers."],
+  "pictures": [
+    { "title": "From the terrace", "before": "pics/walk-terrace-old.jpg", "after": "pics/walk-terrace-new.jpg", "caption": "Islands placed and sized from your first photo, and the camera looks out further" },
+    { "title": "The truck at the top", "before": "pics/top0-old.jpg", "after": "pics/top0-new.jpg", "caption": "Calm turquoise sea, far ranges, thin cloud" },
+    { "title": "The deck", "before": "pics/summit-old.jpg", "after": "pics/summit-new.jpg", "caption": "The counter, benches and white tables from your second photo" }
+  ],
+  "reels": [{ "name": "khaothong-after", "moments": ["hill-summit"] }, { "name": "khaothong-before", "moments": ["hill-summit"] }],
+  "links": [{ "label": "Ride the truck up", "hash": "#/world/thailand/boat-trip/truck" }],
+  "scenes": [{ "label": "The deck at the top", "hash": "#/world/thailand/boat-trip/summit" }, { "label": "The truck ride", "hash": "#/world/thailand/boat-trip/truck" }]
+}

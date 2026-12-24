@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "khaothong-after",
+  "title": "Khaothong after",
+  "video": "khaothong-after.mp4",
+  "gif": "khaothong-after.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "hill-summit",
+      "where": "hill-summit",
+      "seconds": 17,
+      "fps": 17.5,
+      "status": "ok"
+    }
+  ]
+}
