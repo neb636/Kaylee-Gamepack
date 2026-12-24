@@ -1,0 +1,942 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "games",
+  "title": "Thailand › Games",
+  "intro": "The game table in Kaylee's room (activities/hub/board-games/, plan: game-table.md in git history). Sparkle says how to play the first time she opens each game in a visit (tap Sparkle to hear it again), and the rule of the 4 the first time a unicorn naps. The cousin across the table talks in their own voice, now cheerful and playing (cast.json's bbplay, ganplay, kenplay: the same voices, off their phones): sitting down, now and then before a roll, on a nap, a ladder or a slide, and when someone wins. Never after every move.",
+  "page": "thailand-games.html",
+  "audio": null,
+  "lines": 58,
+  "seconds": 88,
+  "missing": 7,
+  "names": 0,
+  "flags": [
+    {
+      "key": "games.howto.hungry.touch",
+      "text": "Tap the treats. Feed your unicorn.",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.howto.hungry.mouse",
+      "text": "Click the treats. Feed your unicorn.",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.star",
+      "text": "Ooh, a rainbow star.",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.most",
+      "text": "Who ate the most?",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.cousins.bb.munch",
+      "text": "Yum yum yum!",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.cousins.gan.munch",
+      "text": "Mmm, so yummy!",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.cousins.ken.munch",
+      "text": "Nom nom nom!",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "games",
+        "pick"
+      ],
+      "text": "Pick a game and a cousin.",
+      "voice": "sparkle",
+      "key": "games.pick",
+      "part": "games",
+      "when": "The picker opens (once a visit).",
+      "ms": 2748,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "players",
+        "0"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "games.players.0",
+      "part": "games › players",
+      "when": "A count as the second player joins or leaves.",
+      "ms": 1744,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "players",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "games.players.1",
+      "part": "games › players",
+      "when": "The boat race (activities/boat-trip/race/): through the rainbow gate in the bay, three laps round a lagoon against the village kids and a cheeky macaque. Sparkle gives the few instructions and the countdown; Mom and Dad cheer in their own voices; the kids tease and cheer; the macaque only chatters. She always wins, and the trophy says so.",
+      "ms": 467,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "color"
+      ],
+      "text": "What color do you want your unicorn to be?",
+      "voice": "sparkle",
+      "key": "games.color",
+      "part": "games",
+      "when": "",
+      "ms": 2897,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "unicorn",
+        "touch"
+      ],
+      "text": "Tap the die. Race to the castle.",
+      "voice": "sparkle",
+      "key": "games.howto.unicorn.touch",
+      "part": "games › howto › unicorn",
+      "when": "",
+      "ms": 2738,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "unicorn",
+        "mouse"
+      ],
+      "text": "Click the die. Race to the castle.",
+      "voice": "sparkle",
+      "key": "games.howto.unicorn.mouse",
+      "part": "games › howto › unicorn",
+      "when": "",
+      "ms": 2855,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "hungry",
+        "touch"
+      ],
+      "text": "Tap the treats. Feed your unicorn.",
+      "voice": "sparkle",
+      "key": "games.howto.hungry.touch",
+      "part": "games › howto › hungry",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "hungry",
+        "mouse"
+      ],
+      "text": "Click the treats. Feed your unicorn.",
+      "voice": "sparkle",
+      "key": "games.howto.hungry.mouse",
+      "part": "games › howto › hungry",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "candy",
+        "touch"
+      ],
+      "text": "Tap the cards.",
+      "voice": "sparkle",
+      "key": "games.howto.candy.touch",
+      "part": "games › howto › candy",
+      "when": "",
+      "ms": 1120,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "candy",
+        "mouse"
+      ],
+      "text": "Click the cards.",
+      "voice": "sparkle",
+      "key": "games.howto.candy.mouse",
+      "part": "games › howto › candy",
+      "when": "",
+      "ms": 1590,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "chutes",
+        "touch"
+      ],
+      "text": "Tap to spin.",
+      "voice": "sparkle",
+      "key": "games.howto.chutes.touch",
+      "part": "games › howto › chutes",
+      "when": "",
+      "ms": 1202,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "chutes",
+        "mouse"
+      ],
+      "text": "Click to spin.",
+      "voice": "sparkle",
+      "key": "games.howto.chutes.mouse",
+      "part": "games › howto › chutes",
+      "when": "",
+      "ms": 1064,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "dots",
+        "touch"
+      ],
+      "text": "Follow the dots with your finger.",
+      "voice": "sparkle",
+      "key": "games.dots.touch",
+      "part": "games › dots",
+      "when": "Sparkle, after a while with nothing done (spendHint).",
+      "ms": 2407,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "dots",
+        "mouse"
+      ],
+      "text": "Click and drag along the dots.",
+      "voice": "sparkle",
+      "key": "games.dots.mouse",
+      "part": "games › dots",
+      "when": "",
+      "ms": 2243,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "choice",
+        "touch"
+      ],
+      "text": "Tap to choose.",
+      "voice": "sparkle",
+      "key": "games.choice.touch",
+      "part": "games › choice",
+      "when": "",
+      "ms": 1184,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "choice",
+        "mouse"
+      ],
+      "text": "Click to choose.",
+      "voice": "sparkle",
+      "key": "games.choice.mouse",
+      "part": "games › choice",
+      "when": "",
+      "ms": 1054,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "sweet"
+      ],
+      "text": "Hop to that color.",
+      "voice": "sparkle",
+      "key": "games.sweet",
+      "part": "games",
+      "when": "",
+      "ms": 1504,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "ladder",
+        "touch"
+      ],
+      "text": "Tap the steps to climb.",
+      "voice": "sparkle",
+      "key": "games.ladder.touch",
+      "part": "games › ladder",
+      "when": "Sparkle, when the 👆 shows.",
+      "ms": 2157,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "ladder",
+        "mouse"
+      ],
+      "text": "Click the steps to climb.",
+      "voice": "sparkle",
+      "key": "games.ladder.mouse",
+      "part": "games › ladder",
+      "when": "",
+      "ms": 2601,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "slide",
+        "touch"
+      ],
+      "text": "Tap a slide to ride it.",
+      "voice": "sparkle",
+      "key": "games.slide.touch",
+      "part": "games › slide",
+      "when": "Sparkle, when the finger shows after a while with nothing touched.",
+      "ms": 1726,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "slide",
+        "mouse"
+      ],
+      "text": "Click a slide to ride it.",
+      "voice": "sparkle",
+      "key": "games.slide.mouse",
+      "part": "games › slide",
+      "when": "",
+      "ms": 2274,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "picture"
+      ],
+      "text": "Match the sweet—even backwards.",
+      "voice": "sparkle",
+      "key": "games.picture",
+      "part": "games",
+      "when": "",
+      "ms": 2800,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "nap"
+      ],
+      "text": "A four. Time for a little nap.",
+      "voice": "sparkle",
+      "key": "games.nap",
+      "part": "games",
+      "when": "",
+      "ms": 2450,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "star"
+      ],
+      "text": "Ooh, a rainbow star.",
+      "voice": "sparkle",
+      "key": "games.star",
+      "part": "games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "most"
+      ],
+      "text": "Who ate the most?",
+      "voice": "sparkle",
+      "key": "games.most",
+      "part": "games",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "won"
+      ],
+      "text": "You won.",
+      "voice": "sparkle",
+      "key": "games.won",
+      "part": "games",
+      "when": "",
+      "ms": 1322,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "wonAgain",
+        "0"
+      ],
+      "text": "Yay. You did it.",
+      "voice": "sparkle",
+      "key": "games.wonAgain.0",
+      "part": "games › wonAgain",
+      "when": "",
+      "ms": 2118,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "wonAgain",
+        "1"
+      ],
+      "text": "Winner winner.",
+      "voice": "sparkle",
+      "key": "games.wonAgain.1",
+      "part": "games › wonAgain",
+      "when": "",
+      "ms": 1007,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "sit"
+      ],
+      "text": "Yay, let's play!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.sit",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1680,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "roll",
+        "0"
+      ],
+      "text": "My turn!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.roll.0",
+      "part": "games › cousins › bb › roll",
+      "when": "",
+      "ms": 1032,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "roll",
+        "1"
+      ],
+      "text": "Come on, six!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.roll.1",
+      "part": "games › cousins › bb › roll",
+      "when": "",
+      "ms": 1896,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "nap"
+      ],
+      "text": "Nap time!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.nap",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1152,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "ladder"
+      ],
+      "text": "Up I go!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.ladder",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1104,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "slide"
+      ],
+      "text": "Wheee!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.slide",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1224,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "win"
+      ],
+      "text": "I won! Again?",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.win",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1968,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "lose"
+      ],
+      "text": "You won! Good game!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.lose",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 2328,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "bye"
+      ],
+      "text": "Fun game!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.bye",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 1032,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "bb",
+        "munch"
+      ],
+      "text": "Yum yum yum!",
+      "voice": "bbplay",
+      "key": "games.cousins.bb.munch",
+      "part": "games › cousins › bb",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "sit"
+      ],
+      "text": "Okay, I'm in!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.sit",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 1728,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "roll",
+        "0"
+      ],
+      "text": "Here goes!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.roll.0",
+      "part": "games › cousins › gan › roll",
+      "when": "",
+      "ms": 888,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "roll",
+        "1"
+      ],
+      "text": "Big number!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.roll.1",
+      "part": "games › cousins › gan › roll",
+      "when": "",
+      "ms": 1560,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "nap"
+      ],
+      "text": "Aw, sleepy!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.nap",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 1944,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "ladder"
+      ],
+      "text": "Ladder! Yes!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.ladder",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 2016,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "slide"
+      ],
+      "text": "Nooo! Wheee!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.slide",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 1920,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "win"
+      ],
+      "text": "I won! One more?",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.win",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 1824,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "lose"
+      ],
+      "text": "Nice one, you won!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.lose",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 2184,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "bye"
+      ],
+      "text": "Good game!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.bye",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 1152,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "gan",
+        "munch"
+      ],
+      "text": "Mmm, so yummy!",
+      "voice": "ganplay",
+      "key": "games.cousins.gan.munch",
+      "part": "games › cousins › gan",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "sit"
+      ],
+      "text": "Let's play!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.sit",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 1416,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "roll",
+        "0"
+      ],
+      "text": "My go!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.roll.0",
+      "part": "games › cousins › ken › roll",
+      "when": "",
+      "ms": 1224,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "roll",
+        "1"
+      ],
+      "text": "Lucky roll!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.roll.1",
+      "part": "games › cousins › ken › roll",
+      "when": "",
+      "ms": 1200,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "nap"
+      ],
+      "text": "Snooze time!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.nap",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 1536,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "ladder"
+      ],
+      "text": "Up, up, up!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.ladder",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "slide"
+      ],
+      "text": "Whoa! Wheee!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.slide",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 1872,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "win"
+      ],
+      "text": "I won! Good game!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.win",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 1839,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "lose"
+      ],
+      "text": "You got me! Good game!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.lose",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 2064,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "bye"
+      ],
+      "text": "See you!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.bye",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 672,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "cousins",
+        "ken",
+        "munch"
+      ],
+      "text": "Nom nom nom!",
+      "voice": "kenplay",
+      "key": "games.cousins.ken.munch",
+      "part": "games › cousins › ken",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    }
+  ]
+}

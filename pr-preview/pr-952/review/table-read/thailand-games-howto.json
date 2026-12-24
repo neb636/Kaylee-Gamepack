@@ -1,0 +1,159 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "games.howto",
+  "title": "Thailand › Games › Howto",
+  "intro": "A game starts (once a visit each); also Sparkle's hint when she waits on her turn.",
+  "page": "thailand-games-howto.html",
+  "audio": null,
+  "lines": 8,
+  "seconds": 11,
+  "missing": 2,
+  "names": 0,
+  "flags": [
+    {
+      "key": "games.howto.hungry.touch",
+      "text": "Tap the treats. Feed your unicorn.",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "key": "games.howto.hungry.mouse",
+      "text": "Click the treats. Feed your unicorn.",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "games",
+        "howto",
+        "unicorn",
+        "touch"
+      ],
+      "text": "Tap the die. Race to the castle.",
+      "voice": "sparkle",
+      "key": "games.howto.unicorn.touch",
+      "part": "games › howto › unicorn",
+      "when": "",
+      "ms": 2738,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "unicorn",
+        "mouse"
+      ],
+      "text": "Click the die. Race to the castle.",
+      "voice": "sparkle",
+      "key": "games.howto.unicorn.mouse",
+      "part": "games › howto › unicorn",
+      "when": "",
+      "ms": 2855,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "hungry",
+        "touch"
+      ],
+      "text": "Tap the treats. Feed your unicorn.",
+      "voice": "sparkle",
+      "key": "games.howto.hungry.touch",
+      "part": "games › howto › hungry",
+      "when": "Hungry Unicorns: the first berries are rolling. Her unicorn stretches to what she touches.",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "hungry",
+        "mouse"
+      ],
+      "text": "Click the treats. Feed your unicorn.",
+      "voice": "sparkle",
+      "key": "games.howto.hungry.mouse",
+      "part": "games › howto › hungry",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "candy",
+        "touch"
+      ],
+      "text": "Tap the cards.",
+      "voice": "sparkle",
+      "key": "games.howto.candy.touch",
+      "part": "games › howto › candy",
+      "when": "",
+      "ms": 1120,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "candy",
+        "mouse"
+      ],
+      "text": "Click the cards.",
+      "voice": "sparkle",
+      "key": "games.howto.candy.mouse",
+      "part": "games › howto › candy",
+      "when": "",
+      "ms": 1590,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "chutes",
+        "touch"
+      ],
+      "text": "Tap to spin.",
+      "voice": "sparkle",
+      "key": "games.howto.chutes.touch",
+      "part": "games › howto › chutes",
+      "when": "",
+      "ms": 1202,
+      "flags": []
+    },
+    {
+      "path": [
+        "games",
+        "howto",
+        "chutes",
+        "mouse"
+      ],
+      "text": "Click to spin.",
+      "voice": "sparkle",
+      "key": "games.howto.chutes.mouse",
+      "part": "games › howto › chutes",
+      "when": "",
+      "ms": 1064,
+      "flags": []
+    }
+  ]
+}
