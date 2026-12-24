@@ -20,7 +20,6 @@ import { merge, P } from '../../../../../engine3d/geo'
 import { Particles } from '../../../../../engine3d/particles'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { toonGradient } from '../../../../../engine3d/toon'
-import { Water } from '../../../../../engine3d/water'
 import { watch } from '../../../../../kit/knobs'
 import type { Avatar } from '../../../characters/avatar'
 import type { Member } from '../../../characters/member'
@@ -29,11 +28,12 @@ import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage
 import { wearing } from '../../../trip/packing'
 import { hillSfx as sfx, stormRain, terraceBed } from '../sounds'
 import { HILL } from './feel'
-import { EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, SITTERS as WHO, spreadFor, STORM, SUN, TABLE, type HillSection, type Sitter as Who } from './layout'
+import { BOAT, EYE, FOV, GLASSES, HILL_SECTIONS, LOOK, OUT, PUI, SEA_Y, SEATS, SEAT_H, SITTERS as WHO, spreadFor, STORM, SUN, TABLE, type HillSection, type Sitter as Who } from './layout'
 import { cloudOf, JUICES, Painting, trailDots, type CloudKind, type Dip, type Juice, type Spot } from './paint'
 import { Puff } from './puffs'
 import { dirOf, HillSky, juiceColor, spotOf } from './sky'
 import { buildRain, type Rain } from './rain'
+import { VIEW_FAR } from '../ride/view'
 import { buildFry, buildTerrace, DIP_COLOR, type Terrace } from './terrace'
 
 export interface HillEvents extends LegEvents {
@@ -126,7 +126,6 @@ export class HillTerrace extends Stage {
   private at: HillSection
   private painting = new Painting()
   private sky: HillSky
-  private water: Water
   private t3: Terrace
   private riders: { kaylee: Avatar; ji: Member; nick: Member; joy: Member }
   private pui: Puff
@@ -192,16 +191,14 @@ export class HillTerrace extends Stage {
     this.at = section
     bag.add({ dispose: terraceBed() })
     this.rig.fov = FOV
-    this.rig.camera.far = 900
-    scene.fog = new Fog('#C6C9D5', 110, 620)
+    this.rig.camera.far = VIEW_FAR
+    // (Only the boat is far enough off to fade: the bay has its own haze.)
+    scene.fog = new Fog('#C6C9D5', 200, 2400)
     scene.userData.sunReach = { at: new Vector3(0, 0, -0.5), r: 7 }
-    this.water = new Water({ size: 1700, deep: '#7F93A3', shallow: '#93A5B2', haze: '#C6C9D5', hazeNear: 120, hazeFar: 620 }, bag)
-    this.water.mesh.position.y = SEA_Y
-    scene.add(this.water.mesh)
-    this.sky = new HillSky(bag, this.painting, scene.fog as Fog, this.water, this.lights)
-    scene.add(this.sky.root)
     this.t3 = buildTerrace(bag)
     scene.add(this.t3.root)
+    this.sky = new HillSky(bag, this.painting, scene.fog as Fog, this.t3.bay, this.lights)
+    scene.add(this.sky.root)
     const { kaylee, members } = this.makeFamily(['ji', 'nick', 'joy'])
     kaylee.wear(wearing(packed))
     this.riders = { kaylee, ji: members.get('ji')!, nick: members.get('nick')!, joy: members.get('joy')! }
@@ -501,7 +498,7 @@ export class HillTerrace extends Stage {
       return
     }
     // The open sky (or the bay): paint from the first touch. On a thing: a tap pokes it, a drag paints.
-    if (!what || what === 'isles') this.startPaint(x, y)
+    if (!what) this.startPaint(x, y)
   }
 
   pointerMove(x: number, y: number, _dx: number, _dy: number, down: boolean) {
@@ -779,7 +776,7 @@ export class HillTerrace extends Stage {
       this.fry.root.visible = false
       const s = this.spread
       const cam = photoCamera(54, 0, 2.6, Math.max(4.4, 1.2 + s * 1.5), 0, 2.8, -4)
-      cam.far = 900
+      cam.far = VIEW_FAR
       this.events.photo(snapPhoto(this.renderer, this.scene, cam))
       this.fry.root.visible = fry
     }
@@ -867,7 +864,7 @@ export class HillTerrace extends Stage {
   protected step(dt: number, t: number) {
     const cam = this.rig.camera
     const eye = cam.position
-    this.water.update(t)
+    this.t3.bay.update(t)
     if (this.sunset) {
       this.sky.sunEl = Math.max(SUN.down, this.sky.sunEl - dt * 4)
       this.sky.night += (1 - this.sky.night) * damp(dt, 0.9)
@@ -915,8 +912,8 @@ export class HillTerrace extends Stage {
     this.friesT = Math.min(1, this.friesT + dt / 0.6)
     this.t3.fries.rotation.z = Math.sin(this.friesT * Math.PI * 5) * 0.2 * (1 - this.friesT)
     this.boatT = Math.min(1, this.boatT + dt / 1.2)
-    const bx = ((t * 3.2) % 220) - 110
-    this.t3.boat.position.set(bx, SEA_Y + 0.5 + bell(this.boatT) * 5, -150)
+    const bx = ((t * BOAT.speed) % (2 * BOAT.reach)) - BOAT.reach
+    this.t3.boat.position.set(bx, SEA_Y + 0.5 + bell(this.boatT) * 14, BOAT.z)
     this.t3.boat.rotation.x = Math.sin(t * 1.3) * 0.05
     // Everyone watches the fry while she paints, else the camera or Pui.
     const f = this.finger?.mode === 'paint' ? this.fry.root.position : this.ended ? eye : t % 11 < 6 ? this.pui.root.position : eye
@@ -1069,7 +1066,7 @@ export class HillTerrace extends Stage {
     if (id === 'sun') return this.at === 'stars' && !this.sunset ? { at: this.sky.sunAt(new Vector3()), r: 46, prio: 2, max: 170, glow: this.time - this.lastTouch > 4 } : null
     if (id === 'pizza') return { at: this.t3.pizza.root.getWorldPosition(new Vector3()).add(v.set(0, 0.1, 0)), r: 0.34, prio: 1, max: 130 }
     if (id === 'fries') return { at: this.t3.fries.getWorldPosition(new Vector3()).add(v.set(0, 0.3, 0)), r: 0.24, prio: 1, max: 120 }
-    if (id === 'boat') return { at: this.t3.boat.position.clone().setY(SEA_Y + 3), r: 8, prio: 0, max: 80 }
+    if (id === 'boat') return { at: this.t3.boat.position.clone().setY(SEA_Y + 7), r: 20, prio: 0, max: 80 }
     if (id.startsWith('cloud:')) {
       const a = this.animals[Number(id.slice(6))]
       // (With coconut milk on the fry she can paint right over them; a tap still feeds one.)

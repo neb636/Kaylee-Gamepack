@@ -1,6 +1,6 @@
 // Khaothong Hill's terrace (`hill`): the pale plank deck and its rail on the cliff's edge, banana leaves under it, orange bean bags, the table with the
-// pizza, the fries and the glasses of juice she paints with, jungle down the slope, and the bay's islands far below.
-import { Color, DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, RingGeometry, Vector3, type BufferGeometry } from 'three'
+// pizza, the fries and the glasses of juice she paints with, jungle down the slope, and the real bay far below (ride/view.ts).
+import { Color, Group, Matrix4, Mesh, MeshBasicMaterial, RingGeometry, Vector3, type BufferGeometry } from 'three'
 import { box, disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { crown, planted, type Spot as LeafSpot } from '../../../../../engine3d/foliage'
@@ -12,8 +12,8 @@ import { rng } from '../../../trip/plants'
 import { nanKinds, type NanKinds } from '../../../trip/road/greens'
 import { glass as glassMat } from '../../mall-trip/games/cafe/props'
 import { buildSlice, panHome, panTurn, type Slice } from '../../mall-trip/pizza/share'
-import { foamRing, tower } from '../bay/scenery'
-import { DECK, GLASSES, ISLES, RAIL, SEA_Y, SEATS, SITTERS, TABLE } from './layout'
+import { buildBay, type Bay } from '../ride/view'
+import { BOAT, DECK, EYE, GLASSES, RAIL, SEA_Y, SEATS, SITTERS, SUN, TABLE } from './layout'
 import type { Dip } from './paint'
 
 // (The same pale planks, cream posts and wooden counter as the deck she arrives on: ride/top.ts.)
@@ -37,6 +37,7 @@ export interface Terrace {
   pizza: { root: Group; slices: Slice[] }
   fries: Group
   boat: Group
+  bay: Bay
 }
 
 /** A french fry, its tip at the origin and its length going up. `tip`: the dipped end, painted separately. */
@@ -112,14 +113,10 @@ export function buildTerrace(bag: Bag): Terrace {
   })
   root.add(instancePlants(new Map<keyof NanKinds, Placed[]>([['banana', bananas]]), K, bag))
 
-  // ---- The islands, far below ----
-  const bay = new Group()
-  bay.position.y = SEA_Y
-  bay.add(solid(merge(ISLES.flatMap((r) => tower(r))), bag))
-  const foam = new Mesh(bag.add(merge(ISLES.map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.6, depthWrite: false, side: DoubleSide })))
-  bay.add(foam)
-  bay.userData.pick = 'isles'
-  root.add(bay)
+  // ---- The sea and the islands, far below: the same bay as from the deck ----
+  const bay = buildBay((x, z) => ({ x: -x, z: EYE.z - z }), 0, bag, SUN.az)
+  bay.root.position.y = SEA_Y
+  root.add(bay.root)
   // A longtail going slowly by, big enough to spot.
   const boat = new Group()
   boat.add(solid(merge([
@@ -129,12 +126,12 @@ export function buildTerrace(bag: Bag): Terrace {
     P.rbox(4.4, 0.24, 2.4, 0.1, PAL.butter, { at: [-0.6, 3.3, 0] }),
     ...[-2.4, 1.2].flatMap((x) => [-1, 1].map((s) => P.cyl(0.09, 0.09, 2.2, '#FFFFFF', { at: [x, 2.2, s] }, 5))),
   ]), bag))
-  const wake = new Mesh(bag.add(new RingGeometry(1, 2.4, 20, 1, Math.PI * 0.75, Math.PI * 0.5)), foam.material)
+  const wake = new Mesh(bag.add(new RingGeometry(1, 2.4, 20, 1, Math.PI * 0.75, Math.PI * 0.5)), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.6, depthWrite: false })))
   wake.rotation.x = -Math.PI / 2
-  wake.position.set(-4, 0.15, 0)
+  wake.position.set(0.5, 0.15, 0)
   wake.scale.set(5, 1.2, 1)
   boat.add(wake)
-  boat.scale.setScalar(1.25)
+  boat.scale.setScalar(BOAT.scale)
   root.add(boat)
 
   // ---- Bean bags ----
@@ -206,5 +203,5 @@ export function buildTerrace(bag: Bag): Terrace {
   rim.rotation.x = -Math.PI / 2
   saucer.add(rim, solid(P.cyl(0.22, 0.21, 0.018, '#FFF6D9', { at: [0, -0.005, 0] }, 32), bag))
   table.add(saucer)
-  return { root, glasses, board, saucer, bags, table, pizza: { root: pizzaRoot, slices }, fries, boat }
+  return { root, glasses, board, saucer, bags, table, pizza: { root: pizzaRoot, slices }, fries, boat, bay }
 }

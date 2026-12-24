@@ -3,15 +3,18 @@
 // grey (`storm`, `rain`), her blank paper. The mist opens into sunset as Pui gets her color back. What she has painted colors
 // everything else too: the haze, the sea, the sun's light and the shade, through the same dials as the bay's sky.
 import { BackSide, CircleGeometry, Color, DataTexture, Fog, Group, LinearFilter, Mesh, MeshBasicMaterial, RGBAFormat, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3 } from 'three'
-import { damp, DEG } from '../../../../../../sdk/math'
+import { clamp, damp, DEG } from '../../../../../../sdk/math'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { radialAlpha, softTexture } from '../../../../../engine3d/softTexture'
-import type { Water } from '../../../../../engine3d/water'
+import type { Bay, BayTint } from '../ride/view'
 import { HILL } from './feel'
 import { SUN, SUNNY } from './layout'
 import { GRID, mixOf, SPAN, TINT, VIVID, type Painting, type Spot } from './paint'
 
-const GREY = { top: '#A9AEC2', low: '#CDCFDA', deep: '#7F93A3', shallow: '#93A5B2', haze: '#C6C9D5', sun: '#E4E4F2', ambient: '#E2E4F2' }
+const GREY = { top: '#A9AEC2', low: '#CDCFDA', milk: '#A3B3BE', teal: '#8FA2B0', blue: '#7F93A3', haze: '#C6C9D5', sun: '#E4E4F2', ambient: '#E2E4F2' }
+/** The sea under her painting: dusk blue, with her colors lying on it. */
+const DUSK = { milk: '#9CC0E4', teal: '#77A6D8', blue: '#5F88C6' }
+const SUN_PATH = new Color('#FFC27A')
 const NIGHT = { top: '#1B1B4E', low: '#4A3A86', sea: '#2C3573', sun: '#8E93E8', ambient: '#8E86D8' }
 /** (The shader mixes in sRGB, like paint.ts, then goes linear.) */
 const srgb = (c: readonly number[]) => new Vector3(c[0] / 255, c[1] / 255, c[2] / 255)
@@ -97,6 +100,9 @@ export function spotOf(d: Vector3): Spot {
   return { az: Math.atan2(d.x, -d.z) / DEG, el: Math.asin(d.y / d.length()) / DEG }
 }
 
+/** How far off the sun is (m): past the last of the islands and the ranges, so it goes down behind them. */
+const SUN_D = 7800
+
 export class HillSky {
   readonly root = new Group()
   private mat: ShaderMaterial
@@ -118,7 +124,7 @@ export class HillSky {
     bag: Bag,
     private painting: Painting,
     private fog: Fog,
-    private water: Water,
+    private bay: Bay,
     private lights: { sun: { color: Color }; ambient: { color: Color } },
   ) {
     this.tex = bag.add(new DataTexture(painting.bytes, GRID.w, GRID.h, RGBAFormat))
@@ -152,6 +158,8 @@ export class HillSky {
     ;(disc.material as MeshBasicMaterial).color.setRGB(2.4, 1.04, 0.48)
     disc.position.z = 1
     this.sun.add(glow, disc)
+    // (Drawn for 560 m away.)
+    this.sun.scale.setScalar(SUN_D / 560)
     this.root.add(this.sun)
   }
 
@@ -192,7 +200,7 @@ export class HillSky {
     u.uDusk.value += (this.shine - u.uDusk.value) * damp(dt, 1.6)
     u.uSun.value = this.shine * (1 - this.night)
     dirOf({ az: SUN.az, el: this.sunEl }, u.uSunDir.value)
-    dirOf({ az: SUN.az, el: this.sunEl }, this.sun.position).multiplyScalar(560)
+    dirOf({ az: SUN.az, el: this.sunEl }, this.sun.position).multiplyScalar(SUN_D)
     this.sun.lookAt(eye)
     this.sun.visible = this.shine > 0.02 && this.sunEl > SUN.down + 0.2
     this.sun.children.forEach((m) => (((m as Mesh).material as MeshBasicMaterial).opacity = this.shine))
@@ -201,6 +209,7 @@ export class HillSky {
   private goal = { r: 200, g: 200, b: 210, cover: 0 }
   private mood3 = new Color()
   private a = new Color()
+  private tint = {} as BayTint
 
   /** The haze, the sea and the light take on what she painted: the light and haze a lot, the sea softly. */
   private tintWorld() {
@@ -208,12 +217,22 @@ export class HillSky {
     const mood = this.mood3.setRGB(d.r / 255, d.g / 255, d.b / 255, SRGBColorSpace)
     const c = Math.min(1, d.cover * 1.5)
     const n = this.night
-    const mix = (key: 'haze' | 'deep' | 'shallow' | 'sun' | 'ambient', k: number, pale: number, night: string, nk: number) =>
+    const mix = (key: 'haze' | 'milk' | 'teal' | 'blue' | 'sun' | 'ambient', k: number, pale: number, night: string, nk: number) =>
       this.a.set(SUNNY[key]).lerp(dark.set(GREY[key]), this.storm).multiplyScalar(1 - 0.2 * this.rain).lerp(white.set('#FFFFFF').lerp(mood, 1 - pale), k * c).lerp(dark.set(night), n * nk).clone()
     this.fog.color.copy(mix('haze', 0.8, 0.3, NIGHT.low, 0.85))
-    this.water.setColors(mix('deep', 0.5, 0.05, NIGHT.sea, 0.85), mix('shallow', 0.55, 0.2, NIGHT.sea, 0.75), this.fog.color)
     this.lights.sun.color.copy(mix('sun', 0.62, 0.45, NIGHT.sun, 0.75))
     this.lights.ambient.color.copy(mix('ambient', 0.5, 0.5, NIGHT.ambient, 0.7))
+    const t = this.tint
+    // (There's a lot of open sea: left the storm's grey, or all her orange, it looks like sand.)
+    const sea = (key: keyof typeof DUSK, nk: number) =>
+      new Color(SUNNY[key]).lerp(dark.set(GREY[key]), this.storm).multiplyScalar(1 - 0.2 * this.rain).lerp(dark.set(DUSK[key]), 0.85 * c).lerp(mood, 0.2 * c).lerp(dark.set(NIGHT.sea), n * nk)
+    t.milk = sea('milk', 0.88)
+    t.teal = sea('teal', 0.92)
+    t.blue = sea('blue', 0.95)
+    t.glow = SUN_PATH.clone().multiplyScalar(0.5 * this.shine * c * (1 - n) * clamp((this.sunEl - SUN.down) / 4))
+    t.haze = this.fog.color
+    t.light = mix('sun', 0.55, 0.4, NIGHT.sea, 0.8)
+    this.bay.tint(t)
   }
 }
 const white = new Color()
