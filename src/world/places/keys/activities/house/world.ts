@@ -43,6 +43,7 @@ const DUSK = 1.6
 const FIRST = ['noodle', 'paint', 'coffee', 'wardrobe', 'radio', 'swim', 'lift', 'spyglass', 'fix']
 
 export interface HouseEvents extends LegEvents {
+  section(id: string, which?: string): void
   /** She started or stopped using a toy. */
   using(id: string | null): void
   keep(s: HouseSave): void
@@ -293,7 +294,7 @@ export class BeachHouse extends Stage implements Host {
     if (id) this.played.add(id)
     this.lastTouch = this.time
     this.hev.using(id)
-    this.events.section(id ?? 'house')
+    this.hev.section(id ?? 'house', now?.which)
   }
   glance(at: Shot, secs: number) {
     if (!this.using && !this.ride) this.look = { at, until: this.time + secs }

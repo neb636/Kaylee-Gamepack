@@ -87,6 +87,8 @@ export interface Host {
 }
 
 export interface Toy {
+  /** Which wall or repair she's at, for the address bar (a reload opens the same one). */
+  readonly which?: string
   /** It's played from out on the porch (the front wall), not in the room. */
   readonly outside?: boolean
   readonly id: string

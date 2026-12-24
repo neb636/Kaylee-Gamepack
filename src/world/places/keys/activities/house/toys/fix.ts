@@ -67,6 +67,9 @@ export class Fix implements Toy {
   pick(id: FixId) {
     this.now = id
   }
+  get which() {
+    return this.now
+  }
   /** The first thing still broken (a link without one). */
   get next(): FixId | null {
     return FIX_IDS.find((f) => !this.h.saved.fixed.includes(f)) ?? null

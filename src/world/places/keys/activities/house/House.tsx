@@ -100,7 +100,7 @@ export function House({ stamped, onDone }: { stamped: boolean; onDone: () => voi
       },
       {
         say: speak,
-        section: (id) => enter(id as typeof section, state()),
+        section: (id, which) => enter(id as typeof section, { ...state(), ...(which ? { which } : {}) }),
         done: () => {},
         using: setUsing,
         keep: (s) => {

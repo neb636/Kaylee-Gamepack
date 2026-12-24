@@ -8,7 +8,7 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { knobs } from '../../../../../kit/knobs'
 import { L } from '../../../lines'
 import type { Host, Toy } from '../host'
-import { shoreAt, SWIM } from '../layout'
+import { GROUND_BOX, shoreAt, SWIM } from '../layout'
 import { houseSfx as sfx } from '../sounds'
 import { Manatee } from './manatee'
 
@@ -217,7 +217,9 @@ export class Swim implements Toy {
     const nx = this.at.x + Math.sin(this.yaw) * v * dt
     const nz = this.at.z + Math.cos(this.yaw) * v * dt
     const s = shoreAt(nx, nz)
-    if (s > 4 && s < SWIM.far - 1.8 && Math.hypot(nx - 8.5, nz - 3) > 1.6) {
+    // (Inside the water she can swim in, so she can always swim on when she gets off.)
+    const inside = nx > GROUND_BOX.x0 + 1 && nx < GROUND_BOX.x1 - 1 && nz > GROUND_BOX.z0 + 1 && nz < GROUND_BOX.z1 - 1
+    if (inside && s > 4 && s < SWIM.far - 1.8 && Math.hypot(nx - 8.5, nz - 3) > 1.6) {
       this.at.x = nx
       this.at.z = nz
     } else {

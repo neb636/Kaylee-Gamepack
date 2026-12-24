@@ -191,6 +191,8 @@ export class Noodle implements Toy {
     let best: Egg | null = null
     let d0 = 74
     for (const e of this.eggs) {
+      // (Swallowed: the next one hasn't popped up in the basket yet.)
+      if (!e.g.visible) continue
       const s = this.h.onScreen(e.g.position)
       const d = s ? Math.hypot(s.x - x, s.y - y) : 1e9
       if (d < d0) [best, d0] = [e, d]

@@ -191,6 +191,9 @@ test('Around the World: passport, coloring book and theater open', async ({ page
   expect(errors).toEqual([])
 })
 
+// Countries with no map yet: Flamingo Key opens straight into her house, and its finale waits for the town.
+const mapless = new Set(['keys'])
+
 for (const id of placeIds) {
   test(`place "${id}": every activity loads, stamps save, and the finale awards a trophy`, async ({ page }) => {
     // A 3D country opens 8-10 activities here, each a 3D scene in a browser with no GPU.
@@ -229,10 +232,15 @@ for (const id of placeIds) {
     await page.getByRole('button', { name: /let's play/i }).click()
     // The finale's button: "Party" on most maps; on the 3D ones it's named for the place (Canada's Pond Hockey pin,
     // the Poles' last picture, The Longest Night, marked data-finale), so find it by its activity id there.
-    const finale = page.locator('button[aria-label="Party"], button[data-anchor="go:party"], button[data-activity="party"], button[data-finale]').first()
-    // Canada's pins stay hidden until the 3D scene has compiled its shaders: wait for it to show, not just exist.
-    await expect(finale).toBeVisible({ timeout: 20_000 })
-    await finale.click({ force: true })
+    if (mapless.has(id)) {
+      expect((await saved(page)).stamps?.[id]?.length).toBeGreaterThan(0)
+      await page.goto(`./#/world/${id}/party`)
+    } else {
+      const finale = page.locator('button[aria-label="Party"], button[data-anchor="go:party"], button[data-activity="party"], button[data-finale]').first()
+      // Canada's pins stay hidden until the 3D scene has compiled its shaders: wait for it to show, not just exist.
+      await expect(finale).toBeVisible({ timeout: 20_000 })
+      await finale.click({ force: true })
+    }
     await expect(page.getByRole('button', { name: 'Back to the map' })).toBeVisible()
 
     await page.evaluate(() => window.__kaylee?.win())
