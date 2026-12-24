@@ -27,8 +27,8 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: Thailand › Cove</h1>
 <p class="intro">Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.</p>
-<p class="sum">16 lines · 0.5 min of talk · her name 0× · 0 flagged</p>
-<ul class="cast"><li style="--h:330"><b>Sparkle</b> 11 lines <small>coral voice</small></li><li style="--h:265"><b>Sunbear</b> 4 lines <small>ash voice</small></li><li style="--h:190"><b>Staff</b> 1 lines <small>marin voice</small></li></ul>
+<p class="sum">18 lines · 0.6 min of talk · her name 0× · 0 flagged</p>
+<ul class="cast"><li style="--h:330"><b>Sparkle</b> 13 lines <small>coral voice</small></li><li style="--h:265"><b>Sunbear</b> 4 lines <small>ash voice</small></li><li style="--h:190"><b>Staff</b> 1 lines <small>marin voice</small></li></ul>
 </header>
 <div class="player"><audio controls preload="metadata" src="thailand-cove.mp3"></audio></div>
 <main>
@@ -122,7 +122,19 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
   <span class="when">Her first purchase goes into a bag that comes home with her.</span>
   <span class="meta">1.6 s</span>
 </button>
-<button class="line" data-i="15" style="--h:330">
+<h2>cove › steer</h2><button class="line" data-i="15" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Hold your finger on the water.</span>
+  
+  <span class="meta">1.9 s</span>
+</button>
+<button class="line" data-i="16" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Click and hold on the water.</span>
+  
+  <span class="meta">2.2 s</span>
+</button>
+<h2>cove</h2><button class="line" data-i="17" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Here comes a wave.</span>
   <span class="when">The first time her floatie pops on.</span>
@@ -130,7 +142,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[[0,2.35],[2.7,5.26],[5.61,7.68],[8.03,10.03],[10.38,11.88],[12.23,14.36],[14.71,17.43],[17.78,19.19],[19.54,22.2],[22.55,24.04],[24.39,25.79],[26.14,28.89],[29.24,30.73],[31.08,33.54],[33.89,35.51],[35.86,37.2]];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.35],[2.7,5.25],[5.6,7.67],[8.02,10.03],[10.38,11.88],[12.23,14.35],[14.7,17.42],[17.77,19.18],[19.53,22.19],[22.54,24.02],[24.37,25.78],[26.13,28.88],[29.23,30.72],[31.07,33.52],[33.87,35.49],[37.11,39.06],[39.41,41.63],[43.25,44.59]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}

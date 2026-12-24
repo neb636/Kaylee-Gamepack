@@ -4,7 +4,7 @@
   "title": "Pink shell cove",
   "video": "pink-shell-cove.mp4",
   "gif": "pink-shell-cove.gif",
-  "seconds": 67,
+  "seconds": 70,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
@@ -12,70 +12,70 @@
       "name": "cove-come-inside",
       "where": "cove-come-inside",
       "seconds": 4.6,
-      "fps": 42,
+      "fps": 41.4,
       "status": "ok"
     },
     {
       "name": "cove-a-cookie-for-noodle",
       "where": "cove-a-cookie-for-noodle",
       "seconds": 4.8,
-      "fps": 22.7,
+      "fps": 46,
       "status": "ok"
     },
     {
       "name": "cove-pick-a-place",
       "where": "cove-pick-a-place",
       "seconds": 2.6,
-      "fps": 12.7,
+      "fps": 35,
       "status": "ok"
     },
     {
       "name": "cove-a-ride-to-the-shop",
       "where": "cove-a-ride-to-the-shop",
       "seconds": 8.8,
-      "fps": 24.5,
+      "fps": 40.9,
       "status": "ok"
     },
     {
       "name": "cove-fill-the-bag",
       "where": "cove-fill-the-bag",
       "seconds": 5,
-      "fps": 18.2,
+      "fps": 41.6,
       "status": "ok"
     },
     {
       "name": "cove-paint-your-house",
       "where": "cove-paint-your-house",
       "seconds": 4.7,
-      "fps": 23,
+      "fps": 46,
       "status": "ok"
     },
     {
       "name": "cove-a-dip-in-the-sea",
       "where": "cove-a-dip-in-the-sea",
-      "seconds": 4,
-      "fps": 26.8,
+      "seconds": 6.7,
+      "fps": 45.8,
       "status": "ok"
     },
     {
       "name": "cove-chocolate-milk",
       "where": "cove-chocolate-milk",
       "seconds": 6.2,
-      "fps": 22.8,
+      "fps": 47.5,
       "status": "ok"
     },
     {
       "name": "cove-try-it-on",
       "where": "cove-try-it-on",
       "seconds": 4.4,
-      "fps": 17.2,
+      "fps": 37.3,
       "status": "ok"
     },
     {
       "name": "cove-sweet-dreams",
       "where": "cove-sweet-dreams",
       "seconds": 6.2,
-      "fps": 12.3,
+      "fps": 47.4,
       "status": "ok"
     }
   ]

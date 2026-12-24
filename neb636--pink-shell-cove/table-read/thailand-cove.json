@@ -6,8 +6,8 @@
   "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
   "page": "thailand-cove.html",
   "audio": "thailand-cove.mp3",
-  "lines": 16,
-  "seconds": 32,
+  "lines": 18,
+  "seconds": 36,
   "missing": 0,
   "names": 0,
   "flags": [],
@@ -43,7 +43,7 @@
       "flags": [],
       "span": [
         2.7,
-        5.26
+        5.25
       ]
     },
     {
@@ -59,8 +59,8 @@
       "ms": 2063,
       "flags": [],
       "span": [
-        5.61,
-        7.68
+        5.6,
+        7.67
       ]
     },
     {
@@ -76,7 +76,7 @@
       "ms": 2001,
       "flags": [],
       "span": [
-        8.03,
+        8.02,
         10.03
       ]
     },
@@ -111,7 +111,7 @@
       "flags": [],
       "span": [
         12.23,
-        14.36
+        14.35
       ]
     },
     {
@@ -127,8 +127,8 @@
       "ms": 2714,
       "flags": [],
       "span": [
-        14.71,
-        17.43
+        14.7,
+        17.42
       ]
     },
     {
@@ -144,8 +144,8 @@
       "ms": 1410,
       "flags": [],
       "span": [
-        17.78,
-        19.19
+        17.77,
+        19.18
       ]
     },
     {
@@ -161,8 +161,8 @@
       "ms": 2657,
       "flags": [],
       "span": [
-        19.54,
-        22.2
+        19.53,
+        22.19
       ]
     },
     {
@@ -178,8 +178,8 @@
       "ms": 1482,
       "flags": [],
       "span": [
-        22.55,
-        24.04
+        22.54,
+        24.02
       ]
     },
     {
@@ -195,8 +195,8 @@
       "ms": 1398,
       "flags": [],
       "span": [
-        24.39,
-        25.79
+        24.37,
+        25.78
       ]
     },
     {
@@ -212,8 +212,8 @@
       "ms": 2758,
       "flags": [],
       "span": [
-        26.14,
-        28.89
+        26.13,
+        28.88
       ]
     },
     {
@@ -229,8 +229,8 @@
       "ms": 1482,
       "flags": [],
       "span": [
-        29.24,
-        30.73
+        29.23,
+        30.72
       ]
     },
     {
@@ -246,8 +246,8 @@
       "ms": 2459,
       "flags": [],
       "span": [
-        31.08,
-        33.54
+        31.07,
+        33.52
       ]
     },
     {
@@ -263,8 +263,44 @@
       "ms": 1615,
       "flags": [],
       "span": [
-        33.89,
-        35.51
+        33.87,
+        35.49
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "touch"
+      ],
+      "text": "Hold your finger on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.touch",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 1946,
+      "flags": [],
+      "span": [
+        37.11,
+        39.06
+      ]
+    },
+    {
+      "path": [
+        "cove",
+        "steer",
+        "mouse"
+      ],
+      "text": "Click and hold on the water.",
+      "voice": "sparkle",
+      "key": "cove.steer.mouse",
+      "part": "cove › steer",
+      "when": "",
+      "ms": 2218,
+      "flags": [],
+      "span": [
+        39.41,
+        41.63
       ]
     },
     {
@@ -280,8 +316,8 @@
       "ms": 1341,
       "flags": [],
       "span": [
-        35.86,
-        37.2
+        43.25,
+        44.59
       ]
     }
   ]
