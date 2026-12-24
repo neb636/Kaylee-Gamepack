@@ -46,6 +46,24 @@ export const L = {
   cove: {
     // On her porch, with the front door open.
     hello: 'Welcome to your beach house.',
+    // Hopping onto the bike, or beginning on the bike path.
+    cycle: onDevice('Hold your finger where you want to ride.', 'Click and hold where you want to ride.'),
+    // By the tiny ducks on a bridge.
+    duck: 'Try your bell by the ducklings.',
+    // The toolbox opens in front of the loose boards.
+    repairs: 'Bring the hammer to a nail.',
+    // A watering can tilts above a flowerpot.
+    flowers: 'A little drink for the flowers.',
+    // The back porch, with the radio and mat out together.
+    porch: 'Music or a little stretch?',
+    // She turns the radio on.
+    dance: 'Give your unicorn a twirl.',
+    // She steps onto her mat.
+    exercise: 'Reach high, or lift the weights.',
+    // She steps through the gate at the top of the stairs.
+    roof: 'Can you see the boats?',
+    // Through the two lenses.
+    binoculars: 'Look around for a dolphin.',
     // At the foot of the bed.
     bed: 'Sleep tight, little unicorn.',
     // The very first time Noodle peeks out of the basket.
@@ -58,16 +76,34 @@ export const L = {
     paint: 'Pick a color and roll it on.',
     // The milk jug, chocolate and whisk.
     milk: 'Pour, swirl, and sip.',
-    // The three pictures on her map.
+    // The pictures on her map.
     map: 'Where shall we go?',
     // A pink line draws itself to her pin.
     pin: 'Follow the shells or call a taxi.',
     // The driver waves as his songthaew comes to the curb.
     ride: sunbear('Your ride is here!'),
-    // Pulling up at each of the three stops.
+    // Pulling up at each stop.
     home: sunbear('Home sweet home!'),
     shop: sunbear('Here we are! The little shop!'),
     beach: sunbear('Beach time!'),
+    // Outside the bike shop.
+    bikes: sunbear('The bike shop!'),
+    // Outside the smoothie shop.
+    juice: sunbear('Smoothie time!'),
+    // The otter in the bike shop waves from behind the counter.
+    mechanic: otter('What color shall we paint it?'),
+    // The bicycle goes on the stand.
+    custom: 'Pick a color and a basket.',
+    // The otter tries the horn when she visits him.
+    squeak: otter('My nose makes that sound too!'),
+    // Kae fans out a tray of fruit at the smoothie shop.
+    barista: kae('Mango is my favorite!'),
+    // She steps up to the blender.
+    blend: 'Pop some fruit in the blender.',
+    // Her first smoothie is ready.
+    drink: 'Pour it into your cup.',
+    // She leaves with a full cup. Her drink fits in the basket, too.
+    toGo: 'Take your smoothie for a ride.',
     // The shopkeeper welcomes her inside.
     helloShop: by('staff')('Sawasdee ka! Pick a treat!'),
     // Her first purchase goes into a bag that comes home with her.

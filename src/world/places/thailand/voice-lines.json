@@ -4,6 +4,16 @@
   "This is Thailand. Tap a picture to explore.",
   "This is Thailand. Click a picture to explore.",
   "Welcome to your beach house.",
+  "Hold your finger where you want to ride.",
+  "Click and hold where you want to ride.",
+  "Try your bell by the ducklings.",
+  "Bring the hammer to a nail.",
+  "A little drink for the flowers.",
+  "Music or a little stretch?",
+  "Give your unicorn a twirl.",
+  "Reach high, or lift the weights.",
+  "Can you see the boats?",
+  "Look around for a dolphin.",
   "Sleep tight, little unicorn.",
   "Noodle loves star cookies.",
   "Bring a cookie to his nose.",
@@ -28,6 +38,30 @@
     "text": "Beach time!",
     "voice": "sunbear"
   },
+  {
+    "text": "The bike shop!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "Smoothie time!",
+    "voice": "sunbear"
+  },
+  {
+    "text": "What color shall we paint it?",
+    "voice": "otter"
+  },
+  "Pick a color and a basket.",
+  {
+    "text": "My nose makes that sound too!",
+    "voice": "otter"
+  },
+  {
+    "text": "Mango is my favorite!",
+    "voice": "kae"
+  },
+  "Pop some fruit in the blender.",
+  "Pour it into your cup.",
+  "Take your smoothie for a ride.",
   {
     "text": "Sawasdee ka! Pick a treat!",
     "voice": "staff"
