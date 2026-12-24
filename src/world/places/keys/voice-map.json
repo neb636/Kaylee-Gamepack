@@ -63,18 +63,18 @@
     "file": "01375bb94c9a.mp3"
   },
   {
-    "text": "This is your own beach house. Play with anything you like.",
+    "text": "Your own beach house. Play with anything.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4368,
-    "file": "bfda87086d1f.mp3"
+    "ms": 3445,
+    "file": "c08855b82027.mp3"
   },
   {
-    "text": "Noodle is hungry. Drag an egg up to her.",
+    "text": "Noodle is hungry. Drag her an egg.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4200,
-    "file": "b3c65deec35e.mp3"
+    "ms": 3368,
+    "file": "2f1309266489.mp3"
   },
   {
     "text": "Drag Noodle up onto your shoulders.",
@@ -112,18 +112,18 @@
     "file": "9d769d7c0fe0.mp3"
   },
   {
-    "text": "Good morning. It is a brand new day.",
+    "text": "Good morning. A brand new day.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3240,
-    "file": "2fdcb18c3539.mp3"
+    "ms": 3410,
+    "file": "d1999899040b.mp3"
   },
   {
-    "text": "The sun is going down. Your bed looks cozy.",
+    "text": "Sleepy? Your bed looks cozy.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4344,
-    "file": "7e4c5431fe44.mp3"
+    "ms": 2741,
+    "file": "1d1886a3423d.mp3"
   },
   {
     "text": "Hold the pot over the cup, and pour.",
@@ -140,39 +140,39 @@
     "file": "8f1210823cb4.mp3"
   },
   {
-    "text": "Drag the cup up for a big sip.",
+    "text": "Drag the cup up for a sip.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3072,
-    "file": "567a39ba50ed.mp3"
+    "ms": 2066,
+    "file": "a0ea38de9f13.mp3"
   },
   {
-    "text": "This step fell off. Drag it back.",
+    "text": "Drag the step back.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3144,
-    "file": "096d6733a442.mp3"
+    "ms": 1743,
+    "file": "0ce2cb39aa96.mp3"
   },
   {
-    "text": "The railing fell down. Drag it back.",
+    "text": "Drag the railing back up.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3432,
-    "file": "5f77f1615a32.mp3"
+    "ms": 1955,
+    "file": "0437a5040192.mp3"
   },
   {
-    "text": "The roof has a hole. Drag the tin over it.",
+    "text": "Drag the tin over the hole.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4368,
-    "file": "b1a08a6f3054.mp3"
+    "ms": 2349,
+    "file": "8772bed7e7dd.mp3"
   },
   {
-    "text": "Drag your unicorn around to dance.",
+    "text": "Drag your unicorn to dance.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3144,
-    "file": "ad3a4539efd5.mp3"
+    "ms": 2582,
+    "file": "aa3f232f2b0f.mp3"
   },
   {
     "text": "Tap the radio for a new song.",
@@ -189,25 +189,25 @@
     "file": "ee92592f5927.mp3"
   },
   {
-    "text": "A manatee. Rub his round tummy.",
+    "text": "A manatee. Rub his tummy.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3408,
-    "file": "ee0dddefdbea.mp3"
+    "ms": 2376,
+    "file": "102cb02fcaf2.mp3"
   },
   {
-    "text": "A manatee. Click and wiggle on his tummy.",
+    "text": "Click and wiggle on his tummy.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3960,
-    "file": "ea9a9fe946f2.mp3"
+    "ms": 2738,
+    "file": "5a225d0a3076.mp3"
   },
   {
-    "text": "He wants to give you a ride. Drag to steer.",
+    "text": "Climb on. Drag to steer.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3696,
-    "file": "3d6f5a8398d1.mp3"
+    "ms": 2581,
+    "file": "e55d6d562f37.mp3"
   },
   {
     "text": "Pull the bar up, up, up.",
@@ -252,11 +252,11 @@
     "file": "48d26b6cad14.mp3"
   },
   {
-    "text": "Rubber ducks. So many rubber ducks.",
+    "text": "Rubber ducks. So many ducks.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3216,
-    "file": "fb95b02ec62f.mp3"
+    "ms": 2250,
+    "file": "a927b6e43689.mp3"
   },
   {
     "text": "Bubbles. Pop them all.",
@@ -294,24 +294,24 @@
     "file": "2bcae7a24605.mp3"
   },
   {
-    "text": "Nice wind today. Good for flying!",
+    "text": "Nice wind for flying!",
     "voice": "skipper",
     "sig": "dbe7b43298",
-    "ms": 3432,
-    "file": "ae5fd037f36b.mp3"
+    "ms": 1782,
+    "file": "fef0e89e25b4.mp3"
   },
   {
-    "text": "I had fish for breakfast. And lunch!",
+    "text": "Fish for breakfast. And lunch!",
     "voice": "skipper",
     "sig": "dbe7b43298",
-    "ms": 3576,
-    "file": "0406a45581b6.mp3"
+    "ms": 2294,
+    "file": "af48c844a6fb.mp3"
   },
   {
-    "text": "Whoa! Higher! Higher!",
+    "text": "Whoa! Higher!",
     "voice": "skipper",
     "sig": "dbe7b43298",
-    "ms": 3024,
-    "file": "86b0cb7aedb2.mp3"
+    "ms": 1514,
+    "file": "09c7cddcf91c.mp3"
   }
 ]
