@@ -8,14 +8,18 @@
   "People have put lights on trees for hundreds of years.",
   "Reindeer noses warm up the cold air they breathe.",
   {
-    "text": "Ho ho ho! Will you help me tonight?",
+    "text": "Oh no! The presents fell off my sleigh!",
+    "voice": "santa"
+  },
+  {
+    "text": "Can you catch them? Every house needs one!",
     "voice": "santa"
   },
   "Slide your finger to catch the presents.",
   "Drag left and right to catch the presents.",
   "Catch more presents on the ice.",
-  "Slide to fly over the chimneys.",
-  "Drag to fly over the chimneys.",
+  "Slide to the glowing chimneys. A present drops in.",
+  "Drag to the glowing chimneys. A present drops in.",
   "Tap the big tree.",
   "Click the big tree.",
   "Ten presents make one golden box.",
@@ -69,11 +73,11 @@
     "voice": "pip"
   },
   {
-    "text": "Look at all those presents! Hop in!",
+    "text": "You saved the presents! Hop in!",
     "voice": "santa"
   },
   {
-    "text": "Hold on tight! Up we go!",
+    "text": "Now let's bring one to every house!",
     "voice": "santa"
   },
   {

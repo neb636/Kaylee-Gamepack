@@ -32,8 +32,8 @@ const run = (name, to, seconds, act) => ({
 })
 
 export const motion = [
-  // The core verb: presents stack up on her head, the first arches change her clothes.
-  run('lane', 'lane', 14, (page) => chase(page, 13500)),
+  // The core verb: presents tumble off Santa's sleigh, then stack up on her head; the first arches change her clothes.
+  run('lane', 'lane', 16, (page) => chase(page, 15500)),
   // The river: the snowmen, the cookie that makes her huge, the sleigh waiting.
   run('ice', 'ice?gifts=24&wear=rh', 14, (page) => chase(page, 13500)),
   // Over the chimneys: every house lights up as its present goes down.

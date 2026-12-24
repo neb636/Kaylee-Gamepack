@@ -405,7 +405,7 @@ try {
     const RIDE = 'places/christmas/activities/ride/'
     const { buildSet, air, circlePath } = await load(RIDE + 'scenery')
     const { glowMaterials } = await load(RIDE + 'props')
-    const { base, cx, FLY, FLY_RANGE, GATES, HER_R, partWay, RANGE, SLEIGH, TREE_S } = await load(RIDE + 'course')
+    const { base, cx, FLY, FLY_RANGE, GATES, HER_R, partWay, RANGE, SLEIGH, SPILL, spillAt, TREE_S, VILLAGE } = await load(RIDE + 'course')
     audit("Santa's Sleigh Ride", bag => {
       buildSet(bag, glowMaterials(bag))
       return () => {
@@ -429,6 +429,14 @@ try {
             for (const d of [0, 7]) assert.equal(c.sweep(at(d), at(d + 3), 1.1, air(s + d) + 0.05, air(s + d) + 2.2, DRIVE)?.id, undefined, `flight at ${s}`)
           }
         }
+        // The start: Santa comes over the houses with the presents tumbling off, and on up the lane out of sight.
+        for (let t = 0; t < SPILL.gone; t += 0.1) for (const ahead of [0, 3.5, 5.6]) {
+          const d = ahead / spillAt(t).v
+          const [p, q] = [spillAt(t + d), spillAt(t + d + 0.1)]
+          assert.equal(c.sweep({ x: cx(p.s) + p.lat, z: -p.s }, { x: cx(q.s) + q.lat, z: -q.s }, 1.2, Math.min(p.y, q.y) - 0.2, Math.max(p.y, q.y) + 2.2, FILM)?.id, undefined, `the presents fall off at ${t.toFixed(1)}`)
+        }
+        // The village keeps its distance: no two cottages into each other.
+        VILLAGE.forEach((a, i) => VILLAGE.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.s - b.s, cx(a.s) + a.lat - cx(b.s) - b.lat) > 8, `cottages at ${a.s.toFixed(0)} and ${b.s.toFixed(0)}`)))
         const turn = circlePath().getSpacedPoints(160)
         turn.slice(1).forEach((p, i) => assert.equal(c.sweep(turn[i], p, 1.2, p.y - 0.2, p.y + 2.2, FILM)?.id, undefined, `turn at ${i}`))
         assert.ok(c.blocked(cx(TREE_S), -TREE_S, 0.5, 0, 2, DRIVE), 'the big tree is solid')

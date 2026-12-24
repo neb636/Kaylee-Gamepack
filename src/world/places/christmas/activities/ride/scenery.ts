@@ -8,7 +8,7 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { box, disc } from '../../../../engine3d/collisions'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { toon } from '../../../../engine3d/toon'
-import { ARCH, base, BRIDGE, CHIMNEYS, cx, dcx, FLY, GATES, ground, HALF, LANE_END, LANE_HOUSES, rng, SLEIGH, TREE_S } from './course'
+import { ARCH, base, BRIDGE, CHIMNEYS, cx, dcx, FLY, GATES, ground, HALF, LANE_END, LANE_HOUSES, rng, SLEIGH, TREE_S, VILLAGE } from './course'
 import { arches, bridge, C, cane, cottage, garland, HOUSE, haloMap, lamp, made, move, pine, put, villageLights, type Made } from './props'
 
 export const TARGET_SIZE = 1.25
@@ -128,7 +128,9 @@ export function buildSet(bag: Bag, glow: Glow) {
         const lat = side * ((near ? 12.5 : 17) + k * 9 + R() * 8)
         const ss = s + R() * 4
         const h = 3.4 + R() * 3 + k * 0.7
-        if (LANE_HOUSES.some((o) => Math.hypot(o.s - ss, o.lat - lat) < 4.4) || Math.hypot(ss - TREE_S, lat) < 17) continue
+        if (LANE_HOUSES.some((o) => Math.hypot(o.s - ss, o.lat - lat) < 4.4) || VILLAGE.some((o) => Math.hypot(o.s - ss, o.lat - lat) < 5) || Math.hypot(ss - TREE_S, lat) < 17) continue
+        // (Where the camera swings round behind the sleigh as she climbs in.)
+        if (lat > 0 && Math.hypot(ss - SLEIGH, lat) < 20) continue
         const [x, y] = [cx(ss) + lat, ground(ss, lat)]
         const lit = near && k === 0
         const c = at(ss)
@@ -140,21 +142,15 @@ export function buildSet(bag: Bag, glow: Glow) {
     }
   }
 
-  // ---- The village under the flight: small lit houses either side; the ones she visits are the world's own ----
-  for (let s = FLY.from + 22; s < TREE_S - 26; s += 9.5) {
-    for (const side of [-1, 1]) for (let k = 0; k < 2; k++) {
-      const lat = side * (10.5 + k * 9 + R() * 4)
-      const ss = s + R() * 5
-      const [x, y] = [cx(ss) + lat, ground(ss, lat) - 0.2]
-      const size = 0.95 + R() * 0.35
-      const yaw = R() * 1.2 - 0.6
-      const o = { at: [x, y, -ss], rot: [0, yaw, 0], scale: [size, size, size] } as const
-      put(at(ss).solid, cottage(Math.floor(R() * 6), false, false), { ...o, at: [...o.at], rot: [...o.rot], scale: [...o.scale] })
-      const near = wakes[Math.max(0, Math.min(wakes.length - 1, Math.round((ss - 9 - CHIMNEYS[0].s) / (CHIMNEYS[1].s - CHIMNEYS[0].s))))]
-      near.glow.glow.push(...move(villageLights(), { ...o, at: [...o.at], rot: [...o.rot], scale: [...o.scale] }))
-      near.pools.push([ss - 1.6, lat, 4.6, '#FF9430', 0.42])
-      world.add(box('village house', x, -ss, (HOUSE.w / 2) * size, (HOUSE.d / 2) * size, y, y + 4.3 * size, yaw))
-    }
+  // ---- The village under the flight: small houses either side; the ones she visits are the world's own ----
+  for (const { s, lat, look, size, yaw } of VILLAGE) {
+    const [x, y] = [cx(s) + lat, ground(s, lat) - 0.2]
+    const o = { at: [x, y, -s], rot: [0, yaw, 0], scale: [size, size, size] } as const
+    put(at(s).solid, cottage(look, false, false), { ...o, at: [...o.at], rot: [...o.rot], scale: [...o.scale] })
+    const near = wakes[Math.max(0, Math.min(wakes.length - 1, Math.round((s - 9 - CHIMNEYS[0].s) / (CHIMNEYS[1].s - CHIMNEYS[0].s))))]
+    near.glow.glow.push(...move(villageLights(), { ...o, at: [...o.at], rot: [...o.rot], scale: [...o.scale] }))
+    near.pools.push([s - 1.6, lat, 4.6, '#FF9430', 0.42])
+    world.add(box('village house', x, -s, (HOUSE.w / 2) * size, (HOUSE.d / 2) * size, y, y + 4.3 * size, yaw))
   }
   for (const h of CHIMNEYS) {
     const p = targetAt(h)

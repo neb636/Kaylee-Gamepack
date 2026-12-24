@@ -22,12 +22,14 @@ export const L = {
 
   // ---- The ride (activities/ride/), in play order. ----
   ride: {
-    // The way in: Santa asks, Sparkle shows. Her hands are busy from the first second.
-    hello: santa('Ho ho ho! Will you help me tonight?'),
+    // The way in: Santa flies over, his presents tumble onto the lane, and he says why it matters. She's running before
+    // he has finished, and Sparkle shows her how.
+    spill: santa('Oh no! The presents fell off my sleigh!'),
+    why: santa('Can you catch them? Every house needs one!'),
     hints: {
       lane: onDevice('Slide your finger to catch the presents.', 'Drag left and right to catch the presents.'),
       ice: 'Catch more presents on the ice.',
-      fly: onDevice('Slide to fly over the chimneys.', 'Drag to fly over the chimneys.'),
+      fly: onDevice('Slide to the glowing chimneys. A present drops in.', 'Drag to the glowing chimneys. A present drops in.'),
       tree: onDevice('Tap the big tree.', 'Click the big tree.'),
     },
     golden: ['Ten presents make one golden box.', pip('Ten more! Another golden box!')],
@@ -46,8 +48,9 @@ export const L = {
     cookie: pip('Whoa! You are SO big!'),
     train: pip('Choo choo! The toy train!'),
     // At the sleigh, and up.
-    aboard: santa('Look at all those presents! Hop in!'),
-    takeoff: santa('Hold on tight! Up we go!'),
+    aboard: santa('You saved the presents! Hop in!'),
+    // She's sitting beside him, before they lift off. (Then Sparkle's how-to: hints.fly.)
+    job: santa("Now let's bring one to every house!"),
     houses: [santa('Right down the chimney!'), santa('Ho ho ho! Good shot!'), santa('Merry Christmas down there!')],
     halfway: santa('You are the best helper ever!'),
     arrive: santa('There it is! The big tree!'),

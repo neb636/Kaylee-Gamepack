@@ -25,7 +25,7 @@ import type { World3D } from '../../../../engine3d/View3D'
 import { FingerWheel } from '../../../../engine3d/wheel'
 import { knobs, watch } from '../../../../kit/knobs'
 import { Avatar } from '../../../thailand/characters/avatar'
-import { base, BRIDGE, CHIMNEYS, COOKIE, cx, dcx, FLY, FLY_RANGE, GATES, partWay, GIANT_S, ground, LANE_END, LANE_HOUSES, PRESENTS, RANGE, SKATERS, SLEIGH, SNOWBALLS, SNOWMEN, STARS, TREE_S, type WearId } from './course'
+import { base, BRIDGE, CHIMNEYS, COOKIE, cx, dcx, FLY, FLY_RANGE, GATES, partWay, GIANT_S, ground, LANE_END, LANE_HOUSES, PRESENTS, RANGE, SKATERS, SLEIGH, SNOWBALLS, SNOWMEN, SPILL, spillAt, spillTime, STARS, TREE_S, type WearId } from './course'
 import { bigTree, C, cookie, cottage, finish, gift, glowMaterials, houseLights, HOUSE, light, ringAt, sack, skyStar, sleigh, snowman, train, TREE, treeRing, treeStar } from './props'
 import { Reindeer } from './reindeer'
 import { Santa } from './santa'
@@ -58,7 +58,7 @@ const PACE = knobs('christmasPace', 'The ride', FILE, {
 
 export interface RideStart { section: RideSection; gifts: number; wear: string; lit: number }
 export type Poke = 'santa' | 'pip' | 'elf' | 'reindeer' | 'snowman' | 'house' | 'train' | 'penguin' | 'tree' | 'moon'
-export type Moment = 'go' | 'first' | 'golden' | 'gate' | 'bump' | 'snowball' | 'cookie' | 'giant' | 'train' | 'aboard' | 'takeoff' | 'house' | 'halfway' | 'arrive' | 'ring' | 'star'
+export type Moment = 'go' | 'first' | 'golden' | 'gate' | 'bump' | 'snowball' | 'cookie' | 'giant' | 'train' | 'aboard' | 'job' | 'takeoff' | 'house' | 'halfway' | 'arrive' | 'ring' | 'star'
 export interface RideEvents {
   section(s: RideSection): void
   /** Her tower, her clothes, the houses lit, the rings lit, whenever one changes. */
@@ -188,11 +188,17 @@ export class RideWorld implements World3D {
   private yaw = 0
   private roll = 0
   private lastSteer = -99
+  /** Santa has said what the presents are for; she has steered the sleigh (until then the finger shows her how). */
+  private told = false
+  private flown = true
+  /** Seconds into the story's start (the presents falling off the sleigh), or -1 once Santa has flown on. */
+  private spillT = -1
   private bumpCool = 0
 
   // ---- On the way.
   private giftMeshes: InstancedMesh[] = []
   private taken = PRESENTS.map(() => false)
+  private landed = PRESENTS.map(() => false)
   private gates: { group: Group; items: [Group, Group]; portals: [Mesh, Mesh]; used: number }[] = []
   private men: { root: Group; body: Group; head: Group; s: number; lat: number; big: boolean; t: number; y: number; hit: boolean; away: Vector3 | null }[] = []
   private balls: { root: Group; ball: Group; s: number; lat: number; from: number; state: 'wait' | 'roll' | 'gone' }[] = []
@@ -447,7 +453,10 @@ export class RideWorld implements World3D {
       this.modeT = 2.4
     }
     if (start.section === 'tree') this.stage()
-    if (start.section === 'lane') this.s = 0
+    if (start.section === 'lane') {
+      this.s = 0
+      this.spillT = 0
+    }
     this.taken = PRESENTS.map((p) => p.s < this.s)
     this.men.forEach((m) => (m.hit = m.s < this.s))
     if (this.s > 1) this.yaw = Math.PI
@@ -518,16 +527,24 @@ export class RideWorld implements World3D {
     const t = (this.time += dt)
     this.modeT += dt
     this.bumpCool -= dt
+    if (this.spillT >= 0 && (this.spillT += dt) > SPILL.gone) this.spillT = -1
     const k = this.wheel.update(dt, t, STEER)
     if (Math.abs(k) > 0.05) {
       this.counts.steered += dt
       this.lastSteer = t
+      if (this.mode === 'fly') this.flown = true
     }
     switch (this.mode) {
       case 'ready':
-        if (this.modeT > 1.1) {
+        if (!this.told && this.spillT > 0.25) {
+          this.told = true
+          rideSfx.takeoff()
+        }
+        if (this.modeT > SPILL.run) {
+          this.told = false
           this.setMode('run')
           this.v = 2.5
+          this.avatar.lookAway()
           rideSfx.bells()
           this.events.moment('go')
         }
@@ -539,6 +556,7 @@ export class RideWorld implements World3D {
       case 'star': this.starUp(); break
       case 'tree': case 'done': break
     }
+    if (this.mode === 'ready' && this.spillT > 0.7) this.avatar.lookAt(this.sled.position.x, this.sled.position.y, this.sled.position.z)
     this.placeHer(dt, t)
     this.placeSleigh(dt, t)
     this.updateWay(dt, t)
@@ -562,7 +580,7 @@ export class RideWorld implements World3D {
     this.rig.update(dt)
     this.sky.update(t, this.rig.camera, this.h, this.section === 'lane' ? 0.4 : this.section === 'ice' ? 0.55 : 0.75)
     this.wheel.draw(this.wheelEl, this.mode === 'run' || this.mode === 'fly', STEER.reach)
-    this.wheel.hint(this.hintEl, (this.mode === 'run' || this.mode === 'fly') && !this.wheel.finger && t - this.lastSteer > (this.counts.steered < 0.5 ? 1.2 : 9), t, STEER.reach)
+    this.wheel.hint(this.hintEl, (this.mode === 'run' || this.mode === 'fly') && !this.wheel.finger && t - this.lastSteer > (this.counts.steered < 0.5 || !this.flown ? 1.2 : 9), t, STEER.reach)
     if (this.mode === 'tree') this.pointAtTree()
   }
 
@@ -777,14 +795,21 @@ export class RideWorld implements World3D {
       void dt
       return
     }
-    if (t > 3.5) {
+    if (!this.told) {
+      this.told = true
+      this.santa.wave()
+      this.events.moment('job')
+    }
+    if (t > 5) {
       this.setMode('fly')
+      this.lastSteer = this.time
+      this.flown = false
       this.s = SLEIGH
       this.v = 1.5
       this.steerLat = this.lat = 0
       rideSfx.takeoff()
       this.santa.laugh()
-      // (Santa first: his line cuts in, and Sparkle's how-to waits its turn behind it.)
+      // (Santa has said what the presents are for; now Sparkle says how, before the first chimney.)
       this.events.moment('takeoff')
       this.enter('fly')
       this.deer.forEach((d) => d.hop())
@@ -973,7 +998,8 @@ export class RideWorld implements World3D {
     if (this.mode === 'run' || this.mode === 'ready' || (this.mode === 'board' && this.modeT <= 1.7 && this.her.parent === this.scene)) {
       this.spot(this.her.position)
       this.her.scale.setScalar(this.size * (1 + (this.size > 1.05 ? 0.02 * Math.sin(t * 20) * (big - this.size) : 0)))
-      const want = this.mode === 'ready' ? 0 : this.mode === 'board' ? Math.PI - 0.35 : Math.PI + Math.atan2(-(dcx(this.s) * this.v + this.latV), Math.max(3, this.v))
+      // (She waves hello, then turns to watch the sleigh go over.)
+      const want = this.mode === 'ready' ? (this.spillT > 0.7 ? Math.PI - 0.5 : 0) : this.mode === 'board' ? Math.PI - 0.35 : Math.PI + Math.atan2(-(dcx(this.s) * this.v + this.latV), Math.max(3, this.v))
       this.yaw += (want - this.yaw) * (dt ? 1 - Math.exp(-dt * 12) : 1)
       const lean = clamp(this.latV / 12, -0.5, 0.5)
       this.roll += (lean - this.roll) * (dt ? 1 - Math.exp(-dt * 9) : 1)
@@ -1008,10 +1034,15 @@ export class RideWorld implements World3D {
       this.deer.forEach((d) => d.update(dt, t))
       return
     }
-    const flying = m === 'fly' || m === 'circle'
+    const spill = this.spillT
+    const flying = m === 'fly' || m === 'circle' || spill >= 0
     /** A point `d` m ahead of the sleigh on its way, and which way it heads there. */
     const ahead = (d: number, out: Vector3) => {
       if (m === 'circle') return this.circle.getPointAt(clamp((this.modeT * 16.7 + 6 + d) / this.circleLength), out)
+      if (spill >= 0) {
+        const p = spillAt(spill + d / spillAt(spill).v)
+        return out.set(cx(p.s) + p.lat, p.y, -p.s)
+      }
       const s = (flying ? this.s : SLEIGH) + d
       return out.set(cx(s) + (flying ? this.lat + this.latV * (d / Math.max(5, this.v)) * 0.75 : 0), flying ? air(s) : 0, -s)
     }
@@ -1022,13 +1053,16 @@ export class RideWorld implements World3D {
       o.rotation.set(Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(-dx, -dz), roll, 'YXZ')
       ahead(d, o.position)
     }
-    const roll = flying ? clamp(-this.latV / 14, -0.42, 0.42) + (m === 'circle' ? 0.22 : 0) : 0
-    this.roll += (roll - this.roll) * (dt ? 1 - Math.exp(-dt * 8) : 1)
-    turn(this.sled, 0, flying ? this.roll : 0)
+    // (On the way over it rocks in the wind: that's what tips the presents out.)
+    const rock = spill >= 0 ? 0.34 * Math.sin(spill * 5.5) * clamp(2.4 - spill / 2.5) : 0
+    const roll = flying && spill < 0 ? clamp(-this.latV / 14, -0.42, 0.42) + (m === 'circle' ? 0.22 : 0) : 0
+    // (On the lane the roll is hers: placeHer.)
+    if (m === 'fly' || m === 'circle' || m === 'board') this.roll += (roll - this.roll) * (dt ? 1 - Math.exp(-dt * 8) : 1)
+    turn(this.sled, 0, spill >= 0 ? rock : flying ? this.roll : 0)
     if (flying) this.sled.position.y += 0.05 * Math.sin(t * 5)
     this.deer.forEach((d, i) => {
       const far = i < 2 ? 3.5 : 5.6
-      turn(d.root, far, flying ? this.roll * 0.7 : 0)
+      turn(d.root, far, spill >= 0 ? rock * 0.4 : flying ? this.roll * 0.7 : 0)
       tmp.set(i % 2 ? 0.5 : -0.5, flying ? 0.12 : 0, 0).applyQuaternion(d.root.quaternion)
       d.root.position.add(tmp)
       d.run += ((flying ? 1 : 0) - d.run) * (1 - Math.exp(-dt * 4))
@@ -1070,7 +1104,19 @@ export class RideWorld implements World3D {
     if (on) PRESENTS.forEach((p, i) => {
       if (this.taken[i] || p.s < this.s - 6 || p.s > this.s + 75) return
       const k = 1 + 0.06 * Math.sin(t * 4 + i)
-      mtx.compose(tmp.set(cx(p.s) + p.lat, base(p.s) + 0.22 + 0.13 * Math.sin(t * 3 + i * 0.7), -p.s), quat.setFromAxisAngle(UP, t * 1.4 + i), scl.set(k, k, k))
+      // At the start each one tumbles off Santa's sleigh as it goes over, and bounces once.
+      let up = 0
+      if (this.spillT >= 0) {
+        const f = (this.spillT - spillTime(p.s)) / SPILL.drop
+        if (f <= 0) return
+        up = f < 1 ? (SPILL.high + 0.4) * (1 - f * f) : f < 1.5 ? 0.7 * bell((f - 1) * 2) : 0
+        if (f >= 1 && !this.landed[i]) {
+          this.landed[i] = true
+          this.flakes.burst(cx(p.s) + p.lat, base(p.s) + 0.1, -p.s, 7, 1.6, 2, 0.16)
+          if (p.s < 45) rideSfx.snow()
+        }
+      }
+      mtx.compose(tmp.set(cx(p.s) + p.lat * clamp(1 - up / 9), base(p.s) + 0.22 + 0.13 * Math.sin(t * 3 + i * 0.7) + up, -p.s), quat.setFromAxisAngle(UP, t * 1.4 + i), scl.set(k, k, k))
       this.giftMeshes[i % 6].setMatrixAt(n[i % 6]++, mtx)
     })
     this.giftMeshes.forEach((m, k) => {
@@ -1282,7 +1328,7 @@ export class RideWorld implements World3D {
     const { tall, mode } = this
     if (mode === 'board') {
       // From the side, so she sees his face and the presents fly in; then round behind for the ride.
-      const out = smooth(clamp((this.modeT - 2.35) / 1.2))
+      const out = smooth(clamp((this.modeT - 3.5) / 1.3))
       const top = clamp(1 - this.modeT / 1.2) * Math.min(5, this.tower.height)
       const c = new Vector3(cx(SLEIGH) + 0.3, 1.35 + top * 0.3, -(SLEIGH - 0.4 + out * 1.6))
       return { center: c, half: tall ? new Vector3(2.5, 1.9 + top * 0.3, 2.6) : new Vector3(3.4, 1.6 + top * 0.3, 2.4), yaw: 128 * (1 - out), pitch: 11 + 2 * out }
@@ -1303,7 +1349,11 @@ export class RideWorld implements World3D {
     const ahead = 4 + this.v * this.rig.lag
     const s = this.s + ahead
     const c = new Vector3(cx(s) + this.lat * 0.45, base(this.s + 2) + 1 + top * 0.18, -s)
-    if (mode === 'ready') return { center: new Vector3(cx(this.s + 1.5) + this.lat, base(this.s) + 0.95, -this.s - 1.5), half: tall ? new Vector3(1.9, 1.1, 2) : new Vector3(2.8, 1.1, 2), yaw: 0, pitch: 13 }
+    if (mode === 'ready') {
+      // Close on her for her wave, then back and up to see the sleigh go over and the presents come down.
+      const k = smooth(clamp((this.spillT - 0.3) / 0.9))
+      return { center: new Vector3(cx(1.5) + 0.2 * k, 0.95 + (tall ? 2.3 : 2.2) * k, -1.5 - 2.5 * k), half: tall ? new Vector3(1.9 + 1.2 * k, 1.1 + 2.4 * k, 2 + 2 * k) : new Vector3(2.8 + 2 * k, 1.1 + 2.1 * k, 2 + 2 * k), yaw: 0, pitch: 13 - 8 * k }
+    }
     // (A phone on its side is so wide and low that her feet would be cut off: step back.)
     const k = (1 + top * 0.13) * (this.w > this.h * 1.8 ? 1.3 : 1)
     return { center: c, half: tall ? new Vector3(2.9 * k, 1.3 * k, 5.6) : new Vector3(4.4 * k, 1.3 * k, 3.9), yaw: -Math.atan(dcx(this.s)) * TO_DEG * 0.75, pitch: 12 + Math.min(8, top * 2.2), maxDist: 24 }

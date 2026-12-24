@@ -65,11 +65,10 @@ export function SantaRide({ onDone }: { onDone: () => void }) {
   const arrive = (s: RideSection) => {
     const g = guide.current
     if (s === 'lane') {
-      void say(L.ride.hello)
-      g?.speak(L.ride.hints.lane, true)
+      void say(L.ride.spill)
+      void say(L.ride.why, { interrupt: false })
     } else if (s === 'ice') g?.once('ride:ice', L.ride.hints.ice, true)
-    else if (s === 'fly') g?.speak(L.ride.hints.fly, true)
-    else if (live.current.lit < RINGS) {
+    else if (s === 'tree' && live.current.lit < RINGS) {
       void say(L.ride.dark)
       g?.speak(L.ride.hints.tree, true)
     }
@@ -77,7 +76,9 @@ export function SantaRide({ onDone }: { onDone: () => void }) {
   useEffect(() => arrive(run.section), [])
 
   const moment = (m: Moment, detail?: string | number) => {
-    if (m === 'golden') {
+    // (She's off: Santa's story first, then Sparkle's how-to in the bubble and out loud.)
+    if (m === 'go') guide.current?.speak(L.ride.hints.lane, true)
+    else if (m === 'golden') {
       const n = said.current.golden ?? 0
       if (!n) guide.current?.speak(L.ride.golden[0], true)
       else chat('golden2', L.ride.golden[1])
@@ -90,7 +91,8 @@ export function SantaRide({ onDone }: { onDone: () => void }) {
     else if (m === 'cookie') void say(L.ride.cookie)
     else if (m === 'train') chat('train', L.ride.train, 1, 2)
     else if (m === 'aboard') void say(L.ride.aboard)
-    else if (m === 'takeoff') void say(L.ride.takeoff)
+    else if (m === 'job') void say(L.ride.job, { interrupt: false })
+    else if (m === 'takeoff') guide.current?.speak(L.ride.hints.fly, true)
     else if (m === 'house') chat('house', L.ride.houses, 3, 7)
     else if (m === 'halfway') chat('halfway', L.ride.halfway, 1, 1)
     else if (m === 'arrive') void say(L.ride.arrive)

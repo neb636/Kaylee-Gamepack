@@ -81,6 +81,36 @@ export const LANE_HOUSES = Array.from({ length: 34 }, (_, i) => {
   return { s: 8 + i * 12 + R() * 3, lat: side * (8.8 + R() * 1.6), look: Math.floor(R() * 6), size: 1.05 + R() * 0.3 }
 }).filter((h) => Math.abs(h.s - BRIDGE) > 9 && h.s < SLEIGH - 6)
 
+/** The sleeping village either side of the flight: a loose street of cottages, turn and turn about, and now and then one
+ *  up the hill behind, so each stands in its own snow and the glowing chimneys in the middle are what she sees. */
+export const VILLAGE = [-1, 1].flatMap((side) => {
+  const R = rng(side < 0 ? 311 : 742)
+  const out: { s: number; lat: number; look: number; size: number; yaw: number }[] = []
+  for (let i = 0, s = FLY.from + (side < 0 ? 24 : 34); s < TREE_S - 26; i++, s += 20) {
+    const look = i + (side < 0 ? 0 : 3)
+    out.push({ s: s + R() * 5, lat: side * (12.5 + R() * 2.5), look: look % 6, size: 1 + R() * 0.25, yaw: side * -0.35 + R() * 0.4 - 0.2 })
+    if (i % 2) out.push({ s: s + 9 + R() * 4, lat: side * (24 + R() * 5), look: (look + 2) % 6, size: 1 + R() * 0.2, yaw: side * -0.35 + R() * 0.4 - 0.2 })
+  }
+  return out
+})
+
+/** How the story starts: the wind tips the sleigh, and the presents tumble off it onto the lane. Santa comes over the
+ *  houses from the right and flies on up the lane ahead of her: where he is `t` seconds in. */
+export const SPILL = { run: 3.9, gone: 10.5, drop: 0.75, high: 5.4 }
+/** Slow over the first presents so she sees them fall, then away up the lane faster than she runs. */
+const spillS = (t: number) => 7 + 6 * t + 1.7 * Math.max(0, t - 2.8) ** 2
+export function spillAt(t: number) {
+  const k = Math.min(1, Math.max(0, t / 1.4))
+  const s = spillS(t)
+  const up = Math.max(0, t - 5)
+  return { s, lat: 13 * (1 - k * k * (3 - 2 * k)), y: base(s) + SPILL.high + 3 * (1 - k) + up * up * 0.6, v: 6 + 3.4 * Math.max(0, t - 2.8) }
+}
+/** When the sleigh lets go of the present that lands at `s`. */
+export function spillTime(s: number) {
+  const t = (s - 7) / 6
+  return t <= 2.8 ? t : 2.8 + (Math.sqrt(36 + 6.8 * (s - spillS(2.8))) - 6) / 3.4
+}
+
 /** The arches' posts, across from the middle of the way, and how wide they are. */
 export const ARCH = { posts: [-3.55, -0.45, 0.45, 3.55], r: 0.13 } as const
 /** Half of her, going between two posts. */
