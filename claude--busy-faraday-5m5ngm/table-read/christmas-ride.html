@@ -27,7 +27,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: Christmas › Ride</h1>
 <p class="intro">---- The ride (activities/ride/), in play order. ----</p>
-<p class="sum">43 lines · 1.6 min of talk · <b>3 not recorded</b> · her name 0× · 9 flagged</p>
+<p class="sum">43 lines · 1.7 min of talk · her name 0× · 7 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Santa Claus: big</b> 13 lines <small>ash voice</small></li><li style="--h:265"><b>Sparkle</b> 13 lines <small>coral voice</small></li><li style="--h:190"><b>Pip</b> 17 lines <small>nova voice</small></li></ul>
 </header>
 <div class="player"><audio controls preload="metadata" src="christmas-ride.mp3"></audio></div>
@@ -56,17 +56,17 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
   
   <span class="meta">2.4 s</span>
 </button>
-<h2>ride › hints › fly</h2><button class="line silent" data-i="4" style="--h:265">
+<h2>ride › hints › fly</h2><button class="line" data-i="4" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">Slide to fly over the chimneys.</span>
   
-  <span class="meta"><b class="flag not-recorded">not recorded</b></span>
+  <span class="meta">2.6 s</span>
 </button>
-<button class="line silent" data-i="5" style="--h:265">
+<button class="line" data-i="5" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">Drag to fly over the chimneys.</span>
   
-  <span class="meta"><b class="flag not-recorded">not recorded</b></span>
+  <span class="meta">2.7 s</span>
 </button>
 <h2>ride › hints › tree</h2><button class="line" data-i="6" style="--h:265">
   <span class="who">Sparkle</span>
@@ -272,11 +272,11 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
   
   <span class="meta">2.7 s</span>
 </button>
-<button class="line silent" data-i="40" style="--h:265">
+<button class="line" data-i="40" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">A snowman is three big snowballs.</span>
   
-  <span class="meta"><b class="flag not-recorded">not recorded</b></span>
+  <span class="meta">3.5 s<b class="flag long">long</b></span>
 </button>
 <button class="line" data-i="41" style="--h:265">
   <span class="who">Sparkle</span>
@@ -292,7 +292,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[[0,3.19],[4.87,7.73],[8.13,10.51],[12.2,14.44],null,null,[16.14,18.02],[18.41,20.05],[21.75,24.33],[24.72,27.26],[28.96,32.23],[33.92,35.77],[36.17,37.79],[38.18,40.04],[40.42,42],[42.39,43.74],[44.13,45.83],[47.52,49.65],[50.03,52.48],[54.18,56.77],[57.16,60.09],[60.48,62.49],[62.88,66.33],[66.72,69.36],[71.05,72.63],[73.02,75.77],[76.16,78.72],[80.41,82.96],[83.34,86],[86.39,89.45],[91.15,92.77],[93.16,94.7],[95.09,96.23],[97.92,99.46],[99.85,102.14],[103.82,106.94],[107.33,109.55],[111.24,113.12],[113.51,114.73],[116.41,119.03],null,[119.42,121.98],[122.37,124.7]];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,3.19],[4.88,7.74],[8.13,10.52],[12.21,14.45],[16.15,18.71],[19.1,21.69],[23.38,25.26],[25.65,27.3],[28.99,31.59],[31.97,34.52],[36.21,39.49],[41.18,43.04],[43.42,45.05],[45.44,47.29],[47.69,49.26],[49.65,51.01],[51.4,53.09],[54.79,56.91],[57.31,59.76],[61.45,64.03],[64.42,67.35],[67.75,69.76],[70.15,73.61],[74,76.63],[78.33,79.91],[80.29,83.04],[83.43,86],[87.7,90.24],[90.63,93.28],[93.67,96.75],[98.44,100.07],[100.45,101.99],[102.38,103.52],[105.22,106.75],[107.14,109.43],[111.13,114.24],[114.63,116.85],[118.54,120.42],[120.81,122.03],[123.72,126.33],[126.72,130.11],[130.5,133.07],[133.46,135.8]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
