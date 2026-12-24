@@ -1,7 +1,7 @@
 // The truck ride's scenery, all from the real place (visitors' photos, satellite pictures): the parking lot with its
 // painted bays, cones and parked cars; the waiting shelter with its plank deck, cream posts, fringe of dry palm leaves,
 // round rattan lamps and the sunset painted on the gift shop's wall; the red-roofed huts and the solar panels by the
-// hairpin; and the top (top.ts). Round the land: the sea to the west with its rock islands, and hills going up to the east.
+// hairpin; and the top (top.ts). Round the land: the bay to the west (view.ts), and hills going up to the east.
 //
 // Everything solid goes into the collision index, and the truck's way out of the lot is reserved in it
 // (docs/collisions.md). The words on the wall and the sign are canvas text, never generated pictures.
@@ -12,16 +12,14 @@ import { hazy } from '../../../../../engine3d/far'
 import { instancePlants, type Placed } from '../../../../../engine3d/forest'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { fbm } from '../../../../../engine3d/noise'
-import { Water } from '../../../../../engine3d/water'
 import type { HeightField } from '../../../trip/road/build'
 import { nanKinds, smallTiles } from '../../../trip/road/greens'
 import type { Road } from '../../../trip/road/road'
-import { tower } from '../bay/scenery'
-import { SUNNY } from '../hill/layout'
 import { parkedCar, type CarKind } from './cars'
-import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SHELTER, SOLAR } from './layout'
+import { COAST_X, exitRoad, HOUSE, HUTS, land, LOT, LOT_Y, PLANT_TILE, ROWS, SHELTER, SOLAR, topOf } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, place, SLAT } from './parts'
 import { buildTop, taro } from './top'
+import { buildView, type BayView } from './view'
 
 const ASPHALT = '#B4B1BA'
 const PAINT = '#FBFAFD'
@@ -36,7 +34,7 @@ export type RideKinds = ReturnType<typeof rideKinds>
 
 export interface RideSet {
   root: Group
-  water: Water
+  view: BayView
   /** The rattan lamps (a tap: they swing). */
   lamps: Group[]
   mural: Vector3
@@ -204,18 +202,14 @@ export function buildRideSet(road: Road, field: HeightField, bag: Bag): RideSet 
   root.add(instancePlants(plants, K, bag))
 
   // ---------------------------------------------------------------- the sea, the islands and the far hills
-  const water = new Water({ size: 3600, deep: SUNNY.deep, shallow: SUNNY.shallow, haze: SUNNY.haze, hazeNear: 380, hazeFar: 1700 }, bag)
-  water.mesh.position.y = 0
-  root.add(water.mesh)
-  const isles = new Mesh(bag.add(merge(([[-300, -210, 26, 62], [-350, -120, 18, 44], [-420, -10, 32, 80], [-330, 70, 15, 36], [-460, 160, 30, 66], [-520, -260, 40, 96], [-380, -330, 22, 54], [-215, 300, 13, 40], [-290, 330, 24, 62], [-340, 250, 13, 34], [-310, 500, 34, 84]] as const).flatMap(([x, z, r, h]) => tower({ x, z, r, h } as never, { seg: 9 })))), hazy(0.45, bag))
-  isles.userData.castShadow = false
-  root.add(isles)
+  const view = buildView(topOf(road), bag)
+  root.add(view.root)
   root.add(farLand(field, bag))
 
   const { path } = exitRoad(road)
   for (let i = 1; i < path.samples.length; i++) solids.corridor('the way out of the lot', path.samples[i - 1], path.samples[i], path.half, 3)
 
-  return { root, water, lamps, mural: muralAt }
+  return { root, view, lamps, mural: muralAt }
 }
 
 /** The land going on past the ground she drives over: the coast north and south, and the hills rising inland, forest

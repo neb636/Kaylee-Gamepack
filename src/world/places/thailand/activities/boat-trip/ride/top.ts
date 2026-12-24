@@ -15,13 +15,14 @@ import { fbm } from '../../../../../engine3d/noise'
 import { surfaces } from '../../../../../engine3d/surface'
 import type { HeightField } from '../../../trip/road/build'
 import type { Road } from '../../../trip/road/road'
-import { bankAt, BED, bedEnd, bedY, DECK, HALL, HUT, IVY, KITCHEN, LANDING, LOW, MIDDLE, PATIO, PAVILION, SIGN, STAIRS, TERRACE, topOf, treadY } from './layout'
+import { bankAt, BED, bedEnd, bedY, COUNTER, DECK, HALL, HUT, IVY, KITCHEN, LANDING, LOW, MIDDLE, PATIO, PAVILION, SIGN, STAIRS, TERRACE, topOf, treadY } from './layout'
 import { bench, CREAM, lamp, pavilion, picture, PLANK } from './parts'
 import type { RideKinds } from './set'
 
 /** The deck's pale painted planks, and the weathered wood along the top of the rails. */
 const PALE = ['#EADDC0', '#E3D4B4', '#EFE4CB']
 const CAP = '#A08468'
+const BOARD = '#8F7660'
 const GRAVEL = '#B3B1B4'
 /** Old palm thatch, gone grey-brown in the sun. */
 const THATCH = ['#A8947A', '#95816A', '#B8A58A', '#87745F']
@@ -29,13 +30,15 @@ const STONE = ['#E2DDD2', '#D8D2C6', '#EAE5DA']
 const TABLE = '#F7F8FA'
 const POLE = '#9A7E62'
 const TEAK = '#C07A45'
+/** The counter's benches: dark, oiled wood. */
+const SEAT = '#6E4A38'
 const TILE = ['#D28F68', '#C98560', '#DA9A74']
 const ORANGE = '#F28A3C'
 
 /** The planks have their grain and the gravel its grit (engine3d/surface.ts). The thatch stays plain: straw on this many
  *  small leaves shimmers as the camera moves. */
 const { P, merge, solid } = surfaces({
-  ...Object.fromEntries([...PALE, CAP, TEAK, POLE, ...PLANK, '#BFAE86', '#CDBD96', '#D6C7A2', '#D6C7AC', '#D9CDB8'].map((c) => [c, ['wood', c] as ['wood', string]])),
+  ...Object.fromEntries([...PALE, CAP, BOARD, TEAK, SEAT, POLE, ...PLANK, '#BFAE86', '#CDBD96', '#D6C7A2', '#D6C7AC', '#D9CDB8'].map((c) => [c, ['wood', c] as ['wood', string]])),
   [GRAVEL]: ['earth'],
 })
 /** Parts built round the origin, turned to `yaw` and moved. */
@@ -110,6 +113,13 @@ function rail(a: [number, number, number], b: [number, number, number], h = 1.02
     ...Array.from({ length: n + 1 }, (_, i) => P.box(0.1, h, 0.1, CREAM, { at: [a[0] + (dx * i) / n, a[1] + (dy * i) / n + h / 2, a[2] + (dz * i) / n] })),
   ]
 }
+
+/** A bench at the counter: a dark wooden seat on a cream frame, a bar round its foot. */
+const counterBench = (w: number, d: number) => [
+  ...[-1, 1].map((s) => P.rbox(w, 0.06, d / 2 - 0.01, 0.012, SEAT, { at: [0, 0.47, (s * d) / 4] })),
+  ...[-1, 1].flatMap((a) => [P.box(0.06, 0.44, 0.06, CREAM, { at: [a * (w / 2 - 0.05), 0.22, -d / 2 + 0.04] }), P.box(0.06, 0.44, 0.06, CREAM, { at: [a * (w / 2 - 0.05), 0.22, d / 2 - 0.04] }), P.box(0.05, 0.05, d - 0.1, CREAM, { at: [a * (w / 2 - 0.05), 0.06, 0] })]),
+  ...[-1, 1].map((s) => P.box(w - 0.1, 0.05, 0.05, CREAM, { at: [0, 0.06, s * (d / 2 - 0.04)] })),
+]
 
 /** One bunch of palm leaves lying on a roof, its tip down the slope (`tilt`: how steep, 90° hangs straight), facing `yaw`. */
 const bunch = (i: number, x: number, y: number, z: number, yaw: number, tilt: number, k = 1) => {
@@ -278,7 +288,7 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
     ...[0, 1, 2].flatMap((i) => [-1, 1].map((s) => P.rbox(1.72, 0.07, 0.52, 0.02, STONE[(i + s + 1) % 3], { at: [-2.2 + s * 0.92 + (i % 2) * 0.3, 0.05, 3.72 + i * 0.6] }))),
   ]), bag, false))
 
-  // ---- The view deck: bare pale planks, the rail round three sides, bulbs on tall poles ----
+  // ---- The view deck: pale planks, the rail round three sides, the long counter and its benches, bulbs on tall poles ----
   const { x0, x1, z0, z1, floor: F } = DECK
   const len = x1 - x0
   out.push(P.box(len, 0.24, z1 - z0, '#8E7258', { at: [(x0 + x1) / 2, 0.02, (z0 + z1) / 2] }))
@@ -290,6 +300,26 @@ export function buildTop(road: Road, field: HeightField, bag: Bag, plant: Plant)
   fence('deck rail', [x0, F, z1 - 0.1], [x1, F, z1 - 0.1])
   fence('deck near rail', [x0 + 0.05, F, z0 + 0.1], [x0 + 0.05, F, z1 - 0.1])
   fence('deck end rail', [x1 - 0.05, F, z0 + 0.1], [x1 - 0.05, F, z1 - 0.1])
+  // The counter: three weathered boards on cream frames, running the whole length of the rail.
+  const C = COUNTER
+  const cz = z1 - 0.12 - C.d / 2
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++)
+    out.push(P.rbox((len - 0.2) / 4 - 0.012, 0.075, C.d / 3 - 0.012, 0.015, i % 2 === j % 2 ? CAP : BOARD, { at: [x0 + 0.1 + ((i + 0.5) * (len - 0.2)) / 4, F + C.h, cz + (j - 1) * (C.d / 3)] }))
+  block('deck counter', (x0 + x1) / 2, cz, len / 2 - 0.1, C.d / 2, 0, F + C.h + 0.05)
+  const pitch = len / C.bench.n
+  for (let i = 0; i < C.bench.n; i++) {
+    const x = x0 + (i + 0.5) * pitch
+    const front = cz - C.d / 2 + 0.06
+    out.push(P.box(0.09, C.h, 0.09, CREAM, { at: [x - pitch / 2 + 0.12, F + C.h / 2, front] }), P.box(pitch, 0.08, 0.06, CREAM, { at: [x, F + C.h - 0.08, front] }))
+    out.push(place(counterBench(C.bench.w, C.bench.d), x, F, C.bench.z))
+    block('counter bench', x, C.bench.z, C.bench.w / 2, C.bench.d / 2, 0, F + 0.5)
+  }
+  // White tables along the green side, and the yellow stool.
+  for (const [i, x] of [3.3, 5.7].entries()) {
+    out.push(table(x, F, 5.95), i ? stool(x + 0.95, F, 5.95) : place([P.cyl(0.27, 0.27, 0.08, '#F5B32B', { at: [0, 0.52, 0] }, 18), ...[0, 1, 2, 3].map((k) => P.cyl(0.035, 0.03, 0.52, '#8A5A3C', { at: [Math.sin(k * 1.571 + 0.78) * 0.2, 0.25, Math.cos(k * 1.571 + 0.78) * 0.2] }, 6))], x + 0.95, F, 5.95))
+    block('deck table', x, 5.95, 0.58, 0.4, 0, F + 0.8)
+    round('deck stool', x + 0.95, 5.95, 0.25, 0, F + 0.6)
+  }
   const poles = [x0 - 5.5, x0 + 0.1, x0 + 7.3, x1 - 0.1, x1 + 6.5]
   const poleZ = [z1 - 0.1, z1 - 0.1, z1 - 0.1, z1 - 0.1, 5.6]
   poles.forEach((x, i) => out.push(P.box(0.11, i === 4 ? 4.4 : 3.8, 0.11, CREAM, { at: [x, i === 4 ? 1.8 : F + 1.8, poleZ[i]] })))

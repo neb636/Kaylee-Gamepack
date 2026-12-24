@@ -20,7 +20,6 @@ import { lerp, smoothstep, wrapAngle } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
-import { buildSky } from '../../../../../engine3d/far'
 import { FilmPlayer, type Beat, type FilmHooks } from '../../../../../engine3d/film'
 import { box, WALK, type Point } from '../../../../../engine3d/collisions'
 import { TapMarker } from '../../../../../engine3d/marker'
@@ -37,6 +36,7 @@ import { rideBed, rideSfx as sfx } from '../sounds'
 import { CHASE, CLIMB, DECK, DOOR, DOWN, DOWN_LANE, exitRoad, floorAt, hillLook, hillRoad, JOY_FROM, LANE, LOT_Y, LOW, levelAt, ON_DECK, PARKED, SIGN, STAIRS, STOP_LAT, topOf, viewOf, WAIT, WELCOME, WHO, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
 import { buildHillTruck, DOORWAY, SEAT, TRUCK, type HillTruck } from './truck'
+import { VIEW_FAR } from './view'
 import { atDoor, DeckWalk } from './walk'
 
 type Phase = 'lot' | 'board' | 'out' | 'climb' | 'top' | 'summit'
@@ -85,7 +85,6 @@ export class TruckRide extends Stage {
   private riders: { kaylee: Avatar; ji: Member; nick: Member; joy: Member }
   private spray: Particles
   private leaves: Particles
-  private sky: ReturnType<typeof buildSky>
   private films: FilmPlayer
   private bars = new Letterbox()
   private phase: Phase = 'lot'
@@ -139,18 +138,15 @@ export class TruckRide extends Stage {
     scene.add(this.marker.root)
     bag.add({ dispose: rideBed() })
     this.rig.fov = 52
-    this.rig.camera.far = 2600
+    this.rig.camera.far = VIEW_FAR
     // The same sunny day as on the terrace, before its storm.
     const haze = new Color(SUNNY.haze)
     scene.fog = new Fog(haze, 90, 620)
     scene.background = haze
-    this.sky = buildSky(bag)
-    this.sky.set(new Color(SUNNY.top), haze)
-    scene.add(this.sky.mesh)
     this.world = buildRoadScene(road, hillLook(road), bag, viewOf(road))
     scene.add(this.world.root)
     this.set = buildRideSet(road, this.world.field, bag)
-    scene.add(this.set.root)
+    scene.add(this.set.root, this.set.view.sky)
     scene.add(buildWet(road, bag))
     this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS, monkeys: [{ s: MONKEY, side: this.world.railed(MONKEY, -1) ? -1 : 1 }] }, bag, 0)
     scene.add(this.traffic.root)
@@ -632,8 +628,7 @@ export class TruckRide extends Stage {
     const lit = this.phase === 'summit' ? this.riders.kaylee.position : v.set(this.x, this.y, this.z)
     this.lights.follow(lit.x, lit.y, lit.z)
     this.scene.userData.sunReach = { at: v2.set(lit.x, lit.y, lit.z), r: this.phase === 'lot' || this.phase === 'board' ? 15 : 24 }
-    this.sky.mesh.position.copy(this.rig.camera.position)
-    this.set.water.update(t)
+    this.set.view.update(t, this.rig.camera.position)
     this.truck.update(dt, t)
     for (const id of WHO) this.riders[id].update(dt, t)
     this.spray.update(dt)
@@ -775,8 +770,8 @@ export class TruckRide extends Stage {
       const p = this.top.at(lerp(here.x + 1.8, mid + (here.x - mid) * 0.7, turn), lerp(across, here.z + 1.6, turn))
       const d = 8.6 + tall * 1.2
       return { center: new Vector3(p.x, this.top.y + levelAt(here.x, here.z) + 0.7, p.z), half: new Vector3(2.5, 1.8, 2.4),
-        // (Higher over the stairs, so she shows past Mom and Dad behind her; lower again as the bay opens out.)
-        yaw: this.unwrap(this.top.face / deg - lerp(99 - aside, 170, turn)), pitch: 24 + 6 * turn * (1 - smoothstep(13, 17, here.z)), minDist: d, maxDist: d,
+        // (Higher over the stairs, so she shows past Mom and Dad behind her; lower than ever as the bay opens out, so the islands and the skyline are in the picture.)
+        yaw: this.unwrap(this.top.face / deg - lerp(99 - aside, 170, turn)), pitch: 22 + turn * lerp(8, -5, smoothstep(12.5, 16, here.z)), minDist: d, maxDist: d,
         follow: true, roam: { yaw: [-7, 11], pitch: [-5, 4], zoom: [0.93, 1.03] } }
     }
     // It opens on the whole lot, the parked cars and the shelter, then comes in to the truck by itself.

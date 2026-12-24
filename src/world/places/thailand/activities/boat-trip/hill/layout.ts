@@ -1,7 +1,6 @@
 // Khaothong Hill's terrace, in meters: a wooden deck on the cliff's edge, looking out (-z) over Phang Nga Bay far
 // below. The camera stands behind the table and never turns, so a drag on the sky always paints. Family and table move
 // closer together on a narrow screen (`spreadFor`), so everyone is in the picture on an iPhone too.
-import type { Rock } from '../bay/layout'
 import type { Dip } from './paint'
 
 export type HillSection = 'hill' | 'juices' | 'clouds' | 'stars'
@@ -11,8 +10,10 @@ export const HILL_SECTIONS: HillSection[] = ['hill', 'juices', 'clouds', 'stars'
 export const EYE = { y: 3, z: 7 }
 export const LOOK = { y: 2.85, z: -5 }
 export const FOV = 56
-/** The sea, far below the deck. */
-export const SEA_Y = -46
+/** The sea, far below the deck: as far as it is from the cafe she walked down from (ride/layout.ts), so the bay looks the same. */
+export const SEA_Y = -80
+/** The longtail going slowly by: how far out (z), how far either way it goes (m), its speed (m/s) and its size. */
+export const BOAT = { z: -480, reach: 330, speed: 9.6, scale: 2.8 }
 
 export const DECK = { w: 15, z0: -2.6, z1: 5 }
 export const RAIL = { z: -2.45, h: 0.95 }
@@ -53,21 +54,7 @@ export const PUI = { close: [0, 4.15, -0.6], rail: [0.34, 1.78, -2.5] } as const
 export const SUN = { az: 7, el: 15, down: -4 }
 
 /** The hill on a sunny day: the whole way up and the walk (ride/), and the terrace until the storm rolls in. */
-export const SUNNY = { top: '#2E97EA', low: '#BFE6FB', haze: '#A9DBF8', deep: '#2F9CBC', shallow: '#74D3D1', sun: '#FFF7F0', ambient: '#FFF7F0' }
+export const SUNNY = { top: '#2E97EA', low: '#BFE6FB', haze: '#A9DBF8', milk: '#9ADBD0', teal: '#48B7BE', blue: '#3792BF', sun: '#FFF7F0', ambient: '#FFF7F0' }
 /** The storm as they sit down (seconds): how long the sun shines first (`after`); then, from when it starts, how long the
  *  clouds take to cover the sky, when Pui's color starts to wash off and how long that takes, and when the rain is over. */
 export const STORM = { after: 2.4, roll: 2.4, washAt: 1.5, wash: 1.6, rainAt: 1, end: 4.2 }
-
-/** The bay's limestone islands, far below. Phang Nga's towers, a few groups with open water between them. */
-export const ISLES: Rock[] = [
-  { x: -78, z: -190, r: 15, h: 58 },
-  { x: -101, z: -206, r: 19, h: 42 },
-  { x: -52, z: -226, r: 10, h: 38 },
-  { x: 62, z: -170, r: 13, h: 50 },
-  { x: 84, z: -186, r: 17, h: 34 },
-  { x: 22, z: -260, r: 12, h: 47 },
-  { x: -10, z: -330, r: 20, h: 44 },
-  { x: 140, z: -290, r: 24, h: 66 },
-  { x: -168, z: -310, r: 26, h: 60 },
-  { x: 60, z: -360, r: 18, h: 52 },
-]
