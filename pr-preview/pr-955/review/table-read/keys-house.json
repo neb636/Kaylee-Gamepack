@@ -7,13 +7,13 @@
   "page": "keys-house.html",
   "audio": null,
   "lines": 29,
-  "seconds": 86,
+  "seconds": 72,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "house.welcome",
-      "text": "This is your own beach house. Play with anything you like.",
+      "text": "Your own beach house. Play with anything.",
       "flags": [
         "long",
         "new"
@@ -21,7 +21,7 @@
     },
     {
       "key": "house.noodle.open",
-      "text": "Noodle is hungry. Drag an egg up to her.",
+      "text": "Noodle is hungry. Drag her an egg.",
       "flags": [
         "long",
         "new"
@@ -64,7 +64,7 @@
     },
     {
       "key": "house.sleep.morning",
-      "text": "Good morning. It is a brand new day.",
+      "text": "Good morning. A brand new day.",
       "flags": [
         "long",
         "new"
@@ -72,9 +72,8 @@
     },
     {
       "key": "house.sleep.evening",
-      "text": "The sun is going down. Your bed looks cozy.",
+      "text": "Sleepy? Your bed looks cozy.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -94,41 +93,36 @@
     },
     {
       "key": "house.coffee.drink",
-      "text": "Drag the cup up for a big sip.",
+      "text": "Drag the cup up for a sip.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.fix.step",
-      "text": "This step fell off. Drag it back.",
+      "text": "Drag the step back.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.fix.rail",
-      "text": "The railing fell down. Drag it back.",
+      "text": "Drag the railing back up.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.fix.roof",
-      "text": "The roof has a hole. Drag the tin over it.",
+      "text": "Drag the tin over the hole.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.radio.open",
-      "text": "Drag your unicorn around to dance.",
+      "text": "Drag your unicorn to dance.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -148,25 +142,22 @@
     },
     {
       "key": "house.swim.hello.touch",
-      "text": "A manatee. Rub his round tummy.",
+      "text": "A manatee. Rub his tummy.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.swim.hello.mouse",
-      "text": "A manatee. Click and wiggle on his tummy.",
+      "text": "Click and wiggle on his tummy.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "house.swim.ride",
-      "text": "He wants to give you a ride. Drag to steer.",
+      "text": "Climb on. Drag to steer.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -214,9 +205,8 @@
     },
     {
       "key": "house.parcel.ducks",
-      "text": "Rubber ducks. So many rubber ducks.",
+      "text": "Rubber ducks. So many ducks.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -234,12 +224,12 @@
         "house",
         "welcome"
       ],
-      "text": "This is your own beach house. Play with anything you like.",
+      "text": "Your own beach house. Play with anything.",
       "voice": "sparkle",
       "key": "house.welcome",
       "part": "house",
       "when": "The first time she walks in; then it's hers.",
-      "ms": 4368,
+      "ms": 3445,
       "flags": [
         "long",
         "new"
@@ -251,12 +241,12 @@
         "noodle",
         "open"
       ],
-      "text": "Noodle is hungry. Drag an egg up to her.",
+      "text": "Noodle is hungry. Drag her an egg.",
       "voice": "sparkle",
       "key": "house.noodle.open",
       "part": "house › noodle",
       "when": "Noodle the snake: `ride` once she's had two eggs.",
-      "ms": 4200,
+      "ms": 3368,
       "flags": [
         "long",
         "new"
@@ -350,12 +340,12 @@
         "sleep",
         "morning"
       ],
-      "text": "Good morning. It is a brand new day.",
+      "text": "Good morning. A brand new day.",
       "voice": "sparkle",
       "key": "house.sleep.morning",
       "part": "house › sleep",
       "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
-      "ms": 3240,
+      "ms": 3410,
       "flags": [
         "long",
         "new"
@@ -367,14 +357,13 @@
         "sleep",
         "evening"
       ],
-      "text": "The sun is going down. Your bed looks cozy.",
+      "text": "Sleepy? Your bed looks cozy.",
       "voice": "sparkle",
       "key": "house.sleep.evening",
       "part": "house › sleep",
       "when": "Bedtime: `morning` as she wakes on a new day, `evening` once, when the sun gets low.",
-      "ms": 4344,
+      "ms": 2741,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -416,14 +405,13 @@
         "coffee",
         "drink"
       ],
-      "text": "Drag the cup up for a big sip.",
+      "text": "Drag the cup up for a sip.",
       "voice": "sparkle",
       "key": "house.coffee.drink",
       "part": "house › coffee",
       "when": "",
-      "ms": 3072,
+      "ms": 2066,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -433,14 +421,13 @@
         "fix",
         "step"
       ],
-      "text": "This step fell off. Drag it back.",
+      "text": "Drag the step back.",
       "voice": "sparkle",
       "key": "house.fix.step",
       "part": "house › fix",
       "when": "The three broken things, as she touches each one.",
-      "ms": 3144,
+      "ms": 1743,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -450,14 +437,13 @@
         "fix",
         "rail"
       ],
-      "text": "The railing fell down. Drag it back.",
+      "text": "Drag the railing back up.",
       "voice": "sparkle",
       "key": "house.fix.rail",
       "part": "house › fix",
       "when": "The three broken things, as she touches each one.",
-      "ms": 3432,
+      "ms": 1955,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -467,14 +453,13 @@
         "fix",
         "roof"
       ],
-      "text": "The roof has a hole. Drag the tin over it.",
+      "text": "Drag the tin over the hole.",
       "voice": "sparkle",
       "key": "house.fix.roof",
       "part": "house › fix",
       "when": "The three broken things, as she touches each one.",
-      "ms": 4368,
+      "ms": 2349,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -484,14 +469,13 @@
         "radio",
         "open"
       ],
-      "text": "Drag your unicorn around to dance.",
+      "text": "Drag your unicorn to dance.",
       "voice": "sparkle",
       "key": "house.radio.open",
       "part": "house › radio",
       "when": "The porch radio: `next` after a good long dance.",
-      "ms": 3144,
+      "ms": 2582,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -536,14 +520,13 @@
         "hello",
         "touch"
       ],
-      "text": "A manatee. Rub his round tummy.",
+      "text": "A manatee. Rub his tummy.",
       "voice": "sparkle",
       "key": "house.swim.hello.touch",
       "part": "house › swim › hello",
       "when": "The manatee: when he pops up, and when she climbs on.",
-      "ms": 3408,
+      "ms": 2376,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -554,14 +537,13 @@
         "hello",
         "mouse"
       ],
-      "text": "A manatee. Click and wiggle on his tummy.",
+      "text": "Click and wiggle on his tummy.",
       "voice": "sparkle",
       "key": "house.swim.hello.mouse",
       "part": "house › swim › hello",
       "when": "",
-      "ms": 3960,
+      "ms": 2738,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -571,14 +553,13 @@
         "swim",
         "ride"
       ],
-      "text": "He wants to give you a ride. Drag to steer.",
+      "text": "Climb on. Drag to steer.",
       "voice": "sparkle",
       "key": "house.swim.ride",
       "part": "house › swim",
       "when": "The manatee: when he pops up, and when she climbs on.",
-      "ms": 3696,
+      "ms": 2581,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -683,14 +664,13 @@
         "parcel",
         "ducks"
       ],
-      "text": "Rubber ducks. So many rubber ducks.",
+      "text": "Rubber ducks. So many ducks.",
       "voice": "sparkle",
       "key": "house.parcel.ducks",
       "part": "house › parcel",
       "when": "What's in the parcel, as it pops open (a new one every morning).",
-      "ms": 3216,
+      "ms": 2250,
       "flags": [
-        "long",
         "new"
       ]
     },

@@ -7,7 +7,7 @@
   "page": "keys-skipper-hello.html",
   "audio": null,
   "lines": 3,
-  "seconds": 8,
+  "seconds": 5,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -20,17 +20,15 @@
     },
     {
       "key": "skipper.hello.1",
-      "text": "Nice wind today. Good for flying!",
+      "text": "Nice wind for flying!",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "skipper.hello.2",
-      "text": "I had fish for breakfast. And lunch!",
+      "text": "Fish for breakfast. And lunch!",
       "flags": [
-        "long",
         "new"
       ]
     }
@@ -58,14 +56,13 @@
         "hello",
         "1"
       ],
-      "text": "Nice wind today. Good for flying!",
+      "text": "Nice wind for flying!",
       "voice": "skipper",
       "key": "skipper.hello.1",
       "part": "skipper › hello",
       "when": "",
-      "ms": 3432,
+      "ms": 1782,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -75,14 +72,13 @@
         "hello",
         "2"
       ],
-      "text": "I had fish for breakfast. And lunch!",
+      "text": "Fish for breakfast. And lunch!",
       "voice": "skipper",
       "key": "skipper.hello.2",
       "part": "skipper › hello",
       "when": "",
-      "ms": 3576,
+      "ms": 2294,
       "flags": [
-        "long",
         "new"
       ]
     }

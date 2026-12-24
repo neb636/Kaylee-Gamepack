@@ -7,7 +7,7 @@
   "page": "keys-skipper.html",
   "audio": null,
   "lines": 7,
-  "seconds": 19,
+  "seconds": 15,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -41,25 +41,22 @@
     },
     {
       "key": "skipper.hello.1",
-      "text": "Nice wind today. Good for flying!",
+      "text": "Nice wind for flying!",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "skipper.hello.2",
-      "text": "I had fish for breakfast. And lunch!",
+      "text": "Fish for breakfast. And lunch!",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "skipper.lifted",
-      "text": "Whoa! Higher! Higher!",
+      "text": "Whoa! Higher!",
       "flags": [
-        "long",
         "new"
       ]
     }
@@ -135,14 +132,13 @@
         "hello",
         "1"
       ],
-      "text": "Nice wind today. Good for flying!",
+      "text": "Nice wind for flying!",
       "voice": "skipper",
       "key": "skipper.hello.1",
       "part": "skipper › hello",
       "when": "",
-      "ms": 3432,
+      "ms": 1782,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -152,14 +148,13 @@
         "hello",
         "2"
       ],
-      "text": "I had fish for breakfast. And lunch!",
+      "text": "Fish for breakfast. And lunch!",
       "voice": "skipper",
       "key": "skipper.hello.2",
       "part": "skipper › hello",
       "when": "",
-      "ms": 3576,
+      "ms": 2294,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -168,14 +163,13 @@
         "skipper",
         "lifted"
       ],
-      "text": "Whoa! Higher! Higher!",
+      "text": "Whoa! Higher!",
       "voice": "skipper",
       "key": "skipper.lifted",
       "part": "skipper",
       "when": "Sitting on her bar as she lifts it.",
-      "ms": 3024,
+      "ms": 1514,
       "flags": [
-        "long",
         "new"
       ]
     }
