@@ -1,9 +1,0 @@
-{
-  "title": "Home screen: pictures that come alive (5 to try)",
-  "checkIn": "fix",
-  "kaylee": "Now and then a friend on a card blinks, waves or looks around, then goes still. One at a time, on five cards: the wardrobe, the vet, Bamboo Forest, Campfire Night and Gum Tree Forest.",
-  "questions": ["Do the rest of the cards too?", "How often they move: right, more, or less?", "How big the moves are: right, bigger, or smaller?"],
-  "reels": [{ "name": "home-alive", "moments": ["home-alive"] }],
-  "links": [{ "label": "Open the home screen", "hash": "#/world" }],
-  "scenes": false
-}
