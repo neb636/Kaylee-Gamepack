@@ -5,279 +5,12 @@
   "title": "Thailand › Cove",
   "intro": "Pink Shell Cove. Each invitation plays once, as the thing appears. She can play through any of them.",
   "page": "thailand-cove.html",
-  "audio": null,
+  "audio": "thailand-cove.mp3",
   "lines": 38,
   "seconds": 77,
   "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "cove.hello",
-      "text": "Welcome to your beach house.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.bikeHere",
-      "text": "Want to ride your bike?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.cycle.touch",
-      "text": "Hold your finger where you want to ride.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.cycle.mouse",
-      "text": "Click and hold to steer.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.duck",
-      "text": "Try your bell by the ducklings.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.repairs",
-      "text": "Bring the hammer to a nail.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.flowers",
-      "text": "A little drink for the flowers.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.porch",
-      "text": "Music or a little stretch?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.dance",
-      "text": "Give your unicorn a twirl.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.exercise",
-      "text": "Reach high, or lift the weights.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.roof",
-      "text": "Can you see the boats?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.binoculars",
-      "text": "Look around for a dolphin.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.bed",
-      "text": "Sleep tight, little unicorn.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.noodle",
-      "text": "Noodle loves star cookies.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.feed",
-      "text": "Bring a cookie to his nose.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.dress",
-      "text": "What will you wear today?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.paint",
-      "text": "Pick a color and roll it on.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.milk",
-      "text": "Pour, swirl, and sip.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.map",
-      "text": "Where shall we go?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.pin",
-      "text": "Follow the shells or call a taxi.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.ride",
-      "text": "Your ride is here!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.home",
-      "text": "Home sweet home!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.shop",
-      "text": "Here we are! The little shop!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.beach",
-      "text": "Beach time!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.bikes",
-      "text": "The bike shop!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.juice",
-      "text": "Smoothie time!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.mechanic",
-      "text": "What color shall we paint it?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.custom",
-      "text": "Pick a color and a basket.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.squeak",
-      "text": "My nose makes that sound too!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.barista",
-      "text": "I love pink dragon fruit!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.blend",
-      "text": "Pop some fruit in the blender.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.drink",
-      "text": "Pour it into your cup.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.toGo",
-      "text": "Take your smoothie for a ride.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.helloShop",
-      "text": "Sawasdee ka! Pick a treat!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.bag",
-      "text": "It's yours to take home.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "cove.steer.touch",
-      "text": "Hold your finger on the water.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "cove.steer.mouse",
-      "text": "Click and hold on the water.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "cove.swim",
-      "text": "Here comes a wave.",
-      "flags": [
-        "new"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -290,8 +23,10 @@
       "part": "cove",
       "when": "On her porch, with the front door open.",
       "ms": 2355,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        0,
+        2.35
       ]
     },
     {
@@ -305,8 +40,10 @@
       "part": "cove",
       "when": "Only if she pauses outside the house. The bell twinkles with the invitation.",
       "ms": 1440,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        2.7,
+        4.09
       ]
     },
     {
@@ -321,8 +58,10 @@
       "part": "cove › cycle",
       "when": "Hopping onto the bike, or beginning on the bike path.",
       "ms": 2472,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        5.71,
+        8.12
       ]
     },
     {
@@ -337,8 +76,10 @@
       "part": "cove › cycle",
       "when": "",
       "ms": 2232,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        8.47,
+        10.63
       ]
     },
     {
@@ -352,8 +93,10 @@
       "part": "cove",
       "when": "By the tiny ducks on a bridge.",
       "ms": 2496,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        12.25,
+        14.68
       ]
     },
     {
@@ -367,8 +110,10 @@
       "part": "cove",
       "when": "The toolbox opens in front of the loose boards.",
       "ms": 2184,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        15.03,
+        17.16
       ]
     },
     {
@@ -382,8 +127,10 @@
       "part": "cove",
       "when": "A watering can tilts above a flowerpot.",
       "ms": 2328,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        17.51,
+        19.78
       ]
     },
     {
@@ -397,8 +144,10 @@
       "part": "cove",
       "when": "The back porch, with the radio and mat out together.",
       "ms": 2496,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        20.13,
+        22.57
       ]
     },
     {
@@ -412,8 +161,10 @@
       "part": "cove",
       "when": "She turns the radio on.",
       "ms": 2184,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        22.92,
+        25.05
       ]
     },
     {
@@ -427,8 +178,10 @@
       "part": "cove",
       "when": "She steps onto her mat.",
       "ms": 2400,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        25.4,
+        27.73
       ]
     },
     {
@@ -442,8 +195,10 @@
       "part": "cove",
       "when": "She steps through the gate at the top of the stairs.",
       "ms": 1560,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        28.08,
+        29.58
       ]
     },
     {
@@ -457,8 +212,10 @@
       "part": "cove",
       "when": "Through the two lenses.",
       "ms": 1824,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        29.93,
+        31.7
       ]
     },
     {
@@ -472,8 +229,10 @@
       "part": "cove",
       "when": "At the foot of the bed.",
       "ms": 2548,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        32.05,
+        34.6
       ]
     },
     {
@@ -487,8 +246,10 @@
       "part": "cove",
       "when": "The very first time Noodle peeks out of the basket.",
       "ms": 2063,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        34.95,
+        37.01
       ]
     },
     {
@@ -502,8 +263,10 @@
       "part": "cove",
       "when": "The cookie follows her hand.",
       "ms": 2001,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        37.36,
+        39.36
       ]
     },
     {
@@ -517,8 +280,10 @@
       "part": "cove",
       "when": "The little rail of clothes.",
       "ms": 1499,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        39.71,
+        41.21
       ]
     },
     {
@@ -532,8 +297,10 @@
       "part": "cove",
       "when": "The paint pots on the drop cloth.",
       "ms": 2129,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        41.56,
+        43.69
       ]
     },
     {
@@ -547,8 +314,10 @@
       "part": "cove",
       "when": "The milk jug, chocolate and whisk.",
       "ms": 2714,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        44.04,
+        46.76
       ]
     },
     {
@@ -562,8 +331,10 @@
       "part": "cove",
       "when": "The pictures on her map.",
       "ms": 1410,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        47.11,
+        48.52
       ]
     },
     {
@@ -577,8 +348,10 @@
       "part": "cove",
       "when": "A pink line draws itself to her pin.",
       "ms": 2657,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        48.87,
+        51.52
       ]
     },
     {
@@ -592,8 +365,10 @@
       "part": "cove",
       "when": "The driver waves as his songthaew comes to the curb.",
       "ms": 1482,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        51.87,
+        53.35
       ]
     },
     {
@@ -607,8 +382,10 @@
       "part": "cove",
       "when": "Pulling up at each stop.",
       "ms": 1398,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        53.7,
+        55.1
       ]
     },
     {
@@ -622,8 +399,10 @@
       "part": "cove",
       "when": "",
       "ms": 2758,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        55.45,
+        58.21
       ]
     },
     {
@@ -637,8 +416,10 @@
       "part": "cove",
       "when": "",
       "ms": 1482,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        58.56,
+        60.04
       ]
     },
     {
@@ -652,8 +433,10 @@
       "part": "cove",
       "when": "Outside the bike shop.",
       "ms": 1320,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        60.39,
+        61.65
       ]
     },
     {
@@ -667,8 +450,10 @@
       "part": "cove",
       "when": "Outside the smoothie shop.",
       "ms": 1224,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        62,
+        63.15
       ]
     },
     {
@@ -682,8 +467,10 @@
       "part": "cove",
       "when": "The otter in the bike shop waves from behind the counter.",
       "ms": 2304,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        63.5,
+        65.74
       ]
     },
     {
@@ -697,8 +484,10 @@
       "part": "cove",
       "when": "The bicycle goes on the stand.",
       "ms": 2256,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        66.09,
+        68.29
       ]
     },
     {
@@ -712,8 +501,10 @@
       "part": "cove",
       "when": "The otter tries the horn when she visits him.",
       "ms": 2736,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        68.64,
+        71.31
       ]
     },
     {
@@ -727,8 +518,10 @@
       "part": "cove",
       "when": "Kae fans out a tray of fruit at the smoothie shop.",
       "ms": 1800,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        71.66,
+        73.4
       ]
     },
     {
@@ -742,8 +535,10 @@
       "part": "cove",
       "when": "She steps up to the blender.",
       "ms": 2256,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        73.75,
+        75.95
       ]
     },
     {
@@ -757,8 +552,10 @@
       "part": "cove",
       "when": "Her first smoothie is ready.",
       "ms": 1656,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        76.3,
+        77.9
       ]
     },
     {
@@ -772,8 +569,10 @@
       "part": "cove",
       "when": "She leaves with a full cup. Her drink fits in the basket, too.",
       "ms": 2256,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        78.25,
+        80.45
       ]
     },
     {
@@ -787,8 +586,10 @@
       "part": "cove",
       "when": "The shopkeeper welcomes her inside.",
       "ms": 2459,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        80.8,
+        83.26
       ]
     },
     {
@@ -802,8 +603,10 @@
       "part": "cove",
       "when": "Her first purchase goes into a bag that comes home with her.",
       "ms": 1615,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        83.61,
+        85.22
       ]
     },
     {
@@ -818,8 +621,10 @@
       "part": "cove › steer",
       "when": "",
       "ms": 1946,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        86.84,
+        88.79
       ]
     },
     {
@@ -834,8 +639,10 @@
       "part": "cove › steer",
       "when": "",
       "ms": 2218,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        89.14,
+        91.36
       ]
     },
     {
@@ -849,8 +656,10 @@
       "part": "cove",
       "when": "The first time her floatie pops on.",
       "ms": 1341,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        92.98,
+        94.32
       ]
     }
   ]
