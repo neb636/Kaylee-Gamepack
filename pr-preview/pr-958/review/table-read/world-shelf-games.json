@@ -7,15 +7,14 @@
   "page": "world-shelf-games.html",
   "audio": null,
   "lines": 70,
-  "seconds": 103,
-  "missing": 1,
+  "seconds": 105,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "shelf.games.thailand/truck",
       "text": "Khaothong Hill.",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -340,9 +339,8 @@
       "key": "shelf.games.thailand/truck",
       "part": "shelf › games",
       "when": "",
-      "ms": 0,
+      "ms": 1536,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
