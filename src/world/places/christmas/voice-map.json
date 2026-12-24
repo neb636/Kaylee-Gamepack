@@ -1,0 +1,359 @@
+[
+  {
+    "text": "You did it. You won the Christmas Helper trophy.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3820,
+    "file": "c4440a23c411.mp3"
+  },
+  {
+    "text": "Christmas Helper. From Santa's Village.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3079,
+    "file": "b59a18831205.mp3"
+  },
+  {
+    "text": "This is Santa's Village, on Christmas Eve.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3720,
+    "file": "e693286f44a2.mp3"
+  },
+  {
+    "text": "Every snowflake has six arms.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3144,
+    "file": "9ba1ec5a4f8c.mp3"
+  },
+  {
+    "text": "Girl reindeer have antlers too.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2736,
+    "file": "248cef26b48c.mp3"
+  },
+  {
+    "text": "A reindeer's feet work like snowshoes.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3696,
+    "file": "4a20d4d770fe.mp3"
+  },
+  {
+    "text": "People have put lights on trees for hundreds of years.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4200,
+    "file": "20ebbf73ecc1.mp3"
+  },
+  {
+    "text": "Reindeer noses warm up the cold air they breathe.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4296,
+    "file": "8073a91b26a3.mp3"
+  },
+  {
+    "text": "Oh no! The presents fell off my sleigh!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 3404,
+    "file": "bd4cc0d7b8b8.mp3"
+  },
+  {
+    "text": "Quick! Catch one for every house!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2928,
+    "file": "f5330270c5c8.mp3"
+  },
+  {
+    "text": "Slide your finger to catch the presents.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3000,
+    "file": "400cc30684ad.mp3"
+  },
+  {
+    "text": "Drag left and right to catch the presents.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2496,
+    "file": "2e42b881d5f3.mp3"
+  },
+  {
+    "text": "Catch more presents on the ice.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2352,
+    "file": "d1703911553b.mp3"
+  },
+  {
+    "text": "Slide to the glowing chimneys. A present drops in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4573,
+    "file": "c823d1a96c54.mp3"
+  },
+  {
+    "text": "Drag to the glowing chimneys. A present drops in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3667,
+    "file": "2ea963b1f525.mp3"
+  },
+  {
+    "text": "Tap the big tree.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1968,
+    "file": "d4f2be661d21.mp3"
+  },
+  {
+    "text": "Click the big tree.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1728,
+    "file": "f683cdef90da.mp3"
+  },
+  {
+    "text": "Ten presents make one golden box.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2712,
+    "file": "dd9abfb28b04.mp3"
+  },
+  {
+    "text": "Ten more! Another golden box!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 2664,
+    "file": "8d3642bc8a77.mp3"
+  },
+  {
+    "text": "Two magic arches. Pick one.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3432,
+    "file": "53a61ff118f0.mp3"
+  },
+  {
+    "text": "A red Santa dress!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1944,
+    "file": "6bccf70caff6.mp3"
+  },
+  {
+    "text": "A snow princess dress!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1704,
+    "file": "d9da6c8d12c5.mp3"
+  },
+  {
+    "text": "You look just like Santa!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1944,
+    "file": "68bb9b2b4a12.mp3"
+  },
+  {
+    "text": "Antlers! So cute!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1656,
+    "file": "d8276f302835.mp3"
+  },
+  {
+    "text": "Snowflake wings!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1416,
+    "file": "748167893841.mp3"
+  },
+  {
+    "text": "A cape full of stars!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1776,
+    "file": "83e69fb29ee4.mp3"
+  },
+  {
+    "text": "Boing! Silly snowman!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 2232,
+    "file": "f2073e5cf279.mp3"
+  },
+  {
+    "text": "Hee hee! His head popped off!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 2568,
+    "file": "152c865eb4fc.mp3"
+  },
+  {
+    "text": "Splat! Snow everywhere!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 2712,
+    "file": "f594a1e2d3bb.mp3"
+  },
+  {
+    "text": "Whoa! You are SO big!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 3072,
+    "file": "22b492a3a793.mp3"
+  },
+  {
+    "text": "Choo choo! The toy train!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 2112,
+    "file": "abe67458cb7d.mp3"
+  },
+  {
+    "text": "You saved the presents! Hop in!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 3010,
+    "file": "98947d3d03fd.mp3"
+  },
+  {
+    "text": "Now let's bring one to every house!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 3449,
+    "file": "ca1944d2ca57.mp3"
+  },
+  {
+    "text": "Right down the chimney!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 1656,
+    "file": "d02870f7189d.mp3"
+  },
+  {
+    "text": "Ho ho ho! Good shot!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2880,
+    "file": "2608408dd3e2.mp3"
+  },
+  {
+    "text": "Merry Christmas down there!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2688,
+    "file": "4b906b27b2eb.mp3"
+  },
+  {
+    "text": "You are the best helper ever!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2664,
+    "file": "cb870b92ef6e.mp3"
+  },
+  {
+    "text": "There it is! The big tree!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2784,
+    "file": "54bf8263ba23.mp3"
+  },
+  {
+    "text": "Oh dear. The tree is all dark.",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 3216,
+    "file": "4da1c9869512.mp3"
+  },
+  {
+    "text": "Ooh! Pretty!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1704,
+    "file": "1cff545ad8d4.mp3"
+  },
+  {
+    "text": "More! More!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1608,
+    "file": "e896add5d390.mp3"
+  },
+  {
+    "text": "It is sparkling!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1200,
+    "file": "4c31ef54f833.mp3"
+  },
+  {
+    "text": "Now for the star!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 1608,
+    "file": "e90590d2223d.mp3"
+  },
+  {
+    "text": "Merry Christmas, everyone!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2400,
+    "file": "0e439c9bd650.mp3"
+  },
+  {
+    "text": "Ho ho ho! That tickles!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 3264,
+    "file": "5db4cdfc5d94.mp3"
+  },
+  {
+    "text": "My tummy is full of cookies!",
+    "voice": "santa",
+    "sig": "c823bf4aca",
+    "ms": 2328,
+    "file": "e1bcaf3b76a8.mp3"
+  },
+  {
+    "text": "I'm Pip, the littlest elf!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1968,
+    "file": "4a8f59dd809a.mp3"
+  },
+  {
+    "text": "Merry Christmas!",
+    "voice": "pip",
+    "sig": "af1dde4632",
+    "ms": 1272,
+    "file": "3a2c5b4f00b3.mp3"
+  },
+  {
+    "text": "A snowman is three big snowballs.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3482,
+    "file": "17e90929aba6.mp3"
+  },
+  {
+    "text": "Knock knock. Someone is home.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2688,
+    "file": "6501e598265a.mp3"
+  },
+  {
+    "text": "Penguins love to slide on the ice.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2448,
+    "file": "2d81279d7fc4.mp3"
+  }
+]
