@@ -101,6 +101,9 @@ function pose({ shot, air }) {
     camera.lookAt(...spot(shot.look))
     camera.updateProjectionMatrix()
     race.sky.mesh.position.copy(camera.position)
+    // (What's near enough to draw, from here and not from the start line.)
+    race.scenery.update(dt, race.time, her, race.racers, race.sceneryEvents)
+    race.thinOut()
     race.fog.color.set(air.fog)
     race.fog.near = air.near
     race.fog.far = air.far
