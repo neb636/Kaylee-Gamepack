@@ -11,17 +11,47 @@
 //   and water buffalo grazing in the next fields, who look up and moo.
 // - ☁️ The Cloud Top Climb: a ring of pennant flags on tall poles round the summit, just past the finish, flying in
 //   the wind (the cloud, the lanterns, the blossom trees are the race's own, race.ts).
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
+import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping, type Object3D } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
+import { disc } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { bake, blobShadow, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
+import { crown, limb, plant, planted, type Spot } from '../../../../../engine3d/foliage'
+import { blobShadow, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { PUPPIES, type Look } from '../../../characters/looks'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { rng, type HeightField } from '../../../trip/road/build'
 import { buildWaterBuffalo, type WaterBuffalo } from '../../../characters/waterBuffalo'
+import { FRAME, K, RAW, THATCH, WALL } from '../../../trip/road/laneHouses'
+import { BAMBOO, CLOTH, CREAM } from './yard'
 import { BRIDGE_LEN, LOG_LEN, LOG_R, type Track } from './track'
+
+// (Built of what the village is built of: its wood shows its grain, its stone its stains.)
+const { P, bake, merge, solid } = K
+/** River stones, wet and grey. */
+export const STONES = ['#8F8D84', WALL, '#7F7A74']
+/** Nan's rivers: a cloudy green. */
+export const RIVER = { water: '#8DBDB6', light: '#C9DEDA', deep: '#6D9F98' }
+
+/** How far past the bales the start and finish gates' posts stand (race.ts builds them). */
+export const GATE_OUT = 1.35
+
+/** What stands beside the track, as solids: the gates' posts, the scarecrows and the waterfall's rocks, all past the bales.
+ *  (`npm run collisions` registers them too.) */
+export function trackSolids(track: Track, field: HeightField, bag: Bag) {
+  const { road, def, edge } = track
+  const stand = (name: string, s: number, lat: number, r: number, h: number) => {
+    const p = road.spotAt(s, lat)
+    const y = field.at(p.x, p.z)
+    bag.collisions.add(disc(name, p.x, p.z, r, y - 1, y + h))
+  }
+  for (const s of [def.start, def.finish]) for (const side of [1, -1]) stand('track gate', s, side * (edge + GATE_OUT), 0.34, 8)
+  for (const c of def.scarecrows ?? []) stand('scarecrow', track.at(c.f), scarecrowLat(track, track.at(c.f), c.side), 0.35, 3.8)
+  if (track.stream) stand('waterfall rocks', track.stream.s, track.stream.side * (edge + 4.6), 2.6, 7)
+}
+/** Meters left of the road's middle. */
+const scarecrowLat = (track: Track, s: number, side: number) => side * (track.edge + 2.4 + (Math.abs(Math.round(s)) % 2))
 
 /** Where a kart is (meters along the road and across it). */
 export interface KartAt {
@@ -55,11 +85,11 @@ function waterTexture(bag: Bag) {
   c.width = 64
   c.height = 128
   const x = c.getContext('2d')!
-  x.fillStyle = '#8FD0EC'
+  x.fillStyle = RIVER.water
   x.fillRect(0, 0, 64, 128)
   const rand = rng(5)
   for (let i = 0; i < 26; i++) {
-    x.fillStyle = i % 3 ? 'rgba(255,255,255,0.55)' : 'rgba(111,182,222,0.7)'
+    x.fillStyle = i % 3 ? RIVER.light : RIVER.deep
     const w = 10 + rand() * 20
     x.beginPath()
     x.ellipse(rand() * 64, rand() * 128, w / 2, 2 + rand() * 2, 0, 0, Math.PI * 2)
@@ -89,8 +119,17 @@ interface Grazer {
   mooed: boolean
 }
 
+/** Props are drawn only this near her along the road (m): a duck further off is a pixel or two in the haze. */
+const NEAR = 200
+
 export class Scenery {
   readonly root = new Group()
+  /** Small detailed props, and where along the road they stand. */
+  private props: { at: Object3D; s: number }[] = []
+  private prop(s: number, at: Object3D) {
+    this.props.push({ at, s })
+    this.root.add(at)
+  }
   private water: CanvasTexture[] = []
   private flies: { mesh: InstancedMesh; halo: InstancedMesh; at: V3[]; phase: number[] } | null = null
   private bridge: { deck: Group; rails: Group; load: number; wobble: number; creak: number } | null = null
@@ -111,14 +150,15 @@ export class Scenery {
     private bag: Bag,
   ) {
     const def = track.def
+    trackSolids(track, field, bag)
     if (track.log !== null) this.root.add(this.log(track.log))
     if (track.ford !== null) this.root.add(this.stream(track.ford, 3, 0.6))
     if (track.dark) this.root.add(this.bigTrees(track.dark.s0, track.dark.s1))
-    if (def.deck) this.root.add(this.deck(track.at(def.deck.f)))
-    if (track.ducks) this.root.add(this.buildDucks(track.ducks.s, track.ducks.side))
+    if (def.deck) this.prop(track.at(def.deck.f), this.deck(track.at(def.deck.f)))
+    if (track.ducks) this.prop(track.ducks.s, this.buildDucks(track.ducks.s, track.ducks.side))
     if (track.bridge !== null) this.root.add(this.stream(track.bridge, 4.5, 0.2), this.buildBridge(track.bridge))
-    for (const c of def.scarecrows ?? []) this.root.add(this.scarecrow(track.at(c.f), c.side))
-    for (const b of def.buffalo ?? []) this.root.add(this.grazer(track.at(b.f), b.side))
+    for (const c of def.scarecrows ?? []) this.prop(track.at(c.f), this.scarecrow(track.at(c.f), c.side))
+    for (const b of def.buffalo ?? []) this.prop(track.at(b.f), this.grazer(track.at(b.f), b.side))
     if (def.id === 'cloud') this.root.add(this.summitFlags(def.finish + 14))
   }
 
@@ -127,18 +167,19 @@ export class Scenery {
   private summitFlags(s: number) {
     const g = new Group()
     const c = this.road.sampleAt(Math.min(s, this.road.length - 1))
-    const COLORS = [PAL.hotpink, PAL.butter, PAL.mint, PAL.sky, PAL.lavenderDark, '#FFB07A']
     const poles: BufferGeometry[] = []
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2
       const r = this.track.def.half + 6
       const x = c.x + Math.cos(a) * r
       const z = c.z + Math.sin(a) * r
+      // (None where the road comes in.)
+      if (this.road.locate(x, z).d < this.track.edge + 0.6) continue
       const y = Math.max(this.field.at(x, z), c.y - 1)
-      poles.push(P.cyl(0.07, 0.09, 5.5, PAL.cream, { at: [x, y + 2.75, z] }, 7), P.sphere(0.14, PAL.gold, { at: [x, y + 5.55, z] }, 8))
+      poles.push(P.cyl(0.07, 0.09, 5.5, BAMBOO, { at: [x, y + 2.75, z] }, 7), P.sphere(0.14, PAL.gold, { at: [x, y + 5.55, z] }, 8))
       const flag = new Group()
       flag.position.set(x, y + 5.1, z)
-      flag.add(solid(merge([P.prism([[0, 0.38], [0, -0.38], [1.4, 0]], 0.04, COLORS[i % COLORS.length])]), this.bag))
+      flag.add(solid(merge([P.prism([[0, 0.38], [0, -0.38], [1.4, 0]], 0.04, CLOTH[i % CLOTH.length])]), this.bag))
       g.add(flag)
       this.summit.push(flag)
     }
@@ -177,16 +218,16 @@ export class Scenery {
     const half = (r: number, len: number, c: string, flip: boolean) => bake(new CylinderGeometry(r, r, len, 30, 1, true, Math.PI / 2, Math.PI), c, { rot: [Math.PI / 2, 0, 0], scale: [flip ? -1 : 1, 1, 1] })
     const STEP = 1
     for (let a = -LOG_LEN / 2 + STEP / 2; a < LOG_LEN / 2; a += STEP) {
-      parts.push(at(half(R + T, STEP + 0.12, '#9C6B4E', false), a), at(half(R, STEP + 0.12, '#EBCB9C', true), a))
+      parts.push(at(half(R + T, STEP + 0.12, '#6E4A38', false), a), at(half(R, STEP + 0.12, BAMBOO, true), a))
       // Bark ridges along the outside.
       for (let i = 0; i < 9; i++) {
         const ang = 0.25 + (i / 8) * (Math.PI - 0.5)
-        parts.push(at(P.rbox(0.35, 0.3, STEP + 0.14, 0.12, i % 2 ? '#8A5C42' : '#7E5239', { at: [Math.cos(ang) * (R + T), Math.sin(ang) * (R + T), 0], rot: [0, 0, ang] }), a))
+        parts.push(at(P.rbox(0.35, 0.3, STEP + 0.14, 0.12, i % 2 ? '#5A4034' : FRAME, { at: [Math.cos(ang) * (R + T), Math.sin(ang) * (R + T), 0], rot: [0, 0, ang] }), a))
       }
       // Moss on top, and now and then a little pink mushroom growing out of it.
       if (rand() < 0.8) {
         const ang = Math.PI / 2 + (rand() - 0.5) * 1.6
-        top.push(at(P.sphere(1.0 + rand() * 0.8, rand() < 0.6 ? '#7FBF6E' : '#9BD37E', { at: [Math.cos(ang) * (R + T), Math.sin(ang) * (R + T), 0], scale: [1.4, 0.35, 1.2] }, 9), a))
+        top.push(at(P.sphere(1.0 + rand() * 0.8, rand() < 0.6 ? '#5C8E49' : '#4E8044', { at: [Math.cos(ang) * (R + T), Math.sin(ang) * (R + T), 0], scale: [1.4, 0.35, 1.2] }, 9), a))
       }
       if (rand() < 0.35) {
         const ang = Math.PI / 2 + (rand() - 0.5) * 1.2
@@ -197,8 +238,8 @@ export class Scenery {
     }
     // The rings at each end: a pale face with darker growth rings.
     for (const z of [-1, 1]) {
-      parts.push(at(P.torus(R + T / 2, T / 2 + 0.06, '#F2D6A8', {}, Math.PI), (z * LOG_LEN) / 2))
-      parts.push(at(P.torus(R + T / 2, 0.08, '#D9A86E', { at: [0, 0, z * 0.5] }, Math.PI), (z * LOG_LEN) / 2))
+      parts.push(at(P.torus(R + T / 2, T / 2 + 0.06, '#B99A6E', {}, Math.PI), (z * LOG_LEN) / 2))
+      parts.push(at(P.torus(R + T / 2, 0.08, RAW, { at: [0, 0, z * 0.5] }, Math.PI), (z * LOG_LEN) / 2))
     }
     const g = new Group()
     g.add(solid(merge(parts), this.bag), solid(merge(top), this.bag))
@@ -244,15 +285,15 @@ export class Scenery {
       if (Math.abs(u) < this.track.edge + 1.5) continue
       for (const k of [-1, 1]) {
         const c = this.groundAt(s + bend(u) * clamp((Math.abs(u) - this.track.edge - 1) / 8, 0, 1) + k * (w / 2 + 0.3), u)
-        if (rand() < 0.65) bank.push(P.sphere(0.25 + rand() * 0.3, ['#B9B3CC', '#C9C3D8', '#A7A1BD'][Math.floor(rand() * 3)], { at: [c.x, c.y + 0.08, c.z], scale: [1.2, 0.6, 1] }, 7))
-        if (rand() < 0.35) for (let j = 0; j < 3; j++) bank.push(P.cone(0.06, 1.0 + rand() * 0.6, '#6FAE6A', { at: [c.x + (rand() - 0.5) * 0.5, c.y + 0.5, c.z + (rand() - 0.5) * 0.5], rot: [(rand() - 0.5) * 0.3, 0, (rand() - 0.5) * 0.3] }, 5))
+        if (rand() < 0.65) bank.push(P.sphere(0.25 + rand() * 0.3, STONES[Math.floor(rand() * 3)], { at: [c.x, c.y + 0.08, c.z], scale: [1.2, 0.6, 1] }, 7))
+        if (rand() < 0.35) for (let j = 0; j < 3; j++) bank.push(P.cone(0.06, 1.0 + rand() * 0.6, '#5F8F45', { at: [c.x + (rand() - 0.5) * 0.5, c.y + 0.5, c.z + (rand() - 0.5) * 0.5], rot: [(rand() - 0.5) * 0.3, 0, (rand() - 0.5) * 0.3] }, 5))
       }
     }
     if (this.track.def.id === 'forest') {
       // A frog on a stone in the stream, just off the road.
       const u = -(this.track.edge + 4)
       const c = this.groundAt(s + bend(u) * clamp((Math.abs(u) - this.track.edge - 1) / 8, 0, 1), u)
-      bank.push(P.sphere(0.6, '#A7A1BD', { at: [c.x, c.y + 0.1, c.z], scale: [1.3, 0.55, 1.1] }, 9))
+      bank.push(P.sphere(0.6, WALL, { at: [c.x, c.y + 0.1, c.z], scale: [1.3, 0.55, 1.1] }, 9))
       bank.push(P.sphere(0.26, '#8CCB6A', { at: [c.x, c.y + 0.5, c.z], scale: [1.2, 0.8, 1] }, 10))
       for (const k of [-1, 1]) bank.push(P.sphere(0.09, '#8CCB6A', { at: [c.x + k * 0.12, c.y + 0.72, c.z + 0.08] }, 8), P.sphere(0.045, PAL.ink, { at: [c.x + k * 0.12, c.y + 0.76, c.z + 0.15] }, 6))
     }
@@ -264,28 +305,23 @@ export class Scenery {
   private bigTrees(s0: number, s1: number) {
     const g = new Group()
     const rand = rng(99)
-    const parts: BufferGeometry[] = []
-    const GREENS = ['#3E7B5E', '#4C8A66', '#2F6B52', '#5A9870']
+    // One tree, its crown reaching out toward +x (the road), leaves big and few: it's high overhead.
+    const lobes = [0, 1, 2, 3, 4].map((i) => ({ at: [i * 2 - 0.6, 12.4 + (i % 2) * 0.9 - (i === 4 ? 0.8 : 0), (i % 3 - 1) * 2.3] as V3, r: 3.6 - i * 0.2, s: [1.1, 0.68, 1.15] as V3 }))
+    const tree = plant([
+      limb([0, -0.5, 0], [0.1, 1.6, 0], 1.35, 0.8, '#6B5546', 9),
+      limb([0.1, 1.6, 0], [0.5, 11.6, 0], 0.8, 0.55, '#6B5546', 9),
+      ...lobes.slice(1).map((l) => limb([0.4, 9, 0], [l.at[0] * 0.8, l.at[1] - 1, l.at[2] * 0.8], 0.3, 0.14, '#6B5546', 5)),
+      crown(lobes, { size: 0.36, cover: 0.62, core: [5, 7], fine: false }, { seed: 31, sway: 0.08 }),
+    ])
+    const spots: Spot[] = []
     let side = 1
-    for (let s = s0 - 6; s < s1 + 6; s += 7 + rand() * 4) {
+    for (let s = s0 - 6; s < s1 + 6; s += 8 + rand() * 4) {
       side = -side
-      const lat = side * (this.track.edge + 2.4 + rand() * 2)
-      const c = this.groundAt(s, lat)
-      const H = 11 + rand() * 3
-      const r = 0.75 + rand() * 0.3
-      parts.push(P.cyl(r * 0.75, r, H, '#7A5A4E', { at: [c.x, c.y + H / 2, c.z] }, 9))
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + rand()
-        parts.push(P.sphere(r * 0.9, '#7A5A4E', { at: [c.x + Math.cos(a) * r, c.y + 0.15, c.z + Math.sin(a) * r], scale: [1.4, 0.4, 1.4] }, 7))
-      }
-      // The crown reaches in over the road.
-      for (let i = 0; i < 5; i++) {
-        const inward = -side * (i * 1.9 + rand() * 1.5)
-        const cc = this.groundAt(s + (rand() - 0.5) * 5, lat + inward)
-        parts.push(P.sphere(3.2 + rand() * 1.8, GREENS[i % 4], { at: [cc.x, c.y + H + (rand() - 0.3) * 1.5, cc.z], scale: [1, 0.7, 1] }, 10))
-      }
+      const c = this.groundAt(s, side * (this.track.edge + 2.4 + rand() * 2))
+      // (+x turned to face the road: the road's left is its heading's +x.)
+      spots.push({ at: [c.x, c.y, c.z], s: 0.95 + rand() * 0.2, turn: c.heading + (side > 0 ? Math.PI : 0) + (rand() - 0.5) * 0.5, c: ['#4B8045', '#3F7340', '#578C4B'][spots.length % 3] })
     }
-    g.add(solid(merge(parts), this.bag))
+    g.add(planted(tree, spots, this.bag, { tile: 40 }))
     // The fireflies: little glowing dots with a soft glow round them, in the shade either side of the road (and high
     // over it, out of the camera's way), blinking on and off.
     const N = 200
@@ -305,7 +341,7 @@ export class Scenery {
     const halo = this.bag.add(new InstancedMesh(glow, this.bag.add(new MeshBasicMaterial({ color: '#E9FF6A', fog: false, transparent: true, opacity: 0.3, depthWrite: false })), N))
     for (const m of [mesh, halo]) {
       m.frustumCulled = false
-      g.add(m)
+      this.prop((s0 + s1) / 2, m)
     }
     this.flies = { mesh, halo, at, phase }
     return g
@@ -330,22 +366,22 @@ export class Scenery {
     g.rotation.y = Math.atan2(-side * t.lx, -side * t.lz)
     const W = 9
     const D = 4
-    const parts: BufferGeometry[] = [P.rbox(W, 0.3, D, 0.08, '#C98A55', { at: [0, -0.15, 0] })]
+    const parts: BufferGeometry[] = [P.rbox(W, 0.3, D, 0.08, '#8A6248', { at: [0, -0.15, 0] })]
     for (const x of [-W / 2 + 0.4, 0, W / 2 - 0.4])
       for (const z of [-D / 2 + 0.4, D / 2 - 0.4]) {
         const h = floor - Math.min(c.y, roadY) + 1
-        parts.push(P.cyl(0.16, 0.18, h, '#9C653E', { at: [x, -h / 2, z] }, 7))
+        parts.push(P.cyl(0.16, 0.18, h, '#6B4032', { at: [x, -h / 2, z] }, 7))
       }
     // The rail along the front and the sides, white.
-    for (let x = -W / 2 + 0.3; x <= W / 2 - 0.2; x += 0.9) parts.push(P.cyl(0.05, 0.05, 0.9, '#FFFFFF', { at: [x, 0.45, D / 2 - 0.15] }, 5))
-    parts.push(P.rbox(W, 0.1, 0.12, 0.04, '#FFFFFF', { at: [0, 0.92, D / 2 - 0.15] }))
-    for (const k of [-1, 1]) parts.push(P.rbox(0.12, 0.1, D, 0.04, '#FFFFFF', { at: [k * (W / 2 - 0.1), 0.92, 0] }))
+    for (let x = -W / 2 + 0.3; x <= W / 2 - 0.2; x += 0.9) parts.push(P.cyl(0.05, 0.05, 0.9, CREAM, { at: [x, 0.45, D / 2 - 0.15] }, 5))
+    parts.push(P.rbox(W, 0.1, 0.12, 0.04, CREAM, { at: [0, 0.92, D / 2 - 0.15] }))
+    for (const k of [-1, 1]) parts.push(P.rbox(0.12, 0.1, D, 0.04, CREAM, { at: [k * (W / 2 - 0.1), 0.92, 0] }))
     // The awning over the back half, on four posts: pink and white stripes, a scalloped edge.
-    for (const x of [-W / 2 + 0.3, W / 2 - 0.3]) for (const z of [-D / 2 + 0.2, 0.3]) parts.push(P.cyl(0.06, 0.06, 2.6, '#FFFFFF', { at: [x, 1.3, z] }, 6))
-    for (let i = 0; i < 9; i++) parts.push(P.box(W / 9, 0.12, D * 0.75, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [-W / 2 + (i + 0.5) * (W / 9), 2.7, -D * 0.12], rot: [0.2, 0, 0] }))
-    for (let i = 0; i < 18; i++) parts.push(P.sphere(0.22, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [-W / 2 + (i + 0.5) * (W / 18), 2.5, D * 0.26], scale: [1, 0.8, 0.4] }, 8))
+    for (const x of [-W / 2 + 0.3, W / 2 - 0.3]) for (const z of [-D / 2 + 0.2, 0.3]) parts.push(P.cyl(0.06, 0.06, 2.6, CREAM, { at: [x, 1.3, z] }, 6))
+    for (let i = 0; i < 9; i++) parts.push(P.box(W / 9, 0.12, D * 0.75, i % 2 ? CREAM : '#D4608F', { at: [-W / 2 + (i + 0.5) * (W / 9), 2.7, -D * 0.12], rot: [0.2, 0, 0] }))
+    for (let i = 0; i < 18; i++) parts.push(P.sphere(0.22, i % 2 ? CREAM : '#D4608F', { at: [-W / 2 + (i + 0.5) * (W / 18), 2.5, D * 0.26], scale: [1, 0.8, 0.4] }, 8))
     // A table with two coffee cups, behind the people.
-    parts.push(P.cyl(0.5, 0.5, 0.06, '#FFFFFF', { at: [2.6, 0.75, -0.9] }, 14), P.cyl(0.06, 0.06, 0.75, '#FFFFFF', { at: [2.6, 0.37, -0.9] }, 6))
+    parts.push(P.cyl(0.5, 0.5, 0.06, CREAM, { at: [2.6, 0.75, -0.9] }, 14), P.cyl(0.06, 0.06, 0.75, CREAM, { at: [2.6, 0.37, -0.9] }, 6))
     for (const x of [2.4, 2.8]) parts.push(P.cyl(0.08, 0.07, 0.14, '#FFF3DC', { at: [x, 0.85, -0.85] }, 8))
     g.add(solid(merge(parts), this.bag))
     // The people at the rail.
@@ -432,30 +468,30 @@ export class Scenery {
     }
     const deck: BufferGeometry[] = []
     const floor: BufferGeometry[] = []
-    const COLORS = ['#D8C77A', '#C9B865', '#E2D48C']
+    const COLORS = ['#B39A62', '#A38A56', '#BCA66E']
     let i = 0
     for (let a = -BRIDGE_LEN / 2; a <= BRIDGE_LEN / 2; a += 0.26) {
       const p = this.road.sampleAt(s + a)
       deck.push(P.cyl(0.11, 0.11, half * 2, COLORS[i++ % 3], { at: local(a, 0, 0.08), rot: [0, Math.atan2(p.tx, p.tz), Math.PI / 2] }, 8))
       // A dark floor under the slats, so the stream doesn't show through the gaps as blue stripes (Dad, 2026-11-09).
-      floor.push(P.box(half * 2, 0.1, 0.3, '#8E7A3E', { at: local(a, 0, 0.07), rot: [0, Math.atan2(p.tx, p.tz), 0] }))
+      floor.push(P.box(half * 2, 0.1, 0.3, '#5F5034', { at: local(a, 0, 0.07), rot: [0, Math.atan2(p.tx, p.tz), 0] }))
     }
     // Two long poles under the ends of the slats, along each side.
-    for (const k of [-1, 1]) deck.push(this.pole(local(-BRIDGE_LEN / 2, k * (half - 0.3), -0.02), local(BRIDGE_LEN / 2, k * (half - 0.3), -0.02), 0.13, '#B9A55A'))
+    for (const k of [-1, 1]) deck.push(this.pole(local(-BRIDGE_LEN / 2, k * (half - 0.3), -0.02), local(BRIDGE_LEN / 2, k * (half - 0.3), -0.02), 0.13, '#93805A'))
     const rails: BufferGeometry[] = []
     for (const k of [-1, 1]) {
       const posts: V3[] = []
       for (let a = -BRIDGE_LEN / 2; a <= BRIDGE_LEN / 2 + 0.01; a += BRIDGE_LEN / 6) {
         const foot = local(a, k * half, 0)
         posts.push(foot)
-        rails.push(P.cyl(0.08, 0.09, 1.25, '#C9B865', { at: [foot[0], foot[1] + 0.62, foot[2]] }, 7))
-        rails.push(P.sphere(0.1, '#9C7A4E', { at: [foot[0], foot[1] + 1.05, foot[2]], scale: [1, 0.6, 1] }, 6))
+        rails.push(P.cyl(0.08, 0.09, 1.25, '#A38A56', { at: [foot[0], foot[1] + 0.62, foot[2]] }, 7))
+        rails.push(P.sphere(0.1, FRAME, { at: [foot[0], foot[1] + 1.05, foot[2]], scale: [1, 0.6, 1] }, 6))
       }
       for (let j = 1; j < posts.length; j++)
         for (const y of [0.55, 1.05]) {
           const a = posts[j - 1]
           const b = posts[j]
-          rails.push(this.pole([a[0], a[1] + y, a[2]], [b[0], b[1] + y, b[2]], 0.06, '#D8C77A'))
+          rails.push(this.pole([a[0], a[1] + y, a[2]], [b[0], b[1] + y, b[2]], 0.06, '#B39A62'))
         }
     }
     const deckG = new Group()
@@ -487,20 +523,20 @@ export class Scenery {
   /** A scarecrow out in a paddy: a pole, a straw-stuffed sack head with a stitched smile under a farmer's hat, a shirt
    *  on a crossbar whose arms wave when she goes by. */
   private scarecrow(s: number, side: number) {
-    const lat = side * (this.track.edge + 2.4 + (Math.abs(Math.round(s)) % 2))
+    const lat = scarecrowLat(this.track, s, side)
     const c = this.groundAt(s, lat)
     const g = new Group()
     g.position.set(c.x, c.y, c.z)
     g.scale.setScalar(1.4)
     const t = this.road.sampleAt(s)
     g.rotation.y = Math.atan2(-side * t.lx, -side * t.lz) + side * 0.5
-    const shirt = [PAL.sky, PAL.pink, PAL.mint, PAL.butter, PAL.lavender][Math.abs(Math.round(s)) % 5]
+    const shirt = CLOTH[Math.abs(Math.round(s)) % CLOTH.length]
     g.add(solid(merge([
-      P.cyl(0.06, 0.07, 2.4, '#9C653E', { at: [0, 1.2, 0] }, 6),
+      P.cyl(0.06, 0.07, 2.4, '#6B4032', { at: [0, 1.2, 0] }, 6),
       P.rbox(0.62, 0.7, 0.34, 0.12, shirt, { at: [0, 1.55, 0] }),
-      P.sphere(0.3, '#E9D3A6', { at: [0, 2.15, 0] }, 12),
-      P.cone(0.62, 0.32, '#E8C46A', { at: [0, 2.5, 0] }, 14),
-      P.cone(0.14, 0.32, '#F2D27A', { at: [0, 1.06, 0], rot: [Math.PI, 0, 0] }, 7),
+      P.sphere(0.3, '#CDB88C', { at: [0, 2.15, 0] }, 12),
+      P.cone(0.62, 0.32, THATCH, { at: [0, 2.5, 0] }, 14),
+      P.cone(0.14, 0.32, '#C09C58', { at: [0, 1.06, 0], rot: [Math.PI, 0, 0] }, 7),
     ]), this.bag))
     g.add(solid(merge([
       ...[-1, 1].map((x) => P.sphere(0.045, PAL.ink, { at: [x * 0.1, 2.2, 0.27] }, 6)),
@@ -510,9 +546,9 @@ export class Scenery {
     const arms = new Group()
     arms.position.set(0, 1.75, 0)
     arms.add(solid(merge([
-      P.cyl(0.04, 0.04, 1.9, '#9C653E', { rot: [0, 0, Math.PI / 2] }, 6),
+      P.cyl(0.04, 0.04, 1.9, '#6B4032', { rot: [0, 0, Math.PI / 2] }, 6),
       ...[-1, 1].map((x) => P.rbox(0.5, 0.26, 0.28, 0.1, shirt, { at: [x * 0.5, 0, 0] })),
-      ...[-1, 1].map((x) => P.cone(0.1, 0.26, '#F2D27A', { at: [x * 0.96, 0, 0], rot: [0, 0, -x * Math.PI / 2] }, 6)),
+      ...[-1, 1].map((x) => P.cone(0.1, 0.26, '#C09C58', { at: [x * 0.96, 0, 0], rot: [0, 0, -x * Math.PI / 2] }, 6)),
     ]), this.bag))
     g.add(arms)
     this.scarecrows.push({ arms, s, wave: 0, waved: false })
@@ -543,10 +579,11 @@ export class Scenery {
 
   update(dt: number, t: number, her: KartAt, karts: KartAt[], ev: SceneryEvents) {
     for (const w of this.water) w.offset.y -= dt * 0.5
+    for (const p of this.props) p.at.visible = Math.abs(p.s - her.s) < NEAR
     // The summit's flags fly in the wind (all one way, fluttering).
     this.summit.forEach((f, i) => (f.rotation.y = 0.6 + Math.sin(t * 3.3 + i * 0.8) * 0.22 + Math.sin(t * 8 + i) * 0.05))
     // ---- The fireflies blink and drift ----
-    if (this.flies) {
+    if (this.flies?.mesh.visible) {
       const { mesh, halo, at, phase } = this.flies
       for (let i = 0; i < at.length; i++) {
         const p = phase[i]

@@ -27,6 +27,17 @@ const LANE_RANGES = [
   { color: '#58767F', haze: 0.48, h: [120, 260], out: 480 },
 ] as const
 
+/** Sky and haze for the weather (and above the cloud, the sunshine): a cool soft blue-grey when it's cloudy, deeper when it
+ *  rains. */
+export const NAN_AIR = {
+  cloud: { bg: '#CEE2EA', top: '#83A9CC', fog: '#CCDCE2', near: 100, far: 480 },
+  rain: { bg: '#B6CFDE', top: '#647EA4', fog: '#B8CEDB', near: 60, far: 340 },
+  sun: { bg: '#BFE3FF', top: '#7FC0F2', fog: '#E4F3FC', near: 160, far: 620 },
+  above: { bg: '#9FD6FF', top: '#6FB6F0', fog: '#E6F5FF', near: 220, far: 760 },
+  // (Misty, not a white wall: the road shows for a good way ahead.)
+  inside: { bg: '#F2F0FA', top: '#F2F0FA', fog: '#F2F0FA', near: 10, far: 85 },
+}
+
 /** The village lane's own grey (the user's photos): a slate and pearl sky, the haze a shade darker than white. */
 export const LANE_AIR = {
   cloud: { bg: '#C6D0D4', top: '#93A3AC', fog: '#BECACE', near: 80, far: 430 },

@@ -23,7 +23,7 @@
 import { Road, type RoadPoint } from '../../../trip/road/road'
 import { courseMap } from '../../../trip/race/course'
 import type { CoinLine, Place } from '../../../trip/race/items'
-import type { RoadLook } from '../../../trip/road/build'
+import type { ClearSpot, RoadLook } from '../../../trip/road/build'
 
 export type TrackId = 'forest' | 'steps' | 'cloud'
 export const TRACK_IDS: TrackId[] = ['forest', 'steps', 'cloud']
@@ -86,6 +86,12 @@ export interface TrackDef {
   buffalo?: { f: number; side: number }[]
 }
 
+/** The grass between the road and the hay bales (meters). */
+const GRASS = 3.5
+/** What every track shares with the Nan drives (drive/roads.ts): their worn asphalt, plants, mist and far ridges. The hay
+ *  bales are the edge, so no chevron signs or guard rails. */
+const NAN = { jungle: true, middle: 'dashed', race: GRASS, signs: false, rails: () => false, plantTile: 40 } as const
+
 const FOREST: TrackDef = {
   id: 'forest',
   // A long winding run through the pines, up a gentle hill and down again: out of the trees into a sunny clearing.
@@ -110,8 +116,8 @@ const FOREST: TrackDef = {
     [330, 170, 1.5],
   ],
   half: 6,
-  grass: 3.5,
-  look: { hills: { near: 1.2, far: 16 }, wall: 70, trees: 1100, seed: 41, signs: false },
+  grass: GRASS,
+  look: { hills: { near: 1.2, far: 16 }, wall: 70, trees: 1100, seed: 41, ...NAN },
   start: 30,
   finish: 820,
   coins: [
@@ -155,8 +161,8 @@ const STEPS: TrackDef = {
     [52, 464, 10], [81, 469, 9], [96, 492, 7], [89, 517, 5], [65, 523, 3.5], [36, 525, 3], [7, 534, 2.5],
   ],
   half: 5.5,
-  grass: 3.5,
-  look: { hills: { near: 2, far: 22 }, wall: 60, paddies: true, terraces: 1.6, river: { s: 1152, width: 10 }, trees: 500, seed: 53, signs: false },
+  grass: GRASS,
+  look: { hills: { near: 2, far: 22 }, wall: 60, paddies: true, terraces: 1.6, river: { s: 1152, width: 10 }, trees: 500, seed: 53, ...NAN },
   start: 30,
   finish: 1130,
   coins: [
@@ -204,8 +210,8 @@ const CLOUD: TrackDef = {
     [110, 486, 84], [106, 512, 85], [99, 540, 85.5],
   ],
   half: 5,
-  grass: 3.5,
-  look: { hills: { near: 6, far: 24 }, wall: 36, trees: 420, seed: 37, signs: false },
+  grass: GRASS,
+  look: { hills: { near: 6, far: 24 }, wall: 36, trees: 420, seed: 37, ...NAN },
   start: 30,
   finish: 1210,
   coins: [
@@ -287,6 +293,30 @@ export class Track {
     this.dark = def.dark ? { s0: s(def.dark.f0), s1: s(def.dark.f1) } : null
     this.bridge = def.bridge ? s(def.bridge.f) : null
     this.ducks = def.ducks ? { s: s(def.ducks.f), side: def.ducks.side } : null
+  }
+
+  /** Where the scenery stands (scenery.ts, race.ts): kept clear of plants and rice. */
+  clearings(): ClearSpot[] {
+    const { def, edge } = this
+    const out: ClearSpot[] = []
+    /** A strip running off either side of the road (a stream), `r` meters each way of its middle. */
+    const strip = (s: number, r: number, reach: number) => {
+      for (let u = edge; u <= reach; u += 4) for (const side of [1, -1]) out.push({ s, lat: side * u, r })
+    }
+    if (this.log !== null) for (let a = -LOG_LEN / 2; a <= LOG_LEN / 2; a += LOG_LEN / 2) out.push({ s: this.log + a, lat: 0, r: LOG_R + 3 })
+    if (this.ford !== null) strip(this.ford, 5, 46)
+    if (this.bridge !== null) strip(this.bridge, 5, 46)
+    if (this.dark) for (let s = this.dark.s0 - 6; s <= this.dark.s1 + 6; s += 6) for (const side of [1, -1]) out.push({ s, lat: side * (edge + 3), r: 4 })
+    if (this.stream) out.push({ s: this.stream.s, lat: this.stream.side * (edge + 5), r: 8 })
+    if (def.deck) for (const side of [1, -1]) out.push({ s: this.at(def.deck.f), lat: side * (edge + 5), r: 9 })
+    if (this.ducks) for (const side of [1, -1]) out.push({ s: this.ducks.s, lat: side * (edge + 3), r: 4 })
+    for (const c of def.scarecrows ?? []) out.push({ s: this.at(c.f), lat: c.side * (edge + 3), r: 3 })
+    for (const b of def.buffalo ?? []) out.push({ s: this.at(b.f), lat: b.side * (edge + 5.5), r: 4 })
+    for (const w of this.showers) out.push({ s: w.s, lat: w.side * (edge + 1), r: 5 })
+    // The start and finish gates, and the clearing past the finish.
+    for (const s of [def.start, def.finish]) for (const side of [1, -1]) out.push({ s, lat: side * edge, r: 5 })
+    out.push({ s: def.finish + 14, lat: 0, r: edge + 6 })
+    return out
   }
 
   /** Meters along the road for a fraction of the race. */
