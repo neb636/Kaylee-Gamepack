@@ -10,7 +10,7 @@
 // Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut).
 //
 // The pins (layout.ts PINS): over each place she can go to floats a pink pin, a toy of the place on its head (a baby
-// elephant with bananas, a longtail under a rock tower, the cafe on Khaothong Hill, the plane home on a cloud).
+// elephant with bananas, a longtail under a rock tower, a glass of juice with a french fry in it, the plane home on a cloud).
 //
 // To poke: Ao Nang's beach (two umbrellas and the sailfish statue), Railay's cliffs with a monkey on top, Chicken
 // Island (a rock with a chicken's head) and its sandbar, Koh Phi Phi, Koh Lanta's lighthouse and Ko Tapu (the Nail
@@ -608,32 +608,6 @@ function hillParts([hx, hz]: XZ, y: Ground): BufferGeometry[] {
   return parts
 }
 
-/** Khaothong Hill on its pin: the same cafe told in a few fat shapes she can make out from across the room, the big sun
- *  going down behind it. */
-function hillPinParts(): BufferGeometry[] {
-  // (The map is seen from high up: the sun leans back to face her.)
-  const lean = Math.PI / 2 - 0.75
-  return [
-    P.cyl(0.098, 0.098, 0.008, '#FF9DBE', { at: [-0.035, 0.175, -0.095], rot: [lean, 0, 0] }, 28),
-    P.cyl(0.078, 0.078, 0.014, '#FFC93C', { at: [-0.035, 0.177, -0.092], rot: [lean, 0, 0] }, 28),
-    // The hill and its treetops.
-    P.sphere(0.115, '#55B866', { at: [0, 0, -0.02], scale: [1.08, 0.95, 0.85] }, 18),
-    P.sphere(0.04, JUNGLE[2], { at: [0.095, 0.085, -0.045] }, 10),
-    P.sphere(0.034, JUNGLE[0], { at: [-0.1, 0.07, -0.03] }, 10),
-    // The hall: white under a big straw roof.
-    P.box(0.13, 0.04, 0.05, CAFE.white, { at: [0.012, 0.118, -0.018] }),
-    P.box(0.1, 0.022, 0.004, '#8A6A50', { at: [0.012, 0.118, 0.008] }),
-    ...thatch('gable', 0.012, 0.14, -0.018, 0.175, 0.1, 0.055),
-    // The terrace out over the slope, its glass front, three bean bags.
-    P.box(0.215, 0.05, 0.085, CAFE.white, { at: [0, 0.052, 0.072] }),
-    P.box(0.18, 0.024, 0.004, CAFE.glass, { at: [0, 0.048, 0.116] }),
-    P.box(0.2, 0.004, 0.072, CAFE.plank, { at: [0, 0.079, 0.072] }),
-    ...[-0.066, 0, 0.066].flatMap((x) => beanBag(x, 0.08, 0.078, 0.026)),
-    ...banana(-0.115, 0.01, 0.075, 0.04, 0.4),
-    ...banana(0.115, 0.01, 0.075, 0.04, 1.2),
-  ]
-}
-
 /** How high Railay's monkey sits (on top of its tallest cliff). */
 export const MONKEY_Y = 0.5
 
@@ -728,7 +702,7 @@ function planeParts(): BufferGeometry[] {
 }
 
 function buildPin(id: PinId, bag: Bag): Pin {
-  const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : id === 'hill' ? '#FFC9DA' : '#CDEFB0'
+  const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : id === 'hill' ? '#FFD9C2' : '#CDEFB0'
   const pin: Pin = floatingPin(bag, floor, PIN.size)
   const { mini } = pin
   const add = (parts: BufferGeometry[]) => mini.add(solid(merge(parts), bag))
@@ -750,8 +724,12 @@ function buildPin(id: PinId, bag: Bag): Pin {
     const t = tower(-0.045, -0.01, -0.055, 0.3, 1)
     mini.add(solidMix(t.main, t.plain, bag))
   } else if (id === 'hill') {
-    // The cafe on the hill, the sun going down behind it.
-    add(hillPinParts())
+    // A glass of juice with a french fry in it, and a bit of pink sky behind.
+    add([
+      P.sphere(0.05, '#FFB8D2', { at: [-0.055, 0.09, -0.05], scale: [1.3, 0.75, 0.7] }, 12), P.sphere(0.04, '#FFCFE0', { at: [0.0, 0.12, -0.055], scale: [1.2, 0.8, 0.7] }, 12),
+      P.cyl(0.05, 0.04, 0.1, '#FFB43C', { at: [0.01, 0.055, 0.03] }, 18), P.torus(0.05, 0.005, '#FFFFFF', { at: [0.01, 0.107, 0.03], rot: [Math.PI / 2, 0, 0] }),
+      P.rbox(0.022, 0.13, 0.022, 0.005, '#FFE08A', { at: [0.03, 0.135, 0.03], rot: [0, 0.4, -0.3] }),
+    ])
   } else {
     // The plane home, round and round over a puff of cloud.
     add([P.sphere(0.06, '#FFFFFF', { at: [0, 0.05, 0], scale: [1.3, 0.7, 1] }, 10), P.sphere(0.045, '#FFFFFF', { at: [0.07, 0.04, 0.01], scale: [1.2, 0.75, 1] }, 9), P.sphere(0.04, '#F4F1FA', { at: [-0.07, 0.04, -0.01], scale: [1.2, 0.75, 1] }, 9)])
