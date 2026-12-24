@@ -101,6 +101,7 @@ const CARDS: Record<string, Tone> = {
   'thailand/nan': 'sky',
   'thailand/krabi': 'violet',
   'thailand/chang': 'yellow',
+  'thailand/truck': 'mint',
   // Outside the countries
   'extras/coloring': 'orange',
   'extras/theater': 'violet',

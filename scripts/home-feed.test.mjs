@@ -83,6 +83,6 @@ test('fixed sample of seeds favors unplayed and weighted tiles and their rows wi
 test('destination rows open only playable top-level pins, with no nested activities or exit flights', () => {
   const links = (id) => itemsIn(LISTS.find((list) => list.id === id)).map((item) => item.link).sort()
   assert.deepEqual(links('bangkok'), ['thailand/hub/street', 'thailand/mall-trip/arrive'])
-  assert.deepEqual(links('krabi'), ['thailand/boat-trip/chang', 'thailand/boat-trip/pier'])
+  assert.deepEqual(links('krabi'), ['thailand/boat-trip/chang', 'thailand/boat-trip/pier', 'thailand/boat-trip/truck'])
   assert.deepEqual(links('nan'), ['cup', 'drive?road=three&to=lookout', 'mushrooms', 'rice', 'salt'].map((s) => 'thailand/nan-trip/' + s))
 })

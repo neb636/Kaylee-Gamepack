@@ -16,6 +16,7 @@ import { floeGeo, iceSlab, Narwhal } from '../../src/world/places/poles/story/pr
 import { banana } from '../../src/world/places/thailand/activities/boat-trip/chang/basket'
 import { Puff } from '../../src/world/places/thailand/activities/boat-trip/hill/puffs'
 import { buildFry, DIP_COLOR } from '../../src/world/places/thailand/activities/boat-trip/hill/terrace'
+import { buildHillTruck } from '../../src/world/places/thailand/activities/boat-trip/ride/truck'
 import { Elephant } from '../../src/world/places/thailand/activities/boat-trip/chang/elephant'
 import { ELEPHANTS } from '../../src/world/places/thailand/activities/boat-trip/chang/layout'
 import { buildStraw } from '../../src/world/places/thailand/activities/boat-trip/chang/drink'
@@ -484,6 +485,18 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     // (Held 0.34 up its length from the dipped end, which points up and in.)
     const along = new Vector3(-Math.sin(lean), Math.cos(lean), 0).multiplyScalar(0.34 * size)
     s.add(fry.root, { at: grip.clone().add(along).toArray(), tip: [0, 0, 180 - 38], scale: size })
+  },
+  'thailand/truck': (s) => {
+    // The hill's own truck, waiting in the parking lot: Mom and Dad aboard, Kaylee waving everyone on.
+    const truck = buildHillTruck(s.bag)
+    truck.update(1 / 60, 0)
+    s.add(truck.root, { yaw: 38 })
+    // (Up close to its windows on our side, so their faces fill them.)
+    const inside = (z: number): [number, number, number] => truck.root.localToWorld(new Vector3(-0.55, 0.62, z)).toArray()
+    truck.root.updateWorldMatrix(true, false)
+    s.who('nick', { at: inside(-2.2), yaw: 12, scale: 1.05, gesture: 'wave', mouth: 0.4 })
+    s.who('ji', { at: inside(-0.95), yaw: 12, scale: 1.1, mouth: 0.4 })
+    s.kaylee({ at: [1.6, 0, 3], yaw: 4, gesture: 'wave', mouth: 0.7, scale: 1.9 })
   },
   // ---- Nan
   'thailand/nan': (s) => {
