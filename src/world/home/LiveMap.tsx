@@ -1,11 +1,12 @@
 // A country's tile, live: its own map (places/<id>/HomeMap.tsx) fades in over its still picture once it is drawn, and moves
 // while it is on screen. Only to look at: the whole tile is the link. The page comes first: a map starts only when she has
 // left the screen alone for a moment, one at a time, and the picture stays wherever a map can't run.
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { loadOptional } from '../../chunk-recovery'
 import type { HomeMapProps, PlaceMeta } from '../types'
 
 const files = import.meta.glob<{ default: ComponentType<HomeMapProps> }>('../places/*/HomeMap.tsx')
-const MAPS: Record<string, ComponentType<HomeMapProps>> = Object.fromEntries(Object.entries(files).map(([path, load]) => [path.split('/')[2], lazy(load)]))
+const MAPS: Record<string, ComponentType<HomeMapProps>> = Object.fromEntries(Object.entries(files).map(([path, load]) => [path.split('/')[2], lazy(() => loadOptional(load))]))
 
 /** The countries whose map is a 3D scene: a robot keeps their picture (it draws them in software, a second a frame)
  *  unless the page has `?live=1` (before the #). */
@@ -36,6 +37,20 @@ function useTurn(wanted: boolean): boolean {
   return mine
 }
 
+/** A map that can't be fetched or breaks leaves its picture, and never takes the home screen with it. */
+class PictureInstead extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
 /** `paused`: a card is opening. */
 export function LiveMap({ meta, stamps, paused }: { meta: PlaceMeta; stamps: string[]; paused: boolean }) {
   const box = useRef<HTMLSpanElement>(null)
@@ -53,9 +68,11 @@ export function LiveMap({ meta, stamps, paused }: { meta: PlaceMeta; stamps: str
   return (
     <span ref={box} className="home-live" aria-hidden inert data-live={shown || undefined}>
       {mine && (
-        <Suspense fallback={null}>
-          <Map meta={meta} stamps={stamps} on={near && !paused} onShown={setShown} />
-        </Suspense>
+        <PictureInstead onFail={() => setShown(false)}>
+          <Suspense fallback={null}>
+            <Map meta={meta} stamps={stamps} on={near && !paused} onShown={setShown} />
+          </Suspense>
+        </PictureInstead>
       )}
     </span>
   )

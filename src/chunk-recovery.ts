@@ -23,6 +23,20 @@ export function reloadForNewBuild(): boolean {
   return true
 }
 
+let optional = 0
+
+/** Loads a part the screen does fine without: if it can't be fetched, the promise fails and the page stays as it is.
+ *  (Another chunk failing meanwhile still recovers: the error card reloads for it.) */
+export async function loadOptional<T>(load: () => Promise<T>): Promise<T> {
+  optional++
+  try {
+    return await load()
+  } finally {
+    optional--
+  }
+}
+
 window.addEventListener('vite:preloadError', (event) => {
+  if (optional) return
   if (reloadForNewBuild()) event.preventDefault()
 })
