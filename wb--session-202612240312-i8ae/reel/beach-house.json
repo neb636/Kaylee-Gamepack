@@ -12,63 +12,63 @@
       "name": "keys-chute",
       "where": "keys-chute",
       "seconds": 6,
-      "fps": 54.2,
+      "fps": 41.8,
       "status": "ok"
     },
     {
       "name": "keys-noodle",
       "where": "keys-noodle",
       "seconds": 16,
-      "fps": 46.2,
+      "fps": 42.2,
       "status": "ok"
     },
     {
       "name": "keys-paint",
       "where": "keys-paint",
       "seconds": 6,
-      "fps": 45.1,
+      "fps": 55.9,
       "status": "ok"
     },
     {
       "name": "keys-swim",
       "where": "keys-swim",
       "seconds": 16,
-      "fps": 35,
+      "fps": 42.3,
       "status": "ok"
     },
     {
       "name": "keys-coffee",
       "where": "keys-coffee",
       "seconds": 14,
-      "fps": 56.3,
+      "fps": 46.9,
       "status": "ok"
     },
     {
       "name": "keys-radio",
       "where": "keys-radio",
       "seconds": 8,
-      "fps": 51.8,
+      "fps": 42.2,
       "status": "ok"
     },
     {
       "name": "keys-lift",
       "where": "keys-lift",
       "seconds": 5,
-      "fps": 55.3,
+      "fps": 46,
       "status": "ok"
     },
     {
       "name": "keys-fix-rail",
       "where": "keys-fix-rail",
       "seconds": 5,
-      "fps": 42.1,
+      "fps": 43.7,
       "status": "ok"
     },
     {
       "name": "keys-sleep",
       "where": "keys-sleep",
       "seconds": 24,
-      "fps": 55.3,
+      "fps": 47.6,
       "status": "ok"
     }
   ]
