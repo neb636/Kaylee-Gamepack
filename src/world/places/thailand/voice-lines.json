@@ -30,6 +30,8 @@
   "What color do you want your unicorn to be?",
   "Tap the die. Race to the castle.",
   "Click the die. Race to the castle.",
+  "Tap the treats. Feed your unicorn.",
+  "Click the treats. Feed your unicorn.",
   "Tap the cards.",
   "Click the cards.",
   "Tap to spin.",
@@ -45,6 +47,8 @@
   "Click a slide to ride it.",
   "Match the sweet—even backwards.",
   "A four. Time for a little nap.",
+  "Ooh, a rainbow star.",
+  "Who ate the most?",
   "You won.",
   "Yay. You did it.",
   "Winner winner.",
@@ -85,6 +89,10 @@
     "voice": "bbplay"
   },
   {
+    "text": "Yum yum yum!",
+    "voice": "bbplay"
+  },
+  {
     "text": "Okay, I'm in!",
     "voice": "ganplay"
   },
@@ -121,6 +129,10 @@
     "voice": "ganplay"
   },
   {
+    "text": "Mmm, so yummy!",
+    "voice": "ganplay"
+  },
+  {
     "text": "Let's play!",
     "voice": "kenplay"
   },
@@ -154,6 +166,10 @@
   },
   {
     "text": "See you!",
+    "voice": "kenplay"
+  },
+  {
+    "text": "Nom nom nom!",
     "voice": "kenplay"
   },
   "Elephants live in the north of Thailand.",
