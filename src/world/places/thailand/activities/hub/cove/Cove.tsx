@@ -6,6 +6,7 @@ import { Anchors } from '../../../../../engine3d/Anchors'
 import { View3D, type RenderMode } from '../../../../../engine3d/View3D'
 import { useTopLeft } from '../../../../../kit/topLeft'
 import { HudButton } from '../../../../../kit/Hud'
+import cover from '../../../../../shelf/covers/thailand/cove.webp'
 import { updateStickyParam, useSections } from '../../../../../kit/sections'
 import { TripGuide, type TripGuideHandle } from '../../../trip/legs/Guide'
 import { BARE, LOOK_KEY, formatLook, type Style } from '../../../characters/style'
@@ -15,7 +16,7 @@ import type { CovePage } from './list'
 import { COVE_KEY, EMPTY, WALLS, readStart } from './state'
 import { ANCHORS } from './targets'
 import { CoveWorld, type View } from './world'
-import { PictureMap } from './PictureMap'
+import { CoveTrips, PictureMap } from './PictureMap'
 
 export default function Cove({ start }: { start: CovePage }) {
   const { param, enter } = useSections(HUB_SECTIONS)
@@ -63,6 +64,11 @@ export default function Cove({ start }: { start: CovePage }) {
 
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#93E6EF', overflow: 'clip' }}>
+      {/* View3D reveals the opaque canvas only after its first real frame. Keep her shelf picture in view until then. */}
+      <img src={cover} alt="" draggable={false} style={{
+        position: 'absolute', inset: 0, margin: 'auto', width: 'min(44vmin, 280px)',
+        borderRadius: '20%', filter: 'drop-shadow(0 8px 12px #21798640)', pointerEvents: 'none',
+      }} />
       <View3D key={key} name="Pink Shell Cove" qaKey="__thaiCoveQA" make={make} worldRef={world} onMode={setMode}
         anchors={(input, els) => (
           <>
@@ -85,7 +91,9 @@ export default function Cove({ start }: { start: CovePage }) {
       ) : close ? (
         <HudButton role="done" icon="check" slot="bottom-right" label="Done" onClick={() => world.current?.back()} />
       ) : (
-        <HudButton role="open" icon="map" size="sm" slot="top-right" label="Open map" onClick={() => world.current?.openMap()} />
+        <HudButton role="open" size="sm" slot="top-right" label="Open map" onClick={() => world.current?.openMap()}>
+          <CoveTrips />
+        </HudButton>
       )}
       <TripGuide ref={guide} idle={L.cove.hello} highCaption={!!close}
         speakerName={view?.set === 'shop' && !taxi ? 'Shopkeeper' : undefined} corner={map

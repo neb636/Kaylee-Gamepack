@@ -106,6 +106,10 @@ try {
               if (!world.collisions.routes.length) throw Error('Missing taxi clearance')
               tap('guide')
               until('walk from taxi to ' + pin, s => !s.pin && idle(s))
+              if (pin === 'beach') {
+                tap('fish-2')
+                until('paddle out to the fish', s => s.swimming && idle(s))
+              }
             }
             tap('home')
             until('enter the house', s => s.set === 'room' && idle(s))

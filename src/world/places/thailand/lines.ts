@@ -22,6 +22,7 @@ const kae = by('kae')
 const otter = by('otter')
 const pelican = by('pelican')
 const sunbear = by('sunbear')
+const steerOnWater = onDevice('Hold your finger on the water.', 'Click and hold on the water.')
 
 /** One line for each thing a look can change, in order: hat, glasses, wings, outfit, shoes, paint. */
 const notice = (say: (text: string) => Line, texts: string[]) => Object.fromEntries(['head', 'face', 'back', 'outfit', 'feet', 'paint'].map((k, i) => [k, say(texts[i])]))
@@ -71,6 +72,8 @@ export const L = {
     helloShop: by('staff')('Sawasdee ka! Pick a treat!'),
     // Her first purchase goes into a bag that comes home with her.
     bag: "It's yours to take home.",
+    // At the shoreline, before she paddles out to the fish.
+    steer: steerOnWater,
     // The first time her floatie pops on.
     swim: 'Here comes a wave.',
   },
@@ -1165,7 +1168,7 @@ export const L = {
       // Sparkle, after a while with nothing done (spendHint: shown first, then said at most twice a visit).
       hint: {
         jacket: onDevice('Tap the life jacket.', 'Click the life jacket.'),
-        steer: onDevice('Hold your finger on the water.', 'Click and hold on the water.'),
+        steer: steerOnWater,
         // In the race: where to go next.
         buoy: 'Go round the big orange buoy.',
         home: 'Back to the flags.',

@@ -23,11 +23,14 @@ test('a damaged save and a shared link both open with usable supplies', () => {
 
 test('the shopping bag goes home by taxi and the wall survives a fresh visit', async ({ page }) => {
   test.slow()
+  // Like the Thailand maps, keep every touch at full iPad size. Only the software renderer in CI
+  // draws fewer pixels as the camera moves through the shop, the whole coastline and the house.
+  const query = process.env.CI ? '?dpr=0.25&aa=fxaa' : ''
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const state = () => page.evaluate(() => window.__thaiCoveQA?.())
   const open = async (section: string) => {
     await page.goto('about:blank')
-    await page.goto('./#/world/thailand/hub/' + section)
+    await page.goto('./' + query + '#/world/thailand/hub/' + section)
     await page.getByRole('button', { name: /let's play/i }).click()
     await expect.poll(state, { timeout: 20000 }).toMatchObject({ mode: 'webgl', section })
   }

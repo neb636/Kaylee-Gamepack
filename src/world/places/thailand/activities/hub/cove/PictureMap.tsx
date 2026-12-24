@@ -17,6 +17,23 @@ function Shell() {
   </g>
 }
 
+function Pin() {
+  return <>
+    <path d="M0 35Q-29 8-29-3A29 27 0 1 1 29-3Q29 8 0 35Z" stroke={pink} strokeWidth="5" fill={cream} />
+    <Shell/>
+  </>
+}
+
+/** The shell pin and pink taxi mean a trip within the cove. The shell's folded map leaves for Thailand. */
+export function CoveTrips() {
+  return <>
+    <TaxiPicture />
+    <svg viewBox="-34 -34 68 76" aria-hidden style={{ position: 'absolute', width: '49%', right: '-12%', top: '-19%' }}>
+      <Pin />
+    </svg>
+  </>
+}
+
 function Place({ stop }: { stop: Stop }) {
   const shop = stop === 'shop'
   return <svg viewBox="0 0 160 160" width="100%" height="100%" aria-hidden>
@@ -108,10 +125,17 @@ function Palm({ x, y }: { x: number; y: number }) {
 export function PictureMap({ here, pin, choose, go }: {
   here: Stop; pin?: Stop; choose: (s: Stop) => void; go: (taxi: boolean) => void
 }) {
-  const path = 'M-40 380 Q280 360 445 396 T1040 380'
-  const route = pin && pin !== here
-    ? 'M' + locations[here][0] * 10 + ' 380 Q500 ' + (pin === 'beach' || here === 'beach' ? 388 : 410) + ' ' + locations[pin][0] * 10 + ' 380'
-    : ''
+  // Each leg joins the same junction. Draw it in travel order, even when starting at the water.
+  const hub = '500 390'
+  const legs = {
+    home: { end: '180 374', curve: 'Q330 368 ' },
+    beach: { end: '500 174', curve: 'Q458 272 ' },
+    shop: { end: '820 396', curve: 'Q661 412 ' },
+  }
+  const outward = (stop: Stop) => legs[stop].curve + legs[stop].end
+  const inward = (stop: Stop) => 'M' + legs[stop].end + legs[stop].curve + hub
+  const path = 'M-40 380L180 374' + legs.home.curve + hub + outward('shop') + 'L1040 380'
+  const route = pin && pin !== here ? inward(here) + outward(pin) : ''
   return <div className="cove-map" role="group" aria-label="Pink Shell Cove">
     <svg className="cove-atlas" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
       <defs>
@@ -124,7 +148,7 @@ export function PictureMap({ here, pin, choose, go }: {
       <path d="M-50 180Q224 118 373 235T701 208Q894 102 1050 200V630H-50" fill="#ffe4a1" stroke="#f5ffef" strokeWidth="16"/>
       <path d="M-50 268Q86 181 257 254T672 310Q901 146 1050 274V640H-50" fill="#afe483"/>
       <path d="M-50 471Q245 440 551 489T1050 443V630H-50" fill="#8ad888"/>
-      <path d="M499 389Q451 355 500 286" stroke="#fff4bc" strokeWidth="45" strokeLinecap="round" fill="none"/>
+      <path d={inward('beach')} stroke="#fff4bc" strokeWidth="45" strokeLinecap="round" fill="none"/>
       <path d={path} stroke="#fff6d7" fill="none" strokeWidth="73"/>
       <path d={path} stroke="#ae93aa" fill="none" strokeWidth="52"/>
       <path d={path} stroke="#fff6d7" fill="none" strokeWidth="6" strokeDasharray="22 20"/>
@@ -137,8 +161,7 @@ export function PictureMap({ here, pin, choose, go }: {
         <Place stop={s}/>
       </HudButton>
       {pin === s && <motion.svg className="cove-pin" viewBox="-32 -32 64 72" aria-hidden animate={{y:[0,-7,0]}} transition={{repeat: Infinity, duration:1.3}}>
-        <path d="M0 35Q-29 8-29-3A29 27 0 1 1 29-3Q29 8 0 35Z" stroke={pink} strokeWidth="5" fill={cream} />
-        <Shell/>
+        <Pin />
       </motion.svg>}
     </div>)}
     <div className="cove-here" style={{ left: locations[here][0] + '%' }}><Here/></div>

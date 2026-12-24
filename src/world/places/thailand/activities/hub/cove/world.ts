@@ -115,6 +115,10 @@ export class CoveWorld extends Stage {
   }
 
   get collisions() { return this.current.nav.collisions }
+  setSize(w: number, h: number, top: number) {
+    super.setSize(w, h, top)
+    this.interior?.scene.art.fit(w)
+  }
   private get here(): Stop {
     return this.pickup ?? (this.current.id === 'room' ? 'home' : this.current.id === 'shop' ? 'shop' : near(this.k.position.x))
   }
@@ -157,6 +161,7 @@ export class CoveWorld extends Stage {
         this.interior = { set, scene: room(set.root, this.bag, set.marks) }
       }
       this.current = this.interior.set
+      this.interior.scene.art.fit(this.w)
       this.interior.scene.art.show(false, this.saved)
       this.interior.scene.noodle.display(false, this.saved.bag)
       this.pack(0)
@@ -490,7 +495,13 @@ export class CoveWorld extends Stage {
       if (bottles.includes(id)) id = 'milk'
       if (id.startsWith('wall-')) id = 'paint'
       if (this.interior!.scene.poke(id)) return
-    } else if (this.shore.poke(id, this.time)) return
+    } else if (this.shore.poke(id, this.time)) {
+      if (id.startsWith('fish-')) {
+        const fish = this.terrain.marks.location(id)
+        if (fish) this.walk(pos(fish))
+      }
+      return
+    }
     const toy = TOYS.find(t => t === id)
     if (toy) { this.play(toy); return }
     this.lead(x, y, true)
@@ -657,7 +668,8 @@ export class CoveWorld extends Stage {
     const outside = this.current.id === 'outside'
     if (!outside) this.shore.water.update(dt, t, 0, 0, false, 0)
     const h = this.hand
-    if (h && !this.focus && !this.pickup && !this.door && !this.mount && (h.dragging || (t - h.down > 0.257 && !h.id)) && t - this.lastMove > 0.072) {
+    const leading = h && (h.dragging || (t - h.down > 0.257 && (!h.id || h.id.startsWith('fish-'))))
+    if (leading && !this.focus && !this.pickup && !this.door && !this.mount && t - this.lastMove > 0.072) {
       this.lastMove = this.lastTouch = t
       this.lead(h.x, h.y, false)
     }
@@ -672,6 +684,7 @@ export class CoveWorld extends Stage {
     this.lights.follow(x, k.position.y, z)
     if (outside) {
       if (!riding && !this.mount && this.focus !== 'hammock') this.waterLevel(x, z, t)
+      if (!this.map && !this.pickup && !this.told.has('swim') && this.here === 'beach' && z < -5.87 && t > 0.42) this.tell('steer')
       const swinging = this.focus === 'hammock' && !this.mount
       this.shore.update(dt, t, x, z, this.swimming, speed, swinging)
       if (swinging) {

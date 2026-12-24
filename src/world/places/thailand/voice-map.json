@@ -133,6 +133,20 @@
     "file": "3c48e6b14880.mp3"
   },
   {
+    "text": "Hold your finger on the water.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1946,
+    "file": "4cc29e159bab.mp3"
+  },
+  {
+    "text": "Click and hold on the water.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2218,
+    "file": "5ce1623e1f6f.mp3"
+  },
+  {
     "text": "Here comes a wave.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -6375,20 +6389,6 @@
     "sig": "3c12c62125",
     "ms": 1592,
     "file": "7cb1cf841f26.mp3"
-  },
-  {
-    "text": "Hold your finger on the water.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1946,
-    "file": "4cc29e159bab.mp3"
-  },
-  {
-    "text": "Click and hold on the water.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2218,
-    "file": "5ce1623e1f6f.mp3"
   },
   {
     "text": "Go round the big orange buoy.",

@@ -1,6 +1,8 @@
 // Real finger routes, with the same section links available to everyone. No world jump hooks.
 const root = '#/world/thailand/hub/'
 const url = stop => root + stop
+// The QA handle exists while the GPU is still warming the scene. Wait for the first visible draw.
+const ready = page => page.waitForFunction(() => window.__thaiCoveQA?.().stats?.calls > 0, undefined, { timeout: 25000 })
 export const screens = [
   ['cove', 'cove'],
   ['cove-swing', 'cove?at=hammock'],
@@ -11,16 +13,36 @@ export const screens = [
   ['cove-clothes', 'cove-room?at=dress&look=bow,tutu'],
   ['cove-bed', 'cove-room?at=bed'],
   ['cove-map', 'cove-map?pin=shop'],
+  ['cove-map-beach', 'cove-map?pin=beach&near=shop'],
   ['cove-shop', 'cove-shop'],
   ['cove-lane', 'cove-lane?near=shop&pin=home'],
   ['cove-beach', 'cove-beach'],
   ['cove-swim', 'cove-beach?at=swim'],
   ['cove-taxi', 'cove-taxi?near=home&pin=shop'],
-].map(([name, stop]) => ({ name, hash: url(stop), reset: true, wait: name === 'cove-taxi' ? 4470 : name === 'cove-bed' ? 3010 : 1640 }))
+].map(([name, stop]) => ({
+  name, hash: url(stop), reset: true, wait: 0,
+  act: async page => {
+    await ready(page)
+    await page.waitForTimeout(name === 'cove-taxi' ? 3960 : name === 'cove-bed' ? 2750 : 965)
+    if (name === 'cove-paint') {
+      const pots = await page.locator('[data-anchor^="pot-"]:visible').evaluateAll(els => els.map(e => {
+        const r = e.getBoundingClientRect()
+        return { x: r.x, end: r.right, width: e.offsetWidth }
+      }))
+      if (pots.length !== 5 || pots.some((p, i) => p.width < 64 || (i > 0 && p.x < pots[i - 1].end))) {
+        throw Error('Five separate paint targets needed: ' + JSON.stringify(pots))
+      }
+    }
+  },
+}))
 
 export const pacing = [
   { id: 'cove', name: 'thailand beach house', hash: url('cove-room'), reset: true },
   { id: 'cove-noodle', name: 'thailand pet Noodle', hash: url('cove-room?at=noodle&bag=56'), reset: true },
+  { id: 'cove-taxi', name: 'thailand beach taxi', hash: url('cove-taxi?pin=shop'), reset: true },
+  { id: 'cove-shop', name: 'thailand little shop', hash: url('cove-shop'), reset: true },
+  { id: 'cove-paint', name: 'thailand beach house paint', hash: url('cove-room?at=paint&bag=234'), reset: true },
+  { id: 'cove-beach', name: 'thailand shoreline', hash: url('cove-beach'), reset: true },
   { id: 'cove-swim', name: 'thailand paddling', hash: url('cove-beach?at=swim'), reset: true },
 ]
 
@@ -28,7 +50,7 @@ const shot = (name, stop, seconds, act) => ({
   name: 'cove-' + name, seconds,
   setup: async (page, base) => {
     await page.goto(base + url(stop))
-    await page.waitForFunction(() => window.__thaiCoveQA?.().mode === 'webgl', undefined, { timeout: 25000 })
+    await ready(page)
     await page.waitForTimeout(587)
   },
   act,
@@ -85,8 +107,11 @@ export const motion = [
     await page.waitForTimeout(411)
     await press(page, 'Done')
   }),
-  shot('a-dip-in-the-sea', 'cove-beach?at=swim&look=bow,tutu', 4, async page => {
-    await tap(page, 'fish-2', 710)
+  shot('a-dip-in-the-sea', 'cove-beach?look=bow,tutu', 6.7, async page => {
+    await page.waitForTimeout(740)
+    await tap(page, 'fish-2')
+    await page.waitForFunction(() => window.__thaiCoveQA().swimming, undefined, { timeout: 4400 })
+    await page.waitForTimeout(808)
     await drag(page, 'paddle', [[0.74, 0.38], [0.78, 0.34]])
   }),
   shot('chocolate-milk', 'cove-room?at=milk', 6.2, async page => {

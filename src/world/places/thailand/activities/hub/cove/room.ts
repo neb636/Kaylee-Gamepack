@@ -69,10 +69,12 @@ function paintKit(root: Group, things: Group, bag: Bag, marks: Targets) {
   walls.panels.forEach((g, i) => marks.add('wall-' + i, g, [0, HEIGHT / 2, 0], 1.47, 1))
   const tools = new Group()
   root.add(tools)
-  toy(tools, bag, [0, 0, -1.79], round(0, 0.054, 0, 6.69, 0.107, 1.27, 0.044, C.paleBlue),
+  const tray = new Group()
+  tools.add(tray)
+  toy(tray, bag, [0, 0, -1.79], round(0, 0.054, 0, 6.69, 0.107, 1.27, 0.044, C.paleBlue),
     round(0, 0.105, 0, 6.51, 0.04, 1.104, 0.017, C.milk))
   const paints = PAINT.map((c, i) => {
-    const pot = toy(tools, bag, [0, 0.121, -1.72], tin(i))
+    const pot = toy(tray, bag, [0, 0.121, -1.72], tin(i))
     marks.add('pot-' + i, pot, [0, 0.239, 0], 0.398, 3)
     const roller = toy(tools, bag, [0, 0, 0],
       rod([-0.44, 0, 0], [0.44, 0, 0], 0.191, c),
@@ -97,12 +99,19 @@ function paintKit(root: Group, things: Group, bag: Bag, marks: Targets) {
       const k = colors.indexOf(String(i))
       pot.visible = k >= 0
       pot.position.x = (k - (colors.length - 1) / 2) * 1.301
-      pot.scale.setScalar(i === selected ? 1.8 : 1.316)
+      pot.scale.setScalar(i === selected ? 2 : 1.62)
       roller.visible = false
     })
   }
   return {
     show, paint: walls.paint,
+    // Spread all five pots across a narrow phone so their 64 px targets don't overlap.
+    // The roller stays in the wall's coordinate system, independent of the tray.
+    fit(width: number) {
+      const scale = clamp(545 / width, 1, 1.46)
+      tray.scale.setScalar(scale)
+      tray.position.z = (scale - 1) * 3.25
+    },
     roll(x: number, y: number) {
       const { roller } = paints[selected]
       roller.position.set(x, y, BACK + 0.29)
