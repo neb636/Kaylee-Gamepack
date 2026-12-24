@@ -4,7 +4,7 @@
 // and the minimap all read it.
 //
 // Three tracks, easiest to hardest, each with coins to steer through, gold arrow pads and its own trick:
-// - 🍄 the Mushroom Forest (Moon's home track, greybox 1): a wide road winding through a pine forest with gentle hills,
+// - 🍄 the Mushroom Forest (Moon's home track, greybox 1): a wide road winding through the jungle with gentle hills,
 //   ~800 m from the start line to the finish (about 60-80 s). Its trick: giant pink mushrooms. Drive over one and she
 //   goes *boing* up into the air, where more coins hang.
 // - 🌾 the Rice Steps Rally (Grandma Taeng's home track, greybox 2): down the terraces at Sapan, zig-zagging from step to
@@ -94,7 +94,7 @@ const NAN = { jungle: true, middle: 'dashed', race: GRASS, signs: false, rails: 
 
 const FOREST: TrackDef = {
   id: 'forest',
-  // A long winding run through the pines, up a gentle hill and down again: out of the trees into a sunny clearing.
+  // A long winding run through the jungle, up a gentle hill and down again: out of the trees into a sunny clearing.
   points: [
     [0, 0, 0],
     [0, 50, 0],
