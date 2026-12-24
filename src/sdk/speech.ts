@@ -1,5 +1,6 @@
 // Pre-rendered character voices. Every line is generated ahead of time (scripts/generate-voice.mjs, OpenAI TTS).
 // The iPad only downloads and plays audio; it never calls a speech service.
+import { skipRecordedAudio } from './skipRecordedAudio'
 
 /**
  * Something to say: a plain string (Sparkle says it), or `{ text, voice }` for another speaker from a cast.json,
@@ -99,7 +100,7 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
   const text = lineText(line)
   const voice = lineVoice(line)
   if (!text) return Promise.resolve()
-  if (navigator.webdriver) {
+  if (skipRecordedAudio) {
     const clip = clips.get(keyOf(voice, text))
     if (!clip) console.error(`Missing voice clip: [${voice}] ${JSON.stringify(text)}`)
     ;(window.__kayleeSpeech ??= []).push({ text, voice, ms: clip?.ms ?? 0, at: performance.now() })
@@ -254,7 +255,7 @@ export function sayAlong(line: Line): void {
   const text = lineText(line)
   const voice = lineVoice(line)
   if (!text) return
-  if (navigator.webdriver) {
+  if (skipRecordedAudio) {
     const clip = clips.get(keyOf(voice, text))
     if (!clip) console.error(`Missing voice clip: [${voice}] ${JSON.stringify(text)}`)
     ;(window.__kayleeSpeech ??= []).push({ text, voice, ms: clip?.ms ?? 0, at: performance.now() })

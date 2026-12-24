@@ -6,11 +6,11 @@
 //   const moo = clip(url, () => synthMoo(), { vol: 0.8 })     one-shot: moo(), or moo({ rate: 1.2 })
 //   const engine = held(url, () => synthBeat())                a loop that runs while it's called (an engine, a hose)
 //   const stop = bed(url, 0.3)                                 an ambient loop until stop() (a stage's birds and wind)
+import { skipRecordedAudio as skip } from '../../sdk/skipRecordedAudio'
 import { audio } from './sfx'
 
 /** Every clip's level against the synth sounds (they peak around 0.1; the clips are normalized to full scale). */
 const MASTER = 0.32
-const skip = typeof navigator !== 'undefined' && navigator.webdriver
 
 const buffers = new Map<string, AudioBuffer>()
 const loading = new Set<string>()

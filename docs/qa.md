@@ -2,8 +2,7 @@
 
 The robots make sure the user and Kaylee never meet a broken, confusing or talky build, so nobody spends their few minutes
 on something a script could have caught. **Passing QA means it works, not that it's fun.** Fun is for playing it
-(the Play it check-in) and, once it ships, her play data (`docs/play-data.md`). Robots can't hear lip sync or sound
-either: the user does, on the iPad.
+(the Play it check-in) and, once it ships, her play data (`docs/play-data.md`). Check the final speaker balance and lip sync on the iPad.
 
 ## Every change, however small
 
@@ -18,6 +17,38 @@ either: the user does, on the iPad.
 4. New toys get no bespoke e2e spec: `tests/sections.spec.ts` finds every section by itself. A bespoke spec is for a
    non-visual contract only (voice plays, GPU memory, a deep link lands). No step-by-step walkthrough specs: they broke
    on every UI tweak, and the nightly run that held them was removed (2026-11-17).
+
+## Listen before review
+
+For new or changed audio, including timing and mix changes, the session does this automatically as part of QA.
+The listener is the agent with audio input. Running a shell command or CI alone cannot judge sound.
+
+1. Hear each new or changed effect and voice take. Use the original files for levels and seams (the review tracks
+   fade and shorten clips). For loops use `--loop` with a start about three seconds before the end to hear the join.
+2. After `npm run build`, record the affected section with `node scripts/qa-audio.mjs '#/world/australia/outback/pack' 8`
+   (substitute its hash and 1–60 seconds). Then use a matching robot run, e.g. `node scripts/qa-audio.mjs outback-dress`,
+   to hear repeated actions. Compare with the hands-off take and check timing against the same action in the reel.
+   Real speech can change robot timing. If a run skips, reloads or misses the action, use the section link and
+   report the gap. The script captures Web Audio in Chromium, including the speech and effects contexts. It can't
+   hear HTML media elements, device speakers or the microphone. Keep captures local in `qa-output/audio/`.
+3. **Deliver the sound to the model.** In a session with functions.exec and audio input, use this for both files
+   and mixes. Replace the sample path with the printed WAV or the source file. Advance by 8 seconds until done.
+   Use trusted paths and quote shell arguments. Never print the base64 as text.
+
+```js
+const result = await tools.exec_command({
+  cmd: "node scripts/listen.mjs 'qa-output/audio/run-EXAMPLE/mix.wav' 0",
+  max_output_tokens: 600000,
+})
+if (result.exit_code !== 0 || !/^[A-Za-z0-9+/]+=*$/.test(result.output)) throw new Error('Audio export failed')
+audio({ audio_url: 'data:audio/wav;base64,' + result.output })
+```
+
+4. Listen for harsh attacks, distortion, fake or repetitive sounds, loop clicks, missing cues, voices buried or cut
+   off, and sounds that don't fit the action. Check that the instruction is understandable with eyes closed. Record
+   the route, time and what you heard in the PR. Fix issues in scope and listen again. If clips are pending, audio
+   input is unavailable, or the recording is silent, mark that part **unheard** and say why. Retry after clips arrive.
+   No new service or credentials are needed to listen.
 
 ## A toy, before each check-in
 
