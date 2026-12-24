@@ -7,15 +7,14 @@
   "page": "thailand-games.html",
   "audio": null,
   "lines": 58,
-  "seconds": 88,
-  "missing": 7,
+  "seconds": 103,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "games.howto.hungry.touch",
       "text": "Tap the treats. Feed your unicorn.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -23,7 +22,6 @@
       "key": "games.howto.hungry.mouse",
       "text": "Click the treats. Feed your unicorn.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -31,7 +29,6 @@
       "key": "games.star",
       "text": "Ooh, a rainbow star.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -39,7 +36,6 @@
       "key": "games.most",
       "text": "Who ate the most?",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -47,7 +43,6 @@
       "key": "games.cousins.bb.munch",
       "text": "Yum yum yum!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -55,7 +50,6 @@
       "key": "games.cousins.gan.munch",
       "text": "Mmm, so yummy!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -63,7 +57,6 @@
       "key": "games.cousins.ken.munch",
       "text": "Nom nom nom!",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -165,9 +158,8 @@
       "key": "games.howto.hungry.touch",
       "part": "games › howto › hungry",
       "when": "",
-      "ms": 0,
+      "ms": 2925,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -183,9 +175,8 @@
       "key": "games.howto.hungry.mouse",
       "part": "games › howto › hungry",
       "when": "",
-      "ms": 0,
+      "ms": 2975,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -410,9 +401,8 @@
       "key": "games.star",
       "part": "games",
       "when": "",
-      "ms": 0,
+      "ms": 2618,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -426,9 +416,8 @@
       "key": "games.most",
       "part": "games",
       "when": "",
-      "ms": 0,
+      "ms": 1610,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -622,9 +611,8 @@
       "key": "games.cousins.bb.munch",
       "part": "games › cousins › bb",
       "when": "",
-      "ms": 0,
+      "ms": 1230,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -777,9 +765,8 @@
       "key": "games.cousins.gan.munch",
       "part": "games › cousins › gan",
       "when": "",
-      "ms": 0,
+      "ms": 2524,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -932,9 +919,8 @@
       "key": "games.cousins.ken.munch",
       "part": "games › cousins › ken",
       "when": "",
-      "ms": 0,
+      "ms": 1005,
       "flags": [
-        "not recorded",
         "new"
       ]
     }

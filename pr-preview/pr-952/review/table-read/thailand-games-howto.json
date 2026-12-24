@@ -7,15 +7,14 @@
   "page": "thailand-games-howto.html",
   "audio": null,
   "lines": 8,
-  "seconds": 11,
-  "missing": 2,
+  "seconds": 16,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "games.howto.hungry.touch",
       "text": "Tap the treats. Feed your unicorn.",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -23,7 +22,6 @@
       "key": "games.howto.hungry.mouse",
       "text": "Click the treats. Feed your unicorn.",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -71,9 +69,8 @@
       "key": "games.howto.hungry.touch",
       "part": "games › howto › hungry",
       "when": "Hungry Unicorns: the first berries are rolling. Her unicorn stretches to what she touches.",
-      "ms": 0,
+      "ms": 2925,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -89,9 +86,8 @@
       "key": "games.howto.hungry.mouse",
       "part": "games › howto › hungry",
       "when": "",
-      "ms": 0,
+      "ms": 2975,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
