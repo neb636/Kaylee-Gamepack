@@ -1,4 +1,4 @@
-// The baby hippo of the Nile: a layered SVG puppet, drawn by hand. She breathes, blinks, watches her finger, flicks her
+// The baby hippo of the Nile: a layered SVG puppet, drawn by hand in flat tones with no outline. She breathes, blinks, watches her finger, flicks her
 // ears and talks in her own voice. In the river (`swimming`) only her head shows above the water: she can pop up, dive,
 // blow a fountain and giggle. On land (the market, the light show) she stands on her stubby feet and can jump, dance,
 // wiggle, cheer and nod like the other guests. She can balance a lotus on her head, or wear a lotus crown.
@@ -25,7 +25,18 @@ const SKIN = '#C9B8F6'
 const SHADE = '#AE9BEA'
 const LIGHT = '#E1D7FF'
 const PINK = '#FFB3C4'
-const line = (w = 6) => ({ stroke: INK, strokeWidth: w, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const })
+const PINK_SHADE = '#F497B4'
+/** Skin in the shade under her chin. */
+const DEEP_SHADE = '#9F8BE1'
+/** Her muzzle's shade side. */
+const MUZZLE_SHADE = '#C6B6F4'
+const WATER = '#8CCFFF'
+const WATER_SHADE = '#62B4F2'
+/** Small face details only: her smile, lashes and happy eyes. */
+const line = (w: number, color = INK) => ({ fill: 'none', stroke: color, strokeWidth: w, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const })
+
+const BODY = 'M200 248 C284 248 334 290 334 342 C334 394 282 424 200 424 C118 424 66 394 66 342 C66 290 116 248 200 248 Z'
+const HEAD = 'M200 90 C262 90 294 123 294 168 C294 180 292 190 288 198 C320 208 338 232 338 262 C338 301 291 324 200 324 C109 324 62 301 62 262 C62 232 80 208 112 198 C108 190 106 180 106 168 C106 123 138 90 200 90 Z'
 
 export const HIPPO_ACTIONS = { pop: 0.7, dive: 0.6, spout: 1.1, giggle: 0.8, jump: 0.75, dance: 1.4, wiggle: 0.6, cheer: 1.2, nod: 0.6 }
 /** How far down "under water" is, in her drawing's units. */
@@ -33,12 +44,12 @@ const DEEP = 250
 /** The waterline in her drawing (of 440): place her so this row sits on the water. */
 export const HIPPO_WATERLINE = 318 / 440
 
-type Part = 'root' | 'head' | 'earL' | 'earR' | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'pupilL' | 'pupilR' | 'mouth' | 'teeth' | 'smile' | 'spout' | 'ripple' | 'shadow'
+type Part = 'root' | 'head' | 'earL' | 'earR' | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'pupilL' | 'pupilR' | 'mouth' | 'tongue' | 'teeth' | 'smile' | 'spout' | 'ripple' | 'shadow'
 
 /** The baby hippo. Actions: pop, dive, spout, giggle (river); jump, dance, wiggle, cheer, nod (land). Voice: hippo. */
 export const Hippo = forwardRef<PuppetHandle, HippoProps>(function Hippo({ height, style, onTap, swimming, under, lotus, crown }, ref) {
   const st = useRef({ under: !!under, last: null as string | null, headRot: 0, earL: spring(150, 9), earR: spring(150, 9), flick: 0, nextFlick: 2.5 }).current
-  const clip = useId()
+  const id = useId()
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'hippo',
     actions: HIPPO_ACTIONS,
@@ -151,9 +162,12 @@ export const Hippo = forwardRef<PuppetHandle, HippoProps>(function Hippo({ heigh
         const w = 44 + m * 10
         const d = 40 * m
         setA(p.mouth, 'd', `M${200 - w} 272 Q200 ${268 - m * 2} ${200 + w} 272 Q${200 + w * 0.8} ${272 + d} 200 ${274 + d} Q${200 - w * 0.8} ${272 + d} ${200 - w} 272Z`)
+        // Her tongue lies on the bottom curve of the open mouth.
+        setA(p.tongue, 'd', m > 0.25 ? `M${200 - w * 0.55} ${273 + d * 0.86} Q200 ${270 + d * 0.3} ${200 + w * 0.55} ${273 + d * 0.86} Q200 ${273 + d * 1.04} ${200 - w * 0.55} ${273 + d * 0.86}Z` : '')
         show(p.teeth, m > 0.3)
       } else {
         setA(p.mouth, 'd', '')
+        setA(p.tongue, 'd', '')
         show(p.teeth, false)
       }
       show(p.smile, m <= 0.06)
@@ -170,72 +184,105 @@ export const Hippo = forwardRef<PuppetHandle, HippoProps>(function Hippo({ heigh
   })
 
   const ear = (s: 'L' | 'R') => {
-    const x = s === 'L' ? 128 : 272
+    const x = s === 'L' ? 126 : 274
     return (
       <g ref={part(s === 'L' ? 'earL' : 'earR')}>
-        <ellipse cx={x} cy="110" rx="27" ry="29" fill={SKIN} {...line()} />
-        <ellipse cx={x} cy="113" rx="13" ry="15" fill={PINK} />
+        <ellipse cx={x} cy="110" rx="29" ry="31" fill={s === 'L' ? SKIN : SHADE} />
+        <ellipse cx={x} cy="113" rx="15" ry="17" fill={s === 'L' ? PINK : PINK_SHADE} />
       </g>
     )
   }
 
+  // A stubby foot: its top melts into her leg, and three pale nails sit on the toes.
+  const foot = (x: number) => (
+    <g key={x}>
+      <path fill={SKIN} d={`M${x - 36} 372 C${x - 34} 350 ${x + 34} 350 ${x + 36} 372 C${x + 38} 386 ${x + 47} 394 ${x + 47} 411 C${x + 47} 428 ${x + 28} 435 ${x} 435 C${x - 28} 435 ${x - 47} 428 ${x - 47} 411 C${x - 47} 394 ${x - 38} 386 ${x - 36} 372 Z`} />
+      <path fill={SHADE} d={`M${x + 36} 366 C${x + 36} 368 ${x + 36} 370 ${x + 36} 372 C${x + 38} 386 ${x + 47} 394 ${x + 47} 411 C${x + 47} 428 ${x + 28} 435 ${x} 435 C${x + 24} 428 ${x + 33} 416 ${x + 30} 398 C${x + 28} 386 ${x + 30} 374 ${x + 36} 366 Z`} />
+      <path fill={LIGHT} d={`M${x - 31} 427 C${x - 34} 412 ${x - 17} 410 ${x - 15} 431 Q${x - 24} 430 ${x - 31} 427 Z M${x - 10} 432 C${x - 11} 412 ${x + 11} 412 ${x + 10} 432 Q${x} 434 ${x - 10} 432 Z`} />
+      <path fill="#D2C4FB" d={`M${x + 31} 427 C${x + 34} 412 ${x + 17} 410 ${x + 15} 431 Q${x + 24} 430 ${x + 31} 427 Z`} />
+    </g>
+  )
+
   return (
     <svg ref={svg} viewBox="0 0 400 440" onPointerDown={onTap && ((e) => (e.stopPropagation(), onTap()))} role={onTap ? 'button' : undefined} aria-label="Hippo" style={{ height, aspectRatio: '400 / 440', overflow: 'visible', display: 'block', touchAction: onTap ? 'none' : undefined, ...style }}>
       <defs>
-        <clipPath id={clip}>
+        <clipPath id={`${id}-water`}>
           <rect x="-200" y="-400" width="800" height="718" />
         </clipPath>
+        {(
+          [
+            ['body', BODY],
+            ['head', HEAD],
+          ] as const
+        ).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
       </defs>
       {!swimming && <ellipse ref={part('shadow')} rx="130" ry="13" fill="#4B3A8C" opacity="0.16" />}
-      <g clipPath={swimming ? `url(#${clip})` : undefined}>
+      <g clipPath={swimming ? `url(#${id}-water)` : undefined}>
         <g ref={part('root')}>
           {/* body and feet (under water when she swims) */}
-          <ellipse cx="200" cy="336" rx="132" ry="88" fill={SKIN} {...line()} />
-          <path d="M92 372 C120 414 280 414 308 372 C296 420 104 420 92 372Z" fill={SHADE} />
-          {[142, 258].map((x) => (
-            <g key={x}>
-              <ellipse cx={x} cy="410" rx="44" ry="24" fill={SKIN} {...line()} />
-              <path d={`M${x - 20} 420 v9 M${x} 423 v9 M${x + 20} 420 v9`} {...line(4)} fill="none" />
-            </g>
-          ))}
+          <path fill={SKIN} d={BODY} />
+          <g clipPath={`url(#${id}-body)`}>
+            <path fill={SHADE} d="M322 270 C322 318 308 350 294 368 C288 384 256 394 200 394 C140 394 92 384 60 352 V440 H350 V270 Z" />
+            {/* her head's soft shade on her chest */}
+            <path fill={DEEP_SHADE} d="M50 240 H350 V288 C322 324 272 340 200 340 C128 340 78 324 50 288 Z" />
+          </g>
+          {[142, 258].map(foot)}
           <g ref={part('head')}>
             {ear('L')}
             {ear('R')}
-            <path d="M200 92 C262 92 292 124 292 168 C292 180 290 190 286 198 C318 208 336 232 336 262 C336 300 290 322 200 322 C110 322 64 300 64 262 C64 232 82 208 114 198 C110 190 108 180 108 168 C108 124 138 92 200 92Z" fill={SKIN} {...line()} />
-            <path d="M200 216 C262 216 322 234 322 264 C322 294 276 312 200 312 C124 312 78 294 78 264 C78 234 138 216 200 216Z" fill={LIGHT} />
-            <path d="M150 108 C166 100 186 98 204 100" stroke={LIGHT} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <ellipse cx="104" cy="256" rx="20" ry="12" fill="#FF9DB0" opacity="0.8" />
-            <ellipse cx="296" cy="256" rx="20" ry="12" fill="#FF9DB0" opacity="0.8" />
+            <path fill={SKIN} d={HEAD} />
+            <g clipPath={`url(#${id}-head)`}>
+              <path fill={SHADE} d="M250 80 C282 118 284 164 266 200 C300 212 324 234 322 262 C318 300 262 312 200 312 C130 312 82 300 62 262 L40 262 V340 H360 V80 Z" />
+              <ellipse fill={LIGHT} cx="160" cy="113" rx="24" ry="8.5" transform="rotate(-28 160 113)" />
+            </g>
+            <path fill={MUZZLE_SHADE} d="M200 214 C264 214 322 232 322 263 C322 294 276 312 200 312 C124 312 78 294 78 263 C78 232 136 214 200 214 Z" />
+            <path fill={LIGHT} d="M197 216 C258 216 312 232 312 259 C312 287 268 303 197 303 C126 303 82 288 82 261 C82 233 136 216 197 216 Z" />
+            <ellipse cx="102" cy="254" rx="20" ry="12" fill="#FF9DB0" opacity="0.8" />
+            <ellipse cx="298" cy="254" rx="20" ry="12" fill="#FF9DB0" opacity="0.8" />
             {(['L', 'R'] as const).map((s) => (
               <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')} transform={`translate(${s === 'L' ? 156 : 244} 176)`}>
                 <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+                  <path {...line(4)} d={s === 'L' ? 'M-13 -13 Q-20 -15 -24 -21 M-16 -5 Q-23 -5 -28 -9' : 'M13 -13 Q20 -15 24 -21 M16 -5 Q23 -5 28 -9'} />
                   <ellipse fill="#2E1C1A" rx="17" ry="21" />
                   <g ref={part(s === 'L' ? 'pupilL' : 'pupilR')}>
                     <circle fill="#fff" cx="-5" cy="-8" r="6.5" />
                     <circle fill="#fff" cx="6" cy="7" r="3" />
                   </g>
                 </g>
-                <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(6)} fill="none" d="M-17 5 Q0 -15 17 5" style={{ display: 'none' }} />
+                <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(6)} d="M-17 5 Q0 -15 17 5" style={{ display: 'none' }} />
               </g>
             ))}
             <ellipse cx="166" cy="240" rx="10" ry="6.5" fill="#7B66C4" transform="rotate(-14 166 240)" />
             <ellipse cx="234" cy="240" rx="10" ry="6.5" fill="#7B66C4" transform="rotate(14 234 240)" />
-            <path ref={part('mouth')} fill="#B8323F" {...line(4.5)} d="" />
+            <path ref={part('mouth')} fill="#9C2F4A" d="" />
+            <path ref={part('tongue')} fill="#FF8296" d="" />
             <g ref={part('teeth')} style={{ display: 'none' }}>
-              <rect x="172" y="272" width="16" height="13" rx="5" fill="#fff" {...line(3)} />
-              <rect x="212" y="272" width="16" height="13" rx="5" fill="#fff" {...line(3)} />
+              <rect x="172" y="270" width="16" height="13" rx="5" fill="#fff" />
+              <rect x="212" y="270" width="16" height="13" rx="5" fill="#fff" />
             </g>
-            <path ref={part('smile')} {...line(5)} fill="none" d="M152 274 Q200 300 248 274" />
+            <path ref={part('smile')} {...line(5)} d="M152 274 Q200 300 248 274" />
             {/* the fountain she blows */}
             <g ref={part('spout')} style={{ display: 'none' }}>
-              <path d="M-13 0 C-17 -60 -52 -96 -72 -66 C-50 -84 -30 -50 -9 0Z M13 0 C17 -60 52 -96 72 -66 C50 -84 30 -50 9 0Z M-8 0 C-10 -70 -6 -110 0 -124 C6 -110 10 -70 8 0Z" fill="#8CCFFF" {...line(4.5)} />
-              <path d="M0 -112 C-3 -84 -3 -40 -2 -8" stroke="#E9F8FF" strokeWidth="4" strokeLinecap="round" fill="none" />
-              <g fill="#C9E9FF" {...line(3.5)}>
-                <circle cx="-86" cy="-44" r="7" />
-                <circle cx="86" cy="-44" r="7" />
-                <circle cx="-34" cy="-118" r="6" />
-                <circle cx="34" cy="-118" r="6" />
-              </g>
+              <path fill={WATER} d="M-15 0 C-19 -62 -54 -100 -76 -68 C-52 -84 -32 -50 -9 0 Z" />
+              <path fill={WATER_SHADE} d="M15 0 C19 -62 54 -100 76 -68 C52 -84 32 -50 9 0 Z" />
+              <path fill={WATER} d="M-11 0 C-13 -70 -8 -114 0 -128 C8 -114 13 -70 11 0 Z" />
+              <path fill={WATER_SHADE} d="M0 -128 C8 -114 13 -70 11 0 H3 C6 -60 5 -100 0 -128 Z" />
+              <path {...line(4, '#E9F8FF')} d="M-3 -100 C-6 -76 -6 -40 -5 -10" />
+              {[
+                [-86, -44, 8],
+                [86, -44, 8],
+                [-34, -118, 7],
+                [34, -118, 7],
+              ].map(([x, y, d]) => (
+                <g key={x}>
+                  <circle cx={x} cy={y} r={d} fill={WATER} />
+                  <circle cx={x - 2} cy={y - 2} r={d * 0.45} fill="#E9F8FF" />
+                </g>
+              ))}
             </g>
             {lotus && (
               <g transform="translate(140 22) scale(1.2)">
@@ -250,7 +297,7 @@ export const Hippo = forwardRef<PuppetHandle, HippoProps>(function Hippo({ heigh
                 <g transform="translate(230 58) rotate(20 50 64) scale(0.74)">
                   <LotusArt pad={false} />
                 </g>
-                <g transform="translate(156 28) scale(0.88)">
+                <g transform="translate(156 34) scale(0.88)">
                   <LotusArt pad={false} />
                 </g>
               </g>

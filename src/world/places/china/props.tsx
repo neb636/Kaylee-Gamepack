@@ -3,7 +3,7 @@
 // (lids lift, water bubbles, the steamer stack grows). The rooms behind them are activities/dumplings/scene/.
 import { motion } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
-import { DOUGH, Dumpling, type DoughColor } from './puppets/Dumpling'
+import { CHEEK, DOUGH, Dumpling, type DoughColor } from './puppets/Dumpling'
 import { Flame, Tick } from './activities/dumplings/scene/icons'
 import { EYE, INK } from './puppets/ink'
 
@@ -99,10 +99,17 @@ export function DoughBowl({ color, style }: { color: DoughColor; style?: CSSProp
   const c = DOUGH[color]
   return (
     <svg viewBox="-6 -6 212 156" style={{ width: '100%', display: 'block', overflow: 'visible', ...style }}>
-      <path d="M44 74 Q44 16 100 16 Q156 16 156 74 Z" fill={c.fill} {...S} />
-      <path d="M84 50 Q90 56 96 50 M104 50 Q110 56 116 50" fill="none" stroke={EYE} strokeWidth={3.6} strokeLinecap="round" />
-      <path d="M10 70 L190 70 Q186 138 100 138 Q14 138 10 70 Z" fill="#8FD3B6" {...S} />
-      <path d="M24 104 Q100 118 176 104" {...thin} />
+      <path d="M42 80 C40 38 64 16 100 16 C136 16 160 38 158 80Z" fill={c.fill} />
+      <path d="M133 25 C150 35 159 54 158 80 H70 C112 74 142 58 133 25Z" fill={c.shade} />
+      <path d="M50 62 C50 40 64 26 84 23 C74 32 66 44 65 60 C64 70 50 72 50 62Z" fill={c.light} />
+      <ellipse cx={72} cy={59} rx={8} ry={5} fill={CHEEK} opacity={0.62} />
+      <ellipse cx={128} cy={59} rx={8} ry={5} fill={CHEEK} opacity={0.62} />
+      <path d="M80 50 Q86 56 92 50 M108 50 Q114 56 120 50 M95 57 Q100 62 105 57" fill="none" stroke={EYE} strokeWidth={3.6} strokeLinecap="round" />
+      <path d="M12 72 H188 C186 118 154 138 100 138 C46 138 14 118 12 72Z" fill="#8FD9BC" />
+      <path d="M188 72 C186 118 154 138 100 138 C72 138 50 132.5 35 122 C84 132 158 124 160 72Z" fill="#62B796" />
+      <path d="M22 90 C26 106 34 116 46 122 C38 110 35 100 34 90Z" fill="#BDEFDB" />
+      <rect x={6} y={66} width={188} height={14} rx={7} fill="#B4EBD5" />
+      <path d="M150 66 H187 C196 66 196 80 187 80 H142 C148 77 150 72 150 66Z" fill="#7CCBAA" />
     </svg>
   )
 }
@@ -281,9 +288,12 @@ export function ChefHat({ style }: { style?: CSSProperties }) {
 export function SteamPuff({ style }: { style?: CSSProperties }) {
   return (
     <svg viewBox="-6 -6 132 102" style={{ width: '100%', display: 'block', overflow: 'visible', ...style }}>
-      <path d="M26 80 C6 80 2 56 20 50 C16 28 40 18 54 30 C62 10 92 12 96 34 C116 32 124 56 108 66 C116 82 96 90 84 82 C72 94 40 94 26 80Z" fill="#FFFFFF" {...S} strokeWidth={4.5} opacity={0.95} />
-      <path d="M40 56 Q46 50 52 56 M70 56 Q76 50 82 56" fill="none" stroke={EYE} strokeWidth={3.5} strokeLinecap="round" />
-      <path d="M56 66 Q61 71 66 66" fill="none" stroke={EYE} strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M26 80 C6 80 2 56 20 50 C16 28 40 18 54 30 C62 10 92 12 96 34 C116 32 124 56 108 66 C116 82 96 90 84 82 C72 94 40 94 26 80Z" fill="#F3E4F2" />
+      <path d="M108 66 C116 82 96 90 84 82 C72 94 40 94 26 80 C18 80 12.5 76 10 71 C26 80 42 72 56 79 C70 85 80 74 90 74 C104 74 102 62 108 66 C116 56 112 42 104 35 C119 39 121 57 108 66Z" fill="#D9C2E2" />
+      <path d="M17 62 C14 54 22 52 27 54 C22 38 40 30 50 38 C40 41 34 48 32 60 C28 70 19 70 17 62Z M62 30 C67 19 84 19 89 32 C81 30 72 31 67 36 C62 38 60 34 62 30Z" fill="#fff" />
+      <ellipse cx={36} cy={64} rx={6.5} ry={4} fill={CHEEK} opacity={0.62} />
+      <ellipse cx={86} cy={64} rx={6.5} ry={4} fill={CHEEK} opacity={0.62} />
+      <path d="M40 56 Q46 50 52 56 M70 56 Q76 50 82 56 M55 63 Q61 70 67 63" fill="none" stroke={EYE} strokeWidth={3.8} strokeLinecap="round" />
     </svg>
   )
 }

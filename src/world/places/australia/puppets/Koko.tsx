@@ -1,8 +1,8 @@
-// Koko the koala: a layered SVG puppet. She breathes, blinks, watches her finger, opens her mouth as a leaf comes near,
-// talks in her own voice, and can chew, say yuck, yawn, cheer, dance and wiggle. `sleepy` droops her eyelids to sleep.
+// Koko the koala: a layered SVG puppet in the flat look: no outlines, form from a base, a shade and a light tone.
+// She breathes, blinks, watches her finger, opens her mouth as a leaf comes near, talks in her own voice, and can chew,
+// say yuck, yawn, cheer, dance and wiggle. `sleepy` droops her eyelids to sleep.
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
 import { bell, clamp, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { inkStyle } from '../../../kit/ink'
 import { ARM, BIB, BODY, EAR, FOOT, HEAD, INNER_EAR, NOSE } from './kokoShapes'
 
 export interface KokoProps {
@@ -15,17 +15,27 @@ export interface KokoProps {
 }
 
 const INK = '#402D46'
-const FUR = '#B6B1DA'
-const SHADE = '#918ABB'
+const FUR = '#BFB9E4'
+const SHADE = '#A098CE'
+/** Her body, a tone below her arms and feet, so they stand out in front of it. */
+const BACK = '#948BC4'
+const DEEP = '#8077B2'
+const LIGHT = '#DAD7F4'
 const DOWN = '#FFFAF6'
-const { line } = inkStyle(INK, 4)
-const outline = { stroke: INK, strokeWidth: 4.5, strokeLinejoin: 'round' as const }
+const DOWN_SHADE = '#DBD0EE'
+const PAD = '#FA91AD'
+/** A thin line for the small details: lashes, brows, smile, creases. */
+const line = (w: number, color = INK) => ({ fill: 'none', stroke: color, strokeWidth: w, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const })
 
 function Ear({ flip }: { flip: boolean }) {
   return (
     <g transform={flip ? 'translate(500 0) scale(-1 1)' : undefined}>
-      <path d={EAR} fill={FUR} {...outline} />
+      <path d={EAR} fill={FUR} />
+      <path d="M26 108C11 139 28 168 49 180L45 166C62 192 101 195 132 170V146C104 172 74 170 58 150L59 160C42 148 31 130 26 108Z" fill={SHADE} />
+      {/* the light comes from the left, so only that ear catches it */}
+      {!flip && <path d="M98 36C75 30 57 36 46 49L56 50C68 42 82 40 99 45Q104 40 98 36Z" fill={LIGHT} />}
       <path d={INNER_EAR} fill={DOWN} />
+      <path d="M149 87C143 71 131 62 117 59C126 84 122 116 104 131L102 122Q95 134 80 146Q106 155 133 145Z" fill={DOWN_SHADE} />
     </g>
   )
 }
@@ -33,10 +43,10 @@ function Ear({ flip }: { flip: boolean }) {
 function Foot({ flip }: { flip: boolean }) {
   return (
     <g transform={flip ? 'translate(356 427) rotate(21) scale(-1 1)' : 'translate(144 427) rotate(-21)'}>
-      <path d={FOOT} fill={FUR} {...outline} />
-      <path d="M-43 3C-29 51 26 47 43 7C43 39 25 52 1 52C-26 52-43 34-43 3Z" fill={SHADE} />
-      <path d="M-35-15Q-29-41-5-44" {...line(5, '#DAD7F4')} />
-      <g fill="#FA91AD">
+      <path d={FOOT} fill={FUR} />
+      <path d="M-45 4C-32 50 26 48 41-18C44-9 45 0 45 9C45 41 28 54 1 54C-27 54-44 36-45 4Z" fill={SHADE} />
+      {!flip && <path d="M-41-10C-37-34-22-49-4-50C-1-50 0-45-4-44C-19-41-30-30-34-9C-35-4-42-4-41-10Z" fill={LIGHT} />}
+      <g fill={PAD}>
         <path d="M-22 17C-23 8-10-7 0-7C10-7 23 8 22 17C20 30 10 29 0 26C-10 29-20 30-22 17Z" />
         <ellipse cx="-23" cy="-13" rx="7" ry="9" transform="rotate(-23 -23 -13)" />
         <ellipse cy="-25" rx="8" ry="10" />
@@ -48,30 +58,30 @@ function Foot({ flip }: { flip: boolean }) {
 }
 
 /** Shoulder at the origin, the elbow curves out and the paw curls back in. */
-function Arm() {
+function Arm({ flip }: { flip: boolean }) {
   return (
     <>
-      <path d={ARM} fill={FUR} {...outline} />
-      <path d="M-27 8Q-16 69 34 70Q45 80 57 74Q65 74 70 66Q69 71 62 74Q58 83 47 83C19 85-14 65-23 41Q-28 28-27 8Z" fill={SHADE} />
-      <path d="M-19 8Q-18 21-14 28" {...line(6, '#DAD7F4')} />
-      <path d="M47 85Q39 82 39 73M64 76Q54 76 54 66" {...line(3.5)} />
+      <path d={ARM} fill={FUR} />
+      <path d="M-30 1C-27 58 0 71 32 70Q45 78 56 72Q66 70 74 59Q74 70 64 76Q59 85 47 85C19 87-15 67-25 42Q-33 23-30 1Z" fill={SHADE} />
+      {!flip && <path d="M-22 6Q-21 21-15 31" {...line(6, LIGHT)} />}
+      <path d="M46 83Q39 79 39 71M63 75Q55 73 55 64" {...line(3.5, DEEP)} />
     </>
   )
 }
 
 // Turning the palms out as she stretches reveals the little pads on her fingertips.
-function OpenPaw() {
+function OpenPaw({ flip }: { flip: boolean }) {
   return (
     <g transform="rotate(-36)">
-      <path d="M-30 0C-25-32 23-34 29 0Q38 29 30 61C48 84 34 119 12 117Q2 126-10 119C-28 121-37 106-36 91C-49 79-45 61-30 59Q-37 29-30 0Z" fill={FUR} {...outline} />
-      <path d="M-27-1Q-25 42-20 65Q-36 69-33 87Q-46 70-27 61Q-34 29-27-1Z" fill={SHADE} />
-      <path d="M13 117L12 107M-10 119L-9 108" {...line()} />
-      <path d="M18 14Q22 27 19 40" {...line(6, '#DAD7F4')} />
-      <g fill="#FF92AD">
+      <path d="M-29 0C-26-33 24-33 28 0C32 22 31 40 29 54C44 59 47 77 40 88C43 105 29 115 17 111C10 123-10 123-17 111C-29 115-43 105-40 88C-47 77-44 59-29 54C-32 40-33 20-29 0Z" fill={FUR} />
+      <path d="M-29 0C-33 20-32 40-29 54C-44 59-47 77-40 88C-43 105-29 115-17 111C-10 123 10 123 17 111C24 114 32 111 36 106C29 109 20 107 14 103C8 114-8 114-14 103C-26 105-33 97-31 87C-36 77-33 65-19 58C-21 40-22 20-18-5Z" fill={SHADE} />
+      <path d="M16 109L14 101M-16 109L-14 101" {...line(3.5, DEEP)} />
+      {!flip && <path d="M18 8Q21 25 19 40" {...line(6, LIGHT)} />}
+      <g fill={PAD}>
         <ellipse cy="76" rx="18" ry="14" />
-        <circle cx="-20" cy="96" r="6" />
-        <circle cy="102" r="7" />
-        <circle cx="20" cy="96" r="6" />
+        <circle cx="-22" cy="95" r="6.5" />
+        <circle cy="102" r="7.5" />
+        <circle cx="22" cy="95" r="6.5" />
       </g>
     </g>
   )
@@ -121,7 +131,8 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
             <ellipse cy="-3" rx="25" ry="29" fill={INK} />
             <ellipse cy="-2" rx="22" ry="25" fill="#795364" />
             <circle cy="-5" r="19" fill="#302338" />
-            <circle cx="-8" cy="-13" r="6.5" fill="white" />
+            <circle cx="-8" cy="-13" r="7.5" fill="white" />
+            <circle cx="8" cy="6" r="3.2" fill="white" />
           </g>
         </g>
         <path ref={part?.(`eye${side}LidLine`)} d={WIDE.line} {...line(5)} transform={side === 'R' ? 'scale(-1 1)' : undefined} />
@@ -135,30 +146,29 @@ export function KokoHead({ part }: { part?: (name: Part) => (el: SVGGraphicsElem
   return (
     <g ref={part?.('head')}>
       <defs>
-        <radialGradient id={`${id}-fur`} cx=".33" cy=".24" r=".75">
-          <stop stopColor="#DCD9F4" />
-          <stop offset="1" stopColor={FUR} />
-        </radialGradient>
         <clipPath id={`${id}-face`}><path d={HEAD} /></clipPath>
         <clipPath id={`${id}-mouth`}><path ref={part?.('mouthClip')} d={GRIN.opening} /></clipPath>
       </defs>
       <g ref={part?.('earL')}><Ear flip={false} /></g>
       <g ref={part?.('earR')}><Ear flip /></g>
       <g clipPath={`url(#${id}-face)`}>
-        <path d={HEAD} fill={`url(#${id}-fur)`} />
-        <path d="M296 43Q380 77 384 192L378 188Q382 210 383 219L378 212C358 300 165 308 101 224L93 314H415L429 81Z" fill="#A29BC8" />
-        <path d="M89 220Q126 243 163 232Q158 231 153 226C210 226 205 198 250 198C295 198 290 226 347 226Q342 231 337 232Q374 243 411 220L411 315H89Z" fill={DOWN} />
-        <path d="M93 222C134 314 349 324 385 232L415 219V312H93Z" fill="#E3DBF2" />
+        <path d={HEAD} fill={FUR} />
+        <path d="M116 158C124 112 156 74 206 62L200 72Q216 64 232 66C202 78 182 90 168 108L170 97C148 112 134 134 128 160L124 150Q121 160 116 158Z" fill={LIGHT} />
+        <path d="M300 38C356 74 382 128 380 196L373 190Q377 212 376 226L370 219C366 240 356 256 340 270L430 300V60Z" fill={SHADE} />
+        <path d="M92 227Q128 244 163 232Q158 231 153 226C210 226 205 198 250 198C295 198 290 226 347 226Q342 231 337 232Q372 244 408 227V315H92Z" fill={DOWN} />
+        <path d="M86 228H99C146 306 336 316 384 234L392 227H415V312H86Z" fill={DOWN_SHADE} />
+        <g fill="#FFC2D3">
+          <ellipse cx="155" cy="249" rx="19" ry="11" />
+          <ellipse cx="345" cy="249" rx="19" ry="11" />
+        </g>
       </g>
-      <path d={HEAD} fill="none" {...outline} />
-      <path d="M142 109Q161 73 206 61L200 70Q224 55 245 58Q215 65 188 88L192 80Q166 89 142 109Z" fill="#F4F2FF" />
       <path d="M154 133Q165 122 178 126M322 126Q335 122 346 133" {...line(5, '#66557F')} />
       {eye('L', 179)}
       {eye('R', 321)}
-      <path ref={part?.('mouth')} d={GRIN.opening} fill="#852D4D" {...outline} strokeWidth="4" />
+      <path ref={part?.('mouth')} d={GRIN.opening} fill="#852D4D" />
       <path ref={part?.('tongue')} d={GRIN.tongue} fill="#FF8DA9" clipPath={`url(#${id}-mouth)`} />
+      <path ref={part?.('tongueOut')} fill="#FF8DA9" style={{ display: 'none' }} />
       <path ref={part?.('smile')} d="M232 241Q250 257 268 241" {...line(4.4)} style={{ display: 'none' }} />
-      <path ref={part?.('tongueOut')} fill="#FF8DA9" {...outline} strokeWidth="3.6" style={{ display: 'none' }} />
       <path d={NOSE} fill="#38293E" />
       <path d="M220 201C220 178 231 158 250 158C268 158 280 178 280 200C265 211 235 211 220 201Z" fill="#50405B" />
       <path d="M229 183Q234 168 246 168C254 168 252 176 244 180Q227 196 229 183Z" fill="#9F91AB" />
@@ -316,7 +326,7 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
       const open = mouth > 0.06 || (sl < 0.5 && act !== 'yuck' && act !== 'chew')
       show(p.mouth, open)
       show(p.tongue, open)
-      show(p.smile, !open && tongueOut < 0.05)
+      show(p.smile, !open)
       if (open && st.jaw !== mouth) {
         st.jaw = mouth
         const d = mouth ? mouthPaths(mouth) : GRIN
@@ -325,7 +335,7 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
         setA(p.tongue, 'd', d.tongue)
       }
       show(p.tongueOut, tongueOut > 0.05)
-      if (tongueOut > 0.05) setA(p.tongueOut, 'd', `M233 242Q250 247 267 242V${244 + 13 * tongueOut}Q250 ${252 + 36 * tongueOut} 233 ${244 + 13 * tongueOut}Z`)
+      if (tongueOut > 0.05) setA(p.tongueOut, 'd', `M235 244Q250 256 265 244V${244 + 13 * tongueOut}Q250 ${252 + 36 * tongueOut} 235 ${244 + 13 * tongueOut}Z`)
       show(p.zzz, sl > 0.95)
       if (sl > 0.95) setT(p.zzz, `translate(${421 + Math.sin(t * 1.3) * 6} ${51 - ((t * 14) % 22)})`)
     },
@@ -335,28 +345,28 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
     <svg ref={svg} viewBox="0 0 500 490" aria-label="Koko the koala" style={{ height, aspectRatio: '500 / 490', overflow: 'visible', display: 'block', ...style }}>
       <g ref={part('root')} strokeLinecap="round" strokeLinejoin="round">
         <g ref={part('body')}>
-          <path d={BODY} fill={FUR} {...outline} />
-          <path d="M127 377C148 464 339 468 372 356C385 439 354 472 250 472C163 472 122 448 127 377Z" fill={SHADE} />
+          <path d={BODY} fill={BACK} />
+          <path d="M124 372C146 464 340 466 376 372C384 460 328 474 250 474C172 474 116 460 124 372Z" fill={DEEP} />
         </g>
         <g ref={part('belly')}>
           <path d={BIB} fill={DOWN} />
-          <path d="M174 385C190 450 301 466 327 385C327 435 288 458 250 458C212 458 173 435 174 385Z" fill="#E4DCF2" />
+          <path d="M174 385C190 450 301 466 327 385C327 435 288 458 250 458C212 458 173 435 174 385Z" fill={DOWN_SHADE} />
         </g>
-        <path d="M144 300Q250 350 356 300L339 284H161Z" fill="#68508F" opacity=".22" />
+        <path d="M144 300Q250 350 356 300L339 284H161Z" fill="#7D63C4" opacity=".36" />
         <Foot flip={false} />
         <Foot flip />
         <g ref={part('arms')} id={armsId}>
-          <g ref={part('armL')} transform="translate(158 303) rotate(-6)"><Arm /></g>
-          <g ref={part('armR')} transform="translate(342 303) rotate(6) scale(-1 1)"><Arm /></g>
+          <g ref={part('armL')} transform="translate(158 303) rotate(-6)"><Arm flip={false} /></g>
+          <g ref={part('armR')} transform="translate(342 303) rotate(6) scale(-1 1)"><Arm flip /></g>
         </g>
         <g ref={part('paws')} style={{ display: 'none' }}>
-          <g ref={part('pawL')}><OpenPaw /></g>
-          <g ref={part('pawR')}><OpenPaw /></g>
+          <g ref={part('pawL')}><OpenPaw flip={false} /></g>
+          <g ref={part('pawR')}><OpenPaw flip /></g>
         </g>
         <KokoHead part={part} />
         {/* The same paws come in front of her cheeks to eat. */}
         <use ref={part('above')} href={`#${armsId}`} style={{ display: 'none' }} />
-        <g ref={part('zzz')} style={{ display: 'none' }} fontFamily="Fredoka, sans-serif" fontWeight="700" fill="#FFF5CE" stroke="#695298" strokeWidth="5" paintOrder="stroke">
+        <g ref={part('zzz')} style={{ display: 'none' }} fontFamily="Fredoka, sans-serif" fontWeight="700" fill="#FFF5CE" stroke="#A098CE" strokeWidth="5" paintOrder="stroke">
           <text fontSize="44">z</text>
           <text x="26" y="-30" fontSize="32">z</text>
         </g>

@@ -1,9 +1,9 @@
 // Venice's own pictures, drawn by hand as SVG (docs/art.md: no generated pictures in this level). They are written by
 // `node scripts/venice-art.mjs`: change the drawing there and run it again; it prints the aspects below.
 // Scenery (the houses, the bridges, the far city, clouds, the washing line) is in the game shelf's flat look
-// (src/world/shelf/STYLE.md): no outlines, a base, a shade and a light tone, light from the top left. What she plays
-// with and the critters (the boats, the posts, the passing boats, ducks, pigeons, the lion, the window friends, the
-// lantern) keep Italy's brown ink line, like the puppets. Every one is a straight-on side view.
+// (src/world/shelf/STYLE.md): no outlines, a base, a shade and a light tone, light from the top left. The critters
+// (ducks, pigeons, the lion, the window friends) are flat too, like the puppets. What she plays with (the boats, the
+// posts, the passing boats, the lantern) keeps Italy's brown ink line. Every one is a straight-on side view.
 // Kept here rather than in ../../art.ts so only this activity imports them.
 import ambulance from '../../assets/venice-ambulance.svg'
 import babypigeonWindow from '../../assets/venice-babypigeon-window.svg'

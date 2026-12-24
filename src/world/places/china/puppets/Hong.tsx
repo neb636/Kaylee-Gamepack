@@ -1,5 +1,6 @@
 // Hong, a shy red panda from Sichuan (reference: art/source/world/china/hong.png; redrawn 2026-12 toward a fluffier
-// reference: cheek ruffs, a tummy in his own fur, a dark-tipped tail): a layered SVG puppet.
+// reference: cheek ruffs, a tummy in his own fur, a dark-tipped tail): a layered SVG puppet in flat
+// tones, no ink line: each fur has a base, a warm shade on its right and underside, and a light on its top left.
 // Same rig as Bao Bao: ears and a ringed tail on springs (they lag and flop), breathing, blinks, eyes that follow her
 // finger, a mouth that opens with his voice, paws that wave and cheer. His special move is `standUp`: real red pandas
 // rise on their back legs to look big when surprised, so he crouches, stretches tall with paws up, holds it, and sits.
@@ -7,7 +8,7 @@
 //   <Hong ref={hong} height="40vh" />     await hong.current?.play('standUp')
 import { forwardRef, useId, useState, type CSSProperties } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { EYE, INK, inkPass, line, useInk } from './ink'
+import { EYE, INK, line } from './ink'
 
 export const HONG_ACTIONS: Record<string, number> = { standUp: 2.6, cheer: 1.2, hop: 0.8, nod: 0.7, shake: 0.9, wiggle: 0.8, munch: 1.4, wave: 1.4 }
 
@@ -17,35 +18,46 @@ type Part =
   | 'blushL' | 'blushR' | 'belly'
 
 const RED = '#E4703C'
+const RED_LIGHT = '#F0894F'
 const RUST = '#C9572E'
+const RUST_DEEP = '#AE4727'
+const CHIN_SHADE = '#BB4E2A'
 const TUMMY = '#F39A63'
+const TUMMY_DARK = '#E58850'
 const RING = '#FAD3AA'
+const RING_DARK = '#E9B086'
 const TIP = '#A9452A'
+const TIP_DARK = '#8E3824'
+/** His dark socks: the arms a step lighter than the feet, so a paw resting on a foot still reads. */
+const SOCK = '#74402F'
 const DARK = '#5B2F24'
+const SOCK_DEEP = '#472219'
 const CREAM = '#FFF1DC'
+const CREAM_DARK = '#F2C69F'
 const PAD = '#F4A0A8'
 const BLUSH = '#F7A9A0'
 const MOUTH_IN = '#9B2D3A'
 const TONGUE_PINK = '#F7808F'
 
-const ARM = 'M-20 8 C-20 -16 20 -16 20 8 L20 64 C20 98 -20 98 -20 64 Z'
+const ARM = 'M-17 2 C-17 -20 17 -20 17 2 C17 24 23 42 23 64 C23 98 -23 98 -23 64 C-23 42 -17 24 -17 2Z'
 const LEG = 'M0 -50 C28 -50 48 -28 48 2 C48 34 26 54 0 54 C-26 54 -48 34 -48 2 C-48 -28 -28 -50 0 -50Z'
-const EAR = 'M-46 14 C-58 -34 -34 -76 4 -90 C40 -70 58 -30 46 14 C22 26 -22 26 -46 14Z'
+const EAR = 'M-46 14 C-60 -34 -36 -80 -8 -89 C0 -92 8 -90 16 -85 C50 -64 58 -28 46 14 C22 26 -22 26 -46 14Z'
 const EAR_IN = 'M-32 8 C-38 -28 -22 -58 2 -68 C26 -52 38 -26 32 8 C14 16 -14 16 -32 8Z'
-const TAIL = 'M0 0 C46 -10 96 -30 112 -92 C122 -140 92 -178 60 -172 C36 -166 40 -128 30 -92 C18 -50 -8 -28 -22 12Z'
-// The head: round on top, with fluffy cheek ruffs that stick out in three soft tufts each side (the reference's look).
-const RUFF_R = 'C358 190 366 200 362 208 C358 212 352 212 350 214 C360 220 362 230 358 236 C354 240 348 240 344 242 C350 250 348 260 340 264 C332 268 324 266 318 266'
-const RUFF_L = 'C76 266 68 268 60 264 C52 260 50 250 56 242 C52 240 46 240 42 236 C38 230 40 220 50 214 C48 212 42 212 38 208 C34 200 42 190 50 186'
-const HEAD = `M200 70 C290 70 342 118 350 186 ${RUFF_R} C290 298 250 304 200 304 C150 304 110 298 82 266 ${RUFF_L} C58 118 110 70 200 70Z`
+const TAIL = 'M0 0 C50 -8 104 -32 116 -92 C124 -142 96 -178 62 -174 C34 -168 36 -128 26 -94 C14 -52 -8 -28 -22 12Z'
+/** The pale rings, curved round the tail from its root to its tip. */
+const RINGS = ['M-8 -52 Q34 -40 50 14', 'M12 -86 Q66 -80 106 -26', 'M18 -124 Q74 -132 132 -88']
+/** A plump pear, wide enough at the shoulders to hold both arms. */
+const BODY = 'M200 262 C254 262 298 288 306 326 C314 350 312 402 298 430 C282 460 246 472 200 472 C154 472 118 460 102 430 C88 402 86 350 94 326 C102 288 146 262 200 262Z'
+const HEAD = 'M200 70 C290 70 342 118 350 186 C352 214 340 244 318 266 C290 298 250 304 200 304 C150 304 110 298 82 266 C60 244 48 214 50 186 C58 118 110 70 200 70Z'
+// The cheek ruffs stick out past his round head in three soft tufts each side (the reference's look).
+const RUFF = 'C358 190 366 200 362 208 C358 212 352 212 350 214 C360 220 362 230 358 236 C354 240 348 240 344 242 C350 250 348 260 340 264 C332 268 324 266 318 266'
 /** A cheek patch: cream from under the eye out to the tips of the ruff (the right one; the left is its mirror). */
-const CHEEK = `M270 230 C282 196 318 180 350 186 ${RUFF_R} C300 274 280 262 272 250 C268 244 268 236 270 230Z`
+const CHEEK = `M270 230 C282 196 318 180 350 186 ${RUFF} C300 274 280 262 272 250 C268 244 268 236 270 230Z`
 
 /** Hong the red panda. Actions: standUp, cheer, hop, nod, shake, wiggle, munch, wave. Voice: hong. */
 export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void }>(function Hong({ height, style, flip, onTap }, ref) {
   const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), tail: spring(70, 4.5), prevY: 0 }))
-  const ink = useInk<Part>()
-  const clipId = useId().replace(/:/g, '')
-  const tailClip = useId().replace(/:/g, '')
+  const id = useId().replace(/:/g, '')
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'hong',
     actions: HONG_ACTIONS,
@@ -201,152 +213,170 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
       setA(p.tongue, 'd', `M${200 - w * 0.75} ${bot - 6} Q200 ${bot - 24 * Math.min(1, mo * 1.3)} ${200 + w * 0.75} ${bot - 6} L${200 + w} ${bot + 6} L${200 - w} ${bot + 6}Z`)
       show(p.mouthG, mo > 0.12)
       show(p.smile, mo <= 0.12)
-      ink.sync(p)
     },
   })
 
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
-
-  const tail = (pass: boolean) => (
-    <g ref={r('tail', pass)}>
-      <clipPath id={tailClip}>
-        <path d={TAIL} />
-      </clipPath>
-      <path fill={RED} d={TAIL} />
-      {!pass && (
-        <g clipPath={`url(#${tailClip})`}>
-          {[[0, 8], [-8, 34], [-16, 58], [-26, 80], [-40, 100], [-58, 118]].map(([a, d], i) => (
-            <path key={i} fill={i % 2 ? RING : RED} d="M-60 -14 L140 -14 L140 4 L-60 4Z" transform={`translate(${20 + a * -0.2 + i * 6} ${-d * 1.15}) rotate(${-8 - i * 4})`} />
-          ))}
-          <ellipse fill={TIP} cx="56" cy="-170" rx="40" ry="28" />
-        </g>
-      )}
-    </g>
-  )
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
-      <path fill={DARK} d={ARM} />
-      {!pass && (
-        <g ref={part(s === 'L' ? 'padsL' : 'padsR')}>
-          <ellipse fill={PAD} cx="0" cy="78" rx="11" ry="12" />
-          {[-12, 0, 12].map((x) => (
-            <circle key={x} fill={PAD} cx={x} cy={x === 0 ? 56 : 61} r={x === 0 ? 5 : 4.6} />
-          ))}
-        </g>
-      )}
-    </g>
-  )
-  const leg = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'legL' : 'legR', pass)}>
-      <path fill={DARK} d={LEG} />
-      {!pass && (
-        <g transform="translate(0 4)">
-          <ellipse fill={PAD} cx="0" cy="14" rx="17" ry="19" />
-          {[-19, 0, 19].map((x) => (
-            <circle key={x} fill={PAD} cx={x} cy={x === 0 ? -20 : -10} r={x === 0 ? 6.5 : 6} />
-          ))}
-        </g>
-      )}
-    </g>
-  )
-  const torso = (pass: boolean) => (
+  const rings = (color: string, tip: string) => (
     <>
-      <ellipse fill={RED} cx="200" cy="376" rx="100" ry="96" />
-      {!pass && <path fill={RUST} d="M110 330 C96 380 112 440 160 466 C120 446 104 400 118 346Z M290 330 C304 380 288 440 240 466 C280 446 296 400 282 346Z" />}
-      <g ref={r('belly', pass)}>
-        <ellipse fill={TUMMY} cx="200" cy="404" rx="62" ry="66" />
+      {RINGS.map((d) => (
+        <path key={d} {...line(19, color)} strokeLinecap="butt" d={d} />
+      ))}
+      <path fill={tip} d="M20 -142 Q72 -166 134 -132 L134 -190 H20Z" />
+    </>
+  )
+  const tail = (
+    <g ref={part('tail')}>
+      <path fill={RED} d={TAIL} />
+      <g clipPath={`url(#${id}-tail)`}>
+        {rings(RING, TIP)}
+        {/* The shade side runs down his whole tail, so the rings are drawn again in their darker colors. */}
+        <g clipPath={`url(#${id}-tailShade)`}>
+          <path fill={RUST} d={TAIL} />
+          {rings(RING_DARK, TIP_DARK)}
+        </g>
+      </g>
+    </g>
+  )
+  const arm = (s: 'L' | 'R') => (
+    <g key={`arm${s}`} ref={part(s === 'L' ? 'armL' : 'armR')}>
+      <path fill={SOCK} d={ARM} />
+      <path clipPath={`url(#${id}-arm)`} fill={DARK} d="M-30 14 H-17 C-14 30 -17 46 -15 62 C-12 78 0 83 18 80 V100 H-30Z" />
+      <g ref={part(s === 'L' ? 'padsL' : 'padsR')}>
+        <ellipse fill={PAD} cx="0" cy="75" rx="11" ry="11" />
+        {[-13, 0, 13].map((x) => (
+          <circle key={x} fill={PAD} cx={x} cy={x === 0 ? 54 : 59} r={x === 0 ? 5 : 4.6} />
+        ))}
+      </g>
+    </g>
+  )
+  const leg = (s: 'L' | 'R') => (
+    <g key={`leg${s}`} ref={part(s === 'L' ? 'legL' : 'legR')}>
+      <path fill={DARK} d={LEG} />
+      <g clipPath={`url(#${id}-leg)`}>
+        {/* under his resting paw, and round the right and bottom of the foot */}
+        <path fill={SOCK_DEEP} d="M60 -60 V60 H-50 C-20 52 32 50 36 6 C38 -16 20 -34 -4 -36 C-22 -37 -34 -30 -48 -16 V-60Z" />
+      </g>
+      <g transform="translate(0 4)">
+        <ellipse fill={PAD} cx="0" cy="14" rx="17" ry="19" />
+        {[-19, 0, 19].map((x) => (
+          <circle key={x} fill={PAD} cx={x} cy={x === 0 ? -20 : -10} r={x === 0 ? 6.5 : 6} />
+        ))}
+      </g>
+    </g>
+  )
+  const torso = (
+    <>
+      <path fill={RED} d={BODY} />
+      <g clipPath={`url(#${id}-body)`}>
+        <path fill={RUST} d="M320 290 H284 C292 340 292 400 262 440 C230 462 160 462 100 436 V480 H320Z" />
+        <g ref={part('belly')}>
+          <ellipse fill={TUMMY_DARK} cx="200" cy="404" rx="62" ry="66" />
+          <path fill={TUMMY} d="M138 404 C138 366 164 338 200 338 C230 338 250 360 251 392 C252 430 228 454 190 454 C158 454 138 436 138 404Z" />
+        </g>
+        {/* his head's soft shade on his chest */}
+        <ellipse fill={CHIN_SHADE} cx="200" cy="286" rx="96" ry="38" />
       </g>
     </>
   )
-  const ear = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
-      <path fill={RED} d={EAR} />
-      {!pass && (
-        <>
-          <path fill={CREAM} d={EAR_IN} transform="translate(0 2) scale(1.08)" />
-          <path fill="#6E2E20" d={EAR_IN} transform="translate(0 8) scale(0.8)" />
-          <path fill={CREAM} d="M-28 14 Q-24 -6 -14 -16 Q-10 -2 -2 -8 Q0 -26 8 -32 Q12 -12 20 -14 Q26 -2 28 14Z" />
-        </>
-      )}
+  const ear = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'earL' : 'earR')}>
+      <path fill={s === 'L' ? RED : RUST} d={EAR} />
+      <path fill={s === 'L' ? CREAM : CREAM_DARK} d={EAR_IN} transform="translate(0 2) scale(1.08)" />
+      <path fill="#6E2E20" d={EAR_IN} transform="translate(0 8) scale(0.8)" />
+      <path fill={s === 'L' ? CREAM : CREAM_DARK} d="M-28 14 Q-24 -6 -14 -16 Q-10 -2 -2 -8 Q0 -26 8 -32 Q12 -12 20 -14 Q26 -2 28 14Z" />
     </g>
   )
-  const headG = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      {ear('L', pass)}
-      {ear('R', pass)}
+  // A cheek: its tips and underside in the shade tone, so the pale fluff shows on a pale wall.
+  const cheek = (
+    <g clipPath={`url(#${id}-cheek)`}>
+      <path fill={CREAM_DARK} d={CHEEK} />
+      <path fill={CREAM} d={CHEEK} transform="translate(-11 -8)" />
+    </g>
+  )
+  const headG = (
+    <g ref={part('head')}>
+      {ear('L')}
+      {ear('R')}
       <path fill={RED} d={HEAD} />
-      {!pass && (
-        <>
-          {/* Cream cheek fluff, muzzle and eyebrow dots. */}
-          <path fill={CREAM} d={CHEEK} />
-          <path fill={CREAM} d={CHEEK} transform="translate(400 0) scale(-1 1)" />
-          <path {...line(3)} d="M72 204 L88 208 M70 226 L86 226 M328 204 L312 208 M330 226 L314 226" />
-          <g ref={part('face')}>
-            <ellipse fill={CREAM} cx="200" cy="240" rx="72" ry="52" />
-            <ellipse fill={CREAM} cx="148" cy="150" rx="21" ry="12" transform="rotate(-12 148 150)" />
-            <ellipse fill={CREAM} cx="252" cy="150" rx="21" ry="12" transform="rotate(12 252 150)" />
-            {/* Rusty tear marks from the eyes down through the cream, thinning as they go. */}
-            <path fill={RUST} d="M134 214 C144 218 146 230 140 246 C136 256 130 262 126 262 C128 248 128 230 134 214Z M266 214 C256 218 254 230 260 246 C264 256 270 262 274 262 C272 248 272 230 266 214Z" />
-            <ellipse ref={part('blushL')} fill={BLUSH} rx="19" ry="12" />
-            <ellipse ref={part('blushR')} fill={BLUSH} rx="19" ry="12" />
-            {(['L', 'R'] as const).map((s) => {
-              const k = s === 'L' ? 1 : -1
-              return (
-                <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
-                  <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                    <g ref={part(s === 'L' ? 'irisL' : 'irisR')}>
-                      <ellipse fill="#2E150B" rx="16" ry="21" />
-                      <circle fill="#fff" cx={-5 * k + 1} cy="-8" r="6" />
-                      <circle fill="#fff" cx={5 * k} cy="8" r="2.6" />
-                    </g>
-                  </g>
-                  <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-16 5 Q0 -14 16 5" />
+      <g clipPath={`url(#${id}-head)`}>
+        <path fill={RUST} d="M290 70 C326 104 336 150 330 200 C324 252 286 292 180 304 V320 H380 V70Z" />
+        <path fill={RED_LIGHT} d="M62 196 C58 122 108 84 172 80 C124 98 92 132 82 196Z" />
+      </g>
+      {cheek}
+      <g transform="translate(400 0) scale(-1 1)">{cheek}</g>
+      <path {...line(3, '#D79A72')} d="M72 204 L88 208 M70 226 L86 226 M328 204 L312 208 M330 226 L314 226" />
+      <g ref={part('face')}>
+        <ellipse fill={CREAM_DARK} cx="200" cy="240" rx="72" ry="52" />
+        <path fill={CREAM} d="M128 238 C128 208 160 188 200 188 C238 188 264 206 265 232 C266 264 236 284 194 284 C156 284 128 268 128 238Z" />
+        <ellipse fill={CREAM} cx="148" cy="150" rx="21" ry="12" transform="rotate(-12 148 150)" />
+        <ellipse fill={CREAM} cx="252" cy="150" rx="21" ry="12" transform="rotate(12 252 150)" />
+        {/* Rusty tear marks from the eyes down through the cream, thinning as they go. */}
+        <path fill={RUST} d="M134 214 C144 218 146 230 140 246 C136 256 130 262 126 262 C128 248 128 230 134 214Z" />
+        <path fill={RUST_DEEP} d="M266 214 C256 218 254 230 260 246 C264 256 270 262 274 262 C272 248 272 230 266 214Z" />
+        <ellipse ref={part('blushL')} fill={BLUSH} rx="19" ry="12" />
+        <ellipse ref={part('blushR')} fill={BLUSH} rx="19" ry="12" />
+        {(['L', 'R'] as const).map((s) => {
+          const k = s === 'L' ? 1 : -1
+          return (
+            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
+              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+                <g ref={part(s === 'L' ? 'irisL' : 'irisR')}>
+                  <ellipse fill="#2E150B" rx="16" ry="21" />
+                  <circle fill="#fff" cx={-5 * k + 1} cy="-8" r="6" />
+                  <circle fill="#fff" cx={5 * k} cy="8" r="2.6" />
                 </g>
-              )
-            })}
-            <ellipse fill={EYE} cx="200" cy="214" rx="15" ry="10" />
-            <ellipse fill="#fff" opacity="0.55" cx="194" cy="211" rx="4" ry="2.2" />
-            <g ref={part('nose')} />
-            <g ref={part('mouthG')}>
-              <clipPath id={clipId}>
-                <path ref={part('clip')} d="" />
-              </clipPath>
-              <path ref={part('mouth')} fill={MOUTH_IN} stroke={EYE} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" d="" />
-              <g clipPath={`url(#${clipId})`}>
-                <path ref={part('tongue')} fill={TONGUE_PINK} d="" />
               </g>
-              <path {...line(4, EYE)} d="M200 222 L200 240" />
+              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-16 5 Q0 -14 16 5" />
             </g>
-            <g ref={part('smile')}>
-              <path {...line(4, EYE)} d="M172 236 Q186 254 200 240 Q214 254 228 236 M200 222 L200 240" />
-            </g>
+          )
+        })}
+        <ellipse fill={EYE} cx="200" cy="214" rx="15" ry="10" />
+        <ellipse fill="#fff" opacity="0.55" cx="194" cy="211" rx="4" ry="2.2" />
+        <g ref={part('nose')} />
+        <g ref={part('mouthG')}>
+          <clipPath id={`${id}-mouth`}>
+            <path ref={part('clip')} d="" />
+          </clipPath>
+          <path {...line(4, EYE)} d="M200 222 L200 240" />
+          <path ref={part('mouth')} fill={MOUTH_IN} d="" />
+          <g clipPath={`url(#${id}-mouth)`}>
+            <path ref={part('tongue')} fill={TONGUE_PINK} d="" />
           </g>
-        </>
-      )}
+        </g>
+        <g ref={part('smile')}>
+          <path {...line(4, EYE)} d="M172 236 Q186 254 200 240 Q214 254 228 236 M200 222 L200 240" />
+        </g>
+      </g>
     </g>
   )
   return (
     <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Hong' : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+      <defs>
+        {(
+          [
+            ['tail', TAIL],
+            ['tailShade', 'M-30 20 C50 14 96 -34 98 -96 C100 -132 88 -158 66 -190 H150 V30Z'],
+            ['arm', ARM],
+            ['leg', LEG],
+            ['body', BODY],
+            ['head', HEAD],
+            ['cheek', CHEEK],
+          ] as const
+        ).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
       <ellipse ref={part('shadow')} rx="120" ry="12" fill={INK} opacity="0.16" />
       <g ref={part('root')}>
-        <g {...inkPass()}>{tail(true)}</g>
-        {tail(false)}
-        <g {...inkPass()}>{torso(true)}</g>
-        {torso(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{leg(s, true)}</g>
-            {leg(s, false)}
-          </g>
-        ))}
-        <g {...inkPass()}>{headG(true)}</g>
-        {headG(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
-          </g>
-        ))}
+        {tail}
+        {torso}
+        {leg('L')}
+        {leg('R')}
+        {headG}
+        {arm('L')}
+        {arm('R')}
       </g>
     </svg>
   )

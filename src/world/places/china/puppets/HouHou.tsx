@@ -1,101 +1,53 @@
 // Hou Hou, a cheeky little golden snub-nosed monkey boy from the mountains of China: a layered SVG puppet
-// (reference: art/source/world/china/houhou.png). Parts move every frame: a long curly tail on a chain of four springs
+// (reference: art/source/world/china/houhou.png), flat with no outline: every fur part has a base, a shade on its lower or
+// inner side and a small light. Parts move every frame: a long curly tail on a chain of four springs
 // (it lags, whips and curls), round ears and a head tuft on springs, blinking eyes that follow her finger, worried
 // brows for "oops", hops with a crouch before and a squash after, and a mouth that opens with his voice.
-import { forwardRef, useState, type CSSProperties } from 'react'
+import { forwardRef, useId, useState, type CSSProperties } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { INK, inkPass, line, TONGUE, useInk } from './ink'
+import { TONGUE } from './ink'
 
 export const HOUHOU_ACTIONS: Record<string, number> = { wave: 1.4, cheer: 1.2, hop: 0.8, nod: 0.7, shake: 1.0, wiggle: 0.8, oops: 1.3, run: 0.9, point: 1.2, swing: 1.3, giggle: 1.0 }
 
 type Part =
   | 'root' | 'shadow' | 'body' | 'head' | 'tuft' | 'earL' | 'earR' | 'armL' | 'armR' | 'finger' | 'legL' | 'legR'
-  | 'foreL' | 'foreR' | 'tailInk' | 'tailFill' | 'held'
+  | 'foreL' | 'foreR' | 'tailShade' | 'tailFill' | 'held'
   | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'shineL' | 'shineR' | 'pupilL' | 'pupilR'
   | 'browL' | 'browR' | 'blushL' | 'blushR' | 'nose' | 'mouth' | 'tongueOpen' | 'smile'
 
 const FUR = '#FDA033'
-const FUR_SHADE = '#EF8A22'
+const FUR_SHADE = '#EE8724'
+const FUR_DEEP = '#D96F18'
+const FUR_LIGHT = '#FFBC5E'
 const CREAM = '#FFE8C4'
+const CREAM_SHADE = '#F8CE9A'
+const CREAM_DEEP = '#DD9C62'
 const SKY = '#A6D9F7'
-const SKY_SHADE = '#8CC8EE'
+const SKY_SHADE = '#87C4EC'
+const SKY_DEEP = '#63A9DB'
 const BROWN = '#6B2E12'
+/** Thin face details and creases only. */
+const line = (w: number, color = FUR_DEEP) => ({ fill: 'none', stroke: color, strokeWidth: w, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const })
 
-/** A closed shape with a tufty (fluffy fur) edge: every side between two points becomes a little pointed tuft. */
-function tufts(points: [number, number][], amp = 0.2) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  const f = (v: number) => v.toFixed(1)
-  let d = `M${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    const tx = mx + nx * len * amp + (x2 - x1) * 0.12
-    const ty = my + ny * len * amp + (y2 - y1) * 0.12
-    const b = len * 0.1
-    d += ` Q${f((x1 + tx) / 2 + nx * b)} ${f((y1 + ty) / 2 + ny * b)} ${f(tx)} ${f(ty)} Q${f((tx + x2) / 2 + nx * b * 0.4)} ${f((ty + y2) / 2 + ny * b * 0.4)} ${x2} ${y2}`
-  }
-  return d + 'Z'
-}
-/** A closed shape with a soft rounded edge (no tufts): each side bulges out a little. */
-function soft(points: [number, number][], amp = 0.12) {
-  const n = points.length
-  const cx = points.reduce((s, p) => s + p[0], 0) / n
-  const cy = points.reduce((s, p) => s + p[1], 0) / n
-  let d = `M${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[(i + 1) % n]
-    const mx = (x1 + x2) / 2
-    const my = (y1 + y2) / 2
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    let nx = -(y2 - y1) / len
-    let ny = (x2 - x1) / len
-    if (nx * (mx - cx) + ny * (my - cy) < 0) ((nx = -nx), (ny = -ny))
-    d += ` Q${(mx + nx * len * amp).toFixed(1)} ${(my + ny * len * amp).toFixed(1)} ${x2} ${y2}`
-  }
-  return d + 'Z'
-}
-const ring = (cx: number, cy: number, rx: number, ry: number, n: number): [number, number][] =>
-  Array.from({ length: n }, (_, i) => {
-    const a = -Math.PI / 2 + (Math.PI * 2 * i) / n
-    return [+(cx + Math.cos(a) * rx).toFixed(1), +(cy + Math.sin(a) * ry).toFixed(1)]
-  })
-
-// Precomputed shapes (viewBox 400 x 480, feet at y 470, body centred on x 200).
-const HEAD_RX = 128
-const HEAD_RY = 100
-const CHEEKS = tufts([
-  ...Array.from({ length: 17 }, (_, i): [number, number] => {
-    const a = (Math.PI * (-24 + i * 14.6)) / 180
-    return [+(200 + Math.cos(a) * (HEAD_RX + 2)).toFixed(1), +(150 + Math.sin(a) * (HEAD_RY + 2)).toFixed(1)]
-  }),
-  [150, 140],
-  [250, 140],
-], 0.34)
-const TUFT = 'M168 66 C158 56 162 44 174 42 L164 24 C178 24 186 30 190 36 L194 10 C206 16 212 26 214 36 L232 18 C234 30 234 40 230 48 C240 50 246 58 242 66 C216 58 192 58 168 66Z'
-const TORSO = tufts([[156, 244], [200, 240], [244, 244], [258, 300], [256, 360], [246, 408], [232, 430], [168, 430], [154, 408], [144, 360], [142, 300]], 0.07)
-const BELLY = soft(ring(200, 356, 40, 52, 9), 0.12)
-const UPPER = tufts([[-17, -14], [17, -14], [24, 16], [22, 42], [0, 56], [-22, 42], [-24, 16]], 0.08)
-const FORE = tufts([[-20, -16], [20, -16], [25, 14], [23, 36], [11, 50], [-11, 50], [-23, 36], [-25, 14]], 0.08)
-const LEG = tufts([[-21, -6], [21, -6], [24, 20], [20, 42], [-20, 42], [-24, 20]], 0.08)
-const FOOT = soft([[-32, 10], [-22, -10], [0, -14], [22, -10], [32, 10], [20, 16], [-20, 16]], 0.14)
+// The shapes (viewBox 400 x 480, feet at y 470, body centred on x 200). Limbs hang down from their own pivot at 0 0.
+const HEAD = 'M200 45 C262 45 310 78 326 122 C331 130 338 136 346 139 C343 147 338 152 331 154 C332 164 338 173 347 178 C340 186 332 189 323 189 C324 201 330 211 339 217 C328 225 315 227 303 222 C303 234 307 243 314 250 C300 256 285 255 272 248 C268 257 264 264 260 270 C252 270 244 265 238 259 C230 270 216 280 200 284 C184 280 170 270 162 259 C156 265 148 270 140 270 C136 264 132 257 128 248 C115 255 100 256 86 250 C93 243 97 234 97 222 C85 227 72 225 61 217 C70 211 76 201 77 189 C68 189 60 186 53 178 C62 173 68 164 69 154 C62 152 57 147 54 139 C62 136 69 130 74 122 C90 78 138 45 200 45Z'
+const TUFT = 'M162 72 C154 58 154 44 160 34 C168 36 175 40 179 45 C178 30 183 16 193 6 C203 14 209 26 210 40 C216 30 225 23 236 20 C240 32 239 44 234 52 C240 58 242 64 240 72 C216 80 186 80 162 72Z'
+const TORSO = 'M160 236 H240 C254 268 263 312 262 358 C262 394 262 418 250 434 H150 C138 418 138 394 138 358 C137 312 146 268 160 236Z'
+const UPPER = 'M0 -21 C15 -21 23 -10 25 6 C28 26 27 46 20 58 C14 70 -14 70 -20 58 C-27 46 -28 26 -25 6 C-23 -10 -15 -21 0 -21Z'
+const FORE = 'M0 -24 C16 -24 24 -12 25 4 C26 18 23 28 25 38 C27 51 18 57 10 54 C5 59 -5 59 -10 54 C-18 57 -27 51 -25 38 C-23 28 -26 18 -25 4 C-24 -12 -16 -24 0 -24Z'
+const LEG = 'M-24 -24 H24 C28 0 27 26 24 50 H-24 C-27 26 -28 0 -24 -24Z'
+const FOOT = 'M0 30 C18 30 30 42 31 55 C31 63 24 64 14 64 H-14 C-24 64 -31 63 -31 55 C-30 42 -18 30 0 30Z'
 const FACE_RING = 'M200 114 C188 96 160 92 138 102 C108 116 94 148 98 180 C102 220 146 250 200 250 C254 250 298 220 302 180 C306 148 292 116 262 102 C240 92 212 96 200 114Z'
 const MASK = 'M200 134 C188 118 164 114 146 122 C122 134 112 156 114 180 C118 212 152 234 200 234 C248 234 282 212 286 180 C288 156 278 134 254 122 C236 114 212 118 200 134Z'
+const DUMPLING = 'M-36 8 C-40 -18 -20 -30 -6 -31 C-4 -38 -2 -41 1 -41 C4 -41 6 -37 7 -31 C22 -30 40 -18 36 8 C32 24 -32 24 -36 8Z'
+const CLIPS = { head: HEAD, tuft: TUFT, torso: TORSO, upper: UPPER, fore: FORE, leg: LEG, foot: FOOT, ring: FACE_RING, dumpling: DUMPLING }
 
-// The tail is ONE smooth tube: a stroked path through points that follow a chain of springs (the outline is the same
-// path, wider, in brown, underneath). Nine short segments: four long ones, then four that curl into the tip.
+// The tail is ONE smooth tube: a stroked path through points that follow a chain of springs (its shade is the same
+// path, wider, underneath). Nine short segments: four long ones, then four that curl into the tip.
 const TAIL_LEN = [38, 38, 38, 38, 26, 22, 19, 16, 13]
 const TAIL_REST = [-6, -16, -24, -30, -32, -34, -36, -38, -40]
-const TAIL_W = 24
-const PINK = '#FF9FA0'
+const TAIL_W = 31
+const PINK = '#FF9FA6'
 
 /** Hou Hou the golden snub-nosed monkey. Actions: wave, cheer, hop, nod, shake, wiggle, oops, run, point, swing, giggle. Voice: houhou.
  *  `holding`: 'dumpling' or a CSS color (a brick of that color) held in his hands. `flip` mirrors him (tail to the left). */
@@ -106,7 +58,7 @@ export const HouHou = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
     prevLift: 0, prevHead: 0, grip: 0, holding: false,
   }))
   m.holding = !!holding
-  const ink = useInk<Part>()
+  const id = useId().replace(/:/g, '')
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'houhou',
     actions: HOUHOU_ACTIONS,
@@ -345,7 +297,7 @@ export const HouHou = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       let td = `M${pts[0][0]} ${pts[0][1]} L${mid(0)}`
       for (let i = 1; i < pts.length - 1; i++) td += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mid(i)}`
       td += ` L${pts[pts.length - 1][0].toFixed(1)} ${pts[pts.length - 1][1].toFixed(1)}`
-      setA(p.tailInk, 'd', td)
+      setA(p.tailShade, 'd', td)
       setA(p.tailFill, 'd', td)
 
       setT(p.root, `translate(0 ${-lift}) rotate(${swing} 200 -70) translate(200 468) rotate(${lean}) scale(${sx} ${sy}) translate(-200 -468)`)
@@ -394,67 +346,116 @@ export const HouHou = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
         setA(p.tongueOpen, 'd', '')
       }
       show(p.smile, mo <= 0.05)
-      ink.sync(p)
     },
   })
 
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
+  const clip = (name: keyof typeof CLIPS) => ({ clipPath: `url(#${id}-${name})` })
 
-  const leg = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'legL' : 'legR', pass)}>
+  const leg = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'legL' : 'legR')}>
       <path fill={FUR} d={LEG} />
-      <path fill={CREAM} d={FOOT} transform="translate(0 46) scale(0.88 1)" />
-      {!pass && <path {...line(3)} d="M-13 52 L-13 60 M0 54 L0 62 M13 52 L13 60" />}
+      <g {...clip('leg')}>
+        <path fill={FUR_SHADE} d="M12 -30 C18 0 16 30 8 60 H40 V-30Z" />
+        <path fill={FUR_SHADE} d="M-40 -30 H40 V26 Q0 40 -40 26Z" />
+      </g>
+      <path fill={CREAM} d={FOOT} />
+      <g {...clip('foot')}>
+        <path fill={CREAM_SHADE} d="M12 26 C22 40 22 52 14 58 Q0 62 -34 59 V70 H40 V26Z" />
+      </g>
+      <path {...line(3, CREAM_DEEP)} d="M-11 53 V60 M1 54 V61 M13 53 V60" />
     </g>
   )
-  const lower = (pass: boolean) => (
-    <>
-      {leg('L', pass)}
-      {leg('R', pass)}
-      <path fill={FUR} d={TORSO} />
-      {!pass && (
-        <>
-          <path fill={FUR_SHADE} opacity="0.5" d="M140 380 C148 414 170 428 200 428 C170 420 152 404 140 380Z" />
-          <path fill={CREAM} d={BELLY} />
-          <path {...line(3)} d="M176 330 Q182 340 178 350 M224 328 Q220 340 224 350 M198 396 Q202 404 198 410" />
-        </>
-      )}
-    </>
-  )
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
+  const arm = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'armL' : 'armR')}>
       <path fill={FUR} d={UPPER} />
-      <g ref={r(s === 'L' ? 'foreL' : 'foreR', pass)}>
-        {s === 'R' && <path ref={r('finger', pass)} fill={FUR} d="M-7 44 C-7 60 -4 72 0 72 C4 72 7 60 7 44Z" />}
+      <g {...clip('upper')}>
+        <path fill={FUR_SHADE} d="M12 -26 C24 0 17 38 4 74 H40 V-26Z" />
+        <path fill={FUR_LIGHT} d="M-20 -14 C-14 4 -17 28 -27 46 H-40 V-14Z" />
+      </g>
+      <g ref={part(s === 'L' ? 'foreL' : 'foreR')}>
+        {s === 'R' && <path ref={part('finger')} fill={FUR} d="M-8 40 C-8 62 -6 76 0 76 C6 76 8 62 8 40Z" />}
         <path fill={FUR} d={FORE} />
-        {!pass && <path {...line(3)} d="M-10 40 L-10 49 M2 43 L2 52 M13 40 L13 49" />}
+        <g {...clip('fore')}>
+          <path fill={FUR_SHADE} d="M24 -10 C14 6 14 22 16 34 C17 46 10 52 0 62 H40 V-10Z" />
+        </g>
+        <path {...line(3)} d="M-9 43 L-10 53 M9 43 L10 53" />
       </g>
-      {!pass && <path {...line(3)} d="M-14 14 Q-17 26 -13 36" />}
     </g>
   )
-  const ear = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
-      <ellipse fill={FUR} cx="-16" cy="0" rx="34" ry="37" />
-      {!pass && <ellipse fill={CREAM} cx="-17" cy="2" rx="18" ry="22" />}
+  const ear = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'earL' : 'earR')}>
+      <ellipse fill={FUR} cx="-18" cy="0" rx="36" ry="39" />
+      <path fill={FUR_SHADE} d="M-34 35 C-6 44 18 26 18 0 C18 -22 2 -40 -20 -39 C-8 -20 -10 22 -34 35Z" />
+      <ellipse fill={CREAM_SHADE} cx="-20" cy="2" rx="21" ry="25" />
+      <path fill={CREAM} d="M-20 27 C-32 27 -41 16 -41 2 C-41 -12 -32 -23 -20 -23 C-32 -10 -32 14 -20 27Z" />
     </g>
   )
-  const headG = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      {ear('L', pass)}
-      {ear('R', pass)}
-      <ellipse fill={FUR} cx="200" cy="150" rx={HEAD_RX} ry={HEAD_RY} />
-      <path fill={FUR} d={CHEEKS} />
-      <g ref={r('tuft', pass)}>
-        <path fill={FUR} d={TUFT} />
+  const item =
+    holding === 'dumpling' ? (
+      <g>
+        <path fill="#FFF6E8" d={DUMPLING} />
+        <g {...clip('dumpling')}>
+          <path fill="#EDBF90" d="M18 -34 C30 -8 22 8 -2 11 C-18 13 -30 10 -40 4 V30 H44 V-34Z" />
+        </g>
+        <path {...line(3, '#D59C68')} d="M-4 -28 Q-13 -14 -20 0 M2 -28 Q0 -12 -1 4 M8 -27 Q17 -14 22 -1" />
       </g>
-      {!pass && (
-        <>
-          <path {...line(3)} d="M182 44 Q192 34 204 40 M208 34 Q216 28 226 36" />
-          <path {...line(3)} d="M92 136 Q100 146 96 158 M308 136 Q300 146 304 158" />
+    ) : holding ? (
+      <g>
+        <rect x="-34" y="-21" width="68" height="42" rx="8" fill={holding} />
+        <path fill="#6B1F45" opacity="0.2" d="M-34 9 H22 V-21 H26 Q34 -21 34 -13 V13 Q34 21 26 21 H-26 Q-34 21 -34 13Z" />
+        <path fill="#fff" opacity="0.35" d="M-34 -9 V-13 Q-34 -21 -26 -21 H22 V-15 H-24 Q-28 -15 -28 -9Z" />
+        <path {...line(3, '#6B1F45')} d="M-4 -20 V0 M-33 0 H33 M12 0 V20" opacity="0.28" />
+      </g>
+    ) : null
+  return (
+    <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Hou Hou' : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+      <defs>
+        {Object.entries(CLIPS).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
+      <ellipse ref={part('shadow')} rx="100" ry="12" fill="#6E3B24" opacity="0.16" />
+      <g ref={part('root')}>
+        <path ref={part('tailShade')} fill="none" stroke={FUR_SHADE} strokeWidth={TAIL_W} strokeLinecap="round" strokeLinejoin="round" />
+        <g transform="translate(-2.5 -4)">
+          <path ref={part('tailFill')} fill="none" stroke={FUR} strokeWidth={TAIL_W - 9} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        <g ref={part('body')}>
+          {leg('L')}
+          {leg('R')}
+          <path fill={FUR} d={TORSO} />
+          <g {...clip('torso')}>
+            <path fill={FUR_SHADE} d="M240 230 C252 330 246 396 206 416 C186 426 160 426 130 416 V440 H280 V230Z" />
+            <path fill={FUR_SHADE} d="M130 230 H270 V304 Q200 346 130 304Z" />
+            <path fill={FUR_DEEP} opacity="0.75" d="M130 230 H270 V286 Q200 338 130 286Z" />
+          </g>
+          <ellipse fill={CREAM_SHADE} cx="200" cy="358" rx="43" ry="54" />
+          <path fill={CREAM} d="M200 304 C226 304 236 330 234 356 C232 388 214 404 190 410 C168 402 157 382 157 358 C157 328 176 304 200 304Z" />
+          <path {...line(3, CREAM_DEEP)} d="M198 388 Q202 394 198 400" />
+        </g>
+        <g ref={part('head')}>
+          {ear('L')}
+          {ear('R')}
+          <path fill={FUR} d={HEAD} />
+          <g {...clip('head')}>
+            <path fill={FUR_SHADE} d="M276 50 C312 110 322 176 288 212 C250 250 130 254 40 208 V300 H360 V50Z" />
+            <path fill={FUR_LIGHT} d="M84 128 C94 86 134 60 180 56 C146 70 112 92 98 128 C94 136 84 138 84 128Z" />
+          </g>
+          <g ref={part('tuft')}>
+            <path fill={FUR} d={TUFT} />
+            <g {...clip('tuft')}>
+              <path fill={FUR_SHADE} d="M193 0 C203 20 204 36 199 56 C206 52 210 46 210 40 L216 0Z M236 14 C233 34 226 48 212 60 C224 60 233 57 236 50 L250 40 V14Z M160 30 C169 40 172 50 170 60 C176 56 179 50 179 45 L182 34Z" />
+            </g>
+          </g>
           <g transform="translate(200 170) scale(1.08 1) translate(-200 -170)">
-          <path fill={CREAM} d={FACE_RING} />
-          <path fill={SKY} d={MASK} />
-          <path fill={SKY_SHADE} opacity="0.55" d="M116 194 C124 218 158 234 200 234 C242 234 276 218 284 194 C268 220 238 228 200 228 C162 228 132 220 116 194Z" />
+            <path fill={CREAM} d={FACE_RING} />
+            <g {...clip('ring')}>
+              <path fill={CREAM_SHADE} d="M296 130 C300 200 262 240 200 241 C150 240 112 220 96 190 V260 H310 V130Z" />
+            </g>
+            <path fill={SKY} d={MASK} />
+            <path fill={SKY_SHADE} d="M116 190 C124 218 158 234 200 234 C242 234 286 210 286 172 C282 200 250 222 200 224 C158 222 130 212 116 190Z" />
           </g>
           <ellipse fill={CREAM} cx="200" cy="208" rx="46" ry="30" />
           <ellipse ref={part('blushL')} fill={PINK} rx="21" ry="13" />
@@ -472,56 +473,25 @@ export const HouHou = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
                       <circle fill="#fff" cx="7" cy="8" r="3.4" />
                     </g>
                   </g>
-                  <path {...line(3, BROWN)} d="M-24 -6 Q-25 -22 -8 -27 M24 -6 Q25 -22 8 -27" opacity="0" />
                 </g>
                 <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, BROWN)} d="M-20 6 Q0 -18 20 6" />
               </g>
             </g>
           ))}
           <g ref={part('nose')}>
-            <ellipse cx="200" cy="192" rx="17" ry="11" fill={SKY} stroke={INK} strokeWidth="3.4" />
-            <circle cx="193" cy="193" r="2.6" fill={BROWN} />
-            <circle cx="207" cy="193" r="2.6" fill={BROWN} />
+            <ellipse cx="200" cy="192" rx="18.5" ry="12.5" fill={SKY_DEEP} />
+            <ellipse cx="198" cy="189" rx="15" ry="8.5" fill={SKY_SHADE} />
+            <circle cx="193" cy="193" r="2.8" fill={BROWN} />
+            <circle cx="207" cy="193" r="2.8" fill={BROWN} />
           </g>
-          <path ref={part('mouth')} {...line(3.2, BROWN)} fill="#8E3432" d="" />
+          <path ref={part('mouth')} fill="#8E3432" d="" />
           <path ref={part('tongueOpen')} fill={TONGUE} d="" />
           <g ref={part('smile')}>
             <path {...line(3.6, BROWN)} d="M184 210 Q200 224 216 210" />
           </g>
-        </>
-      )}
-    </g>
-  )
-  const item =
-    holding === 'dumpling' ? (
-      <g>
-        <path fill="#FFF3E2" stroke={INK} strokeWidth="4" strokeLinejoin="round" d="M-34 8 C-38 -18 -18 -30 -4 -30 L0 -38 L5 -30 C20 -30 38 -18 34 8 C30 22 -30 22 -34 8Z" />
-        <path {...line(3)} d="M-4 -28 Q-12 -12 -20 4 M2 -28 Q0 -10 -2 8 M8 -28 Q16 -12 22 2" />
-      </g>
-    ) : holding ? (
-      <g>
-        <rect x="-32" y="-19" width="64" height="38" rx="7" fill={holding} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-        <path {...line(3)} d="M-4 -19 L-4 0 M-20 0 L32 0 M12 0 L12 19" opacity="0.7" />
-      </g>
-    ) : null
-  return (
-    <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Hou Hou' : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
-      <ellipse ref={part('shadow')} rx="100" ry="12" fill="#6E3B24" opacity="0.16" />
-      <g ref={part('root')}>
-        <path ref={part('tailInk')} fill="none" stroke={INK} strokeWidth={TAIL_W + 10} strokeLinecap="round" strokeLinejoin="round" />
-        <path ref={part('tailFill')} fill="none" stroke={FUR} strokeWidth={TAIL_W} strokeLinecap="round" strokeLinejoin="round" />
-        <g ref={part('body')}>
-          <g {...inkPass()}>{lower(true)}</g>
-          {lower(false)}
         </g>
-        <g {...inkPass()}>{headG(true)}</g>
-        {headG(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
-          </g>
-        ))}
+        {arm('L')}
+        {arm('R')}
         <g ref={part('held')}>{item}</g>
       </g>
     </svg>

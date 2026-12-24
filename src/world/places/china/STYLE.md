@@ -3,15 +3,15 @@
 **New 2D art in China is drawn by hand, never generated** (`docs/art.md`, 2026-12-02): scenes, props and puppets
 are SVG in the look below, and the levels drawn by hand elsewhere (Peru, Italy) show how. The generated
 pictures already here stay until their level is redrawn. The Dumpling House is drawn by hand (`activities/dumplings/scene/`:
-Shanghai at dusk, its look in `scene/look.tsx`; its four customers are still `Buddy` sprites). The hub is drawn by hand: the opening story's Shanghai riverside (the Dumpling House's `activities/dumplings/scene/BundScene.tsx`: one Bund for both), its map (`scripts/china-map.mjs`, `ChinaMap.tsx`), the map's
+Shanghai at dusk, its look in `scene/look.tsx`; its customers are drawn pictures, `assets/*.svg`). The hub is drawn by hand: the opening story's Shanghai riverside (the Dumpling House's `activities/dumplings/scene/BundScene.tsx`: one Bund for both), its map (`scripts/china-map.mjs`, `ChinaMap.tsx`), the map's
 friends (`map/friends.tsx`) and the six pin pictures (`assets/pin-*.svg`) are scenery, so they use the shelf's flat look
-(`src/world/shelf/STYLE.md`), not the brown ink line; the parade panel beside it keeps the ink line (Long Long, the lanterns). The prompt block at the bottom is only for stickers, puzzle
+(`src/world/shelf/STYLE.md`), not the brown ink line; the lanterns on the parade panel beside it keep the ink line. The prompt block at the bottom is only for stickers, puzzle
 pictures, puppets' reference pictures and `Buddy` sprites.
 
 China follows `art/STYLE.md` (flat, bold, rounded, no text, sprites on pure white, backgrounds named `scene*`/`bg*`)
 with a **kawaii dumpling-sticker look** taken from `art/source/world/china/ref-kawaii.jpg`. Everything in China uses
-it: generated scenes, props, Buddies, and the SVG puppets and dumplings drawn in code. One outline color and one
-weight everywhere is what stops the puppets from looking pasted onto the backgrounds.
+it. **Characters have no outline** (`docs/art.md`): the puppets, the customers, the dumplings with faces and the small animals are
+flat tones, a base, a shade and a light. The outline below is for props and generated pictures.
 
 ## The rules
 
@@ -19,9 +19,8 @@ weight everywhere is what stops the puppets from looking pasted onto the backgro
   (like a felt-tip sticker line). Inner details (pleats, smiles, fur tufts, roof tiles) use the same brown, a bit thinner.
   - Art prompts: "about 1% of the image width" for the main outline (~10 px on a 1024 px sprite, ~14 px on a 1536 px scene
     for near objects; far-away skyline shapes get a thinner line).
-  - SVG puppets: `INK = '#6E3B24'` (`puppets/ink.ts`), outline about 1.3% of the character's height (5 units
-    outside the fills on a 400-unit-tall viewBox), details ~3.5 units. Dumplings are small on screen, so theirs is
-    chunkier (like the reference stickers, ~2.5% of their width).
+  - Props in code: `INK = '#6E3B24'` (`puppets/ink.ts`), 5 units outside the fills on a 400-unit-tall viewBox, details
+    ~3.5 units.
 - **Fills: flat cream and pastels.** Dough cream `#F7E7DA`. At most **one soft shade step** per shape, as a flat
   darker band on the bottom/away side (dough shade `#F2D2BE`); no gradients, no textures, no highlights beyond one small
   flat shine where it helps (a cooked dumpling, a lantern).

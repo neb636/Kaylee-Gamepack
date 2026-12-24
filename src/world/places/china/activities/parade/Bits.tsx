@@ -1,5 +1,5 @@
 // Small pieces of the parade: the word card, and what she plays with, drawn by hand with China's ink line: the
-// dragon's cloth, the drum, the gong, the red envelope and the sparkle that says "tap the sky".
+// dragon's cloth (flat tones, no line, like his head), the drum, the gong, the red envelope and the sparkle that says "tap the sky".
 import { AnimatePresence, motion } from 'motion/react'
 import { useId } from 'react'
 import { INK } from '../../puppets/ink'
@@ -62,34 +62,58 @@ const RED_D = '#D2363F'
 const GOLD = '#FFD04A'
 const GOLD_D = '#F2A91E'
 const JADE = '#8EDDB2'
+const JADE_D = '#5FC08F'
 const CREAM = '#FFF1DC'
 
-/** One piece of the dragon's body, in Long Long's colors: silk with gold scales, a jade fin along the top and a gold
- *  fringe. It hangs over the friend who carries it, low enough that their face shows above it. Fills a square box. */
+/** One piece of the dragon's body, in Long Long's colors and his flat tones: silk with gold scales, a jade fin along
+ *  the top and a gold fringe. It hangs over the friend who carries it, low enough that their face shows above it.
+ *  Fills a square box. */
 export function DragonCloth() {
   const id = useId()
-  const body = 'M10 102 C10 88 40 82 100 82 C160 82 190 88 190 102 L190 158 Q190 172 178 172 L22 172 Q10 172 10 158Z'
+  const body = 'M10 104 C10 88 40 80 100 80 C160 80 190 88 190 104 L190 160 Q190 174 176 174 L24 174 Q10 174 10 160Z'
+  // the side that turns away from the light: the same silk and scales again, in their darker colors
+  const turned = 'M160 70 Q178 126 160 184 L200 184 L200 70Z'
   const scales: [number, number, boolean][] = []
   for (let row = 0; row < 4; row++) for (let i = -1; i < 6; i++) scales.push([24 + i * 38 + (row % 2) * 19, 92 + row * 24, (i + row) % 2 === 0])
-  const fin = 'M28 92 C26 68 44 58 52 76 C56 56 76 52 82 74 C88 52 108 52 112 74 C118 54 140 56 142 76 C150 60 174 68 172 92Z'
-  const fringe = Array.from({ length: 9 }, (_, i) => `Q${19 + i * 18 + 9} ${200} ${19 + (i + 1) * 18} ${176}`).join(' ')
+  const silk = (dark: boolean) => (
+    <>
+      <rect x="0" y="70" width="200" height="112" fill={dark ? '#B92C3A' : RED_D} />
+      {scales.map(([x, y, gold], i) => (
+        <g key={i}>
+          <path d={`M${x - 19} ${y - 4} A19 21 0 0 0 ${x + 19} ${y - 4}Z`} fill={gold ? (dark ? '#D98E1B' : GOLD_D) : dark ? '#C93440' : RED} />
+          <path d={`M${x - 17} ${y - 4} A16 16 0 0 0 ${x + 14} ${y - 4}Z`} fill={gold ? (dark ? GOLD_D : GOLD) : dark ? '#DD424B' : '#FF6468'} />
+        </g>
+      ))}
+    </>
+  )
+  // five plump lobes, the tallest in the middle, each darker where it turns behind the last
+  const fins = [[158, 20], [130, 29], [100, 34], [70, 29], [42, 20]]
   return (
     <svg viewBox="0 0 200 200" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', display: 'block' }}>
-      <path d={fin} fill={JADE} {...O} />
-      <path d={`M19 168 L19 176 ${fringe} L181 168Z`} fill={GOLD} {...O} />
-      <path d={body} fill={RED} {...O} />
+      {fins.map(([x, h]) => (
+        <g key={x}>
+          <path d={`M${x - 18} 98 C${x - 21} ${84 - h} ${x - 6} ${86 - h} ${x} ${88 - h} C${x + 8} ${86 - h} ${x + 21} ${86 - h} ${x + 18} 98Z`} fill={JADE} />
+          <path d={`M${x + 3} ${88 - h} C${x + 10} ${86 - h} ${x + 21} ${86 - h} ${x + 18} 98 L${x + 8} 98 C${x + 14} ${98 - h * 0.6} ${x + 11} ${92 - h} ${x + 3} ${88 - h}Z`} fill={JADE_D} />
+        </g>
+      ))}
+      {/* the fringe: round gold tabs, in the silk's shade where they come out from under it */}
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i}>
+          <path d={`M${19 + i * 18} 166 h18 v14 a9 9 0 0 1 -18 0Z`} fill={GOLD_D} />
+          <path d={`M${19 + i * 18} 179 h14 v1 a7 8 0 0 1 -14 0Z`} fill={i > 7 ? GOLD_D : GOLD} />
+        </g>
+      ))}
       <clipPath id={id}>
         <path d={body} />
       </clipPath>
-      {/* the scales: quiet lines in the silk's own colors, so only the cloth's edge wears the ink line */}
+      <clipPath id={`${id}d`}>
+        <path d={turned} />
+      </clipPath>
       <g clipPath={`url(#${id})`}>
-        {scales.map(([x, y, gold], i) => (
-          <path key={i} d={`M${x - 19} ${y} A19 19 0 0 0 ${x + 19} ${y}Z`} fill={gold ? GOLD : '#FF6468'} stroke={gold ? GOLD_D : RED_D} strokeWidth="3" strokeLinejoin="round" />
-        ))}
-        <path d="M150 82 L190 82 L190 176 L160 176 Q176 130 150 82Z" fill={RED_D} opacity="0.3" />
-        <path d="M26 96 Q20 120 26 146" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.4" />
+        {silk(false)}
+        <g clipPath={`url(#${id}d)`}>{silk(true)}</g>
+        <path d="M10 104 C10 88 40 80 100 80 C160 80 190 88 190 104 L190 96 L190 70 L10 70Z" fill={RED} transform="translate(0 5)" />
       </g>
-      <path d={body} fill="none" {...O} />
     </svg>
   )
 }

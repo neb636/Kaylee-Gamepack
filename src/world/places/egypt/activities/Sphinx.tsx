@@ -11,7 +11,6 @@ import { StoryBeat } from '../../../kit/StoryBeat'
 import { useLandscape } from '../../../../sdk'
 import { useSections } from '../../../kit/sections'
 import SECTIONS from './Sphinx.sections'
-import { INK } from '../../../kit/ink'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
 import { Pot } from '../Pot'
@@ -28,7 +27,7 @@ const DONE_AT = 0.5 // share of a region she has to rub before the rest puffs aw
 const PAD_TOP = 0.12
 // ...and wider, so the heap slopes down to the ground on both sides.
 const PAD_X = 0.08
-// He lies a little above the bottom of the box (in % of it), so the sand's foot hides the ink line under his paws.
+// He lies a little above the bottom of the box (in % of it), so the sand's foot covers the bottom of his paws.
 const LIFT = 2
 const toSand = (r: RevealRegion): RevealRegion => ({ x: (PAD_X * 100 + r.x) / (1 + 2 * PAD_X), w: r.w / (1 + 2 * PAD_X), y: (PAD_TOP * 100 + r.y) / (1 + PAD_TOP) - LIFT, h: r.h / (1 + PAD_TOP) })
 const REGIONS = STAGES.map((s) => toSand(SPHINX_REGIONS[s]))
@@ -48,7 +47,7 @@ const PIECES = [
   { top: 70, bottom: 0 },
 ]
 
-/** Paints the heap of sand in the scene's flat tones: a big rounded dune with the puppets' ink line along its top, a
+/** Paints the heap of sand in the scene's flat tones: a big rounded dune with a soft shaded edge, a
  *  lit crest, a few ripples and pebbles. Its foot is the ground's own color, so the heap grows out of the desert. */
 function paintSand(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.clearRect(0, 0, w, h)
@@ -120,11 +119,11 @@ function paintSand(ctx: CanvasRenderingContext2D, w: number, h: number) {
     ctx.fill()
   }
   ctx.restore()
-  // One ink line along the top, like everything she plays with; its ends sink into the ground.
+  // A soft edge in the sand's own shade, so the heap shows against the desert; its ends sink into the ground.
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   ctx.lineWidth = Math.max(3, w * 0.0085)
-  ctx.strokeStyle = INK
+  ctx.strokeStyle = '#E9C48A'
   ctx.stroke(ridge)
   ctx.fillStyle = GROUND
   ctx.fillRect(0, foot, w, h - foot)
@@ -305,7 +304,7 @@ export function Sphinx({ onDone, setProgress }: ActivityProps) {
                   initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
                   animate={{ x: (k - 1) * 40 + (Math.random() - 0.5) * 30, y: [-10, -40 - k * 12, 10], opacity: 0, scale: 0.6 }}
                   transition={{ duration: 0.6, ease: 'easeOut' }}
-                  style={{ position: 'absolute', left: `${g.x}%`, top: `${g.y}%`, width: 10, height: 10, borderRadius: '50%', background: '#EFCB8E', border: `2px solid ${INK}`, zIndex: 4, pointerEvents: 'none' }}
+                  style={{ position: 'absolute', left: `${g.x}%`, top: `${g.y}%`, width: 10, height: 10, borderRadius: '50%', background: '#E6BC80', zIndex: 4, pointerEvents: 'none' }}
                 />
               )),
             )}

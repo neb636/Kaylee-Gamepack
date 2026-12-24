@@ -1,11 +1,10 @@
 // Starry Night's outback after dark, drawn by hand (no generated pictures, docs/art.md): a deep indigo sky that warms
 // to rose at the horizon, the Milky Way, a crescent moon, Uluru and the far ranges in moonlight, and the dark plain
-// with spinifex and a ghost gum. Scenery has the game shelf's flat look (no outlines; a base, a shade and a light tone,
-// lit by the moon at the top left). Kooky and the stars she plays with keep the puppets' ink line.
+// with spinifex and a ghost gum. Everything has the game shelf's flat look (no outlines; a base, a shade and a light
+// tone, lit by the moon at the top left), Kooky and the stars she plays with too.
 import { motion, useAnimationControls } from 'motion/react'
 import { useId, type CSSProperties, type Ref } from 'react'
 import { sounds, type PuppetHandle } from '../../../../../sdk'
-import { INK } from '../../../../kit/ink'
 import { Kooky } from '../../puppets/Kooky'
 
 /** How high the horizon is, from the bottom of the screen. */
@@ -286,7 +285,7 @@ function starPath(outer: number, inner: number) {
 }
 const STAR = starPath(33, 18)
 
-/** A chubby star with the puppets' ink line, in its glow: pale while it waits to be found, gold once she has it. */
+/** A chubby star with no outline, in its glow: pale while it waits to be found, gold once she has it. */
 export function Star({ lit }: { lit: boolean }) {
   const id = useId().replace(/:/g, '')
   const [base, shade, light] = lit ? ['#FFC83D', '#EBA123', '#FFE9A6'] : ['#FFE89A', '#F2C95F', '#FFF8DC']
@@ -299,12 +298,11 @@ export function Star({ lit }: { lit: boolean }) {
         </radialGradient>
       </defs>
       <circle r="60" fill={`url(#${id}g)`} />
-      <polygon points={STAR} fill={INK} stroke={INK} strokeWidth="19.500" strokeLinejoin="round" />
-      <polygon points={STAR} fill={shade} stroke={shade} strokeWidth="14" strokeLinejoin="round" />
-      {/* the shade shows on the lower right; a shine on the top left (the moon's side) */}
-      <polygon points={STAR} fill={base} stroke={base} strokeWidth="8" strokeLinejoin="round" transform="translate(-2.500 -3)" />
-      <path d="M-22 -8 C-16 -18 -8 -26 2 -30" fill="none" stroke={light} strokeWidth="6" strokeLinecap="round" />
-      <circle cx="-25" cy="3" r="3.200" fill={light} />
+      <polygon points={STAR} fill={shade} stroke={shade} strokeWidth="17" strokeLinejoin="round" />
+      {/* the shade shows on the lower right; a light on the top left (the moon's side) */}
+      <polygon points={STAR} fill={base} stroke={base} strokeWidth="10" strokeLinejoin="round" transform="translate(-3 -3.5)" />
+      <path d="M-25 -9C-18 -13 -13 -17 -10 -25C-8 -30 -5 -34 -2 -35" fill="none" stroke={light} strokeWidth="6.5" strokeLinecap="round" />
+      <circle cx="-27.5" cy="-1.5" r="3.2" fill={light} />
     </svg>
   )
 }
