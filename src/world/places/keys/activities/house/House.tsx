@@ -110,7 +110,10 @@ export function House({ stamped, onDone }: { stamped: boolean; onDone: () => voi
           live.current = s
           if (!pretend) setStored(s)
         },
-        slept: () => cb.current.onDone(),
+        // (A pretend house gives no real stamp.)
+        slept: () => {
+          if (!pretend) cb.current.onDone()
+        },
         asleep: setAsleep,
       },
     )

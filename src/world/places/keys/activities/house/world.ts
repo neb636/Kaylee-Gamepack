@@ -194,6 +194,7 @@ export class BeachHouse extends Stage implements Host {
     )
     w.onFloor = (f) => {
       if (f.id !== 'roof') this.shell.roofFront.visible = true
+      if (!this.using) this.hev.section(this.spot())
     }
     return w
   }
@@ -209,6 +210,10 @@ export class BeachHouse extends Stage implements Host {
     return this.land.sea.heightAt(x, z, this.time, shoreAt(x, z))
   }
 
+  /** The section for where she's standing, with nothing in use. */
+  private spot() {
+    return { ground: 'beach', house: 'house', roof: 'roof' }[this.floor]
+  }
   private begin(at?: string, which?: string) {
     const w = this.walker
     const toy = this.toys.find((t) => t.id === at)
@@ -297,7 +302,7 @@ export class BeachHouse extends Stage implements Host {
     if (id) this.played.add(id)
     this.lastTouch = this.time
     this.hev.using(id)
-    this.hev.section(id ?? 'house', now?.link)
+    this.hev.section(id ?? this.spot(), now?.link)
   }
   glance(at: Shot, secs: number) {
     if (!this.using && !this.ride) this.look = { at, until: this.time + secs }
