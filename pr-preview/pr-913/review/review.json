@@ -1,9 +1,0 @@
-{
-  "title": "Home screen: color and depth",
-  "checkIn": "fix",
-  "kaylee": "The same friends and cards, on a page that's a place now: a glowing stage that turns to each banner's colors, rolling bands of color for the rows, and friends that stand off their cards.",
-  "questions": ["The colors down the page: just right, or too much?", "The shapes behind the friends (hearts, paws, bolts): keep them?"],
-  "reels": [{ "name": "home-after", "moments": ["home-rows"] }, { "name": "home-before", "moments": ["home-rows"] }],
-  "links": [{ "label": "Open the home screen", "hash": "#/world" }],
-  "scenes": false
-}
