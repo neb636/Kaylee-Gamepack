@@ -1,0 +1,16 @@
+{
+  "title": "The sea house",
+  "checkIn": "Play it",
+  "kaylee": "Grandma Taeng gives her an old house on stilts in the lagoon. She hammers, paints and scrubs it like new, throws a party, then lives there: raid the fridge, make coffee, dive off the porch, and decorate every room.",
+  "questions": [
+    "Can it go on the Thailand map now, so she can find it?",
+    "Should Mom and Dad come to the house party?",
+    "What next: a boat to drive from the jetty, or a second room to fix up?"
+  ],
+  "tableReads": [["thailand", "seaHouse"]],
+  "links": [
+    { "label": "Play from the start", "hash": "#/world/thailand/sea-house/arrive" },
+    { "label": "Straight into the finished house", "hash": "#/world/thailand/sea-house/home" }
+  ],
+  "scenes": false
+}

@@ -5,7 +5,7 @@
   "title": "Thailand › Sea House",
   "intro": "The sea house (activities/sea-house/): Grandma Taeng's old house on stilts, hers to fix, decorate and live in.",
   "page": "thailand-seaHouse.html",
-  "audio": null,
+  "audio": "thailand-seaHouse.mp3",
   "lines": 40,
   "seconds": 92,
   "missing": 0,
@@ -15,285 +15,35 @@
       "key": "seaHouse.hello",
       "text": "This house is yours now, dear!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.start.touch",
-      "text": "Tap a tool to fix something.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.start.mouse",
-      "text": "Click a tool to fix something.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.deck.touch",
-      "text": "Slide the plank in.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.deck.mouse",
-      "text": "Drag the plank in.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.nails.touch",
-      "text": "Tap the nails.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.nails.mouse",
-      "text": "Click the nails.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.roof",
-      "text": "Put each shape in its hole.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.paint",
-      "text": "Pick a color, then paint the wall.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.windows.touch",
-      "text": "Rub the windows clean.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.windows.mouse",
-      "text": "Click and wiggle to clean the windows.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.lights.touch",
-      "text": "Tap the light bulbs.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.lights.mouse",
-      "text": "Click the light bulbs.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.fixed.0",
-      "text": "So pretty!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.fixed.1",
-      "text": "It looks so happy!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.fixed.2",
-      "text": "You're a real builder!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.all",
-      "text": "Let's turn on the lights!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.party.taeng",
-      "text": "Happy new house, dear!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.party.kae",
-      "text": "Let's dance!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.party.sky.touch",
-      "text": "Tap the sky for fireworks.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "seaHouse.party.sky.mouse",
-      "text": "Click the sky for fireworks.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "seaHouse.dive.0",
-      "text": "Ten out of ten!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.dive.1",
-      "text": "Ha ha! What a splash!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.dive.2",
-      "text": "Again! Again!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.treasure",
-      "text": "A treasure for your shelf.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.coffee.touch",
-      "text": "Hold a button to pour.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.coffee.mouse",
-      "text": "Click and hold a button to pour.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.sip",
-      "text": "For me? Thank you, dear!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.zoom",
-      "text": "Wheeeee!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.after",
-      "text": "Oh my! Strong coffee!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.decorate.touch",
-      "text": "Tap or slide anything.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.decorate.mouse",
-      "text": "Click or drag anything.",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "seaHouse.taeng.0",
       "text": "Sawasdee ka! Nice house!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.taeng.1",
-      "text": "Coffee, please!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.taeng.2",
-      "text": "Jump off the board! I'll watch!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "seaHouse.sticker",
       "text": "Sea house sticker. It stands on long legs.",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
       "key": "seaHouse.facts.stilts",
       "text": "Houses by the sea stand on tall legs, so the waves go under.",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
       "key": "seaHouse.facts.boat",
       "text": "A Thai long-tail boat wears flowers for good luck.",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "seaHouse.facts.tortoise",
-      "text": "Tortoises can live to be more than a hundred.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "seaHouse.facts.gecko",
-      "text": "Geckos can walk on glass.",
-      "flags": [
-        "new"
+        "long"
       ]
     }
   ],
@@ -310,8 +60,11 @@
       "when": "",
       "ms": 3192,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        0,
+        3.04
       ]
     },
     {
@@ -326,8 +79,10 @@
       "part": "seaHouse › start",
       "when": "",
       "ms": 2160,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        4.73,
+        6.79
       ]
     },
     {
@@ -342,8 +97,10 @@
       "part": "seaHouse › start",
       "when": "",
       "ms": 2400,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        7.18,
+        9.47
       ]
     },
     {
@@ -358,8 +115,10 @@
       "part": "seaHouse › deck",
       "when": "",
       "ms": 1896,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        11.15,
+        12.96
       ]
     },
     {
@@ -374,8 +133,10 @@
       "part": "seaHouse › deck",
       "when": "",
       "ms": 1728,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        13.35,
+        14.99
       ]
     },
     {
@@ -390,8 +151,10 @@
       "part": "seaHouse › nails",
       "when": "Sparkle, once: the first plank is in and its nails pop up.",
       "ms": 1488,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        16.69,
+        18.11
       ]
     },
     {
@@ -406,8 +169,10 @@
       "part": "seaHouse › nails",
       "when": "",
       "ms": 1008,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        18.5,
+        19.45
       ]
     },
     {
@@ -421,8 +186,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 2088,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        21.14,
+        23.13
       ]
     },
     {
@@ -436,8 +203,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 2784,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        23.53,
+        26.17
       ]
     },
     {
@@ -452,8 +221,10 @@
       "part": "seaHouse › windows",
       "when": "",
       "ms": 1992,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        27.87,
+        29.76
       ]
     },
     {
@@ -468,8 +239,10 @@
       "part": "seaHouse › windows",
       "when": "",
       "ms": 2328,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        30.15,
+        32.36
       ]
     },
     {
@@ -484,8 +257,10 @@
       "part": "seaHouse › lights",
       "when": "",
       "ms": 2160,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        34.06,
+        36.12
       ]
     },
     {
@@ -500,8 +275,10 @@
       "part": "seaHouse › lights",
       "when": "",
       "ms": 1656,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        36.51,
+        38.08
       ]
     },
     {
@@ -516,8 +293,10 @@
       "part": "seaHouse › fixed",
       "when": "",
       "ms": 1392,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        39.77,
+        41.1
       ]
     },
     {
@@ -532,8 +311,10 @@
       "part": "seaHouse › fixed",
       "when": "",
       "ms": 1584,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        41.49,
+        42.99
       ]
     },
     {
@@ -548,8 +329,10 @@
       "part": "seaHouse › fixed",
       "when": "",
       "ms": 1896,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        43.38,
+        45.19
       ]
     },
     {
@@ -563,8 +346,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 2040,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        46.88,
+        48.82
       ]
     },
     {
@@ -579,8 +364,10 @@
       "part": "seaHouse › party",
       "when": "",
       "ms": 2712,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        50.52,
+        53.1
       ]
     },
     {
@@ -595,8 +382,10 @@
       "part": "seaHouse › party",
       "when": "",
       "ms": 936,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        53.49,
+        54.38
       ]
     },
     {
@@ -612,8 +401,10 @@
       "part": "seaHouse › party › sky",
       "when": "",
       "ms": 2686,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        56.07,
+        58.68
       ]
     },
     {
@@ -629,8 +420,10 @@
       "part": "seaHouse › party › sky",
       "when": "",
       "ms": 2267,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        59.07,
+        61.28
       ]
     },
     {
@@ -645,8 +438,10 @@
       "part": "seaHouse › dive",
       "when": "",
       "ms": 1632,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        62.97,
+        64.53
       ]
     },
     {
@@ -661,8 +456,10 @@
       "part": "seaHouse › dive",
       "when": "",
       "ms": 2928,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        64.92,
+        67.71
       ]
     },
     {
@@ -677,8 +474,10 @@
       "part": "seaHouse › dive",
       "when": "",
       "ms": 1824,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        68.1,
+        69.83
       ]
     },
     {
@@ -692,8 +491,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 1704,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        71.53,
+        73.15
       ]
     },
     {
@@ -708,8 +509,10 @@
       "part": "seaHouse › coffee",
       "when": "",
       "ms": 1872,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        74.84,
+        76.62
       ]
     },
     {
@@ -724,8 +527,10 @@
       "part": "seaHouse › coffee",
       "when": "",
       "ms": 2880,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        77.01,
+        79.76
       ]
     },
     {
@@ -739,8 +544,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 2856,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        81.44,
+        84.17
       ]
     },
     {
@@ -754,8 +561,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 1464,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        84.56,
+        85.95
       ]
     },
     {
@@ -769,8 +578,10 @@
       "part": "seaHouse",
       "when": "",
       "ms": 2496,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        86.34,
+        88.71
       ]
     },
     {
@@ -785,8 +596,10 @@
       "part": "seaHouse › decorate",
       "when": "",
       "ms": 2232,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        90.4,
+        92.53
       ]
     },
     {
@@ -801,8 +614,10 @@
       "part": "seaHouse › decorate",
       "when": "",
       "ms": 2016,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        92.92,
+        94.84
       ]
     },
     {
@@ -818,8 +633,11 @@
       "when": "",
       "ms": 3072,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        96.53,
+        99.45
       ]
     },
     {
@@ -834,8 +652,10 @@
       "part": "seaHouse › taeng",
       "when": "",
       "ms": 1848,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        99.84,
+        101.61
       ]
     },
     {
@@ -850,8 +670,10 @@
       "part": "seaHouse › taeng",
       "when": "",
       "ms": 2640,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        102,
+        104.51
       ]
     },
     {
@@ -866,8 +688,11 @@
       "when": "The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).",
       "ms": 4368,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        106.2,
+        110.36
       ]
     },
     {
@@ -883,8 +708,11 @@
       "when": "",
       "ms": 5352,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        112.05,
+        117.15
       ]
     },
     {
@@ -900,8 +728,11 @@
       "when": "",
       "ms": 3576,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        117.54,
+        120.94
       ]
     },
     {
@@ -916,8 +747,10 @@
       "part": "seaHouse › facts",
       "when": "",
       "ms": 2730,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        121.33,
+        123.99
       ]
     },
     {
@@ -932,8 +765,10 @@
       "part": "seaHouse › facts",
       "when": "",
       "ms": 2616,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        124.37,
+        126.86
       ]
     }
   ]
