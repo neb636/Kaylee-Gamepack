@@ -420,9 +420,10 @@ export class LivingFace {
     heed.k += ((friend ? 1 : 0) - heed.k) * damp(dt, friend ? 9 : 4)
     if (friend && !a) {
       const g = this.goal
-      g.turn += 0.22 * heed.x * heed.k
+      // (`turn` and `tip` go to their favorite side, so a real direction is turned back.)
+      g.turn += 0.22 * heed.x * heed.k * this.side
       g.nod -= 0.08 * heed.y * heed.k
-      g.tip += 0.06 * heed.k * this.side
+      g.tip += 0.06 * heed.k
       // Listening: brows a touch up, a nod now and then on their strong words.
       g.lift += 0.16 * heed.k
       g.nod += 0.07 * friend.stress * (Math.sin(this.t * 0.8 + this.seed) > 0.2 ? 1 : 0)
@@ -462,7 +463,7 @@ export class LivingFace {
     } else if (!a) {
       g.x += eyesAt.x
       g.y += eyesAt.y
-      g.turn += 0.12 * eyesAt.x
+      g.turn += 0.12 * eyesAt.x * this.side
       g.nod -= 0.06 * eyesAt.y
     }
     g.x = clamp(g.x, -1.1, 1.1)

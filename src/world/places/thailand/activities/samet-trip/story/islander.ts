@@ -50,6 +50,8 @@ export class Islander {
   }
   /** Pulls a face for a moment; `hold` keeps it (a sad droop lasts until `cheer`). */
   pull(kind: Face, hold = false, x = 0, y = 0) {
+    // (A passing face takes over from a held one: it doesn't come back afterwards.)
+    if (!hold) this.m.life.express('neutral')
     this.m.life.feel(faces[kind], { lasts: hold ? Infinity : undefined, x, y })
     if (kind === 'sad') this.droopGoal = 1
     else this.droopGoal = 0
