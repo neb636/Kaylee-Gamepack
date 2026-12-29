@@ -2,22 +2,78 @@
   "title": "Better light in every 3D place",
   "checkIn": "fix",
   "kaylee": "Every place gets light of its own: warm fall sun on the bike trail, pink dusk on the hockey rink, moonlit snow with the penguins, long sunset shadows on the beach. The games play the same.",
-  "questions": ["Snow at night: is the bluer moonlight right, or too cold?", "The log cabin: cozy, or too orange?", "The mall inside: better, or did you like the old one?"],
+  "questions": [
+    "Snow at night: is the bluer moonlight right, or too cold?",
+    "The log cabin: cozy, or too orange?"
+  ],
   "pictures": [
-    { "title": "Hockey at dusk", "before": "pics/canada_party_hockey-before.jpg", "after": "pics/canada_party_hockey-after.jpg", "caption": "Low pink sun and real shadows on the ice" },
-    { "title": "The log cabin", "before": "pics/canada_cabin_dress-before.jpg", "after": "pics/canada_cabin_dress-after.jpg", "caption": "Window light on warm wood" },
-    { "title": "The bike trail", "before": "pics/canada_bike_creek-before.jpg", "after": "pics/canada_bike_creek-after.jpg", "caption": "Honey sun from the side" },
-    { "title": "Whales", "before": "pics/canada_whales_humpback-before.jpg", "after": "pics/canada_whales_humpback-after.jpg", "caption": "The sea mirrors the sky and glints" },
-    { "title": "The ice floes", "before": "pics/poles_floe_steady-before.jpg", "after": "pics/poles_floe_steady-after.jpg", "caption": "Deeper sea, blue shadows on the ice" },
-    { "title": "The long night", "before": "pics/poles_night_huddle-before.jpg", "after": "pics/poles_night_huddle-after.jpg", "caption": "Moonlight and moon shadows" },
-    { "title": "Koh Samet's sunset", "before": "pics/thailand_samet-trip_sunset-before.jpg", "after": "pics/thailand_samet-trip_sunset-after.jpg", "caption": "The sun is ahead, so shadows come up the sand" }
+    {
+      "title": "Hockey at dusk",
+      "before": "pics/canada_party_hockey-before.jpg",
+      "after": "pics/canada_party_hockey-after.jpg",
+      "caption": "Low pink sun and real shadows on the ice"
+    },
+    {
+      "title": "The log cabin",
+      "before": "pics/canada_cabin_dress-before.jpg",
+      "after": "pics/canada_cabin_dress-after.jpg",
+      "caption": "Window light on warm wood"
+    },
+    {
+      "title": "The bike trail",
+      "before": "pics/canada_bike_creek-before.jpg",
+      "after": "pics/canada_bike_creek-after.jpg",
+      "caption": "Honey sun from the side"
+    },
+    {
+      "title": "Whales",
+      "before": "pics/canada_whales_humpback-before.jpg",
+      "after": "pics/canada_whales_humpback-after.jpg",
+      "caption": "The sea mirrors the sky and glints"
+    },
+    {
+      "title": "The ice floes",
+      "before": "pics/poles_floe_steady-before.jpg",
+      "after": "pics/poles_floe_steady-after.jpg",
+      "caption": "Deeper sea, blue shadows on the ice"
+    },
+    {
+      "title": "The long night",
+      "before": "pics/poles_night_huddle-before.jpg",
+      "after": "pics/poles_night_huddle-after.jpg",
+      "caption": "Moonlight and moon shadows"
+    },
+    {
+      "title": "Koh Samet's sunset",
+      "before": "pics/thailand_samet-trip_sunset-before.jpg",
+      "after": "pics/thailand_samet-trip_sunset-after.jpg",
+      "caption": "The sun is ahead, so shadows come up the sand"
+    }
   ],
   "scenes": [
-    { "label": "Hockey", "hash": "#/world/canada/party/hockey?stamps=all&team=all" },
-    { "label": "The bike trail", "hash": "#/world/canada/bike/green" },
-    { "label": "The canoe lake", "hash": "#/world/canada/canoe/glide" },
-    { "label": "Papa's slide", "hash": "#/world/poles/slide/top" },
-    { "label": "The mall", "hash": "#/world/thailand/mall-trip/hall" },
-    { "label": "The Great Wall", "hash": "#/world/china/wall/leg1" }
+    {
+      "label": "Hockey",
+      "hash": "#/world/canada/party/hockey?stamps=all&team=all"
+    },
+    {
+      "label": "The bike trail",
+      "hash": "#/world/canada/bike/green"
+    },
+    {
+      "label": "The canoe lake",
+      "hash": "#/world/canada/canoe/glide"
+    },
+    {
+      "label": "Papa's slide",
+      "hash": "#/world/poles/slide/top"
+    },
+    {
+      "label": "Koh Samet's sunset",
+      "hash": "#/world/thailand/samet-trip/sunset"
+    },
+    {
+      "label": "The Great Wall",
+      "hash": "#/world/china/wall/leg1"
+    }
   ]
 }
