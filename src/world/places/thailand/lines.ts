@@ -1712,24 +1712,26 @@ export const L = {
   },
   // The sea house (activities/sea-house/): Grandma Taeng's old house on stilts, hers to fix, decorate and live in.
   seaHouse: {
-    hello: taeng('This old house is yours now, dear! It just needs some love.'),
+    hello: taeng('This house is yours now, dear!'),
     start: onDevice('Tap a tool to fix something.', 'Click a tool to fix something.'),
-    deck: onDevice('Slide the plank in. Then tap the nails.', 'Drag the plank in. Then click the nails.'),
+    deck: onDevice('Slide the plank in.', 'Drag the plank in.'),
+    // Sparkle, once: the first plank is in and its nails pop up.
+    nails: onDevice('Tap the nails.', 'Click the nails.'),
     roof: 'Put each shape in its hole.',
     paint: 'Pick a color, then paint the wall.',
     windows: onDevice('Rub the windows clean.', 'Click and wiggle to clean the windows.'),
     lights: onDevice('Tap the light bulbs.', 'Click the light bulbs.'),
-    fixed: [taeng('Ooh! So pretty!'), taeng('My old house looks so happy!'), taeng("You're a real builder!")],
-    all: taeng("All fixed! Let's turn on the lights!"),
+    fixed: [taeng('So pretty!'), taeng('It looks so happy!'), taeng("You're a real builder!")],
+    all: taeng("Let's turn on the lights!"),
     party: { taeng: taeng('Happy new house, dear!'), kae: kae("Let's dance!"), sky: onDevice('Tap the sky for fireworks.', 'Click the sky for fireworks.') },
     dive: [taeng('Ten out of ten!'), taeng('Ha ha! What a splash!'), taeng('Again! Again!')],
-    treasure: 'A treasure. It goes on your shelf.',
+    treasure: 'A treasure for your shelf.',
     coffee: onDevice('Hold a button to pour.', 'Click and hold a button to pour.'),
     sip: taeng('For me? Thank you, dear!'),
     zoom: taeng('Wheeeee!'),
     after: taeng('Oh my! Strong coffee!'),
-    decorate: onDevice('Tap things to change them. Slide them to move them.', 'Click things to change them. Drag them to move them.'),
-    taeng: [taeng('Sawasdee ka! I like your house!'), taeng('Coffee, please!'), taeng("Jump off the board! I'll watch!")],
+    decorate: onDevice('Tap or slide anything.', 'Click or drag anything.'),
+    taeng: [taeng('Sawasdee ka! Nice house!'), taeng('Coffee, please!'), taeng("Jump off the board! I'll watch!")],
     // The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).
     sticker: 'Sea house sticker. It stands on long legs.',
     facts: {

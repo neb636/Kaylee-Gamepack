@@ -191,6 +191,7 @@ export class DeckWork implements Work {
           c.root.add(g)
           this.nails.push({ g, hits: 0, x: this.gx, z })
         }
+        if (this.i === 0) c.say(L.seaHouse.nails)
       },
     })
   }

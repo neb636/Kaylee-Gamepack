@@ -40,7 +40,7 @@ export const motion = [
     name: 'thailand-sea-house-cannonball',
     seconds: 9,
     setup: async (page, base) => {
-      await page.goto(`${base}${LINK}/swim`)
+      await page.goto(`${base}${LINK}/home?at=porch`)
       await ready(page, 'roam')
       await page.waitForTimeout(1500)
     },
