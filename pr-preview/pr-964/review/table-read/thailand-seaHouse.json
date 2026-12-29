@@ -6,14 +6,14 @@
   "intro": "The sea house (activities/sea-house/): Grandma Taeng's old house on stilts, hers to fix, decorate and live in.",
   "page": "thailand-seaHouse.html",
   "audio": null,
-  "lines": 38,
-  "seconds": 109,
+  "lines": 40,
+  "seconds": 92,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "seaHouse.hello",
-      "text": "This old house is yours now, dear! It just needs some love.",
+      "text": "This house is yours now, dear!",
       "flags": [
         "long",
         "new"
@@ -35,17 +35,29 @@
     },
     {
       "key": "seaHouse.deck.touch",
-      "text": "Slide the plank in. Then tap the nails.",
+      "text": "Slide the plank in.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "seaHouse.deck.mouse",
-      "text": "Drag the plank in. Then click the nails.",
+      "text": "Drag the plank in.",
       "flags": [
-        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.nails.touch",
+      "text": "Tap the nails.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.nails.mouse",
+      "text": "Click the nails.",
+      "flags": [
         "new"
       ]
     },
@@ -93,17 +105,15 @@
     },
     {
       "key": "seaHouse.fixed.0",
-      "text": "Ooh! So pretty!",
+      "text": "So pretty!",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "seaHouse.fixed.1",
-      "text": "My old house looks so happy!",
+      "text": "It looks so happy!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -116,9 +126,8 @@
     },
     {
       "key": "seaHouse.all",
-      "text": "All fixed! Let's turn on the lights!",
+      "text": "Let's turn on the lights!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -173,9 +182,8 @@
     },
     {
       "key": "seaHouse.treasure",
-      "text": "A treasure. It goes on your shelf.",
+      "text": "A treasure for your shelf.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -216,23 +224,21 @@
     },
     {
       "key": "seaHouse.decorate.touch",
-      "text": "Tap things to change them. Slide them to move them.",
+      "text": "Tap or slide anything.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "seaHouse.decorate.mouse",
-      "text": "Click things to change them. Drag them to move them.",
+      "text": "Click or drag anything.",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "seaHouse.taeng.0",
-      "text": "Sawasdee ka! I like your house!",
+      "text": "Sawasdee ka! Nice house!",
       "flags": [
         "long",
         "new"
@@ -297,12 +303,12 @@
         "seaHouse",
         "hello"
       ],
-      "text": "This old house is yours now, dear! It just needs some love.",
+      "text": "This house is yours now, dear!",
       "voice": "taeng",
       "key": "seaHouse.hello",
       "part": "seaHouse",
       "when": "",
-      "ms": 5664,
+      "ms": 3192,
       "flags": [
         "long",
         "new"
@@ -346,14 +352,13 @@
         "deck",
         "touch"
       ],
-      "text": "Slide the plank in. Then tap the nails.",
+      "text": "Slide the plank in.",
       "voice": "sparkle",
       "key": "seaHouse.deck.touch",
       "part": "seaHouse › deck",
       "when": "",
-      "ms": 4512,
+      "ms": 1896,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -363,14 +368,45 @@
         "deck",
         "mouse"
       ],
-      "text": "Drag the plank in. Then click the nails.",
+      "text": "Drag the plank in.",
       "voice": "sparkle",
       "key": "seaHouse.deck.mouse",
       "part": "seaHouse › deck",
       "when": "",
-      "ms": 3936,
+      "ms": 1728,
       "flags": [
-        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "nails",
+        "touch"
+      ],
+      "text": "Tap the nails.",
+      "voice": "sparkle",
+      "key": "seaHouse.nails.touch",
+      "part": "seaHouse › nails",
+      "when": "Sparkle, once: the first plank is in and its nails pop up.",
+      "ms": 1488,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "nails",
+        "mouse"
+      ],
+      "text": "Click the nails.",
+      "voice": "sparkle",
+      "key": "seaHouse.nails.mouse",
+      "part": "seaHouse › nails",
+      "when": "",
+      "ms": 1008,
+      "flags": [
         "new"
       ]
     },
@@ -474,14 +510,13 @@
         "fixed",
         "0"
       ],
-      "text": "Ooh! So pretty!",
+      "text": "So pretty!",
       "voice": "taeng",
       "key": "seaHouse.fixed.0",
       "part": "seaHouse › fixed",
       "when": "",
-      "ms": 3120,
+      "ms": 1392,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -491,14 +526,13 @@
         "fixed",
         "1"
       ],
-      "text": "My old house looks so happy!",
+      "text": "It looks so happy!",
       "voice": "taeng",
       "key": "seaHouse.fixed.1",
       "part": "seaHouse › fixed",
       "when": "",
-      "ms": 3384,
+      "ms": 1584,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -523,14 +557,13 @@
         "seaHouse",
         "all"
       ],
-      "text": "All fixed! Let's turn on the lights!",
+      "text": "Let's turn on the lights!",
       "voice": "taeng",
       "key": "seaHouse.all",
       "part": "seaHouse",
       "when": "",
-      "ms": 3696,
+      "ms": 2040,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -653,14 +686,13 @@
         "seaHouse",
         "treasure"
       ],
-      "text": "A treasure. It goes on your shelf.",
+      "text": "A treasure for your shelf.",
       "voice": "sparkle",
       "key": "seaHouse.treasure",
       "part": "seaHouse",
       "when": "",
-      "ms": 3024,
+      "ms": 1704,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -747,14 +779,13 @@
         "decorate",
         "touch"
       ],
-      "text": "Tap things to change them. Slide them to move them.",
+      "text": "Tap or slide anything.",
       "voice": "sparkle",
       "key": "seaHouse.decorate.touch",
       "part": "seaHouse › decorate",
       "when": "",
-      "ms": 3720,
+      "ms": 2232,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -764,14 +795,13 @@
         "decorate",
         "mouse"
       ],
-      "text": "Click things to change them. Drag them to move them.",
+      "text": "Click or drag anything.",
       "voice": "sparkle",
       "key": "seaHouse.decorate.mouse",
       "part": "seaHouse › decorate",
       "when": "",
-      "ms": 4392,
+      "ms": 2016,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -781,12 +811,12 @@
         "taeng",
         "0"
       ],
-      "text": "Sawasdee ka! I like your house!",
+      "text": "Sawasdee ka! Nice house!",
       "voice": "taeng",
       "key": "seaHouse.taeng.0",
       "part": "seaHouse › taeng",
       "when": "",
-      "ms": 4728,
+      "ms": 3072,
       "flags": [
         "long",
         "new"
