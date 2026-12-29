@@ -58,7 +58,7 @@ const fragmentShader = (shadow: typeof NO_SUN_SHADOW, tropical: boolean) => /* g
     col = mix(col, uHaze, low * low * low * 0.34);
     vec2 g = p * vec2(1.5, 2.3);
     float h = hash(floor(g) + 17.0);
-    float star = smoothstep(0.2, 0.0, length((fract(g) - 0.5) * vec2(1.0, 1.7)));
+    float star = 1.0 - smoothstep(0.0, 0.2, length((fract(g) - 0.5) * vec2(1.0, 1.7)));
     col += step(0.8, h) * star * max(0.0, sin(uTime * (1.4 + h * 2.4) + h * 90.0)) * 0.55 * (1.0 - smoothstep(12.0, 40.0, distance(cameraPosition.xz, p)));
     `}
     // Wave dashes: short white strokes in rows, broken up cell by cell, drifting slowly.
