@@ -35,7 +35,7 @@ try {
       const { [name]: World } = await import('/src/world/places/' + path + '.ts')
       const renderer = { info: { render: {} } }
       const events = new Proxy({}, { get: () => () => {} })
-      const reverse = ['Arrive', 'Hall', 'BigFrame', 'SaltHut'].includes(name)
+      const reverse = ['Arrive', 'Hall', 'BigFrame', 'SaltHut', 'SeaHome'].includes(name)
       const world = reverse ? new World(renderer, events, start) : new World(renderer, start, events)
       try {
         world.setSize(820, 1180, 80)
@@ -75,6 +75,28 @@ try {
           if (up.some(y => Math.abs(y) > 0.06)) throw Error('Off the ground at the restaurant: ' + up)
           if (!world.qa().walk.entering || world.roam()?.walk) throw Error('Missed the mat at the restaurant')
           world.collisions.assertClear()
+        }
+        if (name === 'SeaHome') {
+          // Through the front door, onto every piece of furniture and up again, back out, along the porch and the
+          // jetty, down the ladder, up it again, off the diving board and home: she must never end up stuck or inside a wall.
+          const go = (what, want, id) => {
+            if (id) world.tap(0, 0, id)
+            for (let i = 0; i < 500; i++) {
+              world.update(0.05)
+              world.collisions.assertClear()
+              if (want(world.qa())) return
+            }
+            throw Error('Sea house: ' + what + ' ' + JSON.stringify(world.qa()))
+          }
+          go('in at the door', q => q.inside && q.at.z < 1.2, 'door')
+          for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
+          go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
+          go('the hammock', q => q.pose === 'sit', 'hammock')
+          go('down the ladder', q => q.floor === 'sea', 'ladder')
+          go('up the ladder', q => q.floor === 'deck', 'ladder')
+          go('off the board', q => q.floor === 'sea', 'board')
+          go('up again', q => q.floor === 'deck', 'ladder')
+          go('home', q => q.inside && q.at.z < 1.2, 'door')
         }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()

@@ -31,7 +31,7 @@ the end card's way on), one white ring, one press lip. A small one still takes a
 | `skip` | quiet white, smaller | skipping a ride or a story |
 
 Pictures are drawn, in `src/sdk/components/HudIcons.tsx` (`HUD_ICONS`): back, map, play, check, again, skip, sound,
-close, home, party, mirror, dice, album. Add one there when a control needs a new picture. **Never a system emoji
+close, home, party, mirror, dice, album, brush. Add one there when a control needs a new picture. **Never a system emoji
 for a control** (🔁 ↩️ ⏩ ⏭ 👋 ↻): they are Apple's art, not the game's, and differ on every device. A picture of the
 thing itself (a stop on a road, the sun coming back) may still be an emoji as the button's child. Inside a pill
 (`BigButton`) or a line of text, use `<HudGlyph icon="again" />`.
