@@ -51,7 +51,7 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   const link = (m: Mode, first = false) => {
     const s = state.current
     const id: StartId = m === 'roam' ? (first && start === 'swim' ? 'swim' : s.fixed.length || s.party ? 'home' : 'arrive') : m
-    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))] })
+    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))], ...(first && { at: open.from.at }) })
   }
   useEffect(() => link(mode, true), [])
 

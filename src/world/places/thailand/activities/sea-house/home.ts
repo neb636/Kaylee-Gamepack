@@ -11,7 +11,7 @@ import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Plane, Raycaster,
 import { clamp, sounds, wobble, type Line } from '../../../../../sdk'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import type { Roam, Shot } from '../../../../engine3d/camera'
-import type { Bag } from '../../../../engine3d/dispose'
+import { Bag } from '../../../../engine3d/dispose'
 import { Flights } from '../../../../engine3d/drag'
 import { Floaters } from '../../../../engine3d/floaters'
 import { WIND } from '../../../../engine3d/foliage'
@@ -34,7 +34,7 @@ import { buildHouse, outline, type House } from './house'
 import { DeckWork, haloMat, lightBulb, LightsWork, PaintWork, parkPots, RoofWork, WindowWork, workLine, type Ctx, type Work } from './jobs'
 import { buildKitchen, COFFEE_C, FOODS, GLASS_H, LAYERS, MILK_C, type Food, type Kitchen } from './kitchen'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
-import { BED_Y, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ISLET, ITEM_IDS, ITEMS, JETTY, JOBS, LADDER, LADDER_DECK, LADDER_SEA, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, START, SWIM, SWIM_Y, TAENG, TAENG_AT, WALL_H, type ItemId, type Job, type XZ } from './layout'
+import { BED_Y, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ISLET, ITEM_IDS, ITEMS, JETTY, JOBS, LADDER, LADDER_DECK, LADDER_SEA, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, START, SWIM, SWIM_Y, TAENG, TAENG_AT, TAENG_LOOP, WALL_H, type ItemId, type Job, type XZ } from './layout'
 import { canvas, drawShow, SHOWS, texture } from './paint'
 import { bedAt, buildScenery, type Scenery } from './scenery'
 import { lagoonBed, radioBeat, sfx } from './sounds'
@@ -144,6 +144,7 @@ export class SeaHome extends Stage {
   private house: House
   private sea: Scenery
   private kitchen: Kitchen
+  private kitchenBag: Bag
   private k: Avatar
   private taeng: Islander
   private guests: Islander[] = []
@@ -195,6 +196,10 @@ export class SeaHome extends Stage {
   private onItem: ItemId | null = null
   private swingT = 0
   private inHammock = false
+  /** The close-up job she's in (null: none), and whether its work is all done. */
+  private job: { done: boolean } | null = null
+  /** Each piece of furniture owns its shapes, so a new look lets the old one go. */
+  private pieceBags = new Map<ItemId, Bag>()
   private boatT = 1
   private fish: Fish
   private fishAt = 3
@@ -233,7 +238,8 @@ export class SeaHome extends Stage {
       if (!this.s.paint) for (let y = 0.1; y < WALL_H; y += 0.2) this.house.paint.roll(-4.95, y, 4.95, y, 0.3, this.s.color)
     }
     parkPots(this.sea)
-    this.kitchen = buildKitchen(bag, this.s.kitchen)
+    this.kitchenBag = bag.add(new Bag())
+    this.kitchen = buildKitchen(this.kitchenBag, this.s.kitchen)
     this.root.add(this.kitchen.root)
     const tv = canvas(160, 120)
     this.tvArt = tv.g
@@ -442,8 +448,10 @@ export class SeaHome extends Stage {
   private make(id: ItemId) {
     const old = this.pieces.get(id)
     if (old) this.root.remove(old.root)
+    this.pieceBags.get(id)?.dispose()
+    if (!this.pieceBags.has(id)) this.pieceBags.set(id, this.bag.add(new Bag()))
     const [x, z, look] = this.placeOf(id)
-    const p = makePiece(id, look, this.bag, { tv: this.tv, shells: this.s.shells })
+    const p = makePiece(id, look, this.pieceBags.get(id)!, { tv: this.tv, shells: this.s.shells })
     p.root.position.set(x, 0.005, z)
     this.root.add(p.root)
     this.pieces.set(id, p)
@@ -494,19 +502,35 @@ export class SeaHome extends Stage {
   // ================================================================ in and out of a close-up
 
   private ctx(): Ctx {
+    // What a job left for later is its own: once she's out of its close-up, none of it may touch the next one.
+    const job = { done: false }
+    this.job = job
+    const mine = (f: () => void) => () => {
+      if (this.job === job) f()
+    }
     return {
       bag: this.bag, house: this.house, sea: this.sea, k: this.k, root: this.root, stars: this.stars, drops: this.drops, flights: this.flights, cam: this.rig.camera,
       size: () => ({ w: this.w, h: this.h }),
       say: (l) => this.hev.say(l),
-      later: (s, f) => this.later(s, f),
-      finish: () => this.fixedIt(),
+      later: (s, f) => this.later(s, mine(f)),
+      finish: (after) => {
+        job.done = true
+        this.later(after, mine(() => this.fixedIt()))
+      },
       dusk: (k) => (this.duskGoal = k),
       savePaint: (paint, color) => this.save({ paint, color }),
     }
   }
   /** Opens a mode (a tool, the fridge, the paintbrush button...). `now`: a link, she's there at once. */
   go(m: Mode, now = false) {
-    if (this.work) this.leaveWork()
+    if (this.work) {
+      // Out of the close-up during the last cheer: the work is done, so it counts.
+      if (this.job?.done) {
+        const party = this.work.id === 'lights'
+        this.fixedIt()
+        if (party || m === 'roam') return
+      } else this.leaveWork()
+    }
     this.introT = -1
     this.letGo()
     this.lastTouch = this.time
@@ -571,6 +595,8 @@ export class SeaHome extends Stage {
     }
   }
   private leaveWork() {
+    this.job = null
+    this.flights.clear()
     this.work?.leave()
     this.work = null
     if (this.walker.floor.id === 'deck') this.k.position.y = 0
@@ -1085,7 +1111,8 @@ export class SeaHome extends Stage {
   /** The slowest tortoise in Thailand has had a coffee. */
   private taengGo() {
     this.taengZoom = 0
-    this.taengPath = [[6.9, 3.4], [6.9, 2.3], [-4, 3.0], [-4.6, 4.3], [3.5, 4.2], [7.0, 3.0], [-2, 2.7], [-5.0, 4.2], [2, 3.3], [-4.9, 2.9]]
+    // (Clear of the bench she sits on, Kaylee beside it and the radio's barrel.)
+    this.taengPath = TAENG_LOOP.map((p) => [...p] as XZ)
     this.hev.say(L.seaHouse.zoom)
     sfx.zoom()
     this.k.react('hop')
@@ -1407,7 +1434,8 @@ export class SeaHome extends Stage {
       const k = (this.s.kitchen + 1) % 5
       this.save({ kitchen: k })
       this.root.remove(this.kitchen.root)
-      this.kitchen = buildKitchen(this.bag, k)
+      this.kitchenBag.dispose()
+      this.kitchen = buildKitchen(this.kitchenBag, k)
       this.root.add(this.kitchen.root)
       this.eaten.clear()
       this.dropGlass()
@@ -1897,7 +1925,8 @@ export class SeaHome extends Stage {
     const p = this.k.position
     return {
       mode: this.mode, fixed: this.s.fixed, at: { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2) }, floor: this.walker.floor.id, inside: this.inside(), open: +this.openK.toFixed(2),
-      work: this.work?.qa() ?? null, glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), taengZoom: this.taengZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
+      btnAt: this.mode === 'coffee' ? this.toScreen(this.kitchen.btnCoffee.getWorldPosition(new Vector3()), 0.16, 200) : null,
+      taeng: { x: this.taeng.pos.x, z: this.taeng.pos.z }, work: this.work?.qa() ?? null, glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), taengZoom: this.taengZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
       shots: this.party.shots, dusk: +this.duskK.toFixed(2), show: this.show, splashes: this.splashes, plan: this.walker.plan, asleep: this.asleep, pose: this.k.pose, touches: this.touches, dolphin: this.dol.t < 1, bed: BED_Y, box: this.box.visible,
     }
   }

@@ -4,7 +4,7 @@
 // star, a moon, a flower and a circle; the porch is missing five planks.
 import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, Quaternion, Vector3, Color, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type { Bag } from '../../../../engine3d/dispose'
+import { Bag } from '../../../../engine3d/dispose'
 import { toon, toonGradient } from '../../../../engine3d/toon'
 import { K, LOOKS5, WOOD } from './kit'
 import { BED_Y, BULBS, DECKS, DIVIDER, DOOR, EAVE, FRONT_Z, GAP, GAPS, HOLES, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
@@ -241,7 +241,7 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   }
   sidePaint(null)
   const wallArt = canvas(2, 2)
-  let wallTex = texture(wallArt.c, bag)
+  const wallTex = texture(wallArt.c, bag)
   const backMat = mapped(wallTex, bag)
   const sideInMat = mapped(wallTex, bag)
   const backWindow = { x: -2.3, y: 1.62, w: 1.5, h: 0.95 }
@@ -455,17 +455,20 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   })
   root.add(lights)
 
-  const setTex = (mats: MeshToonMaterial[], c: HTMLCanvasElement, old: Texture | null) => {
-    const t = texture(c, bag)
-    for (const m of mats) m.map = t
-    old?.dispose()
-    return t
+  // Each surface owns its picture, so a new pattern lets the old one go.
+  const skin = (m: MeshToonMaterial) => {
+    const own = bag.add(new Bag())
+    return (c: HTMLCanvasElement) => {
+      own.dispose()
+      m.map = texture(c, own)
+    }
   }
+  const [backSkin, sideSkin, floorSkin] = [backMat, sideInMat, floorMat].map(skin)
   const setWalls = (k: number) => {
-    setTex([backMat], wallpaper(k, rx1 - rx0, WALL_H), null)
-    wallTex = setTex([sideInMat], wallpaper(k, depth, WALL_H), wallTex)
+    backSkin(wallpaper(k, rx1 - rx0, WALL_H))
+    sideSkin(wallpaper(k, depth, WALL_H))
   }
-  const setFloor = (k: number) => void setTex([floorMat], flooring(k, rx1 - rx0, depth), null)
+  const setFloor = (k: number) => floorSkin(flooring(k, rx1 - rx0, depth))
   setWalls(saved.wall)
   setFloor(saved.floor)
 

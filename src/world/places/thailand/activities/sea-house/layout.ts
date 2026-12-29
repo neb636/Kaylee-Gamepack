@@ -52,6 +52,8 @@ export const LADDER_SEA: XZ = [3.4, 5.8]
 export const DIVE_AT: XZ = [6.5, 8.3]
 
 /** Where Grandma Taeng sits, and where Kaylee stands to talk to her. */
+/** Grandma Taeng's coffee run, round and round the porch. */
+export const TAENG_LOOP: XZ[] = [[-3.6, 3.0], [6.9, 3.4], [6.9, 2.9], [-3.4, 3.0], [-3.4, 4.2], [3.0, 4.2], [7.0, 3.2], [-2, 2.8], [-3.4, 4.2], [2, 3.3], [-3.5, 3.0]]
 export const TAENG = { x: -5.75, z: 2.45, face: 30 }
 export const TAENG_AT: XZ = [-4.9, 3.5]
 
@@ -101,7 +103,7 @@ export const ITEMS = {
   rug: { x: -1.9, z: 0.1, r: 0, w: 2.4, d: 1.7, flat: true },
   sofa: { x: 0.2, z: -3.0, r: 0, w: 1.9, d: 0.95 },
   table: { x: -1.9, z: -0.1, r: 0, w: 0.95, d: 0.95 },
-  tv: { x: -4.2, z: 0.35, r: 0, w: 1.0, d: 0.7 },
+  tv: { x: -4.2, z: 0.35, r: 0, w: 1.06, d: 0.95 },
   bed: { x: 3.75, z: -2.45, r: 0, w: 1.6, d: 2.2 },
   lamp: { x: 2.55, z: -3.2, r: 0, w: 0.5, d: 0.5 },
   tank: { x: 4.05, z: 0.85, r: 0, w: 1.2, d: 0.6 },

@@ -49,7 +49,7 @@ export interface Ctx {
   say(l: Line): void
   later(s: number, f: () => void): void
   /** The job's work is done: the world celebrates and takes her out of the close-up. */
-  finish(): void
+  finish(after: number): void
   /** The sky (0 day .. 1 sunset). */
   dusk(k: number): void
   savePaint(url: string, color: string): void
@@ -234,7 +234,7 @@ export class DeckWork implements Work {
     c.k.stop()
     c.k.hopTo(V(this.gx, 0, 3.7), 0.4, 0.5, () => sfx.thump())
     this.i++
-    if (this.i >= GAPS.length) c.later(0.8, () => c.finish())
+    if (this.i >= GAPS.length) c.finish(0.8)
     else c.later(0.75, () => this.next())
   }
   tap(id: string | null) {
@@ -377,7 +377,7 @@ export class RoofWork implements Work {
         sfx.note(n * 2)
         this.c.stars.burst(at, 16, 2, 2, 0.9, 0.15)
         this.c.k.react('hop')
-        if (n === this.pieces.length) this.c.later(0.9, () => this.c.finish())
+        if (n === this.pieces.length) this.c.finish(0.9)
       },
     })
   }
@@ -588,7 +588,7 @@ export class PaintWork implements Work {
         this.ending = 9
         c.house.sidePaint(this.color)
         c.savePaint(c.house.paint.save(), this.color)
-        c.later(0.5, () => c.finish())
+        c.finish(0.5)
       }
     }
   }
@@ -708,16 +708,13 @@ export class WindowWork implements Work {
     this.pop = 0.001
     c.later(0.35, () => sfx.gecko())
     c.k.react('hop')
+    if (this.i === WINDOWS.length - 1) return c.finish(1.7)
     c.later(1.7, () => {
       this.friend.visible = false
       this.pop = 0
       this.busy = 0
       this.i++
-      if (this.i >= WINDOWS.length) {
-        this.i = WINDOWS.length - 1
-        this.busy = 1
-        c.finish()
-      } else this.stand()
+      this.stand()
     })
   }
   up() {
@@ -790,7 +787,7 @@ export class LightsWork implements Work {
     c.stars.burst(c.house.bulbs[i].at, 9, 1.4, 1, 0.8, 0.13)
     c.dusk(n / BULBS)
     if (this.tall && !this.half && [...Array(BULBS).keys()].filter((q) => q < BULBS / 2).every((q) => this.lit.has(q))) this.half = 1
-    if (n === BULBS) c.later(0.8, () => c.finish())
+    if (n === BULBS) c.finish(0.8)
   }
   down(x: number, y: number) {
     this.light(this.near(x, y))

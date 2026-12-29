@@ -97,6 +97,22 @@ try {
           go('off the board', q => q.floor === 'sea', 'board')
           go('up again', q => q.floor === 'deck', 'ladder')
           go('home', q => q.inside && q.at.z < 1.2, 'door')
+          // Coffee for Grandma Taeng: she races round the porch, past the bench, the ladder and the radio's barrel.
+          go('to the coffee machine', q => q.mode === 'coffee' && q.at.z < -2, 'coffee')
+          for (let i = 0; i < 40; i++) world.update(0.05) // (the camera gets there)
+          const button = world.qa().btnAt
+          world.pointerDown(button.x, button.y)
+          go('a full glass', q => q.glass >= 1)
+          world.pointerUp()
+          go('with the glass', q => q.carrying, 'glass')
+          go('out with the coffee', q => !q.inside && q.at.z > 2.8, 'door')
+          go('to Grandma Taeng', q => q.taengZoom >= 1, 'taeng')
+          let laps = 0
+          go('the zoomies', q => {
+            if (q.taengZoom < 1) return true
+            if (++laps > 2 && world.collisions.blocked(q.taeng.x, q.taeng.z, 0.28)) throw Error('Grandma Taeng ran into something at ' + JSON.stringify(q.taeng))
+            return false
+          })
         }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()

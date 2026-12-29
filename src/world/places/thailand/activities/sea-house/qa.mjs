@@ -40,9 +40,13 @@ export const motion = [
     name: 'thailand-sea-house-cannonball',
     seconds: 9,
     setup: async (page, base) => {
-      await page.goto(`${base}${LINK}/home?at=porch`)
+      await page.goto(`${base}${LINK}/swim`)
       await ready(page, 'roam')
       await page.waitForTimeout(1500)
+      // Up the ladder first: the board is by its top.
+      await tap(page, 'ladder')
+      await page.waitForFunction(() => window.__thaiSeaHouseQA().floor === 'deck', null, { timeout: 15000 })
+      await page.waitForTimeout(800)
     },
     act: async (page) => {
       await tap(page, 'board')
