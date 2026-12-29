@@ -1,0 +1,11 @@
+{
+  "kind": "reel",
+  "name": "living-faces",
+  "title": "Living faces, then before and now (with sound: tap unmute)",
+  "video": "living-faces.mp4",
+  "gif": "living-faces.gif",
+  "seconds": 38,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": []
+}
