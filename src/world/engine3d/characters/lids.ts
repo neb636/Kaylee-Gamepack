@@ -48,9 +48,17 @@ const lids = /* glsl */ `
   float pin = 1. - smoothstep(0.087 - edge, 0.087 + edge, length(spec + 1.31 * uSpark.xy));
   gloss = max(gloss, 0.84 * pin * uSpark.w);
   colour = mix(colour, vec3(1.), gloss);
+  // Welling up (living/): the light swims in the wet, and it gathers along the lower lid.
+  if (uLife.z > 0.) {
+    float swim = length((spec + vec2(0.24 + 0.05 * sin(uLife.w * 3.1), 0.43 + 0.04 * cos(uLife.w * 2.3))) * vec2(0.8, 1.15));
+    colour = mix(colour, vec3(1.), uLife.z * 0.8 * (1. - smoothstep(0.17, 0.27, swim)));
+    colour = mix(colour, uPigment * 2.6 + vec3(0.2, 0.18, 0.2), uLife.z * 0.5 * smoothstep(0.1, 0.9, -p.y));
+  }
   // The socket picture already contains the shadow of the upper lid.
   // An ink line, a lash or an opaque hood always covers the iris.
   eye.rgb *= mix(vec3(1.), colour, iris * openEye);
+  float brim = uLife.z * openEye * exp(-pow((y + 0.86 * sqrt(max(0., 1. - x*x)) - 0.02 * sin(x * 9. + uLife.w * 2.6)) / 0.1, 2.));
+  eye.rgb = mix(eye.rgb, vec3(0.93, 0.98, 1.), 0.75 * brim);
 
   float blink = uLook.w * (1. - uLids.z);
   float shut = uLids.z + blink;
@@ -64,7 +72,8 @@ const lids = /* glsl */ `
   float cheek = max(rim, -1.09 + uRim.y + uLids.y - 0.25*x*x);
   float bottom = mix(cheek, seam, shut * shut);
   float closing = smoothstep(0., 0.13, shut);
-  float lid = max(smoothstep(0., 0.2, uLids.x), closing);
+  // (A living face, the only one with a clock, moves its lids a hair at a time: the lash line has to be there at once.)
+  float lid = max(smoothstep(0., uLife.w > 0. ? 0.07 : 0.2, uLids.x), closing);
   float lower = max(closing, smoothstep(0., 0.14, uLids.y));
   float under = smoothstep(-aa, aa, top - y);
   float over = smoothstep(-aa, aa, y - bottom);
@@ -143,6 +152,11 @@ export function movingLids(material: MeshToonMaterial, reach: number, width: num
     blink(open: number) {
       look.w = clamp((1 - open) / 0.9)
       life.x = Math.max(0, open - 1)
+    },
+    /** Tears standing in the eye, 0..1, and the clock their light swims to. */
+    wet(k: number, t: number) {
+      life.z = k
+      life.w = t
     },
   }
 }

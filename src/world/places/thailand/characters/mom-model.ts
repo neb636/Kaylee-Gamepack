@@ -230,6 +230,8 @@ export function buildMomRig(bag: Bag, tried: Partial<EyeProps> = {}): Rig {
   nose.computeBoundingBox()
   const tip = nose.boundingBox!.getCenter(new Vector3()).setZ(nose.boundingBox!.max.z)
   return {
+    species: 'mom',
+    lipSkin: { surface: parts.face, lift: 0.0016 * S },
     root,
     body,
     head,

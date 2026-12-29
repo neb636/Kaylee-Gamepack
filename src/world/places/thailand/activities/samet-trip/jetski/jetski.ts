@@ -35,6 +35,7 @@
 // After a while with nothing done a finger shows, and Sparkle says what to do (spendHint). Every number that decides
 // the feel is a knob (?feel=1), with a graph of her finger against what the jet ski does.
 import { DynamicDrawUsage, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Object3D, Plane, Raycaster, RingGeometry, Scene, SphereGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
@@ -217,7 +218,7 @@ export class JetSki implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private s: Scenery
   private anchorEls = new Map<string, HTMLElement>()

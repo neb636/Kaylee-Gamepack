@@ -37,6 +37,10 @@ import { TORTOISE, TORTOISE_TAIL, tortoiseArm, tortoiseBody, tortoiseFrame, tort
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
 export interface Rig {
+  /** Whose head it is, for the soft skin's plan (living/plans.ts). */
+  species?: string
+  /** The skin a living mouth is drawn on (living/lips.ts), how far off it, and where, if not at `mouth`. */
+  lipSkin?: { surface: Mesh<BufferGeometry>; lift: number; at?: Vector3 }
   root: Group
   body: Group
   head: Group
@@ -79,7 +83,7 @@ export interface Rig {
   /** Where the face is (head-local): the head's radius, its center's height and the mouth (the vet aims at these). */
   face: { R: number; headY: number; mouth: V3 }
   /** Spherical lids and other physical pieces of the face. */
-  act?: (pose: ExpressionPose) => void
+  act?: (pose: ExpressionPose, right?: ExpressionPose) => void
   /** Allocated on the first step, including for legs skinned into the torso. */
   gait?: Gait
   walkStyle?: WalkStyle
@@ -1423,7 +1427,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const lips = shelled ? 'tortoise' : look.open ? 'grin' : (kit?.lips ?? 'smile')
   const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, lips, bag) : undefined
   const walkStyle = kit?.walkStyle ?? (penguin ? 'penguin' : bird || pelican ? 'bird' : c > 1.1 || shelled || polar ? 'heavy' : 'light')
-  return { root, body, walkStyle, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : (kit?.radius ?? 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  // (An otter's own mouth is sculpted, but a living one can still be drawn on its muzzle.)
+  const lipSkin = standard || otter ? { surface: skull.children[0] as Mesh<BufferGeometry>, lift: 0.007 * R } : undefined
+  return { species: look.species, lipSkin, root, body, walkStyle, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : (kit?.radius ?? 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

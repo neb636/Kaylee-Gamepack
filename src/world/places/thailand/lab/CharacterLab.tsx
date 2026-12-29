@@ -27,6 +27,7 @@ import { dadReady } from '../characters/dad-glb'
 import { momReady } from '../characters/mom-glb'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
+import { FEELINGS } from '../../../engine3d/characters/living/emotions'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
 import { Card, IconButton, Sheet, Tabs, Toast, useLabLayout, type IconName, type Snap } from '../../../labs/ui'
@@ -54,6 +55,7 @@ const DEFAULTS: StudioView = {
   eye: '',
   expression: 'neutral',
   strength: 1,
+  feeling: null,
   wind: 0,
   spin: false,
   spinSecs: 8,
@@ -87,6 +89,7 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     eye: formatEye(parseEye(p.eye ?? '')),
     expression: EXPRESSIONS.find((key) => key === p.expression) ?? 'neutral',
     strength: Math.max(0, Math.min(1, num(p.strength, 1))),
+    feeling: FEELINGS.find((key) => key === p.feeling) ?? null,
     phone: p.phone !== '0',
     wind: num(p.wind, DEFAULTS.wind),
     spin: p.spin === '1',
@@ -115,6 +118,7 @@ function toLink(v: StudioView, f: CastFilter) {
   if (!v.phone) p.phone = '0'
   if (v.eye) p.eye = v.eye
   if (v.expression !== 'neutral') p.expression = v.expression
+  if (v.feeling) p.feeling = v.feeling
   if (v.strength !== 1) p.strength = String(v.strength)
   if (v.wind) p.wind = String(v.wind)
   if (v.spin) p.spin = '1'
@@ -181,7 +185,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   }
   // How the lab fits this screen, and what its panel shows.
   const layout = useLabLayout()
-  const [tab, setTab] = useState<PanelTab>(() => (view.expression !== 'neutral' ? 'face' : 'cast'))
+  const [tab, setTab] = useState<PanelTab>(() => (view.expression !== 'neutral' || view.feeling ? 'face' : 'cast'))
   const [snap, setSnap] = useState<Snap>('half')
   const [left, setLeft] = useState(true)
   const [right, setRight] = useState(true)

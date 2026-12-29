@@ -104,6 +104,7 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
     const clip = clips.get(keyOf(voice, text))
     if (!clip) console.error(`Missing voice clip: [${voice}] ${JSON.stringify(text)}`)
     ;(window.__kayleeSpeech ??= []).push({ text, voice, ms: clip?.ms ?? 0, at: performance.now() })
+    said = { text, voice, ms: clip?.ms ?? 0 }
     return new Promise((resolve) => setTimeout(resolve, 30))
   }
 
@@ -142,6 +143,7 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
         }
         const stop = () => { source.stop(); finish() }
         current = { stop, voice, analyser }
+        said = { text, voice, ms: buffer.duration * 1000 }
         source.onended = finish
         source.start()
       })
@@ -311,6 +313,18 @@ export function unlockSpeech() {
 export function speakingVoice(): string | undefined {
   return current?.analyser ? current.voice : undefined
 }
+
+/** A line somebody started to say. */
+export interface Said {
+  readonly text: string
+  readonly voice: string
+  /** How long it is. */
+  readonly ms: number
+}
+let said: Said | undefined
+/** The last line that started, a new object each time (it stays after the line ends): a face acts out what it's saying
+ *  (living/living.ts). Robots' browsers, which skip the audio, get it too. */
+export const lastSaid = (): Said | undefined => said
 
 declare global {
   interface Window {

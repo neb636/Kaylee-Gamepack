@@ -17,6 +17,7 @@
 // Talk (lines.ts L.samet.trip.boat): the captain (the pelican from cast.ts, her mouth with her own voice) says hello,
 // then only reactions (the jump off the ferry's wake, the first flying fish, the pokes) and her "here we are".
 // Its timing numbers are knobs (?feel=1).
+import { ACTING } from '../acting'
 import { CAPTAIN } from '../cast'
 import { Fog, Group, Mesh, CatmullRomCurve3, Plane, Raycaster, Scene, Vector2, Vector3, type WebGLRenderer } from 'three'
 import { clamp, type Line, Timers } from '../../../../../../sdk'
@@ -237,7 +238,7 @@ export class SametSpeedboat implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private isl: Island
   private anchorEls = new Map<string, HTMLElement>()
@@ -338,7 +339,7 @@ export class SametSpeedboat implements World3D {
     this.captain = buildAnimal(CAPTAIN_LOOK, bag)
     this.captain.root.position.set(HELM.x, FLOOR, HELM.stand)
     this.boat.body.add(this.captain.root)
-    this.captainLife = new FaceLife(this.captain, 'pelican')
+    this.captainLife = new FaceLife(this.captain, 'pelican', bag)
     const fam = (id: string) => new Member({ ...FAMILY.find((m) => m.id === id)!, spot: null }, bag)
     this.nick = fam('nick')
     this.ji = fam('ji')

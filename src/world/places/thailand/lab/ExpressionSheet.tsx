@@ -76,7 +76,7 @@ export function ExpressionSheet({ lab }: { lab: LabApi }) {
             {EXPRESSIONS.map((expression, i) => (
               <button key={expression} className="cl-tile" aria-pressed={expression === view.expression} onClick={() => {
                 play(false)
-                set({ expression, ...closeUp })
+                set({ expression, feeling: null, ...closeUp })
               }}>
                 {photos[i] && <img src={photos[i]} alt="" />}
                 <small>{title(expression)}</small>
@@ -85,7 +85,7 @@ export function ExpressionSheet({ lab }: { lab: LabApi }) {
           </div>
           <Slider label="Strength" min={0} max={1} step={0.05} value={view.strength} onChange={(strength) => set({ strength })} />
           <div className="cl-chips">
-            <Button primary onClick={() => { play(!playing); set(closeUp) }}>
+            <Button primary onClick={() => { play(!playing); set({ feeling: null, ...closeUp }) }}>
               <Icon name={playing ? 'pause' : 'play'} size={14} /> {playing ? 'Pause' : 'Play all'}
             </Button>
             <Button disabled={!photos.length} onClick={() => void download(photos, entry.id, entry.name)}>

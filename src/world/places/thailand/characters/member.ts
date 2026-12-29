@@ -70,7 +70,7 @@ export class Member implements Character {
     this.root = this.chibi.root
     this.height = this.chibi.height
     // (The big cousins also talk at the game table, in a cheerful voice of their own: cast.json's bbplay, ganplay, kenplay.)
-    this.life = new FaceLife(this.chibi, voice && PLAY_VOICES.has(voice) ? [voice, `${voice}play`] : voice)
+    this.life = new FaceLife(this.chibi, voice && PLAY_VOICES.has(voice) ? [voice, `${voice}play`] : voice, bag)
     this.onPhone = !!(look ?? LOOKS[member.id])?.extras?.includes('phone')
     if (this.onPhone) {
       this.chibi.armL.rotation.set(-1.2, 0, 0.75)
@@ -150,7 +150,9 @@ export class Member implements Character {
   react(kind: 'hop' | 'wiggle' | 'wave') {
     // Too busy with the phone to hop or wave: a quick look up, then back to the screen.
     if (this.onPhone) this.glance = 0
-    else if (kind === 'wave') this.waving = 0
+    else this.life.join(kind === 'hop' ? 'joy' : kind === 'wave' ? 'glad' : 'laugh')
+    if (this.onPhone) return
+    if (kind === 'wave') this.waving = 0
     else this.reaction = { kind, t: 0 }
   }
   /** Bye without looking up: one hand leaves the phone and waves, the head stays down at the screen. (Anyone else
@@ -241,7 +243,8 @@ export class Member implements Character {
       const p = Math.min(1, this.waving)
       const up = span(p, 0, 0.15) * (1 - span(p, 0.8, 1))
       greet = bell(p)
-      this.life.gesture('wink', span(p, 0.17, 0.27) * (1 - span(p, 0.4, 0.53)))
+      // (A living face joins in from react().)
+      if (!this.life.living) this.life.gesture('wink', span(p, 0.17, 0.27) * (1 - span(p, 0.4, 0.53)))
       if (this.chibi.wave) this.chibi.wave(p)
       else {
         const beat = Math.sin(p * Math.PI * 7)
@@ -286,7 +289,7 @@ export class Member implements Character {
       if (r.kind === 'hop') {
         const p = hop
         const crouch = bell(span(p, 0, 0.22))
-        this.life.gesture(p < 0.37 ? 'surprised' : 'delighted', p < 0.37 ? span(p, 0.04, 0.22) * 0.8 : 1)
+        if (!this.life.living) this.life.gesture(p < 0.37 ? 'surprised' : 'delighted', p < 0.37 ? span(p, 0.04, 0.22) * 0.8 : 1)
         const air = span(p, 0.2, 0.85)
         const land = bell(span(p, 0.82, 1))
         y = lying ? 0 : bell(air) * 0.28 * this.height
@@ -297,7 +300,7 @@ export class Member implements Character {
         if (p >= 1) this.reaction = null
       } else {
         const p = r.t / 0.6
-        this.life.gesture('delighted', span(p, 0, 0.24) * (1 - span(p, 0.62, 1)))
+        if (!this.life.living) this.life.gesture('delighted', span(p, 0, 0.24) * (1 - span(p, 0.62, 1)))
         body.rotation.z = Math.sin(p * Math.PI * 6) * 0.14 * (1 - p)
         if (p >= 1) {
           body.rotation.z = 0

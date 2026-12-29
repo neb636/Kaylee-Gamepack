@@ -40,7 +40,7 @@ export class Cafe {
       outfit: { kind: 'tee', color: '#34BCB0', shorts: '#275580' }, extras: ['apron'], open: true,
     }, bag)
     this.vendor.root.position.set(0, 0.36, front - 0.41)
-    this.life = new FaceLife(this.vendor)
+    this.life = new FaceLife(this.vendor, undefined, bag)
     this.counter.add(this.vendor.root)
     this.counter.add(solid(merge([
       P.rbox(0.51, 0.27, 0.35, 0.05, '#199F9E', { at: [0, 1.11, front + 0.23] }),

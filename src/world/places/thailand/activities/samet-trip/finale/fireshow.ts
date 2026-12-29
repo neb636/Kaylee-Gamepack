@@ -30,6 +30,7 @@
 // its friend's line; after a while with nothing done Sparkle says what to do (spendHint). The screen's TripGuide speaks them and shows the words for grown-ups; FilmOverlay shows a film's. Every
 // number that decides the feel is a knob (?feel=1), with a graph of her spin against theirs.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Fog, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Object3D, Plane, PointLight, Quaternion, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, spendHint, type Line } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
@@ -243,7 +244,7 @@ export class FireShow implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'evening')
   private fill = new PointLight('#d6dfff', 0, 5.2)
   private isl: Island
@@ -919,6 +920,7 @@ export class FireShow implements World3D {
       if (r.t > 1.1) {
         this.fireworks.burst(r.p.x, r.p.y, r.p.z, 90, 7.5, 1.5, 0.32)
         sfx.bang()
+        for (const m of [this.nick, this.ji, this.kaylee]) m.life.join('awe')
         this.pops++
         this.counts.fireworks++
         r.m.visible = false
@@ -1122,7 +1124,7 @@ export class FireShow implements World3D {
         l.position.set(x, 0.38, z)
         ski.add(l)
       }
-      this.faces.push(new FaceLife(rider, 'otter'))
+      this.faces.push(new FaceLife(rider, 'otter', bag))
       rider.root.position.set(0, 0.42, -0.25)
       otterRide(rider, 1, 0)
       rider.root.scale.setScalar(0.9)
@@ -1247,7 +1249,10 @@ export class FireShow implements World3D {
     if (drawing && this.hist.length > 1 && dt > 0) {
       const a = this.hist[this.hist.length - 1].p
       const speed = a.distanceTo(this.hist[this.hist.length - 2].p) / dt
-      if (speed > POI.hum) sfx.poi(speed)
+      if (speed > POI.hum) {
+        sfx.poi(speed)
+        this.kaylee.life.keep('determined')
+      }
     }
     while (this.hist.length > 2 && t - this.hist[1].t > 1) this.hist.shift()
     // The second poi: where the first one was a moment ago.

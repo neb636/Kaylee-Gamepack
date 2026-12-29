@@ -19,6 +19,7 @@ import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
 import { EXPRESSIONS, Expressions, type Expression } from '../../../engine3d/characters/expressions'
+import type { Feeling } from '../../../engine3d/characters/living/emotions'
 import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
 import { parseEye, withEye, type EyeProps } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
@@ -34,7 +35,8 @@ import { buildDadRig } from '../characters/dad-model'
 import { buildKayleeRig } from '../characters/kaylee-model'
 import { buildMomRig } from '../characters/mom-model'
 import { sfx } from '../sfx'
-import { castById, linesFor, type CastEntry, type Variant } from './catalog'
+import { ACTING } from '../activities/samet-trip/acting'
+import { castById, linesFor, livingHere, type CastEntry, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
 
 /** The backdrop of a cast browser portrait (its tile is this color too). */
@@ -70,6 +72,8 @@ export interface StudioView {
   eye: string
   expression: Expression
   strength: number
+  /** One of the living face's feelings (living/emotions.ts), played over and over (null: the everyday face). */
+  feeling: Feeling | null
   wind: number
   spin: boolean
   spinSecs: number
@@ -107,6 +111,8 @@ interface Actor {
   toy: LabToy | null
   portrait: ReturnType<typeof eyePortrait>
   acting?: Expressions
+  /** Seconds since a living face finished its feeling. */
+  rest?: number
   height: number
   width: number
   depth: number
@@ -202,7 +208,7 @@ export class Studio implements World3D {
     }
     // Who's on stage: build the new ones, drop the ones that left, keep the rest as they are.
     const keyOf = (id: string) => {
-      return `${id}|${v.phone ? 'phone' : ''}|${id === v.selected ? v.eye : ''}`
+      return `${id}|${v.phone ? 'phone' : ''}|${v.feeling ? 'living' : ''}|${id === v.selected ? v.eye : ''}`
     }
     const keep = new Map(this.actors.map((a) => [a.key, a]))
     const next: Actor[] = []
@@ -216,12 +222,12 @@ export class Studio implements World3D {
         const key = `before|${mark}|${keyOf(id)}`
         const old = keep.get(key)
         if (old) keep.delete(key)
-        next.push(old ?? { ...withBefore(id, this.olds, () => this.build(entry, key, eye)), before: true })
+        next.push(old ?? { ...withBefore(id, this.olds, () => this.build(entry, key, eye, !!v.feeling)), before: true })
       }
       const key = keyOf(id)
       const old = keep.get(key)
       if (old) keep.delete(key)
-      next.push(old ?? this.build(entry, key, eye))
+      next.push(old ?? this.build(entry, key, eye, !!v.feeling))
     }
     for (const a of keep.values()) this.drop(a)
     this.actors = next
@@ -229,6 +235,7 @@ export class Studio implements World3D {
     for (const a of this.actors) {
       this.pose(a, v)
       if (a.char) a.char.life.express(v.expression, v.strength)
+      if (v.feeling && v.feeling !== prev?.feeling) a.char?.life.living?.feel(v.feeling, { strength: v.strength })
       else if (a.portrait) {
         if (v.expression !== 'neutral') a.acting ??= new Expressions({ eyes: a.portrait.group })
         a.acting?.set(v.expression, v.strength)
@@ -255,8 +262,8 @@ export class Studio implements World3D {
   }
 
   /** Builds one character (or critter) into its own bag, standing at the origin facing the camera. */
-  private build(entry: CastEntry, key: string, eye: string): Actor {
-    const bag = new Bag()
+  private build(entry: CastEntry, key: string, eye: string, living = false): Actor {
+    const bag = new Bag(living && livingHere(entry) ? ACTING : null)
     const holder = new Group()
     let char: Member | Avatar | null = null
     let critter: CritterRig | null = null
@@ -574,6 +581,9 @@ export class Studio implements World3D {
       const pace = this.view?.pace
       const speed = a.posed !== 'stand' ? 0 : pace === 'walk' ? 0.84 : pace === 'run' ? 1.85 : 0
       if (a.photo) photoFace(a.char.life, a.photo.kind as 'cheer' | 'heart' | 'silly', a.photo.t)
+      const { living } = a.char.life
+      // (Once more, after a breath.)
+      if (living && this.view?.feeling && (a.rest = living.feeling ? 0 : (a.rest ?? 0) + dt) > 1.4) living.feel(this.view.feeling, { strength: this.view.strength })
       a.char.update(dt, this.time, speed * a.char.height)
       if (a.photo) {
         const p = a.photo

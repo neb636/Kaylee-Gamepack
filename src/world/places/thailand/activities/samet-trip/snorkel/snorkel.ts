@@ -32,6 +32,7 @@
 // captain react. The screen's TripGuide plays them. Every number that decides the feel is a knob (?feel=1), with a
 // graph of her finger against her swimming.
 import { Color, Fog, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Scene, Vector3, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, spendHint, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { knobs, watch } from '../../../../../kit/knobs'
@@ -199,7 +200,7 @@ export class Snorkel implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private anchorEls = new Map<string, HTMLElement>()
   private hintEl: HTMLElement | null = null
@@ -857,6 +858,7 @@ export class Snorkel implements World3D {
           this.bumpT = 0.5
           sfx.boing()
           prickle()
+          this.kaylee.life.join('wince')
           this.spin = 0
           this.counts.boings++
           this.once('urchin', S.urchin)
@@ -1156,6 +1158,7 @@ export class Snorkel implements World3D {
       // (A moment showing off its new color first.)
       if (j.wait > 0 && (j.wait -= dt) <= 0) {
         sfx.jet()
+        this.kaylee.life.join('surprise')
         this.once(`again${this.best}`, S.again[this.best - 1])
       }
       if (j.wait <= 0) j.t += dt / FISH.jet

@@ -266,6 +266,8 @@ export function buildKayleeRig(bag: Bag, tried: Partial<EyeProps> = {}): Rig {
     if (o instanceof Mesh && o.geometry.attributes.color) meshes.push(o)
   })
   return {
+    species: 'kaylee',
+    lipSkin: { surface, lift: 0.004, at: mouth.position.clone() },
     root,
     body,
     head,

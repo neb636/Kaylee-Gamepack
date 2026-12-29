@@ -8,6 +8,8 @@ import type { Bag } from '../dispose'
 import { P, solidMix } from '../geo'
 import type { Rig } from './animal'
 import { Expressions, type Expression } from './expressions'
+import { FROM_EXPRESSION, scoreOf, TO_EXPRESSION, type Feeling } from './living/emotions'
+import { LivingFace, type FeelOptions } from './living/living'
 
 export class FaceLife {
   private blink = new Blink()
@@ -33,28 +35,60 @@ export class FaceLife {
   private squash: [number, number] | null = null
   private squashed = false
   private acting: Expressions
+  /** The face that does all this instead, in a scene that asked for one (Bag.living). */
+  readonly living?: LivingFace
+  /** A feeling with an end, on an everyday face. */
+  private feltFor = Infinity
 
   private voices: string[]
   /** `voice`: their cast id, or several when one character has more than one way of talking (a cousin on their phone,
-   *  and the same cousin cheering at the game table). Kaylee has none: she never talks. */
-  constructor(private rig: Rig, voice?: string | string[]) {
+   *  and the same cousin cheering at the game table). Kaylee has none: she never talks. `bag`: the scene's, for a
+   *  living face where the scene wants them (Bag.living). */
+  constructor(private rig: Rig, voice?: string | string[], bag?: Bag) {
     this.acting = new Expressions(rig)
     this.voices = voice === undefined ? [] : typeof voice === 'string' ? [voice] : voice
+    if (bag?.living) this.living = new LivingFace(rig, this.voices, bag, bag.living)
   }
 
   /** Hold until the next cue. Safe to call every frame, e.g. to follow a tool.
    *  Strength 0..1, gaze -1..1 across and up, 'neutral' eases back to their own face. */
   express(name: Expression, strength = 1, x = 0, y = 0) {
+    this.feltFor = Infinity
+    this.living?.hold(name === 'neutral' ? null : FROM_EXPRESSION[name], strength, x, y)
     this.held = strength > 0 ? name : 'neutral'
     this.strength = strength
     this.focusX = x
     this.focusY = y
   }
 
+  /** Plays a feeling (living/emotions.ts): a performance with a start, a peak and an end. A face that isn't living
+   *  holds the nearest of the nine expressions for as long. */
+  feel(name: Feeling, o: FeelOptions = {}) {
+    if (this.living) return this.living.feel(name, o)
+    this.express(TO_EXPRESSION[name], o.strength ?? 1, o.x, o.y)
+    this.feltFor = o.lasts ?? scoreOf(name).lasts
+  }
+
+  /** Joins in with a passing moment (a bite, a splash) or, called every frame, something they're busy with (`keep`: the
+   *  digging). Never over a line or a story, and only a living face does. */
+  join(name: Feeling, strength = 1) {
+    this.living?.join(name, strength)
+  }
+  keep(name: Feeling, strength = 1) {
+    this.living?.keep(name, strength)
+  }
+
+  /** Lets go of a feeling, back to their own face. */
+  ease() {
+    if (this.living) this.living.ease()
+    else this.express('neutral')
+  }
+
   /** Pose just this frame, unless a story or the lab is directing the face. */
   gesture(name: Expression, strength = 1) {
     this.cue = name
     this.amount = strength
+    if (name !== 'neutral') this.living?.gesture(FROM_EXPRESSION[name], strength)
   }
 
   /** A moving point of interest this frame. Pass the part of the turn the
@@ -82,10 +116,17 @@ export class FaceLife {
 
   /** How far their voice (or `mouth`) has their mouth open now, 0..1: for a beard that wags or a prop that hums. */
   get speaking() {
-    return this.level
+    return this.living ? this.living.level : this.level
   }
 
   update(dt: number) {
+    if (this.living) {
+      this.living.update(dt, this.attending ? { x: this.x, y: this.y } : null, this.byHand, this.squash)
+      this.attending = false
+      this.byHand = this.squash = null
+      return
+    }
+    if ((this.feltFor -= dt) <= 0) this.express('neutral')
     const { eyes, mouth, talk, open } = this.rig
     setLids(eyes, this.blink.update(dt))
 

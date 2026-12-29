@@ -192,7 +192,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     sitBack(rig, 0.5)
     g.add(rig.root)
     crew.add(g)
-    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig, undefined, bag), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
     n++
     return rig
   }
@@ -204,7 +204,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     rig.root.rotation.y = face
     rig.armL.rotation.x = rig.armR.rotation.x = HOLD
     crew.add(rig.root)
-    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig, undefined, bag), arm: 1, phase: (n * 0.37) % 1, holds: true })
     n++
     return rig
   }

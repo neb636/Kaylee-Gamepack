@@ -71,7 +71,7 @@ const HORN_AT = { root: [0, 0.3275, 0.0968], tip: [0, 0.446, 0.1517] }
 const HAT = { at: [0, 0.286, 0.011], r: 0.19 }
 
 /** The parts of his rig that are on his head. */
-type Head = Pick<Rig, 'eyes' | 'mouth' | 'talk' | 'face' | 'spots' | 'barber' | 'muzzle' | 'act'>
+type Head = Pick<Rig, 'eyes' | 'mouth' | 'talk' | 'face' | 'spots' | 'barber' | 'muzzle' | 'act' | 'species' | 'lipSkin'>
 
 /** Builds his head on its pivot. `tried`: the lab's eye props over his own. */
 export function wearDadHead(head: Group, bag: Bag, tried: Partial<EyeProps> = {}): Head {
@@ -177,6 +177,8 @@ export function wearDadHead(head: Group, bag: Bag, tried: Partial<EyeProps> = {}
   nose[2] = box.max.z
   const brows = sculptedBrows(head, 0.032 * S)
   return {
+    species: 'dad',
+    lipSkin: { surface, lift: 0.0016 * S },
     eyes,
     mouth,
     talk,

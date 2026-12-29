@@ -1,9 +1,13 @@
 ---
 name: expressions
-description: Direct a 3D character's reaction in Kaylee's Gamepack, preview the nine shared expressions in the character lab, or export a labelled PNG sheet. Use for gaze, eyelids, brows, mouth shapes and acting during speech on the shared eyes.
+description: Direct a 3D character's reaction in Kaylee's Gamepack, preview the shared expressions or the living feelings in the character lab, or export a labelled PNG sheet. Use for gaze, eyelids, brows, mouth shapes and acting during speech on the shared eyes.
 ---
 
 # Give the character something to notice
+
+**Koh Samet has living faces** (`docs/characters.md`, Living faces): there, write the feeling per line in
+`activities/samet-trip/acting.ts` and use `life.feel`, `life.join` and `life.keep` for wordless moments. Preview a
+feeling with `?feeling=laugh&shot=face` on a Koh Samet character. Everywhere else, use the nine expressions below.
 
 1. Open `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35&pitch=2&bg=lavender`.
    Substitute the cast ID from `src/world/places/thailand/lab/catalog.ts`. On the **Face** tab, use **Play all**, choose a

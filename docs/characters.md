@@ -183,6 +183,20 @@ pose (lean, settle); never jump between poses in one frame.
   update. A story cue takes priority. Look at moving objects with `life.watch(x, y)` each frame, from
   −1 to 1 (right and up when facing us). The eyes lead the head, brows and mouth. Speech keeps playing
   through the expression. See `expressions.ts`, `mouth.ts` and the `expressions` skill.
+- **Living faces (Koh Samet's try-out).** `engine3d/characters/living/` replaces the nine held expressions with acting:
+  27 feelings, each a short performance (a gasp that turns into a laugh, a yawn, a sob with tears), on springs so one
+  runs into the next. The skin itself moves (cheeks bunch, brows wrinkle, ears droop), lips are drawn fresh each frame,
+  and everyone breathes, listens, looks at whoever is talking and catches their feeling.
+  - Turn it on for a scene: `new Bag(ACTING)`, before anyone is built, and pass the bag to `new FaceLife(rig, voice, bag)`.
+    A bag without directions keeps today's faces; `node scripts/qa-rig-snapshot.mjs --compare` shows nobody else moved.
+  - `ACTING` is the place's stage directions (`samet-trip/acting.ts`): per spoken line, what the speaker feels and how the
+    others react, with the second each change starts: `[line, { me: ['surprise', 0.7, 'laugh'], kaylee: [0.4, 'joy'] }]`.
+    A new line needs an entry, or it is said with an everyday face.
+  - Without a line: `life.feel('proud')` plays one, `life.join('yum')` only if nothing directed is playing,
+    `life.keep('focus')` every frame she's busy. `express` and `gesture` still work and map to the nearest feeling.
+  - The feelings are in `emotions.ts`; where a kind of animal's cheeks, corners and ears are is in `plans.ts` (a new
+    species gets a computed plan: look at it in the lab, then write its own). Hear and see them on the lab's **Face** tab:
+    `#/world/characters/fire-dancer-1?feeling=relief&shot=face`.
 - **Mouths: a scene never touches `rig.mouth`, `rig.talk` or `rig.beak`.** There are five kinds of mouth (a talking
   mouth, an open grin, a beak, the animated lips, the gecko's whole self) and `FaceLife` knows which one a character
   has. Before the character's update, each frame it holds: `life.mouth(open)` opens it by hand, 0..1, in place of the

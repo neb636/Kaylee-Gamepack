@@ -37,6 +37,7 @@
 // plays each line and shows its words, and FilmOverlay the films' lines. Every number that decides the feel is a knob
 // (?feel=1), with a graph of how far she is from Dad.
 import { Fog, Group, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, lineText, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { knobs, watch } from '../../../../../kit/knobs'
@@ -242,7 +243,7 @@ export class HideSeek implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private isl: Island
   private anchorEls = new Map<string, HTMLElement>()

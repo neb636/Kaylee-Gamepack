@@ -17,6 +17,7 @@
 // Talk (lines.ts L.samet.lunch): Dad and Mom in their own voices, Sparkle's one line and the stuck hints
 // (spendHint), played by the screen's TripGuide. Every number that decides the feel is a knob (?feel=1).
 import { Fog, Group, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { spendHint, type Line } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import { L } from '../../../lines'
@@ -104,7 +105,7 @@ export class Lunch implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private isl: Island
   private anchorEls = new Map<string, HTMLElement>()
@@ -337,6 +338,7 @@ export class Lunch implements World3D {
       if ((this.slurpT -= dt) <= 0) {
         this.slurpT = 0.34
         sfx.sip()
+        this.kaylee.life.keep('yum')
       }
       if (this.milk <= 0) {
         // The last drops: a big slurp.
@@ -431,6 +433,7 @@ export class Lunch implements World3D {
     this.bites++
     this.counts.bites++
     sfx.munch()
+    this.kaylee.life.join('yum')
     this.kaylee.react('wiggle')
     const m = this.mouth()
     this.crumbs.burst(m.x, m.y - 0.1, m.z, 10, 0.9, 1.0, 0.04)
@@ -465,6 +468,7 @@ export class Lunch implements World3D {
       done: () => {
         this.scene.remove(g)
         sfx.munch()
+        this.kaylee.life.join('yum')
         this.kaylee.react('wiggle')
         if (this.riceLeft <= 0) {
           const p = this.plate.root.position

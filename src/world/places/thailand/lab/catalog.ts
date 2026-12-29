@@ -321,3 +321,6 @@ export function voiceLabel(e: CastEntry): string | null {
   const p = s.pitch ?? 0
   return `${s.voice}${p ? ` · ${p > 0 ? '+' : ''}${p} st` : ''}`
 }
+
+/** Whoever has a living face (Koh Samet's try-out): its feelings are on their Face tab. */
+export const livingHere = (c: CastEntry) => c.kind !== 'critter' && !c.toy && (c.group === 'samet' || ['kaylee', 'nick', 'ji'].includes(c.id))

@@ -1373,16 +1373,17 @@ export function liftBrow(brows: Group, side: 0 | 1, up: number) {
   bendBrow(mesh, mesh.userData.lift ?? 0, mesh.userData.slope ?? 0)
 }
 
-function bendBrow(mesh: Mesh, lift: number, slope: number) {
+function bendBrow(mesh: Mesh, lift: number, slope: number, arch = 0) {
   const data = mesh.userData
   const offset = ((data.voice ?? 0) + lift) / data.span
-  if (offset === data.offset && slope === data.slope) return
+  if (offset === data.offset && slope === data.slope && arch === (data.arch ?? 0)) return
   data.lift = lift
   data.slope = slope
+  data.arch = arch
   data.offset = offset
   const uv = mesh.geometry.attributes.uv as BufferAttribute
   const base: Float32Array = mesh.userData.base ??= uv.array.slice()
-  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset - (base[2 * i] - 0.5) * slope)
+  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset - (base[2 * i] - 0.5) * slope - arch * (0.25 - (base[2 * i] - 0.5) ** 2))
   uv.needsUpdate = true
 }
 
@@ -1391,15 +1392,22 @@ export function animatedEyes(eyes: Group) {
   const state = states.get(eyes)
   if (!state) return
   const { places, width, brows, lids } = state
-  return (pose: ExpressionPose) => {
+  // (`right`: a pose of its own for the other eye. `arch`: how much more either brow curves up in the middle.)
+  return (pose: ExpressionPose, right = pose, archL = 0, archR = 0) => {
     for (let i = 0; i < 2; i++) {
-      lids[i].pose(pose)
+      const p = i ? right : pose
+      lids[i].pose(p)
       if (brows) {
-        const lift = pose.brow + pose.ask * (i ? 1 : -0.28)
-        bendBrow(brows.children[i] as Mesh, lift * places[i].b, pose.slope / width)
+        const lift = p.brow + p.ask * (i ? 1 : -0.28)
+        bendBrow(brows.children[i] as Mesh, lift * places[i].b, p.slope / width, i ? archR : archL)
       }
     }
   }
+}
+
+/** Tears standing in both eyes (0..1); `t` moves the light in them. */
+export function wetEyes(eyes: Group, k: number, t: number) {
+  for (const lid of states.get(eyes)?.lids ?? []) lid.wet(k, t)
 }
 
 /** Lay both eyes and brows on a replacement head (Hou Hou and Ye Ye), keeping the lab's vertical offset. */

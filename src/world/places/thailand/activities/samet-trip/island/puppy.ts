@@ -45,7 +45,7 @@ export class Puppy {
     this.rig = buildAnimal(PUPPY, bag)
     this.root.add(this.rig.root)
     this.root.userData.pick = 'puppy'
-    this.life = new FaceLife(this.rig)
+    this.life = new FaceLife(this.rig, undefined, bag)
     this.shadow = blobShadow(0.32, bag)
   }
 

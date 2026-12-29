@@ -1,6 +1,6 @@
 // The character lab's inspector: what you can do with whoever is on the turntable, a tab each.
 //   Move    poses, footwork, actions (with a filmstrip), slow motion, the turntable
-//   Face    the nine expressions (ExpressionSheet.tsx) and eyes that follow the pointer
+//   Face    Koh Samet's living feelings, the nine expressions (ExpressionSheet.tsx) and eyes that follow the pointer
 //   Look    who they are, their variations, colors, eyes (Eyes.tsx), and Kaylee's wardrobe
 //   Voice   every line they say, in their own voice
 //   Studio  the backdrop, the light, the lens and what the studio shows
@@ -20,10 +20,11 @@ import { offers, useLabHost } from '../../../labs/bridge/host'
 import { DAD_FAMILIES, LAB_METHODS, type DadFamily } from '../../../labs/bridge/protocol'
 import { Button, Chip, Field, Icon, IconButton, SearchField, Section, Segmented, Slider, Toggle, type IconName } from '../../../labs/ui'
 import { BACKDROPS, type LabApi } from './api'
-import { countryOf, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type Variant } from './catalog'
+import { countryOf, GROUPS, linesFor, livingHere, sourceOf, variantsFor, voiceLabel, type Variant } from './catalog'
 import { editedColors, useDadColors } from './dadColors'
 import { EyesPanel } from './Eyes'
 import { ExpressionSheet } from './ExpressionSheet'
+import { FEELINGS } from '../../../engine3d/characters/living/emotions'
 import { speciesName } from './facets'
 import { POSES, type Action, type Hideable } from './studio'
 
@@ -172,6 +173,18 @@ function FaceTab({ lab }: { lab: LabApi }) {
   const { view, set, entry } = lab
   return (
     <>
+      {livingHere(entry) && (
+        <Section title="Living face" aside={<span className="cl-sub">Koh Samet</span>}>
+          <div className="cl-chips">
+            {FEELINGS.map((f) => (
+              <Chip key={f} aria-pressed={view.feeling === f} onClick={() => set({ feeling: view.feeling === f ? null : f, expression: 'neutral', ...(view.shot === 'body' ? { shot: 'face' as const, zoom: 1.35 } : {}) })}>
+                {f}
+              </Chip>
+            ))}
+          </div>
+          <div className="cl-sub">Each one plays from start to end, then again. Tap it off for the everyday face.</div>
+        </Section>
+      )}
       <ExpressionSheet key={entry.id} lab={lab} />
       {entry.kind !== 'critter' && (
         <Section title="Eyes">

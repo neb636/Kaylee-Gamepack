@@ -16,6 +16,7 @@
 // taps the sun; Mom's photo; after a while with nothing done Sparkle says what to do (spendHint). The screen's
 // TripGuide speaks them and shows the words for Dad. The feel numbers are knobs (?feel=1).
 import { CircleGeometry, Color, Euler, Fog, Group, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Scene, Vector2, Vector3, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { knobs } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
@@ -112,7 +113,7 @@ export class Sunset implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'evening')
   private isl: Island
   private props: Props

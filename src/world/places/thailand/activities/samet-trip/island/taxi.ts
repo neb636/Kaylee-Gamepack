@@ -46,7 +46,7 @@ export class Taxi {
     armR.rotation.z = -ARM_ANGLE
     this.driver.root.rotation.y = Math.PI / 2
     this.st.body.add(this.driver.root)
-    this.life = new FaceLife(this.driver, 'sunbear')
+    this.life = new FaceLife(this.driver, 'sunbear', bag)
     this.root.userData.pick = 'taxi'
     this.park(start)
   }

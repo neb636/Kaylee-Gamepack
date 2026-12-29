@@ -503,7 +503,7 @@ export class Avatar implements Character {
   constructor(bag: Bag, rig = buildKayleeRig(bag)) {
     this.chibi = rig
     this.height = this.chibi.height
-    this.life = new FaceLife(this.chibi)
+    this.life = new FaceLife(this.chibi, undefined, bag)
     this.sway = followThrough(this.chibi)
     this.root = this.chibi.root
     this.root.rotation.y = this.yaw
@@ -717,6 +717,7 @@ export class Avatar implements Character {
   }
 
   react(kind: 'hop' | 'wiggle' | 'wave') {
+    this.life.join(kind === 'hop' ? 'joy' : kind === 'wave' ? 'glad' : 'laugh')
     if (kind === 'wave') this.waving = 0
     else if (kind === 'hop' && this.pose === 'stand' && !this.tweens.length) this.hopTo(this.root.position, 0.45, 0.25)
     else this.settle = 0

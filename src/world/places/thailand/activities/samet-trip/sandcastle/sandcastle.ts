@@ -28,6 +28,7 @@
 // done the finger shows and Sparkle says what to do (spendHint). Every number that decides the feel is a knob
 // (?feel=1), with a graph of her finger against the sand.
 import { Fog, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { ACTING } from '../acting'
 import { clamp, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
@@ -226,7 +227,7 @@ export class Sandcastle implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private bag = new Bag()
+  private bag = new Bag(ACTING)
   private lights = makeLights(this.scene, 'gulf')
   private isl: Island
   private sand: Sand
@@ -1122,11 +1123,13 @@ export class Sandcastle implements World3D {
         this.scrapeT = 0.16
         sfx.pat()
         this.counts.pats++
+        this.kaylee.life.keep('focus')
       }
     } else {
       took += this.sand.dig(g.a, g.v, da, dv, dt, this.feel)
       this.lastDug = this.sand.restAt(g.a, g.v) - this.sand.heightAt(g.a, g.v)
       if (took > 0) {
+        this.kaylee.life.keep('focus')
         if (this.lastDug > 0.16) this.story.dug(g.a, g.v)
         this.digT += dt
         this.counts.dug += took
@@ -1187,6 +1190,7 @@ export class Sandcastle implements World3D {
     if ((this.scrapeT -= dt) <= 0) {
       this.scrapeT = 0.11
       sfx.scrape(0.5)
+      this.kaylee.life.keep('focus')
     }
     if (Math.random() < dt * 30) {
       const p = this.at(m.a, m.v, 0.05)
@@ -1258,6 +1262,8 @@ export class Sandcastle implements World3D {
     if (Math.random() < 0.5) this.puffs.emit(p.x + (Math.random() - 0.5) * 0.4, p.y + 0.5, p.z + (Math.random() - 0.5) * 0.4, 0, -0.5, 0, 0.5, 0.06)
     if (was < 1 && d.buried[i] >= 1) {
       sfx.buried(i)
+      this.nick.life.join('nervous')
+      this.kaylee.life.join('mischief')
       if (d.buried.every((b) => b >= 1)) {
         this.counts.buried++
         // Then, a moment later, he wiggles his toes and sneezes himself out (unless she taps him first).
@@ -1522,6 +1528,8 @@ export class Sandcastle implements World3D {
       this.sand.add(tw.a, tw.v, 0.42, 0.045)
     }
     sfx.slump()
+    this.kaylee.life.join('surprise', 0.8)
+    this.ji.life.join('surprise', 0.6)
     const p = tw.m.root.position
     this.puffs.burst(p.x, tw.y + 0.2, p.z, 14, 1.2, 1.4, 0.07)
   }

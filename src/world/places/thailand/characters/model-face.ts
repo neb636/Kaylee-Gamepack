@@ -11,8 +11,9 @@ export function sculptedBrows(head: Group, size: number) {
     const centre = mesh.geometry.boundingBox!.getCenter(new Vector3()).multiply(mesh.scale).add(mesh.position)
     return layer(mesh, centre)
   })
-  return (p: ExpressionPose) => {
+  return (left: ExpressionPose, right = left) => {
     for (let i = 0; i < 2; i++) {
+      const p = i ? right : left
       const up = size * (p.brow + p.ask * (i ? 1 : -0.28))
       const b = brows[i]
       b.set(0, 0, p.slope * (i ? -0.74 : 0.74))

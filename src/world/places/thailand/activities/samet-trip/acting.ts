@@ -1,0 +1,168 @@
+// How Koh Samet's lines are acted: the feeling behind each one, and what the others make of it. Every face in these
+// scenes is a living one (engine3d/characters/living/), and this list is what they play as the line starts. Someone who
+// isn't in the scene is simply skipped, and a line that isn't here is said with an everyday face.
+import { directions } from '../../../../engine3d/characters/living/directions'
+import { L } from '../../lines'
+
+const { trip, story, island, jetski, sandcastle, snorkel, lunch, hideseek, finale } = L.samet
+const { intro, all, show } = story
+const { boat } = trip
+const { sunset, fire } = finale
+
+export const ACTING = directions([
+  // The speedboat over.
+  [boat.hi, { me: ['glad', 1, 'determined'], kaylee: [0.8, 'joy'] }],
+  [boat.jump, { me: ['surprise', 0.5, 'laugh'], ji: [0.2, 'nervous', 1.4, 'laugh'], kaylee: [0.1, 'surprise', 0.8, 'laugh'] }],
+  [boat.captain, { me: 'laugh', kaylee: 'delight' }],
+  [boat.nick, { me: ['surprise', 0.7, 'worry'], ji: [0.4, 'laugh'], kaylee: [0.5, 'laugh'] }],
+  [boat.ji, { me: ['surprise', 0.7, 'laugh'], nick: [0.4, 'joy'] }],
+  [boat.here, { me: 'proud', nick: [0.4, 'joy'], ji: [0.5, 'awe'], kaylee: [0.3, 'awe'] }],
+
+  // The two geckos and their empty lantern.
+  [intro.here, { me: 'awe', nick: [0.6, 'glad'], kaylee: [0.4, 'joy'] }],
+  [intro.puppy, { me: ['glad', 0.9, 'curious'], ji: [1, 'curious'], kaylee: [0.3, 'love'] }],
+  [intro.ohno, { me: ['surprise', 0.7, 'worry'], kae: 'worry', nick: [0.3, 'surprise'], ji: [0.4, 'surprise'], kaylee: [0.5, 'surprise'] }],
+  [intro.gone, { me: ['surprise', 0.5, 'cry'], tuk: [0.6, 'sad'], nick: [0.7, 'worry'], ji: [0.6, 'worry'], kaylee: [0.7, 'worry'] }],
+  [intro.every, { me: ['proud', 1.4, 'joy'], kae: 'glad' }],
+  [intro.wind, { me: ['worry', 1.6, 'surprise'], tuk: [1.6, 'surprise'] }],
+  [intro.away, { me: ['surprise', 0.9, 'sad'], tuk: [0.4, 'worry'] }],
+  [intro.noshow, { me: 'cry', kae: [0.3, 'sad'], nick: [0.6, 'worry'], ji: [0.5, 'worry'], kaylee: [0.5, 'sad'] }],
+  [intro.tofu, { me: ['idea', 1, 'hope'], tuk: [0.6, 'surprise', 1.4, 'hope'], kaylee: [0.4, 'curious'], puppy: [0.4, 'joy'] }],
+  [intro.ask, { me: 'hope', kae: 'hope', kaylee: [0.8, 'determined'], nick: [0.9, 'glad'], ji: [0.9, 'glad'] }],
+
+  // Between the stops.
+  [story.island.ride, { me: 'joy', kaylee: [0.3, 'joy'] }],
+  [[story.island.hinkhok, ...Object.values(island.taxi.stop)], { me: 'proud' }],
+  [all.four, { me: ['surprise', 0.6, 'joy'], nick: [0.4, 'joy'], kaylee: [0.3, 'delight'] }],
+  [island.sunset, { me: 'joy', ji: [0.5, 'awe'], kaylee: [0.4, 'joy'] }],
+  [island.clean, { me: 'love', kaylee: [0.4, 'proud'] }],
+  [island.slide, { me: 'laugh', kaylee: 'delight' }],
+  [island.leave, { me: 'curious' }],
+  [island.nick[0], { me: 'love', kaylee: [0.3, 'glad'] }],
+  [island.nick[1], { me: 'delight' }],
+  [island.nick[2], { me: 'mischief', kaylee: [0.5, 'determined'] }],
+  [island.wake, { me: ['surprise', 0.5, 'sleepy'], ji: [0.5, 'laugh'], kaylee: [0.3, 'mischief'] }],
+  [island.ji[0], { me: 'awe' }],
+  [island.ji[1], { me: 'glad', kaylee: [0.5, 'skeptical'] }],
+  [island.ji[2], { me: 'love', kaylee: [0.4, 'love'] }],
+  [island.bonk, { me: ['wince', 0.9, 'skeptical'], ji: [0.4, 'surprise', 1, 'laugh'], kaylee: [0.2, 'wince', 1, 'laugh'] }],
+  [island.kite, { me: ['surprise', 0.6, 'nervous'], kaylee: 'surprise' }],
+
+  // The jet ski man, and Zoom.
+  [story.jetski.looking, { me: ['glad', 1.2, 'mischief'], kaylee: [1.2, 'curious'] }],
+  [story.jetski.zoom, { me: ['surprise', 0.8, 'laugh'], nick: [0.8, 'joy'], kaylee: [0.5, 'awe'] }],
+  [story.jetski.fast, { me: 'mischief', kaylee: [0.8, 'determined'], nick: [0.9, 'determined'] }],
+  [story.jetski.first, { me: 'determined' }],
+  [story.jetski.likes, { me: 'laugh', kaylee: 'love' }],
+  [story.jetski.dad, { me: 'proud', kaylee: [0.4, 'proud'] }],
+  [[jetski.jacket, jetski.ready], { me: ['glad', 0.9, 'determined'], kaylee: [0.7, 'joy'] }],
+  [jetski.tease, { me: 'mischief', kaylee: [0.4, 'determined'] }],
+  [jetski.won, { me: ['surprise', 0.7, 'joy'], kaylee: 'joy' }],
+  [jetski.lost, { me: 'laugh', kaylee: [0.2, 'surprise', 0.9, 'determined'] }],
+  [jetski.champ, { me: 'joy', kaylee: 'delight' }],
+  [jetski.jump, { me: ['surprise', 0.35, 'laugh'], kaylee: 'delight' }],
+  [jetski.spin, { me: ['surprise', 0.6, 'laugh'], kaylee: 'delight' }],
+  [jetski.loop, { me: 'awe', kaylee: 'awe' }],
+  [jetski.heart, { me: 'love', ji: [0.4, 'love'] }],
+  [jetski.dizzy, { me: ['laugh', 1.1, 'yuck'], kaylee: 'laugh' }],
+  [jetski.soaked, { me: ['wince', 0.6, 'skeptical'], nick: [0.4, 'nervous'], kaylee: [0.5, 'laugh'] }],
+  [jetski.beached, { me: ['nervous', 0.8, 'laugh'], kaylee: [0.3, 'laugh'] }],
+  [jetski.rocks, { me: ['wince', 0.6, 'joy'], kaylee: [0.1, 'wince', 0.7, 'laugh'] }],
+  [jetski.push, { me: 'laugh' }],
+  [jetski.bye, { me: 'glad' }],
+  [jetski.cap, { me: ['surprise', 0.6, 'worry'], kaylee: [0.4, 'laugh'] }],
+  [jetski.mommy, { me: 'joy' }],
+  [jetski.man, { me: 'glad' }],
+
+  // The sandcastle, and Sandy.
+  [story.sandcastle.glow, { me: ['surprise', 0.7, 'curious'], ji: [0.5, 'curious'], kaylee: [0.4, 'curious'] }],
+  [story.sandcastle.shy, { me: ['love', 1.5, 'worry'], nick: [0.6, 'glad'], kaylee: [0.5, 'love'] }],
+  [story.sandcastle.castle, { me: 'idea', ji: [0.6, 'joy'], kaylee: [0.6, 'idea'] }],
+  [story.sandcastle.home, { me: 'love', nick: [0.4, 'proud'], kaylee: [0.3, 'joy'] }],
+  [story.sandcastle.dad, { me: 'proud', kaylee: [0.4, 'proud'] }],
+  [sandcastle.hi, { me: 'joy', ji: [0.4, 'glad'], kaylee: [0.4, 'joy'] }],
+  [sandcastle.filled, { me: 'delight', ji: [0.4, 'joy'], kaylee: [0.2, 'delight'] }],
+  [sandcastle.washed, { me: ['surprise', 0.7, 'determined'], ji: [0.2, 'surprise'], kaylee: ['surprise', 0.9, 'determined'] }],
+  [sandcastle.buried, { me: ['nervous', 1, 'laugh'], ji: [0.5, 'laugh'], kaylee: [0.4, 'laugh'] }],
+  [sandcastle.sneeze, { me: ['wince', 1.1, 'surprise'], ji: [1.2, 'surprise', 1.8, 'laugh'], kaylee: [1.2, 'surprise', 1.8, 'laugh'] }],
+  [sandcastle.toes, { me: 'laugh', kaylee: [0.2, 'mischief'] }],
+  [sandcastle.dad[0], { me: 'mischief' }],
+  [sandcastle.dad[1], { me: 'proud', kaylee: [0.4, 'proud'] }],
+  [sandcastle.mommy, { me: 'love', kaylee: [0.4, 'glad'] }],
+
+  // The snorkel, and Bubbles.
+  [story.snorkel.fell, { me: ['surprise', 0.8, 'worry'], nick: [0.6, 'surprise'], kaylee: [0.5, 'surprise'] }],
+  [story.snorkel.bubble, { me: ['worry', 1.6, 'sad'], nick: [0.6, 'worry'], kaylee: [0.5, 'worry'] }],
+  [story.snorkel.down, { me: ['think', 1.2, 'hope'], nick: [0.7, 'curious'], kaylee: [1, 'determined'] }],
+  [story.snorkel.pop, { me: ['surprise', 0.5, 'joy'], kaylee: 'delight' }],
+  [story.snorkel.saved, { me: ['relief', 1, 'joy'], nick: [0.4, 'joy'], kaylee: [0.3, 'proud'] }],
+  [snorkel.jump, { me: 'joy', nick: [0.3, 'joy'], kaylee: [0.4, 'joy'] }],
+  [snorkel.urchin, { me: ['wince', 0.8, 'laugh'], kaylee: [0.1, 'wince'] }],
+  [snorkel.ring, { me: 'proud', kaylee: [0.3, 'awe'] }],
+  [snorkel.dad, { me: 'joy' }],
+  [snorkel.captain, { me: 'laugh' }],
+
+  // Lunch on the deck.
+  [lunch.hi, { me: 'joy', ji: [0.4, 'glad'], kaylee: [0.5, 'hope'] }],
+  [lunch.pass, { me: 'glad', kaylee: [0.3, 'joy'] }],
+  [lunch.coconut, { me: 'glad', nick: [0.4, 'yum'], kaylee: [0.3, 'awe'] }],
+  [lunch.slurp, { me: ['surprise', 0.6, 'laugh'], ji: [0.4, 'laugh'], kaylee: [0.5, 'laugh'] }],
+  [lunch.rice, { me: 'proud', nick: [0.3, 'yum'], kaylee: [0.4, 'awe'] }],
+  [lunch.aroi, { me: 'yum', nick: [0.4, 'yum'], kaylee: [0.3, 'yum'] }],
+  [lunch.full, { me: ['relief', 1.3, 'mischief'], kaylee: [1.5, 'idea'] }],
+  [lunch.photo, { me: 'joy', nick: [0.2, 'joy'], kaylee: [0.2, 'joy'] }],
+  [lunch.lizard, { me: ['surprise', 0.7, 'joy'], ji: [0.3, 'nervous'], kaylee: [0.3, 'awe'] }],
+  [lunch.squirrel, { me: ['surprise', 0.7, 'love'], nick: [0.4, 'curious'], kaylee: [0.3, 'awe'] }],
+
+  // Hide and seek, and Peekaboo.
+  [story.hideseek.saw, { me: ['surprise', 0.9, 'curious'], ji: [0.6, 'curious'], kaylee: [0.5, 'curious'] }],
+  [story.hideseek.playing, { me: ['idea', 0.8, 'mischief'], nick: [0.6, 'surprise'], kaylee: [0.7, 'joy'] }],
+  [story.hideseek.too, { me: 'joy', ji: [0.4, 'joy'], kaylee: [0.3, 'joy'] }],
+  [story.hideseek.nose, { me: 'laugh', ji: [0.4, 'laugh'], kaylee: [0.3, 'laugh'] }],
+  [hideseek.close, { me: 'mischief' }],
+  [hideseek.found, { me: ['surprise', 0.4, 'laugh'], kaylee: 'joy', ji: [0.4, 'joy'] }],
+  [hideseek.achoo, { me: ['wince', 1, 'nervous'], kaylee: [1, 'idea'] }],
+  [hideseek.hehe, { me: 'laugh', kaylee: [0.4, 'curious'] }],
+  [[hideseek.here, hideseek.came], { me: 'joy', kaylee: 'surprise' }],
+  [hideseek.myTurn, { me: 'joy', kaylee: [0.5, 'mischief'] }],
+  [hideseek.peek, { me: ['surprise', 0.4, 'shy'], kaylee: [0.4, 'laugh'] }],
+  [hideseek.ready, { me: 'mischief' }],
+  [[...hideseek.look, hideseek.mommy, hideseek.wrongWay], { me: 'think', ji: [0.5, 'mischief'] }],
+  [hideseek.silly, { me: 'laugh', kaylee: [0.4, 'shy'] }],
+  [hideseek.giveUp, { me: ['think', 1.1, 'sad'], ji: [0.8, 'laugh'], kaylee: [0.7, 'mischief'] }],
+  [hideseek.win, { me: ['surprise', 0.6, 'joy'], ji: [0.4, 'joy'], kaylee: 'proud' }],
+  [hideseek.spotted, { me: 'joy', kaylee: ['surprise', 0.6, 'laugh'] }],
+  [hideseek.boo, { me: ['surprise', 0.9, 'laugh'], ji: [0.4, 'laugh'], kaylee: 'laugh' }],
+
+  // The sunset.
+  [sunset.look, { me: 'awe', ji: [0.6, 'awe'], kaylee: [0.5, 'awe'] }],
+  [sunset.photo, { me: 'joy', nick: [0.3, 'joy'], kaylee: [0.3, 'joy'] }],
+  [sunset.plop, { me: ['surprise', 0.5, 'laugh'], ji: [0.4, 'glad'], kaylee: 'delight' }],
+  [sunset.night, { me: 'idea', ji: [0.4, 'joy'], kaylee: [0.3, 'joy'] }],
+  [sunset.tap[0], { me: 'love' }],
+  [sunset.tap[1], { me: 'glad' }],
+  [sunset.tap[2], { me: 'awe' }],
+
+  // The fire show, and home.
+  [show.dark, { me: 'cry', kae: 'sad', nick: [0.5, 'worry'], ji: [0.4, 'worry'], kaylee: [0.7, 'hope'] }],
+  [show.wait, { me: ['surprise', 0.7, 'hope'], tuk: [0.6, 'curious'] }],
+  [show.back, { me: ['surprise', 0.9, 'delight'], kae: 'delight', nick: [0.6, 'joy'], ji: [0.5, 'love'], kaylee: [0.5, 'proud'] }],
+  [show.light, { me: 'joy', tuk: [0.2, 'determined'], kaylee: [0.4, 'awe'] }],
+  [show.yours, { me: 'love', tuk: 'glad', kaylee: [0.5, 'surprise', 1.1, 'love'] }],
+  [show.start, { me: 'determined', kae: 'joy', kaylee: [0.4, 'joy'] }],
+  [show.best, { me: 'delight', kae: 'joy', nick: [0.4, 'joy'], ji: [0.5, 'joy'], kaylee: [0.3, 'proud'] }],
+  [show.thanks, { me: 'love', tuk: 'glad', ji: [0.4, 'love'], nick: [0.6, 'glad'], kaylee: [0.5, 'love'] }],
+  [fire.look, { me: 'awe', nick: [0.4, 'awe'], kaylee: [0.3, 'awe'] }],
+  [fire.big, { me: ['surprise', 0.6, 'joy'], kaylee: [0.4, 'proud'] }],
+  [fire.watch, { me: 'determined', kaylee: [0.8, 'determined'] }],
+  [fire.shapes, { me: 'awe' }],
+  [fire.gift.jetski, { me: 'laugh', kaylee: 'joy' }],
+  [[fire.gift.sandcastle, fire.gift.snorkel], { me: 'awe', kaylee: 'awe' }],
+  [fire.gift.hideseek, { me: 'laugh', ji: [0.3, 'laugh'], kaylee: 'laugh' }],
+  [fire.ring, { me: ['surprise', 0.5, 'joy'], tuk: 'determined', kaylee: 'awe' }],
+  [fire.home, { me: 'sleepy', nick: [0.5, 'sleepy'], kaylee: [0.6, 'sleepy'] }],
+  [fire.dancer.tuk, { me: 'joy' }],
+  [fire.dancer.kae, { me: 'delight' }],
+  [fire.jiTap, { me: 'love', kaylee: [0.3, 'shy'] }],
+  [fire.nickTap, { me: 'joy' }],
+])
