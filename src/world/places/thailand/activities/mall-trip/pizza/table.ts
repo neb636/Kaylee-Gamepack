@@ -180,7 +180,7 @@ export class PizzaTable extends Stage {
   private hintedAt = -1
 
   constructor(renderer: WebGLRenderer, private pev: PizzaEvents, start: { section: 'menu' | 'share'; pizza: PizzaId; shared: number; hair?: string }) {
-    super(renderer, pev)
+    super(renderer, pev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#FFF1E4')
     this.rig.fov = 30

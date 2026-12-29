@@ -243,7 +243,7 @@ export class MuayThai extends Stage {
   private dadPlane = new Plane(new Vector3(0, 0, 1), -DAD.z)
 
   constructor(renderer: WebGLRenderer, private bev: BoxingEvents, start: BoxingStart) {
-    super(renderer, bev)
+    super(renderer, bev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#EBDDFF')
     this.rig.fov = 30

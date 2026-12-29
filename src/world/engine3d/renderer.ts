@@ -7,7 +7,7 @@
 import { Mesh, NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
-import { lightStyle, prepareDaylight, type LightStyle } from './look'
+import { airStyle, lightStyle, prepareDaylight } from './look'
 import { lighting } from './goldenLook'
 import { installLookPass } from './lookPass'
 import { aimShadows } from './shadows'
@@ -48,29 +48,31 @@ export function acquireRenderer(): WebGLRenderer {
 // when a trip opens without a page load. Retain only one set of full-size targets.
 function scenePass(renderer: WebGLRenderer, reversed: boolean) {
   const render = renderer.render.bind(renderer)
-  let active: LightStyle | undefined
+  let golden: boolean | undefined
   let pass: ReturnType<typeof installSoftPass> | undefined
   let msaa = true
-  function select(style: LightStyle | undefined) {
-    if (!pass || style !== active) {
+  // (Every golden style shares one pass, which reads the scene's numbers as it draws: going from one place to the next
+  // makes no new full-size targets and compiles nothing again.)
+  function select(scene: Object3D) {
+    const wants = !!airStyle(scene)
+    if (!pass || wants !== golden) {
       pass?.dispose()
-      active = style
-      pass = style ? installLookPass(renderer, reversed, render, lighting(style)) : installSoftPass(renderer, reversed, render)
+      golden = wants
+      pass = wants ? installLookPass(renderer, reversed, render, (s) => lighting(airStyle(s)!)) : installSoftPass(renderer, reversed, render)
       pass.multisample(msaa)
     }
     return pass
   }
   renderer.render = (scene, camera) => {
-    const style = lightStyle(scene)
     if (renderer.getRenderTarget() !== null) {
-      if (!style) prepareDaylight(scene, camera)
+      if (!lightStyle(scene)) prepareDaylight(scene, camera)
       return render(scene, camera)
     }
-    select(style).drawFrame(scene, camera)
+    select(scene).drawFrame(scene, camera)
   }
   return {
     multisample(on: boolean, scene: Object3D) {
-      const current = select(lightStyle(scene))
+      const current = select(scene)
       msaa = on
       return current.multisample(on)
     },

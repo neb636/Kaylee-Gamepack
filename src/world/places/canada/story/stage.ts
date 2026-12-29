@@ -30,6 +30,7 @@ import { CameraRig } from '../../../engine3d/camera'
 import { Letterbox } from '../../../engine3d/cinema'
 import { Bag } from '../../../engine3d/dispose'
 import { FilmPlayer, type Beat, type FilmState } from '../../../engine3d/film'
+import type { LightStyle } from '../../../engine3d/look'
 import { Particles } from '../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
@@ -48,6 +49,8 @@ export interface SetLook {
   tint?: string
   /** Stars in the sky. */
   stars?: boolean
+  /** Whose glow, air and color the picture is finished in (engine3d/goldenLook.ts); by default the films' own. */
+  air?: LightStyle
   /** Puffy clouds drifting far off (default true by day; none with stars). */
   clouds?: boolean
 }
@@ -90,7 +93,7 @@ export class StoryStage implements World3D {
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   /** Everything built for the film is disposed with the stage: add your own textures and geometry here. */
   readonly bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'film', 1, 4.8)
   private films: FilmPlayer
   private bars = new Letterbox()
   private w = 1
@@ -216,6 +219,7 @@ export class StoryStage implements World3D {
     fog.near = look.fog[1]
     fog.far = look.fog[2]
     this.lightK = look.light ?? [1, 1]
+    this.scene.userData.airStyle = look.air
     const tint = new Color(look.tint ?? '#FFF7F0')
     this.lights.ambient.color.copy(tint)
     this.lights.sun.color.copy(tint)

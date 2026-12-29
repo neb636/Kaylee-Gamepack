@@ -16,6 +16,7 @@ import { Letterbox } from '../../../engine3d/cinema'
 import { Bag } from '../../../engine3d/dispose'
 import { FilmPlayer, type Beat, type FilmState } from '../../../engine3d/film'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
+import type { LightStyle } from '../../../engine3d/look'
 import { smoothstep } from '../../../../sdk/math'
 import { Particles } from '../../../engine3d/particles'
 import { applyBands, makeLights, toon } from '../../../engine3d/toon'
@@ -70,16 +71,18 @@ interface Look {
   /** Ambient and sun, times the usual. */
   light: [number, number]
   tint: string
+  /** Whose glow, air and color the picture is finished in (engine3d/goldenLook.ts). */
+  air: LightStyle
 }
 const LOOKS: Record<SetName, Look> = {
-  arctic: { mood: 'day', sea: SEA.day, fog: [120, 420], light: [1, 1], tint: '#FAFCFF' },
-  tundra: { mood: 'autumn', sea: SEA.day, fog: [120, 420], light: [1, 1], tint: '#FFF4E6' },
-  antarctic: { mood: 'south', sea: SEA.south, fog: [120, 420], light: [1, 1], tint: '#FAFCFF' },
-  night: { mood: 'night', sea: SEA.night, fog: [60, 240], light: [0.62, 0.5], tint: '#C9D2FF' },
-  globe: { mood: 'globe', sea: SEA.day, fog: [400, 900], light: [1, 1], tint: '#FFF7F0' },
+  arctic: { mood: 'day', sea: SEA.day, fog: [120, 420], light: [1, 1], tint: '#FAFCFF', air: 'polar' },
+  tundra: { mood: 'autumn', sea: SEA.day, fog: [120, 420], light: [1, 1], tint: '#FFF4E6', air: 'autumn' },
+  antarctic: { mood: 'south', sea: SEA.south, fog: [120, 420], light: [1, 1], tint: '#FAFCFF', air: 'polar' },
+  night: { mood: 'night', sea: SEA.night, fog: [60, 240], light: [0.62, 0.5], tint: '#C9D2FF', air: 'polarnight' },
+  globe: { mood: 'globe', sea: SEA.day, fog: [400, 900], light: [1, 1], tint: '#FFF7F0', air: 'globe' },
   // The ending's: the storm the balloon comes down in, and the colony's long night that turns to the first sunrise.
-  blizzard: { mood: { ...MOODS.night, top: '#5B5797', mid: '#8E89C6', horizon: '#C9C5EC', haze: '#B4B0E2', night: 0.4, clouds: 0 }, sea: SEA.night, fog: [2, 26], light: [0.95, 0.8], tint: '#E6E6FF' },
-  dawn: { mood: 'night', sea: SEA.night, fog: [60, 240], light: [0.62, 0.5], tint: '#C9D2FF' },
+  blizzard: { mood: { ...MOODS.night, top: '#5B5797', mid: '#8E89C6', horizon: '#C9C5EC', haze: '#B4B0E2', night: 0.4, clouds: 0 }, sea: SEA.night, fog: [2, 26], light: [0.95, 0.8], tint: '#E6E6FF', air: 'polarnight' },
+  dawn: { mood: 'night', sea: SEA.night, fog: [60, 240], light: [0.62, 0.5], tint: '#C9D2FF', air: 'polarnight' },
 }
 /** Sets that stand on Antarctica's snow. */
 const SOUTH_SETS: SetName[] = ['antarctic', 'night', 'blizzard', 'dawn']
@@ -92,7 +95,7 @@ export class StoryStage implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'film', 1, 7)
   private films: FilmPlayer
   private bars = new Letterbox()
   private w = 1
@@ -435,6 +438,7 @@ export class StoryStage implements World3D {
     this.lights.ambient.color.set(look.tint)
     this.lights.sun.color.set(look.tint)
     this.lightK = look.light
+    this.scene.userData.airStyle = look.air
     this.stars.opacity = night ? 1 : 0
     this.aurora.amount = night ? 0.9 : 0
     this.snowing = 0

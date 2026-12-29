@@ -5,10 +5,23 @@ import {
 import { flag } from './flags'
 
 // Two looks share the engine: daylight (this file, softPass.ts), and the golden look (goldenLook.ts, lookPass.ts,
-// shadows.ts) for a scene that picks a light style when it builds its lights (toon.ts makeLights). Thailand does.
-export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening' | 'snownight'
+// shadows.ts) for a scene that picks a light style when it builds its lights (toon.ts makeLights). Every game does but
+// the Great Wall and the Poles' globe, which light themselves and take only its finish; the labs use daylight.
+export type LightStyle =
+  | 'sunny' | 'city' | 'room' | 'mall' | 'monsoon' | 'andaman' | 'gulf' | 'evening' | 'sunset' | 'firelight' // Thailand
+  | 'autumn' | 'glacier' | 'rainforest' | 'coast' | 'snowday' | 'rinkdusk' | 'cabin' | 'campfire' // Canada
+  | 'polar' | 'polarnight' // the Poles
+  | 'film' // Canada's and the Poles' films, whose sets change under one set of lights
+  | 'snownight' // Christmas
+  | 'wall' | 'globe' // only a finish (airStyle), for worlds that light themselves
 export function lightStyle(world: Object3D): LightStyle | undefined {
   return world.userData.lightStyle
+}
+/** Whose finishing pass (glow, air, color: lookPass.ts) the picture gets: the world's own, or `scene.userData.airStyle`
+ *  (for a film, the set it is showing; for a world that lights itself, all it takes from the golden look). Changing it
+ *  compiles nothing, so a film can do it on a cut. */
+export function airStyle(world: Object3D): LightStyle | undefined {
+  return world.userData.airStyle ?? world.userData.lightStyle
 }
 
 /** Dev overrides for a look's numbers, to compare by eye: ?soft=bloom:0,shadowSoft:3, and a color or a pair as
@@ -32,13 +45,12 @@ export function override(numbers: object) {
 const shading = /* glsl */ `
 varying vec3 vViewPosition;
 struct ToonMaterial { vec3 diffuseColor; };
-uniform bool uBoard;
 uniform vec3 uSoftSun;
 vec3 softLight = vec3(0.0);
 
-vec3 dayShade() { return uBoard ? vec3(0.29, 0.29, 0.50) : vec3(0.39, 0.33, 0.45); }
-vec3 daySun() { return uBoard ? vec3(1.0, 0.982, 0.944) : vec3(1.0, 1.0, 0.972); }
-vec3 dayAmbient() { return uBoard ? vec3(0.956, 1.028, 1.148) : vec3(1.0, 1.028, 1.067); }
+vec3 dayShade() { return vec3(0.39, 0.33, 0.45); }
+vec3 daySun() { return vec3(1.0, 1.0, 0.972); }
+vec3 dayAmbient() { return vec3(1.0, 1.028, 1.067); }
 
 // Deepen colors toward their own hue. White and grey keep the lavender shade.
 vec3 rich(vec3 c, float k) {
@@ -143,9 +155,8 @@ const prepareDepth: Mesh['onBeforeShadow'] = (_renderer, _scene, _camera, sun, g
   }
 }
 
-// The renderer draws one world at a time. A cached material can travel between a board and a
-// walking scene, so update these uniforms at draw time, without recompiling or retaining a scene.
-const board = { value: false }
+// The renderer draws one world at a time. A cached material can travel between scenes, so update
+// this uniform at draw time, without recompiling or retaining a scene.
 const defaultSun = new Vector3(5, 10, 7)
 const softSun = { value: defaultSun.clone() }
 // Materials (including the shared white vertex-color material) travel between worlds.
@@ -177,7 +188,6 @@ export function shade(m: MeshToonMaterial, style = 'daylight', lighting: Compile
     compile.call(m, shader, renderer)
     // Three reuses the latest uniform set when returning to a cached program.
     // Keep the daylight references available across a round trip to Thailand.
-    shader.uniforms.uBoard = board
     shader.uniforms.uSoftSun = softSun
     lighting.call(m, shader, renderer)
   }
@@ -193,24 +203,19 @@ const daylight: Compile = (shader, renderer) => {
 }
 
 const walkingSun = new Vector3(3.6, 10, 7.8)
-const mapSun = new Vector3(-7.3, 10, 2.8)
 const offset = new Vector3()
-const position = new Vector3()
-const aboveBoard = new WeakMap<Mesh, boolean>()
 
 /** Before warmup and each draw, include new actors and material swaps. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   // (The golden look shades every toon material itself and aims its own shadows: goldenLook.ts, shadows.ts.)
   if (lightStyle(world)) return
-  board.value = !!world.userData.daylightBoard
   softSun.value.copy(defaultSun)
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
       // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
-      const direction = board.value ? mapSun : walkingSun
       offset.subVectors(o.position, o.target.position)
-      if (offset.distanceToSquared(defaultSun) < 1e-8) o.position.copy(o.target.position).add(direction)
-      else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+      if (offset.distanceToSquared(defaultSun) < 1e-8) o.position.copy(o.target.position).add(walkingSun)
+      else if (offset.distanceToSquared(walkingSun) > 1e-8) softSun.value.copy(offset)
       return
     }
     if (!(o instanceof Mesh)) return
@@ -232,9 +237,7 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
     }
     o.onBeforeShadow = prepareDepth
     o.receiveShadow = true
-    // Clouds floating above a miniature board should never shade the entire map.
-    if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
-    o.castShadow = opaque && !(board.value && aboveBoard.get(o))
+    o.castShadow = opaque
   })
 }
 
@@ -249,8 +252,7 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     }
   }
   const suns: DirectionalLight[] = []
-  const half = scene.userData.daylightBoard
-  const size = half ?? 4.8
+  const size = 4.8
   scene.traverse((sun) => {
     if (!(sun instanceof DirectionalLight)) return
     suns.push(sun)
@@ -263,11 +265,11 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     }
     Object.assign(shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.1, far: 30 })
     shadow.camera.updateProjectionMatrix()
-    shadow.intensity = half ? 0.48 : 0.54
-    shadow.radius = half ? 3.5 : 6
+    shadow.intensity = 0.54
+    shadow.radius = 6
     // (The usual sign with reversed depth too: three.js flips it itself since r187.)
     shadow.bias = -0.00015
-    shadow.normalBias = half ? 0.007 : 0.018
+    shadow.normalBias = 0.018
     sun.castShadow = true
   })
   return () => {

@@ -173,7 +173,7 @@ export class NarwhalRide implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'polar', 1, 12)
   private fogAir = new Fog(SKY, 110, 400)
   private fogSea = new Fog(DEEP, 4, 46)
   private seaColor = new Color(DEEP)

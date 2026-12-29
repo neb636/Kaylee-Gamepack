@@ -126,7 +126,7 @@ export class TeamCabinWorld implements World3D {
   readonly timers = new Timers()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'cabin')
   private room!: Room
   private layoutNow: Layout | null = null
   private narrow = false

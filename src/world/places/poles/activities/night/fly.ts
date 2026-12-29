@@ -180,7 +180,7 @@ export class FlyWorld implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'polar', 1, 8)
   private sky: PolarSky
   private sea: PolarSea
   private aurora: Aurora

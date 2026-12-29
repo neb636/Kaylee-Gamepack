@@ -131,7 +131,7 @@ export class SkyPodWall extends Stage {
     private sev: SkyEvents,
     start: SkyStart,
   ) {
-    super(renderer, sev)
+    super(renderer, sev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#2E2748')
     this.rig.fov = 30
