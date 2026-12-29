@@ -1,0 +1,775 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "seaHouse",
+  "title": "Thailand › Sea House",
+  "intro": "The sea house (activities/sea-house/): Grandma Taeng's old house on stilts, hers to fix, decorate and live in.",
+  "page": "thailand-seaHouse.html",
+  "audio": "thailand-seaHouse.mp3",
+  "lines": 40,
+  "seconds": 92,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "seaHouse.hello",
+      "text": "This house is yours now, dear!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "seaHouse.taeng.0",
+      "text": "Sawasdee ka! Nice house!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "seaHouse.sticker",
+      "text": "Sea house sticker. It stands on long legs.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "seaHouse.facts.stilts",
+      "text": "Houses by the sea stand on tall legs, so the waves go under.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "seaHouse.facts.boat",
+      "text": "A Thai long-tail boat wears flowers for good luck.",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "seaHouse",
+        "hello"
+      ],
+      "text": "This house is yours now, dear!",
+      "voice": "taeng",
+      "key": "seaHouse.hello",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 3192,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        0,
+        3.04
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "start",
+        "touch"
+      ],
+      "text": "Tap a tool to fix something.",
+      "voice": "sparkle",
+      "key": "seaHouse.start.touch",
+      "part": "seaHouse › start",
+      "when": "",
+      "ms": 2160,
+      "flags": [],
+      "span": [
+        4.73,
+        6.79
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "start",
+        "mouse"
+      ],
+      "text": "Click a tool to fix something.",
+      "voice": "sparkle",
+      "key": "seaHouse.start.mouse",
+      "part": "seaHouse › start",
+      "when": "",
+      "ms": 2400,
+      "flags": [],
+      "span": [
+        7.18,
+        9.47
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "deck",
+        "touch"
+      ],
+      "text": "Slide the plank in.",
+      "voice": "sparkle",
+      "key": "seaHouse.deck.touch",
+      "part": "seaHouse › deck",
+      "when": "",
+      "ms": 1896,
+      "flags": [],
+      "span": [
+        11.15,
+        12.96
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "deck",
+        "mouse"
+      ],
+      "text": "Drag the plank in.",
+      "voice": "sparkle",
+      "key": "seaHouse.deck.mouse",
+      "part": "seaHouse › deck",
+      "when": "",
+      "ms": 1728,
+      "flags": [],
+      "span": [
+        13.35,
+        14.99
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "nails",
+        "touch"
+      ],
+      "text": "Tap the nails.",
+      "voice": "sparkle",
+      "key": "seaHouse.nails.touch",
+      "part": "seaHouse › nails",
+      "when": "Sparkle, once: the first plank is in and its nails pop up.",
+      "ms": 1488,
+      "flags": [],
+      "span": [
+        16.69,
+        18.11
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "nails",
+        "mouse"
+      ],
+      "text": "Click the nails.",
+      "voice": "sparkle",
+      "key": "seaHouse.nails.mouse",
+      "part": "seaHouse › nails",
+      "when": "",
+      "ms": 1008,
+      "flags": [],
+      "span": [
+        18.5,
+        19.45
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "roof"
+      ],
+      "text": "Put each shape in its hole.",
+      "voice": "sparkle",
+      "key": "seaHouse.roof",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 2088,
+      "flags": [],
+      "span": [
+        21.14,
+        23.13
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "paint"
+      ],
+      "text": "Pick a color, then paint the wall.",
+      "voice": "sparkle",
+      "key": "seaHouse.paint",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 2784,
+      "flags": [],
+      "span": [
+        23.53,
+        26.17
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "windows",
+        "touch"
+      ],
+      "text": "Rub the windows clean.",
+      "voice": "sparkle",
+      "key": "seaHouse.windows.touch",
+      "part": "seaHouse › windows",
+      "when": "",
+      "ms": 1992,
+      "flags": [],
+      "span": [
+        27.87,
+        29.76
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "windows",
+        "mouse"
+      ],
+      "text": "Click and wiggle to clean the windows.",
+      "voice": "sparkle",
+      "key": "seaHouse.windows.mouse",
+      "part": "seaHouse › windows",
+      "when": "",
+      "ms": 2328,
+      "flags": [],
+      "span": [
+        30.15,
+        32.36
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "lights",
+        "touch"
+      ],
+      "text": "Tap the light bulbs.",
+      "voice": "sparkle",
+      "key": "seaHouse.lights.touch",
+      "part": "seaHouse › lights",
+      "when": "",
+      "ms": 2160,
+      "flags": [],
+      "span": [
+        34.06,
+        36.12
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "lights",
+        "mouse"
+      ],
+      "text": "Click the light bulbs.",
+      "voice": "sparkle",
+      "key": "seaHouse.lights.mouse",
+      "part": "seaHouse › lights",
+      "when": "",
+      "ms": 1656,
+      "flags": [],
+      "span": [
+        36.51,
+        38.08
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "fixed",
+        "0"
+      ],
+      "text": "So pretty!",
+      "voice": "taeng",
+      "key": "seaHouse.fixed.0",
+      "part": "seaHouse › fixed",
+      "when": "",
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        39.77,
+        41.1
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "fixed",
+        "1"
+      ],
+      "text": "It looks so happy!",
+      "voice": "taeng",
+      "key": "seaHouse.fixed.1",
+      "part": "seaHouse › fixed",
+      "when": "",
+      "ms": 1584,
+      "flags": [],
+      "span": [
+        41.49,
+        42.99
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "fixed",
+        "2"
+      ],
+      "text": "You're a real builder!",
+      "voice": "taeng",
+      "key": "seaHouse.fixed.2",
+      "part": "seaHouse › fixed",
+      "when": "",
+      "ms": 1896,
+      "flags": [],
+      "span": [
+        43.38,
+        45.19
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "all"
+      ],
+      "text": "Let's turn on the lights!",
+      "voice": "taeng",
+      "key": "seaHouse.all",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 2040,
+      "flags": [],
+      "span": [
+        46.88,
+        48.82
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "party",
+        "taeng"
+      ],
+      "text": "Happy new house, dear!",
+      "voice": "taeng",
+      "key": "seaHouse.party.taeng",
+      "part": "seaHouse › party",
+      "when": "",
+      "ms": 2712,
+      "flags": [],
+      "span": [
+        50.52,
+        53.1
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "party",
+        "kae"
+      ],
+      "text": "Let's dance!",
+      "voice": "kae",
+      "key": "seaHouse.party.kae",
+      "part": "seaHouse › party",
+      "when": "",
+      "ms": 936,
+      "flags": [],
+      "span": [
+        53.49,
+        54.38
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "party",
+        "sky",
+        "touch"
+      ],
+      "text": "Tap the sky for fireworks.",
+      "voice": "sparkle",
+      "key": "seaHouse.party.sky.touch",
+      "part": "seaHouse › party › sky",
+      "when": "",
+      "ms": 2686,
+      "flags": [],
+      "span": [
+        56.07,
+        58.68
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "party",
+        "sky",
+        "mouse"
+      ],
+      "text": "Click the sky for fireworks.",
+      "voice": "sparkle",
+      "key": "seaHouse.party.sky.mouse",
+      "part": "seaHouse › party › sky",
+      "when": "",
+      "ms": 2267,
+      "flags": [],
+      "span": [
+        59.07,
+        61.28
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "dive",
+        "0"
+      ],
+      "text": "Ten out of ten!",
+      "voice": "taeng",
+      "key": "seaHouse.dive.0",
+      "part": "seaHouse › dive",
+      "when": "",
+      "ms": 1632,
+      "flags": [],
+      "span": [
+        62.97,
+        64.53
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "dive",
+        "1"
+      ],
+      "text": "Ha ha! What a splash!",
+      "voice": "taeng",
+      "key": "seaHouse.dive.1",
+      "part": "seaHouse › dive",
+      "when": "",
+      "ms": 2928,
+      "flags": [],
+      "span": [
+        64.92,
+        67.71
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "dive",
+        "2"
+      ],
+      "text": "Again! Again!",
+      "voice": "taeng",
+      "key": "seaHouse.dive.2",
+      "part": "seaHouse › dive",
+      "when": "",
+      "ms": 1824,
+      "flags": [],
+      "span": [
+        68.1,
+        69.83
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "treasure"
+      ],
+      "text": "A treasure for your shelf.",
+      "voice": "sparkle",
+      "key": "seaHouse.treasure",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 1704,
+      "flags": [],
+      "span": [
+        71.53,
+        73.15
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "coffee",
+        "touch"
+      ],
+      "text": "Hold a button to pour.",
+      "voice": "sparkle",
+      "key": "seaHouse.coffee.touch",
+      "part": "seaHouse › coffee",
+      "when": "",
+      "ms": 1872,
+      "flags": [],
+      "span": [
+        74.84,
+        76.62
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "coffee",
+        "mouse"
+      ],
+      "text": "Click and hold a button to pour.",
+      "voice": "sparkle",
+      "key": "seaHouse.coffee.mouse",
+      "part": "seaHouse › coffee",
+      "when": "",
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        77.01,
+        79.76
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "sip"
+      ],
+      "text": "For me? Thank you, dear!",
+      "voice": "taeng",
+      "key": "seaHouse.sip",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 2856,
+      "flags": [],
+      "span": [
+        81.44,
+        84.17
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "zoom"
+      ],
+      "text": "Wheeeee!",
+      "voice": "taeng",
+      "key": "seaHouse.zoom",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 1464,
+      "flags": [],
+      "span": [
+        84.56,
+        85.95
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "after"
+      ],
+      "text": "Oh my! Strong coffee!",
+      "voice": "taeng",
+      "key": "seaHouse.after",
+      "part": "seaHouse",
+      "when": "",
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        86.34,
+        88.71
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "decorate",
+        "touch"
+      ],
+      "text": "Tap or slide anything.",
+      "voice": "sparkle",
+      "key": "seaHouse.decorate.touch",
+      "part": "seaHouse › decorate",
+      "when": "",
+      "ms": 2232,
+      "flags": [],
+      "span": [
+        90.4,
+        92.53
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "decorate",
+        "mouse"
+      ],
+      "text": "Click or drag anything.",
+      "voice": "sparkle",
+      "key": "seaHouse.decorate.mouse",
+      "part": "seaHouse › decorate",
+      "when": "",
+      "ms": 2016,
+      "flags": [],
+      "span": [
+        92.92,
+        94.84
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "taeng",
+        "0"
+      ],
+      "text": "Sawasdee ka! Nice house!",
+      "voice": "taeng",
+      "key": "seaHouse.taeng.0",
+      "part": "seaHouse › taeng",
+      "when": "",
+      "ms": 3072,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        96.53,
+        99.45
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "taeng",
+        "1"
+      ],
+      "text": "Coffee, please!",
+      "voice": "taeng",
+      "key": "seaHouse.taeng.1",
+      "part": "seaHouse › taeng",
+      "when": "",
+      "ms": 1848,
+      "flags": [],
+      "span": [
+        99.84,
+        101.61
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "taeng",
+        "2"
+      ],
+      "text": "Jump off the board! I'll watch!",
+      "voice": "taeng",
+      "key": "seaHouse.taeng.2",
+      "part": "seaHouse › taeng",
+      "when": "",
+      "ms": 2640,
+      "flags": [],
+      "span": [
+        102,
+        104.51
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "sticker"
+      ],
+      "text": "Sea house sticker. It stands on long legs.",
+      "voice": "sparkle",
+      "key": "seaHouse.sticker",
+      "part": "seaHouse",
+      "when": "The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).",
+      "ms": 4368,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        106.2,
+        110.36
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "facts",
+        "stilts"
+      ],
+      "text": "Houses by the sea stand on tall legs, so the waves go under.",
+      "voice": "sparkle",
+      "key": "seaHouse.facts.stilts",
+      "part": "seaHouse › facts",
+      "when": "",
+      "ms": 5352,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        112.05,
+        117.15
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "facts",
+        "boat"
+      ],
+      "text": "A Thai long-tail boat wears flowers for good luck.",
+      "voice": "sparkle",
+      "key": "seaHouse.facts.boat",
+      "part": "seaHouse › facts",
+      "when": "",
+      "ms": 3576,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        117.54,
+        120.94
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "facts",
+        "tortoise"
+      ],
+      "text": "Tortoises can live to be more than a hundred.",
+      "voice": "sparkle",
+      "key": "seaHouse.facts.tortoise",
+      "part": "seaHouse › facts",
+      "when": "",
+      "ms": 2730,
+      "flags": [],
+      "span": [
+        121.33,
+        123.99
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "facts",
+        "gecko"
+      ],
+      "text": "Geckos can walk on glass.",
+      "voice": "sparkle",
+      "key": "seaHouse.facts.gecko",
+      "part": "seaHouse › facts",
+      "when": "",
+      "ms": 2616,
+      "flags": [],
+      "span": [
+        124.37,
+        126.86
+      ]
+    }
+  ]
+}
