@@ -589,6 +589,7 @@ export class StoryStage implements World3D {
     const amb = this.lights.ambient.intensity / this.lightK[0]
     const sun = this.lights.sun.intensity / this.lightK[1]
     const was = this.setNow
+    const air = this.scene.userData.airStyle
     r.setScissorTest(false)
     r.setClearColor('#FFFFFF', 1)
     r.clear()
@@ -598,6 +599,7 @@ export class StoryStage implements World3D {
       for (const [name, g] of Object.entries(this.sets)) g.visible = name === which.set || (name === 'antarctic' && SOUTH_SETS.includes(which.set))
       for (const o of cast) o.visible = which.show.includes(o)
       for (const o of [this.stone, this.balloon.root, this.huddle, this.sunDisc]) o.visible = which.show.includes(o)
+      this.scene.userData.airStyle = look.air
       this.sky.set(look.mood)
       this.sea.setColors(look.sea)
       this.sea.level = SOUTH_SETS.includes(which.set) ? -0.5 : 0
@@ -629,6 +631,7 @@ export class StoryStage implements World3D {
     this.rig.camera.aspect = w / h
     this.rig.camera.updateProjectionMatrix()
     this.setNow = was
+    this.scene.userData.airStyle = air
   }
 
   placeAnchors() {}
