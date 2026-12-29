@@ -31,7 +31,7 @@ export const FIX = knobs('seaHouseFix', 'Fixing the house', 'src/world/places/th
   roller: { value: 0.3, min: 0.15, max: 0.6, step: 0.01, label: 'Roller width', unit: 'm', note: 'half as wide as the stripe it paints', main: true },
   sponge: { value: 0.24, min: 0.1, max: 0.5, step: 0.01, label: 'Sponge size', unit: 'm', note: 'how much salt one rub takes off', main: true },
   snap: { value: 95, min: 40, max: 180, step: 5, label: 'Snap', unit: 'px', note: 'how close a plank or a glass shape must be to jump into place', main: true },
-  hits: { value: 2, min: 1, max: 4, step: 1, label: 'Hammer hits', note: 'taps to drive a nail in', main: true },
+  hits: { value: 1, min: 1, max: 4, step: 1, label: 'Hammer hits', note: 'taps to drive a nail in', main: true },
 }, { sections: ['deck', 'roof', 'paint', 'windows'] })
 
 export interface Ctx {
@@ -106,7 +106,7 @@ export class DeckWork implements Work {
   constructor(private c: Ctx) {
     c.house.lights.visible = false
     c.house.rails.visible = false
-    this.hammer = solid(merge([P.cyl(0.045, 0.055, 0.75, WOOD.pale, { at: [0, 0.38, 0] }, 10), P.rbox(0.42, 0.2, 0.2, 0.06, PAL.hotpink, { at: [0, 0.8, 0] }), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [-0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14)]), c.bag)
+    this.hammer = solid(merge([P.cyl(0.045, 0.055, 0.75, WOOD.pale, { at: [0, 0.38, 0] }, 10), P.rbox(0.42, 0.2, 0.2, 0.06, '#9B7BFF', { at: [0, 0.8, 0] }), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [-0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14)]), c.bag)
     this.hammer.visible = false
     c.root.add(this.hammer)
     this.outline = new Mesh(c.bag.add(new PlaneGeometry(GAP.w + 0.12, GAP.z1 - GAP.z0 + 0.18).rotateX(-Math.PI / 2)), c.bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0.5, depthWrite: false })))
@@ -512,6 +512,17 @@ export class PaintWork implements Work {
     if (!this.down_) return
     const at = this.at(x, y)
     if (at) this.stroke(at)
+    // Painting it again on a tall screen: roll off the inner edge and the other half slides in.
+    const { w } = this.c.size()
+    if (this.again && this.tall && (this.part ? x < w * 0.1 : x > w * 0.9)) this.turn()
+  }
+  /** To the other half of the wall (a tall screen shows one at a time). */
+  private turn() {
+    this.part = 1 - this.part
+    this.down_ = false
+    this.last = null
+    this.pots()
+    sfx.whoosh()
   }
   private stroke(at: Vector3) {
     const a = this.last ?? at
@@ -534,14 +545,7 @@ export class PaintWork implements Work {
     if (this.tall) {
       const here = dry.filter((p) => (this.part ? p.x > 0 : p.x <= 0)).length
       const there = dry.length - here
-      if (here < 22 && there > 22) {
-        this.part = 1 - this.part
-        this.down_ = false
-        this.last = null
-        this.pots()
-        sfx.whoosh()
-        return
-      }
+      if (here < 22 && there > 22) return this.turn()
     }
     if (wall.done > 0.87) {
       this.ending = 0

@@ -7,7 +7,7 @@
 //   decorate   tap a thing for its next look, slide it where she wants it, open the moving box
 //   party      the lights are on, friends come, and she sets off the fireworks
 // Everything she makes is saved by the screen (`save`).
-import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Plane, Raycaster, SphereGeometry, Vector3, type CanvasTexture, type Object3D, type WebGLRenderer } from 'three'
+import { Color, Group, Mesh, MeshBasicMaterial, type MeshToonMaterial, PlaneGeometry, Plane, Raycaster, SphereGeometry, Vector3, type CanvasTexture, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, sounds, wobble, type Line } from '../../../../../sdk'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import type { Roam, Shot } from '../../../../engine3d/camera'
@@ -86,6 +86,9 @@ export interface HomeStart {
   /** She has only just got here: Grandma Taeng gives her the house. */
   intro: boolean
 }
+
+/** Her fireworks, then the stamp. */
+const SHOW_SHOTS = 6
 
 /** The lagoon's dolphin: a round pink-bellied one with a smile (nose toward +z). */
 function dolphin(bag: Bag) {
@@ -174,6 +177,8 @@ export class SeaHome extends Stage {
   private duskGoal = 0
   private duskK = 0
   private ring: Group
+  /** The treasures' paint while they lie on the bed. */
+  private shine: MeshToonMaterial
   private under: { i: number; back: boolean } | null = null
   private shells: Group[]
   private boardT = 1
@@ -278,10 +283,26 @@ export class SeaHome extends Stage {
     this.ring.add(solid(merge(donut), bag))
     this.ring.visible = false
     this.root.add(this.ring)
+    const shine = this.shine = bag.add((toon('#ffffff', true) as MeshToonMaterial).clone())
+    shine.transparent = true
+    shine.opacity = 0.9
+    // Its depth is taken 4 m nearer the camera (only its depth: it's drawn where it lies), so the water can't hide it.
+    shine.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 nearer = projectionMatrix * vec4(mvPosition.xyz * (1.0 - 4.0 / length(mvPosition.xyz)), 1.0);
+        gl_Position.z = nearer.z / nearer.w * gl_Position.w;`)
+    }
+    shine.customProgramCacheKey = () => 'sea-house-treasure'
     this.shells = SHELLS.map((h, i) => {
       const g = treasure(h.kind, bag)
+      // Drawn over the water, not under its tint: bright little things to spot from the porch.
+      g.traverse((o) => {
+        if (!(o instanceof Mesh)) return
+        o.material = shine
+        o.renderOrder = 6
+      })
       g.position.set(h.x, bedAt(h.x, h.z) + 0.02, h.z)
-      g.rotation.y = i * 1.3
+      g.rotation.y = (i % 3 - 1) * 0.4
       g.scale.setScalar(1.7)
       g.visible = !this.s.shells.includes(h.kind)
       const halo = new Mesh(bag.add(new PlaneGeometry(1.3, 1.3)), haloMat(bag))
@@ -428,7 +449,7 @@ export class SeaHome extends Stage {
   private makeTool(j: Job | 'lights') {
     const g = new Group()
     const parts =
-      j === 'deck' ? [P.cyl(0.05, 0.06, 0.8, WOOD.pale, { rot: [0, 0, 0.5] }, 10), P.rbox(0.5, 0.22, 0.22, 0.06, PAL.hotpink, { at: [-0.2, 0.36, 0], rot: [0, 0, 0.5] })]
+      j === 'deck' ? [P.cyl(0.05, 0.06, 0.8, WOOD.pale, { rot: [0, 0, 0.5] }, 10), P.rbox(0.5, 0.22, 0.22, 0.06, '#9B7BFF', { at: [-0.2, 0.36, 0], rot: [0, 0, 0.5] })]
       : j === 'roof' ? [P.prism(outline('star', 0.42), 0.16, '#FFC83D'), P.prism(outline('star', 0.27), 0.18, '#FFF0B8')]
       : j === 'paint' ? [P.cyl(0.13, 0.13, 0.56, '#FF9CC3', { at: [0, 0.28, 0], rot: [0, 0, Math.PI / 2] }, 16), P.cyl(0.025, 0.025, 0.36, '#8A8A92', { at: [0.18, 0.02, 0], rot: [0, 0, 1.05] }, 8), P.cyl(0.055, 0.065, 0.42, '#8FD0FF', { at: [0, -0.26, 0] }, 12)]
       : j === 'windows' ? [P.rbox(0.56, 0.36, 0.24, 0.1, '#FFD84D'), P.rbox(0.56, 0.1, 0.25, 0.04, '#6CCB9F', { at: [0, -0.15, 0] }), P.sphere(0.13, '#EAFBFF', { at: [0.26, 0.24, 0.05] }, 12), P.sphere(0.09, '#FFFFFF', { at: [0.05, 0.3, 0.06] }, 12), P.sphere(0.07, '#EAFBFF', { at: [-0.2, 0.26, 0.05] }, 12)]
@@ -644,8 +665,7 @@ export class SeaHome extends Stage {
     this.radio.on = true
     this.party = { shots: 0, t: 0, done: false }
     this.later(0.5, () => this.hev.say(L.seaHouse.party.taeng))
-    this.later(3.0, () => this.hev.say(L.seaHouse.party.kae))
-    this.later(5.0, () => this.party.shots === 0 && this.hev.say(L.seaHouse.party.sky))
+    this.later(2.6, () => this.party.shots === 0 && this.hev.say(L.seaHouse.party.sky))
   }
   private firework(x: number, y: number) {
     this.ray.setFromCamera(this.ndc(x, y), this.rig.camera)
@@ -670,7 +690,8 @@ export class SeaHome extends Stage {
       for (const g of [this.taeng, ...this.guests]) if (Math.random() < 0.6) g.m.react('hop')
       this.k.react('hop')
     })
-    if (this.party.shots >= 9 && !this.party.done) {
+    if (this.party.shots === 2) this.later(0.8, () => this.hev.say(L.seaHouse.party.kae))
+    if (this.party.shots >= SHOW_SHOTS && !this.party.done) {
       this.party.done = true
       this.later(1.6, () => {
         sounds.fanfare()
@@ -761,6 +782,10 @@ export class SeaHome extends Stage {
     const down = () => {
       if (this.under || !this.shells[i].visible) return
       this.under = { i, back: false }
+      // (She's going down to it: from here on it's an ordinary thing in the water, behind her hands.)
+      this.shells[i].traverse((o) => {
+        if (o instanceof Mesh && o.material === this.shine) o.material = toon('#ffffff', true)
+      })
       this.splash(s.x, s.z, 0.6)
       sfx.under()
       const k = this.k
@@ -1036,8 +1061,15 @@ export class SeaHome extends Stage {
     this.pour.which = which
     if (!which) return
     sfx.latch()
-    const last = this.pour.layers[this.pour.layers.length - 1]
-    if ((!last || last.c !== which) && this.pour.layers.length < LAYERS && this.level() < 1) this.pour.layers.push({ c: which, h: 0 })
+    const { layers } = this.pour
+    const last = layers[layers.length - 1]
+    if ((last && last.c === which) || this.level() >= 1) return
+    // As many stripes as the glass can show: the bottom one stirs into the next of its own color to make room.
+    if (layers.length === LAYERS) {
+      const [bottom] = layers.splice(0, 1)
+      layers[1].h += bottom.h
+    }
+    layers.push({ c: which, h: 0 })
   }
   /** She takes the glass: in her hand, off to drink it or share it. */
   private take() {
@@ -1539,7 +1571,7 @@ export class SeaHome extends Stage {
       if (!g.visible) continue
       g.position.set(x, y + Math.sin(t * 2.4 + x) * 0.09, z)
       g.rotation.set(0, Math.sin(t * 1.6 + x) * 0.45, Math.sin(t * 1.9 + z) * 0.1)
-      g.scale.setScalar(1 + Math.max(0, Math.sin(t * 3 + x)) * 0.09)
+      g.scale.setScalar(1.4 + Math.max(0, Math.sin(t * 3 + x)) * 0.12)
     }
     for (const [o, v] of this.popT) {
       const n = v + dt / 0.55
@@ -1841,7 +1873,7 @@ export class SeaHome extends Stage {
     if (this.work) return this.work.anchor(id)
     if (id.startsWith('job:')) {
       const j = id.slice(4) as Job
-      return this.toolUp(j) ? { at: this.tools[j].position.clone(), r: 0.5, glow: false, max: 150, prio: 4 } : null
+      return this.toolUp(j) ? { at: this.tools[j].position.clone(), r: 0.62, glow: false, max: 170, prio: 4 } : null
     }
     if (m === 'party') {
       const g = id === 'taeng' ? this.taeng : id === 'tuk' ? this.guests[0] : id === 'kae' ? this.guests[1] : null

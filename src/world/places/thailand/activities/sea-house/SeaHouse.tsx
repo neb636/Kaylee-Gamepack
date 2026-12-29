@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
 import { burst, HUD_ICONS, useSaved } from '../../../../../sdk'
+import { onDevice } from '../../../../../sdk/device'
 import { Anchors } from '../../../../engine3d/Anchors'
 import { View3D, type RenderMode } from '../../../../engine3d/View3D'
 import { HudButton } from '../../../../kit/Hud'
@@ -112,11 +113,12 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
           onClick={() => {
             setGl('webgl')
             setMode('roam')
+            setDark(false)
             setKey((k) => k + 1)
           }}
           style={{ position: 'absolute', inset: 0, background: 'rgba(223,244,250,.88)', border: 'none', fontSize: 'clamp(24px, 5vw, 40px)', fontWeight: 700, color: 'var(--ink)', zIndex: 70 }}
         >
-          🏠 Tap to wake the house
+          {onDevice('🏠 Tap to wake the house', '🏠 Click to wake the house')}
         </button>
       )}
       <AnimatePresence>
