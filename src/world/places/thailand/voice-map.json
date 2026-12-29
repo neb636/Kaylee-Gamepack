@@ -9254,11 +9254,11 @@
     "file": "26cebeeb0064.mp3"
   },
   {
-    "text": "This old house is yours now, dear! It just needs some love.",
+    "text": "This house is yours now, dear!",
     "voice": "taeng",
     "sig": "0da1b1b1e5",
-    "ms": 5664,
-    "file": "ad1e1a85e0e0.mp3"
+    "ms": 3192,
+    "file": "0c4f65030f4d.mp3"
   },
   {
     "text": "Tap a tool to fix something.",
@@ -9275,18 +9275,32 @@
     "file": "88f79d97e8c0.mp3"
   },
   {
-    "text": "Slide the plank in. Then tap the nails.",
+    "text": "Slide the plank in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4512,
-    "file": "34ccabfa2db8.mp3"
+    "ms": 1896,
+    "file": "e8982d6651c8.mp3"
   },
   {
-    "text": "Drag the plank in. Then click the nails.",
+    "text": "Drag the plank in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3936,
-    "file": "06a27aa6754d.mp3"
+    "ms": 1728,
+    "file": "2144ee145dd0.mp3"
+  },
+  {
+    "text": "Tap the nails.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1488,
+    "file": "bbf034da0ede.mp3"
+  },
+  {
+    "text": "Click the nails.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1008,
+    "file": "ce679b62975b.mp3"
   },
   {
     "text": "Put each shape in its hole.",
@@ -9331,18 +9345,18 @@
     "file": "3cd9cc25fb7a.mp3"
   },
   {
-    "text": "Ooh! So pretty!",
+    "text": "So pretty!",
     "voice": "taeng",
     "sig": "0da1b1b1e5",
-    "ms": 3120,
-    "file": "879f29503b73.mp3"
+    "ms": 1392,
+    "file": "a5d368111158.mp3"
   },
   {
-    "text": "My old house looks so happy!",
+    "text": "It looks so happy!",
     "voice": "taeng",
     "sig": "0da1b1b1e5",
-    "ms": 3384,
-    "file": "e3d3ceb27c83.mp3"
+    "ms": 1584,
+    "file": "8096b311788b.mp3"
   },
   {
     "text": "You're a real builder!",
@@ -9352,11 +9366,11 @@
     "file": "babe6dda7a67.mp3"
   },
   {
-    "text": "All fixed! Let's turn on the lights!",
+    "text": "Let's turn on the lights!",
     "voice": "taeng",
     "sig": "0da1b1b1e5",
-    "ms": 3696,
-    "file": "7f58133a51fb.mp3"
+    "ms": 2040,
+    "file": "e79f6361769d.mp3"
   },
   {
     "text": "Happy new house, dear!",
@@ -9394,11 +9408,11 @@
     "file": "f5fc21305adb.mp3"
   },
   {
-    "text": "A treasure. It goes on your shelf.",
+    "text": "A treasure for your shelf.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3024,
-    "file": "f85c84a9fff8.mp3"
+    "ms": 1704,
+    "file": "1f84f62d96aa.mp3"
   },
   {
     "text": "Hold a button to pour.",
@@ -9436,25 +9450,25 @@
     "file": "9955a15cf062.mp3"
   },
   {
-    "text": "Tap things to change them. Slide them to move them.",
+    "text": "Tap or slide anything.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3720,
-    "file": "9c59ae2560be.mp3"
+    "ms": 2232,
+    "file": "0d4ce4e04bae.mp3"
   },
   {
-    "text": "Click things to change them. Drag them to move them.",
+    "text": "Click or drag anything.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 4392,
-    "file": "18c7e4cb1508.mp3"
+    "ms": 2016,
+    "file": "d7e569513d8d.mp3"
   },
   {
-    "text": "Sawasdee ka! I like your house!",
+    "text": "Sawasdee ka! Nice house!",
     "voice": "taeng",
     "sig": "0da1b1b1e5",
-    "ms": 4728,
-    "file": "5f77fc1c3648.mp3"
+    "ms": 3072,
+    "file": "49a54b6c570f.mp3"
   },
   {
     "text": "Coffee, please!",
