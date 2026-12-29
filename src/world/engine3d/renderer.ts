@@ -8,7 +8,7 @@ import { Mesh, NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type O
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
 import { airStyle, lightStyle, prepareDaylight } from './look'
-import { lighting } from './goldenLook'
+import { finish } from './goldenLook'
 import { installLookPass } from './lookPass'
 import { aimShadows } from './shadows'
 import { installSoftPass } from './softPass'
@@ -58,7 +58,7 @@ function scenePass(renderer: WebGLRenderer, reversed: boolean) {
     if (!pass || wants !== golden) {
       pass?.dispose()
       golden = wants
-      pass = wants ? installLookPass(renderer, reversed, render, (s) => lighting(airStyle(s)!)) : installSoftPass(renderer, reversed, render)
+      pass = wants ? installLookPass(renderer, reversed, render, finish) : installSoftPass(renderer, reversed, render)
       pass.multisample(msaa)
     }
     return pass

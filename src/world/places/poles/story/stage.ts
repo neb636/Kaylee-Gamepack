@@ -16,7 +16,7 @@ import { Letterbox } from '../../../engine3d/cinema'
 import { Bag } from '../../../engine3d/dispose'
 import { FilmPlayer, type Beat, type FilmState } from '../../../engine3d/film'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
-import type { LightStyle } from '../../../engine3d/look'
+import { turnAir, type LightStyle } from '../../../engine3d/look'
 import { smoothstep } from '../../../../sdk/math'
 import { Particles } from '../../../engine3d/particles'
 import { applyBands, makeLights, toon } from '../../../engine3d/toon'
@@ -439,6 +439,7 @@ export class StoryStage implements World3D {
     this.lights.sun.color.set(look.tint)
     this.lightK = look.light
     this.scene.userData.airStyle = look.air
+    turnAir(this.scene)
     this.stars.opacity = night ? 1 : 0
     this.aurora.amount = night ? 0.9 : 0
     this.snowing = 0
@@ -486,6 +487,7 @@ export class StoryStage implements World3D {
     this.sea.setColors(k < 0.5 ? mixSea(SEA.night, SEA.dusk, k * 2) : mixSea(SEA.dusk, SEA.south, (k - 0.5) * 2))
     ;(this.scene.fog as Fog).color.copy(this.sky.haze)
     this.lightK = [a.light[0] + (b.light[0] - a.light[0]) * k, a.light[1] + (b.light[1] - a.light[1]) * k]
+    turnAir(this.scene, b.air, k)
     this.stars.opacity = 1 - k
     this.aurora.amount = 0.9 * Math.max(0, 1 - k * 2.5)
   }

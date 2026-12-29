@@ -1,8 +1,8 @@
 // Picture-book lighting. Each stage picks its own sky and sun when it builds its lights.
 // The engine shares the renderer and toon materials with other countries. Apply the
 // shader only to participating materials, never to three.js's global shader chunks.
-import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material } from 'three'
-import { override, shade, type LightStyle } from './look'
+import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material, type Object3D } from 'three'
+import { airStyle, override, shade, type LightStyle } from './look'
 
 type V3 = [number, number, number]
 
@@ -296,6 +296,28 @@ const styles: Record<LightStyle, GoldenLook> = {
 }
 export const lighting = (style: LightStyle) => styles[style]
 for (const settings of Object.values(styles)) override(settings)
+
+// The last blend made: a new one only while the time of day is turning.
+let blend: { a: GoldenLook; b: GoldenLook; k: number; look: GoldenLook } | undefined
+/** The numbers `scene`'s finishing pass uses now: its own (look.ts airStyle), or part of the way to another (turnAir). */
+export function finish(scene: Object3D): GoldenLook {
+  const a = styles[airStyle(scene)!]
+  const to = scene.userData.airTo as { style: LightStyle; k: number } | undefined
+  if (!to || to.k <= 0) return a
+  const b = styles[to.style]
+  if (to.k >= 1) return b
+  if (blend?.a !== a || blend.b !== b || blend.k !== to.k) {
+    const mix = (x: number, y: number) => x + (y - x) * to.k
+    const look = Object.fromEntries(
+      Object.entries(a).map(([name, x]) => {
+        const y = b[name as keyof GoldenLook]
+        return [name, Array.isArray(x) ? x.map((n: number, i) => mix(n, (y as number[])[i])) : mix(x, y as number)]
+      }),
+    ) as unknown as GoldenLook
+    blend = { a, b, k: to.k, look }
+  }
+  return blend.look
+}
 
 const f = (n: number) => n.toFixed(4)
 const v3 = (c: V3) => `vec3(${c.map(f).join(', ')})`

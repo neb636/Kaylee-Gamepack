@@ -23,6 +23,11 @@ export function lightStyle(world: Object3D): LightStyle | undefined {
 export function airStyle(world: Object3D): LightStyle | undefined {
   return world.userData.airStyle ?? world.userData.lightStyle
 }
+/** Moves the finishing pass from the picture's own toward another as the time of day turns: `k` 0 its own .. 1 all
+ *  `style`. Without a `style`, back to its own. */
+export function turnAir(world: Object3D, style?: LightStyle, k = 1) {
+  world.userData.airTo = style && { style, k }
+}
 
 /** Dev overrides for a look's numbers, to compare by eye: ?soft=bloom:0,shadowSoft:3, and a color or a pair as
  *  ?soft=shade:0.5/0.5/0.8 (goldenLook.ts, flags.ts). */
