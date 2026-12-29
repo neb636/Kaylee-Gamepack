@@ -534,6 +534,7 @@ export class SeaHome extends Stage {
       size: () => ({ w: this.w, h: this.h }),
       say: (l) => this.hev.say(l),
       later: (s, f) => this.later(s, mine(f)),
+      walk: (to, then) => void this.walker.goTo('deck', to, then && mine(then)),
       finish: (after) => {
         job.done = true
         this.later(after, mine(() => this.fixedIt()))
@@ -565,7 +566,9 @@ export class SeaHome extends Stage {
       if (this.k.pose !== 'stand') this.k.setPose('stand')
     }
     if (m === 'deck' || m === 'roof' || m === 'paint' || m === 'windows' || m === 'lights') {
-      if (this.walker.floor.id === 'sea' || this.inside() || now) this.walker.place('deck', 0.2, 3.6, 0)
+      // (From the sea, the room or the side deck she's on the porch at once: the jobs only walk her along it.)
+      const { x, z } = this.k.position
+      if (this.walker.floor.id === 'sea' || z < FRONT_Z || Math.abs(x) > 5 || this.k.busy || now) this.onDeck(0.2, 3.6, 0)
       this.walker.stop()
       const c = this.ctx()
       this.work = m === 'deck' ? new DeckWork(c) : m === 'roof' ? new RoofWork(c) : m === 'paint' ? new PaintWork(c, this.s.color, this.s.fixed.includes('paint')) : m === 'windows' ? new WindowWork(c) : new LightsWork(c)
@@ -596,13 +599,28 @@ export class SeaHome extends Stage {
       } else this.rise(() => this.walker.goTo('deck', COFFEE_AT, at))
       return
     } else if (m === 'decorate') {
-      if (!this.inside() || now) this.walker.place('deck', 0, 1.35, 180)
+      if (!this.inside() || now) this.onDeck(0, 1.35, 180)
       this.walker.stop()
       this.panX = this.isTall ? -1.6 : 0
       if (!this.said.has('decorate')) this.talk('decorate', L.seaHouse.decorate)
       sfx.whoosh()
     } else if (m === 'party') this.startParty()
     this.setMode(m)
+  }
+  /** Puts her on the deck at once. A dive for a treasure she was in the middle of is called off: it's still down there. */
+  private onDeck(x: number, z: number, face: number) {
+    if (this.under) {
+      this.dress(this.under.i, true)
+      this.under = null
+    }
+    this.walker.place('deck', x, z, face)
+  }
+  /** A treasure's paint: shining through the water, or an ordinary thing in it (while she's down there with it). */
+  private dress(i: number, shining: boolean) {
+    const plain = toon('#ffffff', true)
+    this.shells[i].traverse((o) => {
+      if (o instanceof Mesh && o.material === (shining ? plain : this.shine)) o.material = shining ? this.shine : plain
+    })
   }
   private toRoam() {
     this.doors.lowGoal = this.doors.topGoal = 0
@@ -650,7 +668,7 @@ export class SeaHome extends Stage {
 
   private startParty() {
     this.duskGoal = 1
-    this.walker.place('deck', 0.2, 3.7, 0)
+    this.onDeck(0.2, 3.7, 0)
     if (!this.guests.length) {
       const { tuk, kae } = makeGeckos(this.bag)
       this.guests = [tuk, kae]
@@ -783,9 +801,7 @@ export class SeaHome extends Stage {
       if (this.under || !this.shells[i].visible) return
       this.under = { i, back: false }
       // (She's going down to it: from here on it's an ordinary thing in the water, behind her hands.)
-      this.shells[i].traverse((o) => {
-        if (o instanceof Mesh && o.material === this.shine) o.material = toon('#ffffff', true)
-      })
+      this.dress(i, false)
       this.splash(s.x, s.z, 0.6)
       sfx.under()
       const k = this.k

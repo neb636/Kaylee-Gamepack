@@ -97,6 +97,20 @@ try {
           go('off the board', q => q.floor === 'sea', 'board')
           go('up again', q => q.floor === 'deck', 'ladder')
           go('home', q => q.inside && q.at.z < 1.2, 'door')
+          // Every job, opened from round the side by the shower: she's never walked through the house to it.
+          for (const job of ['deck', 'roof', 'paint', 'windows', 'lights']) {
+            go('to the shower', q => q.at.x > 6.5 && q.at.z < -1.8, 'shower')
+            for (let i = 0; i < 60; i++) world.update(0.05)
+            world.go(job)
+            for (let i = 0; i < 160; i++) {
+              world.update(0.05)
+              const { x, y, z } = world.qa().at
+              if (y < 1 && world.collisions.blocked(x, z, 0.1)) throw Error(`Sea house: through a wall to the ${job} at ${x}, ${z}`)
+            }
+            world.go('roam')
+            world.collisions.assertClear()
+          }
+          go('home again', q => q.inside && q.at.z < 1.2, 'door')
           // Coffee for Grandma Taeng: she races round the porch, past the bench, the ladder and the radio's barrel.
           go('to the coffee machine', q => q.mode === 'coffee' && q.at.z < -2, 'coffee')
           for (let i = 0; i < 40; i++) world.update(0.05) // (the camera gets there)

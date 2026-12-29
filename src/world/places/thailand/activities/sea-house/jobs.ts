@@ -19,7 +19,7 @@ import { L } from '../../lines'
 import type { AnchorSpot } from '../../trip/legs/stage'
 import { glassShape, plank, type House } from './house'
 import { K, PAINTS, WOOD } from './kit'
-import { BULBS, FRONT_Z, GAP, GAPS, HOLES, WALL_H, WINDOWS, type Job } from './layout'
+import { BULBS, FRONT_Z, GAP, GAPS, HOLES, WALL_H, WINDOWS, type Job, type XZ } from './layout'
 import type { Scenery } from './scenery'
 import { sfx } from './sounds'
 
@@ -48,6 +48,8 @@ export interface Ctx {
   size(): { w: number; h: number }
   say(l: Line): void
   later(s: number, f: () => void): void
+  /** Walks her along the porch, round whatever stands on it. */
+  walk(to: XZ, then?: () => void): void
   /** The job's work is done: the world celebrates and takes her out of the close-up. */
   finish(after: number): void
   /** The sky (0 day .. 1 sunset). */
@@ -132,7 +134,7 @@ export class DeckWork implements Work {
     this.outline.visible = true
     this.outline.position.set(this.gx, 0.03, this.gz)
     // Kaylee stands on the other side of the gap, watching.
-    c.k.walk([[this.gx - 0.95, 3.9]], () => c.k.face(0.5))
+    c.walk([this.gx - 0.95, 3.9], () => c.k.face(0.5))
   }
   shot(tall: boolean): Shot {
     return { center: V(this.gx + 0.1, 0.35, 3.45), half: tall ? V(1.75, 0.9, 1.5) : V(2.5, 0.9, 1.5), yaw: 8, pitch: 42, minDist: 4 }
@@ -297,6 +299,7 @@ export class RoofWork implements Work {
   private wrong = 0
   private wob = new Map<number, number>()
   private lean = new Quaternion().setFromAxisAngle(V(1, 0, 0), 0.95)
+  private landed = 0
   private Y = 2.06
   private Z = 3.35
 
@@ -373,7 +376,7 @@ export class RoofWork implements Work {
         this.c.root.remove(p.g)
         this.c.house.shapes[p.k].visible = true
         sfx.shingle()
-        const n = this.pieces.filter((q) => q.done).length
+        const n = ++this.landed
         sfx.note(n * 2)
         this.c.stars.burst(at, 16, 2, 2, 0.9, 0.15)
         this.c.k.react('hop')
@@ -419,7 +422,8 @@ export class RoofWork implements Work {
     this.c.house.lights.visible = true
     this.c.root.remove(this.scaffold)
     for (const p of this.pieces) this.c.root.remove(p.g)
-    if (!this.pieces.every((p) => p.done)) this.c.house.shapes.forEach((s) => (s.visible = false))
+    // (A piece still on its way into its hole doesn't count: only what landed.)
+    if (this.landed < this.pieces.length) this.c.house.shapes.forEach((s) => (s.visible = false))
     this.c.k.lookAway()
     this.c.k.place(2.2, 0, 3.6, 0)
   }
@@ -456,7 +460,7 @@ export class PaintWork implements Work {
     c.root.add(this.roller)
     this.wet()
     this.pots()
-    c.k.walk([[-1.4, 2.6]])
+    c.walk([-1.4, 2.6])
   }
   private wet() {
     const m = this.drum.children[0] as Mesh
@@ -577,7 +581,7 @@ export class PaintWork implements Work {
     const k = c.k
     if (!k.walking && this.last) {
       const x = this.last.x > k.position.x ? this.last.x - 1.7 : this.last.x + 1.7
-      if (Math.abs(this.last.x - k.position.x) < 1.1 || Math.abs(this.last.x - k.position.x) > 3) k.walk([[clamp(x, this.tall && this.part ? 0.2 : -4.8, this.tall && !this.part ? -0.2 : 4.8), 2.6]])
+      if (Math.abs(this.last.x - k.position.x) < 1.1 || Math.abs(this.last.x - k.position.x) > 3) c.walk([clamp(x, this.tall && this.part ? 0.2 : -4.8, this.tall && !this.part ? -0.2 : 4.8), 2.6])
       else k.lookAt(this.last.x, this.last.y, this.last.z)
     }
     // The last bits paint themselves, dot by dot, then the sides of the house too.
@@ -656,7 +660,7 @@ export class WindowWork implements Work {
   private stand() {
     const w = WINDOWS[this.i]
     this.sponge.position.set(w.x + 0.6, w.y - 0.2, FRONT_Z + 0.3)
-    this.c.k.walk([[w.x - 1.35, 2.9]], () => this.c.k.face(2.4))
+    this.c.walk([w.x - 1.35, 2.9], () => this.c.k.face(2.4))
   }
   shot(tall: boolean): Shot {
     const w = WINDOWS[this.i]
@@ -769,7 +773,7 @@ export class LightsWork implements Work {
   private tall = false
   private half = 0
   constructor(private c: Ctx) {
-    c.k.walk([[-0.6, 3.7]], () => c.k.face(0))
+    c.walk([-0.6, 3.7], () => c.k.face(0))
   }
   shot(tall: boolean): Shot {
     this.tall = tall
