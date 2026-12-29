@@ -58,8 +58,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 
 <h2>Your call</h2><ol><li><p>Snow at night: is the bluer moonlight right, or too cold?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>The log cabin: cozy, or too orange?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>The mall inside: better, or did you like the old one?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/962">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<li><p>The log cabin: cozy, or too orange?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/962">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/canada/party/hockey?stamps=all&amp;team=all"><h3>Hockey</h3>
 <div class="two"><a class="pill" href="../#/world/canada/party/hockey?stamps=all&amp;team=all">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=962#/world/canada/party/hockey?stamps=all&amp;team=all">Play live<b class="fps" data-side="live"></b></a></div>
@@ -73,8 +72,8 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <div class="card scene" data-hash="#/world/poles/slide/top"><h3>Papa's slide</h3>
 <div class="two"><a class="pill" href="../#/world/poles/slide/top">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=962#/world/poles/slide/top">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/mall-trip/hall"><h3>The mall</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/hall">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=962#/world/thailand/mall-trip/hall">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="card scene" data-hash="#/world/thailand/samet-trip/sunset"><h3>Koh Samet's sunset</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/samet-trip/sunset">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=962#/world/thailand/samet-trip/sunset">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/china/wall/leg1"><h3>The Great Wall</h3>
 <div class="two"><a class="pill" href="../#/world/china/wall/leg1">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=962#/world/china/wall/leg1">Play live<b class="fps" data-side="live"></b></a></div>
@@ -82,7 +81,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 </main>
 <script>
-const qs=["Snow at night: is the bluer moonlight right, or too cold?","The log cabin: cozy, or too orange?","The mall inside: better, or did you like the old one?"],titles=[]
+const qs=["Snow at night: is the bluer moonlight right, or too cold?","The log cabin: cozy, or too orange?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
