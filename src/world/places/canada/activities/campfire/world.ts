@@ -235,7 +235,7 @@ export class FlashlightStatues implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'campfire', 1, 9)
   private set: CampSet
   private cast: Cast
   private sky: NightSky

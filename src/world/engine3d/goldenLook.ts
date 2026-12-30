@@ -1,8 +1,8 @@
 // Picture-book lighting. Each stage picks its own sky and sun when it builds its lights.
 // The engine shares the renderer and toon materials with other countries. Apply the
 // shader only to participating materials, never to three.js's global shader chunks.
-import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material } from 'three'
-import { override, shade, type LightStyle } from './look'
+import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material, type Object3D } from 'three'
+import { airStyle, override, shade, type LightStyle } from './look'
 
 type V3 = [number, number, number]
 
@@ -69,16 +69,12 @@ export interface GoldenLook {
   hazeColor: V3
   hazeFrom: number
   hazeTo: number
-  /** Smoothed edges: 4 = four samples per pixel, the best picture (a slow device still falls back to FXAA, View3D);
-   *  0 = FXAA in the finishing pass from the start (about a third cheaper per frame, but it leaves stair-steps on
-   *  long, nearly level edges and on soft-contrast ones, like a cream railing on a peach wall). */
-  samples: number
   /** Soft focus: how soft far things go (0 = all sharp), from `focusFrom` to `focusTo` times the distance to what the
    *  camera looks at. Like a toy set photographed up close. */
   focus: number
   focusFrom: number
   focusTo: number
-  /** The sun's own glow from just outside the picture's top right corner: how strong, and its color. */
+  /** The sun's own glow, from just outside the top of the picture on the side it stands: how strong, and its color. */
   glare: number
   glareTint: V3
   /** Darker corners (0 = none), tinted, and how much they deepen in each color's own hue. */
@@ -125,7 +121,6 @@ export const GOLDEN_LOOK: GoldenLook = {
   hazeColor: [0.93, 0.95, 0.96],
   hazeFrom: 1.15,
   hazeTo: 4.5,
-  samples: 4,
   focus: 0.32,
   focusFrom: 1.7,
   focusTo: 4,
@@ -137,6 +132,9 @@ export const GOLDEN_LOOK: GoldenLook = {
   debug: 0,
 }
 
+// One look per kind of place, not one per scene: a new world picks the closest and gets its own when none fits.
+// Every number costs the same whatever its value, so tailoring a place is free.
+// Snow and ice: keep sky and sun together near 1 (they clip to flat white above it) and put the shape in the shade's blue.
 // Keep light direction, fill, shadow softness and atmospheric perspective together.
 // More sky fill in Nan, with an oblique warm key breaking through the clouds.
 // The coasts already fade to their own horizon, so leave most of that depth to their fog.
@@ -171,6 +169,123 @@ const styles: Record<LightStyle, GoldenLook> = {
     ...GOLDEN_LOOK, sun: 0.42, sunAt: [5, 10, 7], glare: 0, haze: 0, bloom: 0.18,
     sunTint: [1, 1, 1], ground: [1, 1, 1], sky: [1, 1, 1], contrast: 0.08,
   },
+  // The city by day: a crisper sun, and towers that step back into pale blue air.
+  city: {
+    ...GOLDEN_LOOK, sun: 0.64, sunAt: [8, 9, 4], sunTint: [1.13, 1.04, 0.88], sky: [0.95, 1.02, 1.17], ground: [1.1, 0.96, 0.86],
+    shade: [0.17, 0.15, 0.38], haze: 0.3, hazeColor: [0.8, 0.9, 1], hazeFrom: 1.1, hazeTo: 3.6, bloom: 0.17, bloomFrom: 0.72,
+    glare: 0.15, contrast: 0.18, focus: 0.22,
+  },
+  // Inside the mall: skylights and shop lights on a polished floor. Lamps and signs glow; the corners fall off warm.
+  mall: {
+    ...GOLDEN_LOOK, sun: 0.52, sunAt: [5, 10, 4.6], sunTint: [1.12, 1.04, 0.9], sky: [1.01, 1, 1.05], ground: [1.12, 0.96, 0.88],
+    shade: [0.28, 0.22, 0.37], rim: 0.32, sheen: 0.1, sheenPower: 18, shadowSoft: 4.4, haze: 0.05, hazeColor: [0.95, 0.9, 1],
+    glare: 0, bloom: 0.2, bloomFrom: 0.74, contrast: 0.19, saturation: 1.03, focus: 0.14, vignette: 0.09, vignetteTint: [0.66, 0.5, 0.74],
+  },
+  // The sun going down over the sea they're watching: it stands ahead of them, so everyone is edged in gold and their
+  // shadows come up the sand. (The island colors the light itself as the evening goes.)
+  sunset: {
+    ...GOLDEN_LOOK, sun: 0.48, sunAt: [2.6, 6.2, -6.4], sunTint: [1.16, 1, 0.84], sky: [1.02, 0.96, 1.08], ground: [1.12, 0.94, 0.88],
+    edge: [-0.55, 0.6], shade: [0.42, 0.32, 0.5], rim: 0.5, rimPower: 2.6, rimTint: [1.1, 0.82, 0.55], blush: [0.14, 0.05, 0],
+    haze: 0.1, hazeColor: [1, 0.78, 0.62], hazeFrom: 1.5, hazeTo: 7, bloom: 0.3, bloomFrom: 0.62, glare: 0.16, glareTint: [1, 0.7, 0.42],
+    contrast: 0.14, vignette: 0.09, vignetteTint: [0.62, 0.42, 0.72], focus: 0.12,
+  },
+  // The beach at night, lit by flames and little lights: they glow a long way into the dark.
+  firelight: {
+    ...GOLDEN_LOOK, sun: 0.42, sunAt: [-4, 10, 6], sunTint: [1, 1, 1.04], sky: [1, 1.01, 1.02], ground: [1.04, 0.97, 0.96],
+    shade: [0.15, 0.14, 0.3], blush: [0.04, 0.015, 0.05], rim: 0.34, rimTint: [0.86, 0.92, 1.2], glare: 0, haze: 0, bloom: 0.46,
+    bloomFrom: 0.52, contrast: 0.12, saturation: 1.02, darks: [0.97, 0.98, 1.05], brights: [1.03, 1, 0.97], vignette: 0.14,
+    vignetteTint: [0.4, 0.38, 0.72], focus: 0.1,
+  },
+  // ---- Canada
+  // Fall on the bike trail: a low, honey-colored sun through the leaves, long violet shadows and hills that go blue.
+  autumn: {
+    ...GOLDEN_LOOK, sun: 0.64, sunAt: [8, 7.4, 3.4], sunTint: [1.17, 1.02, 0.8], sky: [0.94, 1.01, 1.2], ground: [1.12, 0.94, 0.76],
+    shade: [0.17, 0.15, 0.37], rich: 0.45, shadowSoft: 3, haze: 0.26, hazeColor: [0.83, 0.88, 0.97], hazeFrom: 2.2, hazeTo: 14,
+    bloom: 0.17, glare: 0.17, glareTint: [1, 0.82, 0.5], contrast: 0.18, saturation: 1.07, focus: 0.16, focusFrom: 3, focusTo: 12,
+  },
+  // The glacier lake: thin, clear mountain light. Whites stay crisp, shade goes the blue of old ice.
+  glacier: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [7, 9, 4], sunTint: [1.1, 1.04, 0.93], sky: [0.9, 1.05, 1.24], ground: [0.8, 1.06, 1.1],
+    shade: [0.16, 0.25, 0.45], shadowSoft: 2.8, haze: 0.2, hazeColor: [0.76, 0.9, 0.97], hazeFrom: 1.8, hazeTo: 9,
+    bloom: 0.16, bloomFrom: 0.76, glare: 0.12, glareTint: [1, 0.93, 0.76], darks: [0.92, 1, 1.06], contrast: 0.18, saturation: 1.08,
+    focus: 0.12, focusFrom: 3, focusTo: 10,
+  },
+  // The Great Bear rainforest: sun coming down green through the cedars into damp, bright air by the falls.
+  rainforest: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [5.6, 10, 3.4], sunTint: [1.13, 1.09, 0.82], sky: [0.9, 1.05, 1.02], ground: [0.92, 1.05, 0.8],
+    shade: [0.17, 0.25, 0.32], shadowSoft: 4.4, haze: 0.26, hazeColor: [0.83, 0.95, 0.84], hazeFrom: 1.15, hazeTo: 4,
+    bloom: 0.2, bloomFrom: 0.76, glare: 0.17, glareTint: [1, 0.96, 0.66], darks: [0.92, 1, 0.98], contrast: 0.18, saturation: 1.05,
+    vignette: 0.09, vignetteTint: [0.45, 0.62, 0.55], focus: 0.24,
+  },
+  // Out with the whales: bright Pacific light, a silver sea and an island coast that fades into the air.
+  coast: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [6.6, 9.4, 4.6], sunTint: [1.12, 1.05, 0.92], sky: [0.93, 1.04, 1.2], ground: [0.84, 1.03, 1.1],
+    shade: [0.17, 0.22, 0.42], shadowSoft: 2.8, rim: 0.34, haze: 0.22, hazeColor: [0.78, 0.9, 0.97], hazeFrom: 1.6, hazeTo: 8,
+    bloom: 0.18, bloomFrom: 0.72, glare: 0.14, glareTint: [1, 0.92, 0.74], darks: [0.92, 0.99, 1.06], contrast: 0.2, saturation: 1.06,
+    focus: 0.1, focusFrom: 3, focusTo: 10,
+  },
+  // Carnival: sun on snow. The snow is cream where it's lit and clear blue where it isn't, so it has a shape, and only
+  // real lamps and sparkles are bright enough to glow. (Its corners cool to blue: the open snow is painted, not lit.)
+  snowday: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [-7.4, 7.6, 4.4], sunTint: [1.03, 0.98, 0.92], sky: [0.9, 0.98, 1.16], ground: [0.9, 0.95, 1.12],
+    edge: [-0.3, 0.75], shade: [0.34, 0.42, 0.72], rich: 0.3, blush: [0.07, 0.03, 0.03], upright: 0.12, shadowSoft: 3.4,
+    aoTint: [0.6, 0.66, 0.86], haze: 0.16, hazeColor: [0.86, 0.92, 1], hazeFrom: 1.4, hazeTo: 6, bloom: 0.12, bloomFrom: 0.9,
+    glare: 0.1, glareTint: [1, 0.84, 0.58], darks: [0.95, 0.98, 1.05], brights: [0.985, 0.985, 1], contrast: 0.14, saturation: 1.12,
+    focus: 0.14, vignette: 0.24, vignetteTint: [0.72, 0.8, 1], vignetteRich: 0,
+  },
+  // Skating at dusk: the last pink sun comes in low across the ice and the lamps are on.
+  rinkdusk: {
+    ...GOLDEN_LOOK, sun: 0.56, sunAt: [-7.6, 6.6, 4], sunTint: [1.16, 0.98, 0.86], sky: [0.98, 0.95, 1.16], ground: [1.02, 0.9, 1.02],
+    edge: [-0.32, 0.7], shade: [0.38, 0.33, 0.66], rich: 0.3, blush: [0.11, 0.03, 0.04], rim: 0.34, rimTint: [1.06, 0.84, 0.72],
+    shadowSoft: 3.4, aoTint: [0.62, 0.56, 0.82], haze: 0.14, hazeColor: [0.97, 0.82, 0.88], hazeFrom: 1.4, hazeTo: 5, bloom: 0.24,
+    bloomFrom: 0.84, glare: 0.14, glareTint: [1, 0.68, 0.52], contrast: 0.2, saturation: 1.1, vignette: 0.08, vignetteTint: [0.56, 0.44, 0.76],
+    focus: 0.14,
+  },
+  // The log cabin: daylight from the window side, the wood holding the warmth, the corners cozy.
+  cabin: {
+    ...GOLDEN_LOOK, sun: 0.56, sunAt: [-5.4, 7.4, 6], sunTint: [1.15, 1.03, 0.86], sky: [0.98, 0.98, 1.05], ground: [1.14, 0.93, 0.76],
+    shade: [0.24, 0.19, 0.34], rich: 0.5, shadowSoft: 4.6, rim: 0.32, sheen: 0.09, sheenPower: 16, haze: 0, glare: 0.09,
+    glareTint: [1, 0.86, 0.6], bloom: 0.2, bloomFrom: 0.74, contrast: 0.2, focus: 0.1, vignette: 0.2, vignetteTint: [0.6, 0.4, 0.42],
+  },
+  // Camping: moonlight just strong enough to find everyone by. The fire, the flashlight and the eyes do the rest.
+  campfire: {
+    ...GOLDEN_LOOK, sun: 0.4, sunAt: [-5, 10, 6], sunTint: [1.06, 1.02, 1.04], sky: [1.08, 1.02, 1], ground: [1.12, 0.94, 0.92],
+    shade: [0.32, 0.27, 0.4], blush: [0.03, 0.01, 0.05], rim: 0.42, rimTint: [0.8, 0.9, 1.3], glare: 0, haze: 0, focus: 0.08,
+    bloom: 0.55, bloomFrom: 0.38, contrast: 0.08, saturation: 1, darks: [1.02, 1, 1.06], brights: [1.04, 1, 0.95], vignette: 0.14,
+    vignetteTint: [0.42, 0.38, 0.74],
+  },
+  // ---- the Poles
+  // The high Arctic in summer: a sun that never climbs far, gold on the ice's bright side and glacier blue on the other.
+  polar: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [-7.4, 7.2, 4], sunTint: [1.06, 0.98, 0.87], sky: [0.88, 0.99, 1.2], ground: [0.76, 0.97, 1.18],
+    edge: [-0.3, 0.72], shade: [0.28, 0.42, 0.76], rich: 0.3, blush: [0.08, 0.035, 0.02], upright: 0.12, rim: 0.32, rimTint: [1.05, 0.93, 0.76],
+    shadowSoft: 3, aoTint: [0.55, 0.68, 0.9], haze: 0.16, hazeColor: [0.88, 0.94, 1], hazeFrom: 1.8, hazeTo: 9, bloom: 0.16,
+    bloomFrom: 0.88, glare: 0.15, glareTint: [1, 0.86, 0.6], darks: [0.92, 0.99, 1.06], contrast: 0.2, saturation: 1.08, focus: 0.1,
+    focusFrom: 3, focusTo: 10,
+  },
+  // The long polar night: moonlit snow, deep blue shade, and every aurora, heart and warm pool of light glowing in it.
+  polarnight: {
+    ...GOLDEN_LOOK, sun: 0.52, sunAt: [-6.4, 9, 5.4], sunTint: [1.12, 1.12, 1.04], sky: [0.86, 0.96, 0.98], ground: [0.84, 0.86, 1],
+    shade: [0.24, 0.32, 0.52], rich: 0.3, blush: [0.03, 0.02, 0.03], rim: 0.44, rimTint: [0.84, 0.94, 1.3], sheen: 0.09,
+    aoTint: [0.52, 0.54, 0.84], glare: 0, haze: 0, focus: 0.08, bloom: 0.36, bloomFrom: 0.62, contrast: 0.2, saturation: 0.98,
+    darks: [0.92, 0.98, 1.06], brights: [1.03, 1.02, 0.99], vignette: 0.16, vignetteTint: [0.42, 0.42, 0.78],
+  },
+  // The films: a light that suits any set. What makes each place its own is its sky, its tint and its finish (airStyle).
+  film: {
+    ...GOLDEN_LOOK, sun: 0.58, sunAt: [6.4, 8.6, 5], sunTint: [1.03, 0.97, 0.89], sky: [0.89, 0.97, 1.11], ground: [1, 0.95, 0.97],
+    shade: [0.27, 0.28, 0.5], shadowSoft: 3.2,
+  },
+  // ---- Worlds that light themselves, and take only the finish (`scene.userData.airStyle`, renderer.ts)
+  // The Great Wall's evening (its own sun and haze: china/activities/wall/air.ts): lanterns, beacons and windows glow.
+  wall: {
+    ...GOLDEN_LOOK, haze: 0, focus: 0, glare: 0, bloom: 0.3, bloomFrom: 0.64, contrast: 0.16, saturation: 1.06, ao: 0.95,
+    aoTint: [0.6, 0.48, 0.62], darks: [0.97, 0.96, 1.05], brights: [1.02, 1, 0.97], vignette: 0.13, vignetteTint: [0.6, 0.42, 0.62],
+  },
+  // The Poles' globe (its own day and night: poles/globe/material.ts): ice, stars and the sun shine into the sky round them.
+  globe: {
+    ...GOLDEN_LOOK, haze: 0, focus: 0, glare: 0, bloom: 0.16, bloomFrom: 0.86, contrast: 0.12, saturation: 1.05,
+    aoTint: [0.6, 0.62, 0.84], vignette: 0.1, vignetteTint: [0.72, 0.64, 1], vignetteRich: 0,
+  },
   // Christmas Eve: a cool moon, blue snow in the shade, and lights that glow into the dark around them.
   snownight: {
     ...GOLDEN_LOOK, sun: 0.5, sunAt: [-6, 10, 6.5], glare: 0, haze: 0, focus: 0.1,
@@ -181,6 +296,28 @@ const styles: Record<LightStyle, GoldenLook> = {
 }
 export const lighting = (style: LightStyle) => styles[style]
 for (const settings of Object.values(styles)) override(settings)
+
+// The last blend made: a new one only while the time of day is turning.
+let blend: { a: GoldenLook; b: GoldenLook; k: number; look: GoldenLook } | undefined
+/** The numbers `scene`'s finishing pass uses now: its own (look.ts airStyle), or part of the way to another (turnAir). */
+export function finish(scene: Object3D): GoldenLook {
+  const a = styles[airStyle(scene)!]
+  const to = scene.userData.airTo as { style: LightStyle; k: number } | undefined
+  if (!to || to.k <= 0) return a
+  const b = styles[to.style]
+  if (to.k >= 1) return b
+  if (blend?.a !== a || blend.b !== b || blend.k !== to.k) {
+    const mix = (x: number, y: number) => x + (y - x) * to.k
+    const look = Object.fromEntries(
+      Object.entries(a).map(([name, x]) => {
+        const y = b[name as keyof GoldenLook]
+        return [name, Array.isArray(x) ? x.map((n: number, i) => mix(n, (y as number[])[i])) : mix(x, y as number)]
+      }),
+    ) as unknown as GoldenLook
+    blend = { a, b, k: to.k, look }
+  }
+  return blend.look
+}
 
 const f = (n: number) => n.toFixed(4)
 const v3 = (c: V3) => `vec3(${c.map(f).join(', ')})`
@@ -209,6 +346,14 @@ vec3 goldRich( vec3 c, float k ) {
 
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
   float dotNL = dot( geometryNormal, directLight.direction );
+  #if NUM_DIR_LIGHTS > 0 && ( NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0 )
+    // A fire, a lantern, a flashlight: its own color, wrapped softly round the shape, and none of the sun's shade
+    // (which would lift the dark side of everything in its reach).
+    if ( any( notEqual( directLight.direction, directionalLights[ 0 ].direction ) ) ) {
+      reflectedLight.directDiffuse += smoothstep( -0.35, 0.75, dotNL ) * directLight.color * BRDF_Lambert( material.diffuseColor );
+      return;
+    }
+  #endif
   // A shape's own shaded side and a shadow cast on it are one shade: the darker of the two, never both.
   float form = smoothstep( ${f(L.edge[0])}, ${f(L.edge[1])}, dotNL );
   float lit = min( form, mix( 1.0, goldSun, ${f(L.shadow)} ) );

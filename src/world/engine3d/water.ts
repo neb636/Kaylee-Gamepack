@@ -49,7 +49,18 @@ const fragmentShader = (shadow: typeof NO_SUN_SHADOW, tropical: boolean) => /* g
     float caustic = (1.0 - smoothstep(0.0, 0.08, dapples.b)) * smoothstep(0.3, 0.78, dapples.r);
     col += vec3(0.045, 0.13, 0.11) * caustic * sand * (1.0 - smoothstep(13.0, 37.0, distance(p, cameraPosition.xz)));
     col = seaLight(col, vWorld, uHaze, 0.95, uTime);
-    ` : 'vec3 col = blot > 0.42 ? uShallow : uDeep;'}
+    ` : `
+    vec3 col = mix(uDeep, uShallow, smoothstep(0.34, 0.5, blot));
+    // The sky mirrored where she looks along the water, and small stars of sunlight that wink on and off close by.
+    // (Sums only, no pictures to read: open water can fill the whole screen.)
+    vec3 eye = normalize(cameraPosition - vWorld);
+    float low = 1.0 - clamp(eye.y, 0.0, 1.0);
+    col = mix(col, uHaze, low * low * low * 0.34);
+    vec2 g = p * vec2(1.5, 2.3);
+    float h = hash(floor(g) + 17.0);
+    float star = 1.0 - smoothstep(0.0, 0.2, length((fract(g) - 0.5) * vec2(1.0, 1.7)));
+    col += step(0.8, h) * star * max(0.0, sin(uTime * (1.4 + h * 2.4) + h * 90.0)) * 0.55 * (1.0 - smoothstep(12.0, 40.0, distance(cameraPosition.xz, p)));
+    `}
     // Wave dashes: short white strokes in rows, broken up cell by cell, drifting slowly.
     vec2 q = vec2(p.x * 0.7 + uTime * 0.35, p.y * 0.9);
     vec2 cell = floor(q / vec2(3.0, 1.0));

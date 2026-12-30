@@ -48,7 +48,7 @@ export class FittingWorld implements World3D {
     const worn = parseFit(fit)
     this.body = zoom === 'body' || !!worn.jersey || (!!worn.scarf && !worn.hat)
     this.scene.background = new Color('#EFE7FB')
-    makeLights(this.scene)
+    makeLights(this.scene, 'cabin')
     WHO.forEach((who, i) => {
       const a = this.make(who, worn)
       a.place(i * 8, 0, 0, 0)

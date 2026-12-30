@@ -214,7 +214,7 @@ export class CafeStage extends Stage {
   private yumN: Record<Customer, number> = { nick: 0, ji: 0 }
 
   constructor(renderer: WebGLRenderer, private cev: CafeEvents, start: { round: Round }) {
-    super(renderer, cev)
+    super(renderer, cev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#FFF1F6')
     this.rig.fov = 30

@@ -149,7 +149,7 @@ export class CanadaMapWorld implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'sunny', -1)
   private field: Field
   private land: Mesh
   private sea: Sea
@@ -240,7 +240,6 @@ export class CanadaMapWorld implements World3D {
     arriving: ChapterId | null,
   ) {
     const began = performance.now()
-    this.scene.userData.daylightBoard = 10
     this.scene.background = skyTexture(this.bag)
     this.rig.fov = 30
     this.rig.lag = 0.5

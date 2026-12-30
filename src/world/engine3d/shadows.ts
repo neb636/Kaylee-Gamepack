@@ -100,8 +100,9 @@ function survey(scene: Scene, camera: Camera, k: Kept, style: LightStyle) {
   walk(scene, true, undefined)
 }
 
-/** The scene's sun and how far the camera is from the spot it lights, after `aimShadows` (lookPass.ts fades far things by it). */
-export const SUN = { focus: 10 }
+/** The scene's sun, after `aimShadows`: how far the camera is from the spot it lights (lookPass.ts fades far things by
+ *  it), and which way it stands from there. */
+export const SUN = { focus: 10, toward: new Vector3(0.69, 0.69, 0.22) }
 
 /**
  * Gets `scene`'s shadows ready for a frame from `camera`: call before drawing it, and before its shaders compile
@@ -144,6 +145,7 @@ export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera
   eye.setFromMatrixPosition(sun.matrixWorld)
   aim.setFromMatrixPosition(sun.target.matrixWorld)
   view.lookAt(eye, aim, up).setPosition(eye)
+  SUN.toward.subVectors(eye, aim).normalize()
   inv.copy(view).invert()
 
   // ---- What the camera sees round the spot it looks at: a ball round the near part of its view.

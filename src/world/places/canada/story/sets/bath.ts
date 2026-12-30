@@ -202,7 +202,7 @@ function flowers(x: number, z: number, n: number, y = 0, seed = 1) {
 
 /** A bright morning in the Great Bear Rainforest: a minty sky up through the canopy, the forest going back into a soft
  *  green haze, warm light (the films' stage and the game's sky). */
-export const RIVER_LOOK: SetLook = { sky: ['#A9DCC8', '#BFE6CC', '#B4DDB8'], fog: ['#B4DDB8', 12, 52], light: [1.12, 1.08], tint: '#FFFBF0', clouds: false }
+export const RIVER_LOOK: SetLook = { sky: ['#A9DCC8', '#BFE6CC', '#B4DDB8'], fog: ['#B4DDB8', 12, 52], light: [1.12, 1.08], tint: '#FFFBF0', clouds: false, air: 'rainforest' }
 
 /** Builds the river in `root`: everything the films and the game see. */
 export function buildRiver(bag: Bag, root: Group): RiverSet {
