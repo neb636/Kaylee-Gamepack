@@ -6,7 +6,8 @@
 //   home      living there, inside (fridge, coffee: their close-ups; decorate: the paintbrush)
 //   swim      in the lagoon: treasures, the diving board, dolphins
 // `fixed` says what's already mended (a bare link has what that section needs). The house is saved on the iPad as she
-// plays; a link whose `fixed` isn't her own house opens a pretend one and leaves hers alone.
+// plays; a link whose `fixed` isn't her own house opens a pretend one and leaves hers alone. A job's own link always has
+// that job still to do.
 import { defineSections } from '../../../../kit/sections'
 import { JOBS } from './layout'
 import { PAINT_NAMES } from './names'

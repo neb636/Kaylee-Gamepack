@@ -30,7 +30,8 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   // Hers, unless a link asks for a house in another state: then a pretend one.
   const [open] = useState(() => {
     const mine: HomeSave = { ...NEW_HOME, ...saved }
-    const fixed = readFixed(param('fixed'), start)
+    // A link to a job has that job still to do, whatever its list says. (Only painting is done over and over.)
+    const fixed = readFixed(param('fixed'), start).filter((j) => j === 'paint' || j !== start)
     const color = PAINTS[PAINT_NAMES.indexOf(param('color') as (typeof PAINT_NAMES)[number])] ?? PAINTS[0]
     const pretend = start !== null && !(param('fixed') !== '' && same(fixed, mine.fixed) && color === mine.color)
     const save: HomeSave = pretend ? { ...NEW_HOME, fixed, color, party: start !== 'lights' && start !== 'party' && !isJob(start) && start !== 'arrive' && fixed.length === JOBS.length } : mine
