@@ -143,7 +143,7 @@ export class Golden extends Stage {
   private huffed = false
 
   constructor(renderer: WebGLRenderer, private mev: MountainEvents, start: MountainStart) {
-    super(renderer, mev)
+    super(renderer, mev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#EBDDFF')
     this.rig.fov = 30

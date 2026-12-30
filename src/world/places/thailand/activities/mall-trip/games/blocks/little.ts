@@ -158,7 +158,7 @@ export class LittleLand extends Stage {
   private holdPlane = new Plane(new Vector3(0, 0, 1), -HOLD_Z)
 
   constructor(renderer: WebGLRenderer, private bev: BlocksEvents, start: BlocksStart) {
-    super(renderer, bev)
+    super(renderer, bev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#EBDDFF')
     this.rig.fov = 30

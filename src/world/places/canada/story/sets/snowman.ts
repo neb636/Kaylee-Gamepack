@@ -21,7 +21,7 @@ export interface CarnivalSet {
 
 export const CARNIVAL: FilmSet<CarnivalSet> = {
   id: 'snowman',
-  look: { sky: ['#9CCBF5', '#D3E6F8', '#F2E8F2'], fog: ['#E3ECF8', 45, 170] },
+  look: { sky: ['#9CCBF5', '#D3E6F8', '#F2E8F2'], fog: ['#E3ECF8', 45, 170], air: 'snowday' },
   build(s, root) {
     const park = buildPark(s.bag)
     root.add(park.root)

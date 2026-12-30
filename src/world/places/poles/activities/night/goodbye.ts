@@ -137,7 +137,7 @@ export class GoodbyeWorld implements World3D {
     start: GoodbyeStart,
     private events: GoodbyeEvents,
   ) {
-    makeLights(this.scene)
+    makeLights(this.scene, 'polarnight')
     this.scene.background = this.sky
     this.rig.fov = 36
     this.rig.lag = 0.4

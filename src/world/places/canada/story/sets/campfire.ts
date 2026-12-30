@@ -471,7 +471,7 @@ export const CAMP_SET: FilmSet<CampSet> = {
   id: 'campfire',
   // A deep blue-violet night, a little lighter than black so the trees read against it; the light is moonlight
   // (lavender) and the fire adds its own warm light to whoever is near it.
-  look: { sky: ['#141238', '#2E2866', '#4A3F80'], fog: ['#231E4E', 12, 46], light: [0.8, 0.62], tint: '#CCD2FF', stars: true },
+  look: { sky: ['#141238', '#2E2866', '#4A3F80'], fog: ['#231E4E', 12, 46], light: [0.8, 0.62], tint: '#CCD2FF', stars: true, air: 'campfire' },
   build: (s, root) => buildCamp(s.bag, root),
   update: (set, dt, t, s) => updateCamp(set, dt, t, s.rig.camera.position, (x, y, z, n) => s.sparkle(x, y, z, n)),
 }

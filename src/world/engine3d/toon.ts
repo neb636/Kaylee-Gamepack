@@ -54,8 +54,10 @@ export function toon(color: ColorRepresentation = '#ffffff', vertexColors = fals
  * With a `style` the world is drawn in the golden look (goldenLook.ts); without one, in daylight (look.ts).
  * `side: -1` puts the golden look's sun on the other side: for a world seen from the left, whose shadows would fall out
  * of sight behind things.
+ * `reach`: shadows only this many meters round what the lights follow (shadows.ts `sunReach`): sharper there, and only
+ * what stands near is drawn into the shadow picture. For a world that plays round one moving spot of a big land.
  */
-export function makeLights(parent: Object3D, style?: LightStyle, side: 1 | -1 = 1) {
+export function makeLights(parent: Object3D, style?: LightStyle, side: 1 | -1 = 1, reach?: number) {
   const look = style ? lighting(style) : undefined
   if (look) parent.userData.lightStyle = style
   const sx = look ? side : 1
@@ -64,6 +66,7 @@ export function makeLights(parent: Object3D, style?: LightStyle, side: 1 | -1 = 
   const sun = new DirectionalLight('#FFF7F0', (look?.sun ?? TUNE.sun) * Math.PI)
   sun.position.set(x0 * sx, y0, z0)
   parent.add(ambient, sun, sun.target)
+  if (reach) parent.userData.sunReach = { at: sun.target.position, r: reach }
   return {
     ambient,
     sun,

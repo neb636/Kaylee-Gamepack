@@ -24,6 +24,7 @@ import type { FilmActor } from '../../../../engine3d/characters/actor'
 import { FilmPlayer } from '../../../../engine3d/film'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow } from '../../../../engine3d/geo'
+import type { LightStyle } from '../../../../engine3d/look'
 import { SwipePad, type Swipe } from '../../../../engine3d/swipe'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -214,6 +215,7 @@ export class WallWorld implements World3D {
     this.ease = start.ease
     const c = this.course
     this.land = buildLand(c, this.scene, this.bag, this.lights)
+    this.scene.userData.airStyle = 'wall' satisfies LightStyle
     this.scene.add(this.land.root)
 
     this.hou = new HouHou(this.bag)

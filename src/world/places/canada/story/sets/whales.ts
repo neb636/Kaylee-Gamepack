@@ -59,7 +59,7 @@ const TV = new Vector3()
 
 export const COAST: FilmSet<CoastSet> = {
   id: 'whales',
-  look: { sky: ['#8CC8F7', '#CBE8FA', SKY], fog: [SKY, 120, 640] },
+  look: { sky: ['#8CC8F7', '#CBE8FA', SKY], fog: [SKY, 120, 640], air: 'coast' },
   build(s, root) {
     const bag = s.bag
     const coast = buildCoast(bag)

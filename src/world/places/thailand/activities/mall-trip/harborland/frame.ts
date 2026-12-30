@@ -164,7 +164,7 @@ export class BigFrame extends Stage {
     private fev: FrameEvents,
     start: FrameStart,
   ) {
-    super(renderer, fev)
+    super(renderer, fev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#2E2748')
     this.rig.fov = 32

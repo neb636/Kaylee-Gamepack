@@ -11,6 +11,7 @@ const vertexShader = /* glsl */ `
   varying vec3 vTint;
   varying vec2 vUv;
   varying float vLat;
+  varying vec3 vEye;
   void main() {
     vUv = uv;
     #ifdef USE_COLOR
@@ -21,6 +22,7 @@ const vertexShader = /* glsl */ `
     // Latitude on the globe itself (its mesh is a unit sphere: the normal is the direction from the center).
     vLat = degrees(asin(clamp(normalize(normal).y, -1.0, 1.0)));
     vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    vEye = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
@@ -38,6 +40,7 @@ const fragmentShader = /* glsl */ `
   varying vec3 vTint;
   varying vec2 vUv;
   varying float vLat;
+  varying vec3 vEye;
   void main() {
     vec3 base = vTint;
     #ifdef LAND
@@ -48,11 +51,20 @@ const fragmentShader = /* glsl */ `
       base = land ? painted.rgb / painted.a : uOcean;
       if (land && (vLat > uSnowN || vLat < -uSnowS)) base = uSnow;
     #endif
-    float lit = dot(normalize(vWorldNormal), uSun);
+    vec3 n = normalize(vWorldNormal);
+    float lit = dot(n, uSun);
     vec3 c = lit > 0.25 ? base
       : lit > 0.0 ? base * vec3(0.9, 0.88, 0.97)
       : lit > -0.08 ? base * vec3(0.6, 0.55, 0.85)
       : base * vec3(0.12, 0.13, 0.32) + vec3(0.03, 0.03, 0.1);
+    // By day it's round: a little deeper away from the sun, warm where it stands overhead.
+    float day = smoothstep(0.0, 0.5, lit);
+    c *= mix(vec3(1.0), mix(vec3(0.86, 0.88, 0.98), vec3(1.07, 1.05, 0.99), smoothstep(0.1, 0.95, lit)), day);
+    #ifdef LAND
+      // The air round the Earth: a thin blue light along its edge, fainter on the night side.
+      float edge = 1.0 - clamp(dot(n, normalize(vEye)), 0.0, 1.0);
+      c = mix(c, vec3(0.72, 0.9, 1.0), edge * edge * edge * mix(0.3, 0.62, day));
+    #endif
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
   }
