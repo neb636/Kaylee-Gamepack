@@ -111,6 +111,17 @@ try {
             world.collisions.assertClear()
           }
           go('home again', q => q.inside && q.at.z < 1.2, 'door')
+          // Off on a coffee, then a job: the coffee wears off, and she stays where the job put her.
+          world.zoom = 8
+          for (let i = 0; i < 20; i++) world.update(0.05)
+          world.go('roof')
+          for (let i = 0; i < 100; i++) {
+            world.update(0.05)
+            const { x, y } = world.qa().at
+            if (Math.abs(x - 3) > 0.3 || y < 1.5) throw Error('Sea house: wandered off the scaffold ' + JSON.stringify(world.qa().at))
+          }
+          world.go('roam')
+          go('home once more', q => q.inside && q.at.z < 1.2, 'door')
           // The slide, wherever decorating lets it stand: down it and off, never through a wall or the kitchen's divider.
           world.s.items = { ...world.s.items, slide: [-3.2, -1.35, 0] }
           world.make('slide')

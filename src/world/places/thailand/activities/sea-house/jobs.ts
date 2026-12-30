@@ -448,6 +448,8 @@ export class PaintWork implements Work {
   private ending = -1
   private dip = 1
   private painted = 0
+  /** The color of a stroke that isn't saved yet. */
+  private fresh: string | null = null
   private rolled = 0
 
   constructor(private c: Ctx, color: string, private again: boolean) {
@@ -533,6 +535,7 @@ export class PaintWork implements Work {
     const y = clamp(at.y, 0, WALL_H)
     const d = Math.hypot(at.x - a.x, y - a.y)
     this.rolled += d
+    this.fresh = this.color
     this.painted += this.c.house.paint.roll(a.x, a.y, at.x, y, FIX.roller, this.color)
     this.speed = Math.min(1, this.speed + d * 1.4)
     this.drum.rotation.x += (y - a.y) * 7 + d
@@ -560,7 +563,14 @@ export class PaintWork implements Work {
   up() {
     this.down_ = false
     this.last = null
-    if (this.again) this.c.savePaint(this.c.house.paint.save(), this.color)
+    this.keep()
+  }
+  /** Painting it again: the house is the color she last rolled on (not one she only dipped in), round the sides too. */
+  private keep() {
+    if (!this.again || !this.fresh) return
+    this.c.house.sidePaint(this.fresh)
+    this.c.savePaint(this.c.house.paint.save(), this.fresh)
+    this.fresh = null
   }
   tap(id: string | null) {
     if (id === 'family:kaylee') this.c.k.react('hop')
@@ -612,6 +622,7 @@ export class PaintWork implements Work {
   }
   leave() {
     const { c } = this
+    this.keep()
     c.house.lights.visible = true
     c.house.rails.visible = true
     c.root.remove(this.roller)

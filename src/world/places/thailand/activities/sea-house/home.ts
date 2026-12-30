@@ -439,6 +439,7 @@ export class SeaHome extends Stage {
     k.hopTo(to, 0.28, 0.18, run)
   }
   private seatTaeng() {
+    this.taeng.place(TAENG.x, 0, TAENG.z, TAENG.face)
     this.taeng.m.place(TAENG.x + 0.02, 0.44, TAENG.z + 0.05, TAENG.face, 'sit')
   }
   private setMode(m: Mode) {
@@ -568,6 +569,12 @@ export class SeaHome extends Stage {
       this.toRoam()
       return
     }
+    // Something to do with her hands: the coffee wears off, and Grandma Taeng is back on her bench, off the porch.
+    this.zoom = 0
+    if (this.taengZoom >= 0 && m !== 'fridge' && m !== 'coffee' && m !== 'decorate') {
+      this.taengZoom = -1
+      this.seatTaeng()
+    }
     if (m !== 'fridge' && m !== 'coffee') {
       this.onItem = null
       this.inHammock = false
@@ -687,7 +694,7 @@ export class SeaHome extends Stage {
     kae.place(-8.6, 0, 3.6, 90)
     tuk.walkTo(-1.7, 3.5, 2.2, 20)
     kae.walkTo(2.0, 3.6, 2.8, -20)
-    this.taeng.m.place(-3.2, 0, 3.3, 25)
+    this.taeng.place(-3.2, 0, 3.3, 25)
     this.radio.on = true
     this.party = { shots: 0, t: 0, done: false }
     this.later(0.5, () => this.hev.say(L.seaHouse.party.taeng))
@@ -1620,7 +1627,8 @@ export class SeaHome extends Stage {
     if (this.zoom > 0) {
       this.zoom -= dt
       if (Math.random() < dt * 24) this.stars.emit(k.position.clone().add(V((Math.random() - 0.5) * 0.4, 0.3 + Math.random() * 0.6, 0)), V(0, 0.6, 0), 0.7, 0.11)
-      if (!this.walker.busy && !k.steering && this.walker.floor.id === 'deck') {
+      // (Only on her own two feet: never out of a close-up, a bed or the hammock.)
+      if (this.roams() && k.pose === 'stand' && !this.onItem && !this.inHammock && !this.walker.busy && !k.steering && this.walker.floor.id === 'deck') {
         const loop: XZ[] = [[0, 3.6], [-4, 3.8], [4.2, 3.4], [0, 1], [2, 3.8], [-3, 3.2]]
         this.walker.goTo('deck', loop[Math.floor(this.zoom * 1.7) % loop.length])
       }
