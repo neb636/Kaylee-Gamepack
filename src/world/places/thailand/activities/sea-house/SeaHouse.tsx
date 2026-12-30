@@ -31,8 +31,8 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   const [open] = useState(() => {
     const mine: HomeSave = { ...NEW_HOME, ...saved }
     const fixed = readFixed(param('fixed'), start)
-    const pretend = start !== null && !(param('fixed') !== '' && same(fixed, mine.fixed))
     const color = PAINTS[PAINT_NAMES.indexOf(param('color') as (typeof PAINT_NAMES)[number])] ?? PAINTS[0]
+    const pretend = start !== null && !(param('fixed') !== '' && same(fixed, mine.fixed) && color === mine.color)
     const save: HomeSave = pretend ? { ...NEW_HOME, fixed, color, party: start !== 'lights' && start !== 'party' && !isJob(start) && start !== 'arrive' && fixed.length === JOBS.length } : mine
     const at = param('at') as HomeStart['at'] | ''
     const mode: Mode = !start || start === 'arrive' || start === 'home' || start === 'swim' ? 'roam' : start
@@ -68,6 +68,8 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
         save: (patch) => {
           state.current = { ...state.current, ...patch }
           if (!open.pretend) setSaved(state.current)
+          // (The link says what color the house is: a reload in the middle of painting is still her own house.)
+          if (patch.color) link('paint')
         },
         mode: (m) => {
           setMode(m)

@@ -111,6 +111,30 @@ try {
             world.collisions.assertClear()
           }
           go('home again', q => q.inside && q.at.z < 1.2, 'door')
+          // The slide, wherever decorating lets it stand: down it and off, never through a wall or the kitchen's divider.
+          world.s.items = { ...world.s.items, slide: [-3.2, -1.35, 0] }
+          world.make('slide')
+          let spots = 0
+          for (let x = -4.4; x < 4.6; x += 0.45) for (let z = -2.8; z < 1.8; z += 0.35) {
+            if (!world.fits('slide', x, z)) continue
+            spots++
+            world.s.items.slide = [x, z, 0]
+            world.furnish()
+            const [a, b, c, d] = [x, z + 0.75, x, z + 1.15]
+            if (world.collisions.blocked(a, b, 0.07) || world.collisions.blocked(c, d, 0.2)) throw Error(`Sea house: the slide at ${x}, ${z} ends in something`)
+          }
+          if (spots < 8) throw Error('Sea house: nowhere to put the slide')
+          for (const [x, z] of [[-3.2, -1.35], [2.5, 0.3], [2.5, 1.03]]) {
+            if (!world.fits('slide', x, z)) continue
+            world.s.items.slide = [x, z, 0]
+            world.furnish()
+            go('to the slide', q => q.at.y > 0.9, 'item:slide')
+            for (let i = 0; i < 40; i++) {
+              world.update(0.05)
+              if (!world.qa().inside) throw Error('Sea house: the slide went through the wall')
+            }
+            world.collisions.assertClear()
+          }
           // Coffee for Grandma Taeng: she races round the porch, past the bench, the ladder and the radio's barrel.
           go('to the coffee machine', q => q.mode === 'coffee' && q.at.z < -2, 'coffee')
           for (let i = 0; i < 40; i++) world.update(0.05) // (the camera gets there)

@@ -87,6 +87,9 @@ export interface HomeStart {
   intro: boolean
 }
 
+/** How far in front of the slide's middle she ends up. */
+const SLIDE_OUT = 1.15
+
 /** Her fireworks, then the stamp. */
 const SHOW_SHOTS = 6
 
@@ -486,6 +489,11 @@ export class SeaHome extends Stage {
     const f = ITEMS[id]
     return [x - f.w / 2, x + f.w / 2, z - f.d / 2, z + f.d / 2]
   }
+  /** The floor a thing keeps to itself while decorating: the slide's reaches to where she lands and hops off. */
+  private claim(id: ItemId, x: number, z: number): [number, number, number, number] {
+    const [a, b, c, d] = this.foot(id, x, z)
+    return [a, b, c, id === 'slide' ? z + SLIDE_OUT + 0.3 : d]
+  }
   /** The furniture's footprints go into her walking grid. */
   private furnish() {
     const rects = [...this.pieces.keys()].filter((id) => id !== 'rug').map((id) => {
@@ -833,11 +841,18 @@ export class SeaHome extends Stage {
   // ================================================================ living in it
 
   /** Where she stands to use a thing: in front of it if there's room. */
-  private near(id: ItemId): XZ {
+  private near(id: ItemId): XZ | null {
     const [x, z] = this.placeOf(id)
     const f = ITEMS[id]
-    for (const [dx, dz] of [[0, f.d / 2 + 0.35], [f.w / 2 + 0.35, 0], [-f.w / 2 - 0.35, 0], [0, -f.d / 2 - 0.35]]) if (this.nav.free(x + dx, z + dz)) return [x + dx, z + dz]
-    return this.nav.nearestFree(x, z) ?? [0, 1.2]
+    for (const [dx, dz] of [[0, f.d / 2 + 0.35], [f.w / 2 + 0.35, 0], [-f.w / 2 - 0.35, 0], [0, -f.d / 2 - 0.35]]) if (this.nav.free(x + dx, z + dz) && this.sameSide(x, z, x + dx, z + dz)) return [x + dx, z + dz]
+    const free = this.nav.nearestFree(x, z)
+    return free && this.sameSide(x, z, ...free) ? free : null
+  }
+  /** Can she hop from here to there without going through a wall or the kitchen's divider? */
+  private sameSide(x: number, z: number, x2: number, z2: number) {
+    if (x2 < ROOM[0] || x2 > ROOM[1] || z2 < ROOM[2] || z2 > ROOM[3]) return false
+    if (x < DIVIDER.x === x2 < DIVIDER.x) return true
+    return z + ((z2 - z) * (DIVIDER.x - x)) / (x2 - x) > DIVIDER.z1 + 0.2
   }
   private settle(id: ItemId, y: number, dz: number, pose: 'sit' | 'bounce' | 'lie', face = 0) {
     const [x, z] = this.placeOf(id)
@@ -859,7 +874,9 @@ export class SeaHome extends Stage {
     const k = this.k
     this.jiggle(p.root)
     const walk = (then: () => void) => {
-      this.rise(() => this.walker.goTo('deck', this.near(id), () => {
+      const to = this.near(id)
+      if (!to) return this.heartsAt(this.placeOf(id), 0.9)
+      this.rise(() => this.walker.goTo('deck', to, () => {
         const [x, z] = this.placeOf(id)
         k.faceToward(x, z)
         then()
@@ -952,8 +969,7 @@ export class SeaHome extends Stage {
       sfx.thump()
       sfx.giggle()
     })
-    const out = this.nav.nearestFree(x, z + 1.2) ?? [x, z + 1.2]
-    k.hopTo(V(out[0], 0, out[1]), 0.25, 0.2)
+    k.hopTo(V(x, 0, z + SLIDE_OUT), 0.25, 0.2)
   }
   private nextShow() {
     this.show = this.show + 1 >= SHOWS ? -1 : this.show + 1
@@ -1205,13 +1221,13 @@ export class SeaHome extends Stage {
   }
   /** Does a thing fit here: in the room, off the other things, clear of the doorway and the kitchen? */
   private fits(id: ItemId, x: number, z: number) {
-    const [a, b, c, d] = this.foot(id, x, z)
+    const [a, b, c, d] = this.claim(id, x, z)
     if (a < ROOM[0] || b > ROOM[1] || c < ROOM[2] || d > ROOM[3]) return false
     if (id === 'rug') return true
     const hit = (r: readonly number[]) => a < r[1] - 0.03 && b > r[0] + 0.03 && c < r[3] - 0.03 && d > r[2] + 0.03
     if (hit([-0.85, 0.85, 1.0, 1.8]) || hit([ROOM[0], COUNTER.x1 + 0.1, ROOM[2], -2.0]) || hit([DIVIDER.x - 0.06, DIVIDER.x + 0.06, DIVIDER.z0, DIVIDER.z1])) return false
     if (this.box.visible && hit([MOVING_BOX.x - 0.4, MOVING_BOX.x + 0.4, MOVING_BOX.z - 0.31, MOVING_BOX.z + 0.31])) return false
-    for (const o of this.pieces.keys()) if (o !== id && o !== 'rug' && hit(this.foot(o, ...(this.placeOf(o).slice(0, 2) as [number, number])))) return false
+    for (const o of this.pieces.keys()) if (o !== id && o !== 'rug' && hit(this.claim(o, ...(this.placeOf(o).slice(0, 2) as [number, number])))) return false
     return true
   }
   private freeSpot(id: ItemId): [number, number] {
@@ -1310,7 +1326,7 @@ export class SeaHome extends Stage {
       if (!at || !p) return
       const f = ITEMS[h.id]
       const nx = clamp(at.x - h.off.x, ROOM[0] + f.w / 2 + 0.02, ROOM[1] - f.w / 2 - 0.02)
-      const nz = clamp(at.z - h.off.z, ROOM[2] + f.d / 2 + 0.02, ROOM[3] - f.d / 2 - 0.02)
+      const nz = clamp(at.z - h.off.z, ROOM[2] + f.d / 2 + 0.02, ROOM[3] - (h.id === 'slide' ? SLIDE_OUT + 0.3 : f.d / 2) - 0.02)
       p.root.position.set(nx, h.id === 'rug' ? 0.04 : 0.16, nz)
       const ok = this.fits(h.id, nx, nz)
       if (ok) h.ok = [nx, nz]
