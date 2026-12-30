@@ -35,7 +35,10 @@ export const FIX = knobs('seaHouseFix', 'Fixing the house', 'src/world/places/th
 }, { sections: ['deck', 'roof', 'paint', 'windows'] })
 
 export interface Ctx {
+  /** The job's own things: thrown away when she's out of its close-up. */
   bag: Bag
+  /** What stays on the house afterwards (the nails, the bulbs' glow). */
+  keep: Bag
   house: House
   sea: Scenery
   k: Avatar
@@ -188,7 +191,7 @@ export class DeckWork implements Work {
         c.drops.burst(V(this.gx, 0.1, this.gz), 8, 1.2, 1.4, 0.5, 0.07)
         this.outline.visible = false
         for (const z of [GAP.z0 + 0.3, GAP.z1 - 0.3]) {
-          const g = solid(merge([P.cyl(0.03, 0.03, 0.3, '#A9A7BC', { at: [0, -0.13, 0] }, 8), P.cyl(0.115, 0.1, 0.055, '#FFD84D', { at: [0, 0.03, 0] }, 16)]), c.bag)
+          const g = solid(merge([P.cyl(0.03, 0.03, 0.3, '#A9A7BC', { at: [0, -0.13, 0] }, 8), P.cyl(0.115, 0.1, 0.055, '#FFD84D', { at: [0, 0.03, 0] }, 16)]), c.keep)
           g.position.set(this.gx, 0.24, z)
           c.root.add(g)
           this.nails.push({ g, hits: 0, x: this.gx, z })
@@ -801,7 +804,7 @@ export class LightsWork implements Work {
     const { c } = this
     this.lit.add(i)
     const n = this.lit.size
-    lightBulb(c.house, i, c.bag)
+    lightBulb(c.house, i, c.keep)
     sfx.note(n - 1)
     c.stars.burst(c.house.bulbs[i].at, 9, 1.4, 1, 0.8, 0.13)
     c.dusk(n / BULBS)

@@ -194,6 +194,7 @@ export class SeaHome extends Stage {
   private carry: Group | null = null
   private zoom = 0
   private taengZoom = -1
+  private jobBag: Bag
   private taengPath: XZ[] = []
   private wash = 0
   private washT = 0
@@ -272,6 +273,7 @@ export class SeaHome extends Stage {
     this.root.add(this.marker.root)
 
     // ---------------------------------------------------------------- who's here
+    this.jobBag = bag.add(new Bag())
     this.k = this.makeFamily([]).kaylee
     this.taeng = new Islander('taeng', 'Grandma Taeng', RIVAL_LOOKS.taeng, bag, 'taeng')
     this.seatTaeng()
@@ -539,7 +541,7 @@ export class SeaHome extends Stage {
       if (this.job === job) f()
     }
     return {
-      bag: this.bag, house: this.house, sea: this.sea, k: this.k, root: this.root, stars: this.stars, drops: this.drops, flights: this.flights, cam: this.rig.camera,
+      bag: this.jobBag, keep: this.bag, house: this.house, sea: this.sea, k: this.k, root: this.root, stars: this.stars, drops: this.drops, flights: this.flights, cam: this.rig.camera,
       size: () => ({ w: this.w, h: this.h }),
       say: (l) => this.hev.say(l),
       later: (s, f) => this.later(s, mine(f)),
@@ -642,6 +644,8 @@ export class SeaHome extends Stage {
     this.pour.which = null
     if (this.mode === 'fridge' || this.mode === 'coffee') sfx.pop()
     if (this.mode === 'decorate') this.furnish()
+    // (On her way from the fridge to the coffee machine, or back: she stays out, it doesn't open after all.)
+    this.walker.stop()
     this.setMode('roam')
     if (!this.nav.free(this.k.position.x, this.k.position.z) && this.walker.floor.id === 'deck') {
       const p = this.nav.nearestFree(this.k.position.x, this.k.position.z)
@@ -653,6 +657,7 @@ export class SeaHome extends Stage {
     this.flights.clear()
     this.work?.leave()
     this.work = null
+    this.jobBag.dispose()
     if (this.walker.floor.id === 'deck') this.k.position.y = 0
   }
   /** A job's done: a cheer, it's saved, and back to walking round. The fourth one brings the bulbs. */

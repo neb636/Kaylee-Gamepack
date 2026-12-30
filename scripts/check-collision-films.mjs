@@ -122,6 +122,30 @@ try {
           }
           world.go('roam')
           go('home once more', q => q.inside && q.at.z < 1.2, 'door')
+          // From the fridge to the coffee machine, but out again on the way: it doesn't open after all.
+          for (const [from, to] of [['fridge', 'coffee'], ['coffee', 'fridge']]) {
+            world.go(from, true)
+            world.go(to)
+            world.update(0.05)
+            world.go('roam')
+            for (let i = 0; i < 80; i++) world.update(0.05)
+            if (world.qa().mode !== 'roam') throw Error(`Sea house: the ${to} opened after she left`)
+          }
+          // In and out of the painting, over and over: nothing piles up.
+          const things = () => {
+            let n = 0
+            const count = (bag) => { for (const item of bag.items) item.items ? count(item) : n++ }
+            count(world.bag)
+            return n
+          }
+          const had = things()
+          for (let i = 0; i < 5; i++) {
+            world.go('paint')
+            world.update(0.05)
+            world.go('roam')
+          }
+          if (things() > had) throw Error(`Sea house: painting left ${things() - had} things behind`)
+          go('home for the slide', q => q.inside && q.at.z < 1.2, 'door')
           // The slide, wherever decorating lets it stand: down it and off, never through a wall or the kitchen's divider.
           world.s.items = { ...world.s.items, slide: [-3.2, -1.35, 0] }
           world.make('slide')
