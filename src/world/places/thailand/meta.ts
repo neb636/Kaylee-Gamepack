@@ -10,7 +10,7 @@ import { MALL_FACTS, NAN_FACTS, SAMET_FACTS, TRIP_FACTS } from './trip/facts'
 // the fiddler crab sticker, and its tap-to-hear facts are on the stamp screen and the passport. The second is the mall
 // day at ICONSIAM (thailand/mall-trip.md (retired; in git history)): it earns the pizza slice sticker. The third is the Nan road trip
 // (nan-trip.md in git history), the pink mushroom sticker. The fourth is the Koh Samet island trip (thailand/samet-trip.md (retired; in git history)),
-// the pink mermaid sticker. Krabi's, Nan's and Koh Samet's pins on the map start those three; Bangkok's pin opens the
+// the pink mermaid sticker. The fifth is the sea house (activities/sea-house/), opened from the home screen. Krabi's, Nan's and Koh Samet's pins on the map start those three; Bangkok's pin opens the
 // Bangkok map, where the house and ICONSIAM (the mall day) each have a pin.
 const meta: PlaceMeta = {
   id: 'thailand',
@@ -26,9 +26,9 @@ const meta: PlaceMeta = {
     { id: 'mall-trip', name: 'Mall Day at ICONSIAM', icon: '🛝', pos: { x: 43, y: 45 }, sticker: { name: 'Pizza slice', img: art.pizza, fact: L.mall.trip.sticker } },
     { id: 'nan-trip', name: 'Road Trip to Nan', icon: '🚙', pos: { x: 45, y: 14 }, sticker: { name: 'Pink mushroom', img: art.mushroom, fact: L.nan.trip.sticker } },
     { id: 'samet-trip', name: 'Koh Samet Island', icon: '🏝️', pos: { x: 52, y: 62 }, sticker: { name: 'Pink mermaid', img: art.mermaid, fact: L.samet.trip.sticker } },
+    // (Opens from its tile on the home screen; it has no pin on the Thailand map.)
+    { id: 'sea-house', name: 'The Sea House', icon: '🏠', pos: { x: 62, y: 70 }, sticker: { name: 'Sea house', img: art.seaHouse, fact: L.seaHouse.sticker } },
   ],
-  // Built, and waiting for the user's "ship it" (then it needs a pin on the map: activities/hub/map/).
-  inTheWorks: [{ id: 'sea-house', name: 'The Sea House', icon: '🏠', pos: { x: 62, y: 70 }, sticker: { name: 'Sea house', img: art.seaHouse, fact: L.seaHouse.sticker } }],
   facts: [
     { icon: '👋', label: 'Sawasdee!', say: L.facts.hello },
     { icon: '🐘', label: 'Elephants', say: L.facts.elephant },

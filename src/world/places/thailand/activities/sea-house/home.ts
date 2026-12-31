@@ -1,9 +1,9 @@
-// The sea house, all of it in one world: she walks up the jetty to an old house on stilts that Grandma Taeng gives her,
+// The sea house, all of it in one world: she walks up the jetty to an old house on stilts where Mom and Dad are waiting,
 // fixes it with her own hands (jobs.ts), moves in, and lives there.
 //   roam       she walks anywhere, swims, and every single thing answers a tap (the roof lifts off when she's inside)
 //   a job      a close-up: porch, roof, paint, windows, and the party lights last
 //   fridge     its doors swing open: eat, and meet who lives in the freezer
-//   coffee     hold a button to pour, layer on layer; drink it (zoomies!) or take it to Grandma Taeng (tortoise zoomies!)
+//   coffee     hold a button to pour, layer on layer; drink it (zoomies!) or take it to Dad (Dad zoomies!)
 //   decorate   tap a thing for its next look, slide it where she wants it, open the moving box
 //   party      the lights are on, friends come, and she sets off the fireworks
 // Everything she makes is saved by the screen (`save`).
@@ -26,15 +26,14 @@ import { L } from '../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../trip/legs/stage'
 import { Walker, type Link } from '../../trip/walk'
 import { turtle } from '../hub/map/toys'
-import { RIVAL_LOOKS } from '../nan-trip/cup/rivals'
 import { Fish } from '../samet-trip/jetski/critters'
-import { Islander, makeGeckos } from '../samet-trip/story/islander'
+import { familyIslander, Islander, makeGeckos } from '../samet-trip/story/islander'
 import { makePiece, treasure, type Piece } from './furniture'
 import { buildHouse, outline, type House } from './house'
 import { DeckWork, haloMat, lightBulb, LightsWork, PaintWork, parkPots, RoofWork, WindowWork, workLine, type Ctx, type Work } from './jobs'
 import { buildKitchen, COFFEE_C, FOODS, GLASS_H, LAYERS, MILK_C, type Food, type Kitchen } from './kitchen'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
-import { BED_Y, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ISLET, ITEM_IDS, ITEMS, JETTY, JOBS, LADDER, LADDER_DECK, LADDER_SEA, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, START, SWIM, SWIM_Y, TAENG, TAENG_AT, TAENG_LOOP, WALL_H, type ItemId, type Job, type XZ } from './layout'
+import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ISLET, ITEM_IDS, ITEMS, JETTY, JOBS, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, START, SWIM, SWIM_Y, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
 import { canvas, drawShow, SHOWS, texture } from './paint'
 import { bedAt, buildScenery, type Scenery } from './scenery'
 import { lagoonBed, radioBeat, sfx } from './sounds'
@@ -83,7 +82,7 @@ export interface HomeStart {
   save: HomeSave
   mode: Mode
   at: 'jetty' | 'porch' | 'home' | 'sea' | 'islet'
-  /** She has only just got here: Grandma Taeng gives her the house. */
+  /** She has only just got here: Mom and Dad show her the house. */
   intro: boolean
 }
 
@@ -124,7 +123,7 @@ function dolphin(bag: Bag) {
 
 const roam = (yaw: number, lo: number, hi: number): Roam => ({ yaw: [-yaw, yaw], pitch: [lo, hi], zoom: [0.6, 1.5] })
 const IDS: [string, string][] = [
-  ['family:kaylee', 'You'], ['taeng', 'Grandma Taeng'], ['tuk', 'Tuk'], ['kae', 'Kae'],
+  ['family:kaylee', 'You'], ['family:ji', 'Mom'], ['family:nick', 'Dad'], ['tuk', 'Tuk'], ['kae', 'Kae'],
   ...JOBS.map((j): [string, string] => [`job:${j}`, { deck: 'Fix the porch', roof: 'Fix the roof', paint: 'Paint the house', windows: 'Wash the windows' }[j]]),
   ['job:lights', 'Turn on the party lights'],
   ['door', 'Front door'], ['board', 'Diving board'], ['ladder', 'Ladder'], ['radio', 'Radio'], ['shower', 'Shower'], ['hammock', 'Hammock'], ['boat', 'Boat'],
@@ -152,7 +151,8 @@ export class SeaHome extends Stage {
   private kitchen: Kitchen
   private kitchenBag: Bag
   private k: Avatar
-  private taeng: Islander
+  private mom: Islander
+  private dad: Islander
   private guests: Islander[] = []
   private nav: NavGrid
   private walker: Walker
@@ -190,12 +190,12 @@ export class SeaHome extends Stage {
   private eaten = new Set<Food>()
   private popT = new Map<Object3D, number>()
   private pour: { which: 'coffee' | 'milk' | null; layers: { c: 'coffee' | 'milk'; h: number }[]; over: number } = { which: null, layers: [], over: 0 }
-  /** The glass in her hand (or Grandma Taeng's). */
+  /** The glass in her hand (or Dad's). */
   private carry: Group | null = null
   private zoom = 0
-  private taengZoom = -1
+  private dadZoom = -1
   private jobBag: Bag
-  private taengPath: XZ[] = []
+  private dadPath: XZ[] = []
   private wash = 0
   private washT = 0
   private radio = { on: false, t: 0, beat: 0 }
@@ -221,7 +221,7 @@ export class SeaHome extends Stage {
   private party = { shots: 0, t: 0, done: false }
   private introT = -1
   private said = new Map<string, number>()
-  private turn = { taeng: 0, dive: 0 }
+  private turn = { mom: 0, dad: 0, dive: 0 }
   private discoDots: Mesh[] = []
   private isTall = false
   private splashes = 0
@@ -275,9 +275,10 @@ export class SeaHome extends Stage {
     // ---------------------------------------------------------------- who's here
     this.jobBag = bag.add(new Bag())
     this.k = this.makeFamily([]).kaylee
-    this.taeng = new Islander('taeng', 'Grandma Taeng', RIVAL_LOOKS.taeng, bag, 'taeng')
-    this.seatTaeng()
-    this.root.add(this.k.root, this.taeng.root)
+    this.mom = familyIslander('ji', bag)
+    this.dad = familyIslander('nick', bag)
+    this.seatFolks()
+    this.root.add(this.k.root, this.mom.root, this.dad.root)
     this.ring = new Group()
     const donut = [P.torus(0.44, 0.15, '#FF9CC3', { rot: [Math.PI / 2, 0, 0] })]
     for (let i = 0; i < 22; i++) {
@@ -349,7 +350,7 @@ export class SeaHome extends Stage {
     g.block(4.0, 5.8, PORCH[3] - 0.12, PORCH[3])
     g.block(BOARD.x - 0.36, BOARD.x + 0.36, BOARD.z0 - 0.45, PORCH[3])
     g.blockCircle(RADIO.x, RADIO.z, 0.32)
-    g.blockCircle(TAENG.x, TAENG.z, 0.5)
+    for (const [x, z] of [MOM_SEAT, DAD_SEAT]) g.blockCircle(x, z, 0.42)
     g.block(5.1, 6.65, 0.1, 1.15)
     g.block(HAMMOCK.x - HAMMOCK.len / 2 - 0.2, HAMMOCK.x + HAMMOCK.len / 2 + 0.2, HAMMOCK.z - 0.4, HAMMOCK.z + 0.4)
     for (const [px, pz] of [[-1.7, -1.6], [0.6, -2.5], [-2.9, 0.8], [1.7, 0.9]]) g.blockCircle(ISLET.x + px, ISLET.z + pz, 0.24)
@@ -440,9 +441,15 @@ export class SeaHome extends Stage {
     k.setPose('stand')
     k.hopTo(to, 0.28, 0.18, run)
   }
-  private seatTaeng() {
-    this.taeng.place(TAENG.x, 0, TAENG.z, TAENG.face)
-    this.taeng.m.place(TAENG.x + 0.02, 0.44, TAENG.z + 0.05, TAENG.face, 'sit')
+  /** Mom and Dad on their bench, side by side. */
+  private seatFolks() {
+    this.sitDown(this.mom, MOM_SEAT)
+    this.sitDown(this.dad, DAD_SEAT)
+  }
+  private sitDown(g: Islander, [x, z]: XZ) {
+    g.place(x, 0, z, BENCH.face)
+    g.m.place(x, BENCH.seat - 0.1 * g.m.height, z, BENCH.face, 'sit')
+    g.root.rotation.z = 0
   }
   private setMode(m: Mode) {
     if (this.mode === m) return
@@ -510,12 +517,12 @@ export class SeaHome extends Stage {
 
   // ================================================================ getting there
 
-  /** Up the jetty: the whole old house, then Grandma Taeng hands it over. */
+  /** Up the jetty: the whole old house, then over to Mom and Dad on their bench. */
   private intro() {
     this.introT = 0
-    this.taeng.m.lookAt(-7, 0.8, 3.4)
-    this.later(0.7, () => this.walker.goTo('deck', TAENG_AT, () => {
-      this.k.faceToward(TAENG.x, TAENG.z)
+    for (const g of [this.mom, this.dad]) g.m.lookAt(-7, 0.8, 3.4)
+    this.later(0.7, () => this.walker.goTo('deck', BENCH_AT, () => {
+      this.k.faceToward(BENCH.x, BENCH.z)
       this.k.setPose('wai')
       this.later(1.5, () => this.k.pose === 'wai' && this.k.setPose('stand'))
     }))
@@ -571,11 +578,11 @@ export class SeaHome extends Stage {
       this.toRoam()
       return
     }
-    // Something to do with her hands: the coffee wears off, and Grandma Taeng is back on her bench, off the porch.
+    // Something to do with her hands: the coffee wears off, and Dad is back on the bench, off the porch.
     this.zoom = 0
-    if (this.taengZoom >= 0 && m !== 'fridge' && m !== 'coffee' && m !== 'decorate') {
-      this.taengZoom = -1
-      this.seatTaeng()
+    if (this.dadZoom >= 0 && m !== 'fridge' && m !== 'coffee' && m !== 'decorate') {
+      this.dadZoom = -1
+      this.sitDown(this.dad, DAD_SEAT)
     }
     if (m !== 'fridge' && m !== 'coffee') {
       this.onItem = null
@@ -644,6 +651,11 @@ export class SeaHome extends Stage {
     this.pour.which = null
     if (this.mode === 'fridge' || this.mode === 'coffee') sfx.pop()
     if (this.mode === 'decorate') this.furnish()
+    // The dancing's over: Mom and Dad sit down again.
+    if (this.mode === 'party') {
+      this.seatFolks()
+      for (const g of this.guests) g.root.rotation.z = 0
+    }
     // (On her way from the fridge to the coffee machine, or back: she stays out, it doesn't open after all.)
     this.walker.stop()
     this.setMode('roam')
@@ -675,8 +687,10 @@ export class SeaHome extends Stage {
     if (!this.s.fixed.includes(w.id)) this.save({ fixed: [...this.s.fixed, w.id] })
     if (w.id === 'windows') this.house.blooms.forEach((b) => b.scale.setScalar(1))
     this.setMode('roam')
-    this.taeng.pull('happy')
-    this.taeng.m.react('hop')
+    for (const g of [this.mom, this.dad]) {
+      g.pull('happy')
+      g.m.react('hop')
+    }
     const n = this.s.fixed.length
     this.later(0.5, () => {
       if (n >= JOBS.length && !this.s.party) this.hev.say(L.seaHouse.all)
@@ -699,10 +713,12 @@ export class SeaHome extends Stage {
     kae.place(-8.6, 0, 3.6, 90)
     tuk.walkTo(-1.7, 3.5, 2.2, 20)
     kae.walkTo(2.0, 3.6, 2.8, -20)
-    this.taeng.place(-3.2, 0, 3.3, 25)
+    // Mom and Dad dance right behind her.
+    this.mom.place(-0.75, 0, 2.7, 5)
+    this.dad.place(1.05, 0, 2.7, -5)
     this.radio.on = true
     this.party = { shots: 0, t: 0, done: false }
-    this.later(0.5, () => this.hev.say(L.seaHouse.party.taeng))
+    this.later(0.5, () => this.hev.say(L.seaHouse.party.mom))
     this.later(2.6, () => this.party.shots === 0 && this.hev.say(L.seaHouse.party.sky))
   }
   private firework(x: number, y: number) {
@@ -725,7 +741,7 @@ export class SeaHome extends Stage {
         const v = heart ? V(heart[Math.floor((i / n) * heart.length)][0] * 5.4 * r, heart[Math.floor((i / n) * heart.length)][1] * 5.4 * r + 0.5, 0) : V(Math.cos(a) * 5.6 * r, Math.sin(a) * 5.6 * r + 0.6, (Math.random() - 0.5) * 2)
         this.rockets.emit(at, v, 1.5 + Math.random() * 0.5, 0.24, i % 2 ? c : (c + 2) % 6)
       }
-      for (const g of [this.taeng, ...this.guests]) if (Math.random() < 0.6) g.m.react('hop')
+      for (const g of [this.mom, this.dad, ...this.guests]) if (Math.random() < 0.6) g.m.react('hop')
       this.k.react('hop')
     })
     if (this.party.shots === 2) this.later(0.8, () => this.hev.say(L.seaHouse.party.kae))
@@ -736,7 +752,7 @@ export class SeaHome extends Stage {
         sfx.tada()
         for (let i = 0; i < 5; i++) this.later(i * 0.25, () => this.stars.burst(V(-3 + i * 1.6, 2.4, 3.6), 16, 2.4, 2, 1.4, 0.16))
         this.k.twirl()
-        for (const g of [this.taeng, ...this.guests]) g.pull('happy')
+        for (const g of [this.mom, this.dad, ...this.guests]) g.pull('happy')
       })
       this.later(4.2, () => {
         this.save({ party: true })
@@ -804,8 +820,9 @@ export class SeaHome extends Stage {
       sfx.cannonball()
       this.jumpFish(DIVE_AT[0], DIVE_AT[1])
       this.later(0.7, () => {
-        this.taeng.m.react('hop')
-        this.talk('taeng', L.seaHouse.dive[this.turn.dive++ % L.seaHouse.dive.length], 6)
+        if (this.dadZoom < 0) this.dad.m.react('hop')
+        this.mom.m.react('hop')
+        this.talk('dive', L.seaHouse.dive[this.turn.dive++ % L.seaHouse.dive.length], 6)
       })
     })
     k.hopTo(V(DIVE_AT[0], SWIM_Y, DIVE_AT[1]), 0.5, 0, done)
@@ -1021,7 +1038,8 @@ export class SeaHome extends Stage {
     this.jiggle(this.sea.radio)
     if (this.radio.on) {
       this.k.twirl()
-      if (this.taengZoom < 0) this.taeng.m.react('hop')
+      this.mom.m.react('hop')
+      if (this.dadZoom < 0) this.dad.m.react('hop')
     }
   }
 
@@ -1164,31 +1182,31 @@ export class SeaHome extends Stage {
   private share() {
     const m = this.carry
     if (!m) return
-    this.walker.goTo('deck', TAENG_AT, () => {
+    this.walker.goTo('deck', BENCH_AT, () => {
       if (this.carry !== m) return
       this.carry = null
-      this.k.faceToward(TAENG.x, TAENG.z)
+      this.k.faceToward(this.dad.pos.x, this.dad.pos.z)
       this.root.attach(m)
       this.hev.say(L.seaHouse.sip)
-      this.flights.add(m, m.position.clone(), this.taeng.pos.clone().add(V(0.12, 0.62, 0.42)), {
+      this.flights.add(m, m.position.clone(), this.dad.pos.clone().add(V(0.12, 0.72, 0.42)), {
         dur: 0.5, arc: 0.3,
         then: () => {
           this.later(1.5, () => sfx.slurp())
           this.later(2.3, () => {
             this.dropGlass()
-            this.taeng.pull('wow')
+            this.dad.pull('wow')
             sfx.boing()
           })
-          this.later(3.0, () => this.taengGo())
+          this.later(3.0, () => this.dadGo())
         },
       })
     })
   }
-  /** The slowest tortoise in Thailand has had a coffee. */
-  private taengGo() {
-    this.taengZoom = 0
-    // (Clear of the bench she sits on, Kaylee beside it and the radio's barrel.)
-    this.taengPath = TAENG_LOOP.map((p) => [...p] as XZ)
+  /** Dad has had a very strong coffee. */
+  private dadGo() {
+    this.dadZoom = 0
+    // (Clear of the bench with Mom on it, Kaylee beside it and the radio's barrel.)
+    this.dadPath = ZOOM_LOOP.map((p) => [...p] as XZ)
     this.hev.say(L.seaHouse.zoom)
     sfx.zoom()
     this.k.react('hop')
@@ -1279,7 +1297,7 @@ export class SeaHome extends Stage {
   protected pickRoots(): Object3D[] {
     if (this.mode === 'decorate') return [...[...this.pieces.values()].map((p) => p.root), this.box, this.kitchen.fridge, this.kitchen.root, this.house.floor, ...this.house.walls]
     if (this.mode === 'fridge' || this.mode === 'coffee') return [this.kitchen.root]
-    return [this.k.root, this.taeng.root, ...this.guests.map((g) => g.root), ...Object.values(this.tools).filter((t) => t.visible), ...[...this.pieces].filter(([id]) => id !== 'rug').map(([, p]) => p.root), this.box, this.kitchen.root, this.sea.radio, this.sea.shower, this.sea.hammock, this.sea.boat, this.sea.board, ...this.sea.pots, ...this.shells, this.dol.g, this.tur.t.root]
+    return [this.k.root, this.mom.root, this.dad.root, ...this.guests.map((g) => g.root), ...Object.values(this.tools).filter((t) => t.visible), ...[...this.pieces].filter(([id]) => id !== 'rug').map(([, p]) => p.root), this.box, this.kitchen.root, this.sea.radio, this.sea.shower, this.sea.hammock, this.sea.boat, this.sea.board, ...this.sea.pots, ...this.shells, this.dol.g, this.tur.t.root]
   }
   protected roams() {
     return this.mode === 'roam' && this.introT < 0 && !this.asleep && !this.under
@@ -1382,12 +1400,17 @@ export class SeaHome extends Stage {
         k.react('hop')
         sfx.giggle()
         return
-      case 'taeng':
-        if (this.taengZoom >= 0) return
+      case 'family:ji':
+        this.mom.m.react('wave')
+        this.mom.pull('happy')
+        this.talk('mom', L.seaHouse.mom[this.turn.mom++ % L.seaHouse.mom.length])
+        return
+      case 'family:nick':
+        if (this.dadZoom >= 0) return
         if (this.carry) return this.share()
-        this.taeng.m.react('wave')
-        this.taeng.pull('happy')
-        this.talk('taeng', L.seaHouse.taeng[this.turn.taeng++ % L.seaHouse.taeng.length])
+        this.dad.m.react('wave')
+        this.dad.pull('happy')
+        this.talk('dad', L.seaHouse.dad[this.turn.dad++ % L.seaHouse.dad.length])
         return
       case 'door':
         this.rise(() => this.walker.goTo('deck', this.inside() ? [0, 3.1] : [0, 0.9]))
@@ -1469,9 +1492,13 @@ export class SeaHome extends Stage {
     sfx.splash()
     sfx.squeak()
   }
+  /** Who that is at the party (never Kaylee). */
+  private guest(id: string | null) {
+    return id === 'family:ji' ? this.mom : id === 'family:nick' ? this.dad : id === 'tuk' ? this.guests[0] : id === 'kae' ? this.guests[1] : null
+  }
   private tapParty(id: string | null, x: number, y: number) {
-    if (id === 'taeng' || id === 'tuk' || id === 'kae') {
-      const g = id === 'taeng' ? this.taeng : this.guests[id === 'tuk' ? 0 : 1]
+    const g = this.guest(id)
+    if (g) {
       g.m.react('hop')
       g.pull('happy')
       sfx.giggle()
@@ -1741,32 +1768,34 @@ export class SeaHome extends Stage {
   }
   private people(dt: number, t: number) {
     const kp = this.k.position
-    const ty = this.taeng
-    if (this.taengZoom >= 0) {
+    const { mom, dad } = this
+    if (this.mode !== 'party') mom.m.lookAt(kp.x, kp.y + 0.7, kp.z)
+    if (this.dadZoom >= 0) {
       // Round and round the porch in a blur.
-      if (!ty.walking) {
-        const n = this.taengPath.shift()
+      if (!dad.walking) {
+        const n = this.dadPath.shift()
         if (n) {
-          const d = Math.hypot(n[0] - ty.pos.x, n[1] - ty.pos.z)
-          if (this.taengZoom === 0) ty.m.place(ty.pos.x, 0, ty.pos.z, 0)
-          this.taengZoom++
-          ty.walkTo(n[0], n[1], d / 9.5, 0, () => 0)
-          if (this.taengZoom % 3 === 0) sfx.whoosh()
+          const d = Math.hypot(n[0] - dad.pos.x, n[1] - dad.pos.z)
+          if (this.dadZoom === 0) dad.m.place(dad.pos.x, 0, dad.pos.z, 0)
+          this.dadZoom++
+          dad.walkTo(n[0], n[1], d / 9.5, 0, () => 0)
+          if (this.dadZoom % 3 === 0) sfx.whoosh()
         } else {
-          this.taengZoom = -1
-          this.seatTaeng()
-          ty.pull('happy')
+          this.dadZoom = -1
+          this.sitDown(dad, DAD_SEAT)
+          dad.pull('happy')
           sfx.thump()
           this.later(0.6, () => this.hev.say(L.seaHouse.after))
         }
       }
-      if (Math.random() < dt * 40) this.stars.emit(ty.pos.clone().add(V(0, 0.4 + Math.random() * 0.5, 0)), V(0, 0.5, 0), 0.6, 0.13)
-    } else if (this.mode !== 'party') ty.m.lookAt(kp.x, kp.y + 0.7, kp.z)
-    ty.update(dt, t)
+      if (Math.random() < dt * 40) this.stars.emit(dad.pos.clone().add(V(0, 0.4 + Math.random() * 0.5, 0)), V(0, 0.5, 0), 0.6, 0.13)
+    } else if (this.mode !== 'party') dad.m.lookAt(kp.x, kp.y + 0.7, kp.z)
+    mom.update(dt, t)
+    dad.update(dt, t)
     for (const g of this.guests) g.update(dt, t)
     if (this.mode === 'party') {
       // Everybody dances to the radio.
-      ;[ty, ...this.guests].forEach((g, i) => {
+      ;[mom, dad, ...this.guests].forEach((g, i) => {
         if (g.walking) return
         g.pos.y = Math.abs(Math.sin(t * 4 + i * 0.8)) * 0.12
         g.root.rotation.z = Math.sin(t * 4 + i) * 0.06
@@ -1903,8 +1932,8 @@ export class SeaHome extends Stage {
         return tall ? { center: V(this.panX, 0.7, -0.9), half: V(3.0, 1.2, 2.8), yaw: 0, pitch: 46, minDist: 7 } : { center: V(0, 0.62, -0.95), half: V(4.7, 0.9, 2.7), yaw: 0, pitch: short ? 42 : 47, minDist: 7 }
     }
     if (this.introT >= 0 && this.introT < 4.2) return { center: V(tall ? -2.6 : -1.6, 1.3, 1.5), half: tall ? V(6.2, 3.4, 2.5) : V(7.8, 3.0, 2.5), yaw: -14, pitch: 8, minDist: 9 }
-    // Grandma Taeng's zoomies: the whole porch, to watch her go round.
-    if (this.taengZoom >= 0) return { center: V(0.4, 1.6, 2.6), half: tall ? V(5.2, 3, 2) : V(7.2, 2.4, 2), yaw: 0, pitch: 12, minDist: 9 }
+    // Dad's zoomies: the whole porch, to watch him go round.
+    if (this.dadZoom >= 0) return { center: V(0.4, 1.6, 2.6), half: tall ? V(5.2, 3, 2) : V(7.2, 2.4, 2), yaw: 0, pitch: 12, minDist: 9 }
     if (this.under) return { center: V(p.x, -2.0, p.z), half: tall ? V(1.9, 1.7, 1.4) : V(2.9, 1.5, 1.4), yaw: 0, pitch: 38, minDist: 5 }
     if (this.walker.floor.id === 'sea' || this.walker.riding) return { center: V(clamp(p.x, -4, 10), SEA_Y + 0.5, p.z - 0.3), half: tall ? V(2.6, 2.4, 2.4) : V(4.0, 1.8, 2.4), yaw: 0, pitch: 34, minDist: 7, roam: roam(50, -14, 25) }
     if (this.inside()) return { center: V(clamp(p.x, tall ? -3.1 : -2.0, tall ? 3.1 : 2.0), 0.75, -0.45), half: tall ? V(2.2, 1.3, 2.9) : V(3.7, 1.15, 2.9), yaw: 0, pitch: 36, minDist: 6, roam: roam(40, -14, 24) }
@@ -1921,7 +1950,7 @@ export class SeaHome extends Stage {
       return this.toolUp(j) ? { at: this.tools[j].position.clone(), r: 0.62, glow: false, max: 170, prio: 4 } : null
     }
     if (m === 'party') {
-      const g = id === 'taeng' ? this.taeng : id === 'tuk' ? this.guests[0] : id === 'kae' ? this.guests[1] : null
+      const g = this.guest(id)
       return g ? { at: g.pos.clone().setY(0.7), r: 0.36, max: 120 } : null
     }
     if (m === 'fridge') {
@@ -1958,8 +1987,10 @@ export class SeaHome extends Stage {
     }
     const q = this.walker.floor.id === 'sea'
     switch (id) {
-      case 'taeng':
-        return this.taengZoom < 0 && !open ? { at: this.taeng.pos.clone().setY(this.taeng.pos.y + 0.55), r: 0.42, max: 130, glow: !!this.carry } : null
+      case 'family:ji':
+        return open ? null : { at: this.mom.pos.clone().setY(this.mom.pos.y + 0.75), r: 0.4, max: 130, prio: 2 }
+      case 'family:nick':
+        return this.dadZoom < 0 && !open ? { at: this.dad.pos.clone().setY(this.dad.pos.y + 0.8), r: 0.4, max: 130, prio: 2, glow: !!this.carry } : null
       case 'door':
         return open ? { at: V(0, 0.05, 2.35), r: 0.42, max: 110, prio: 2 } : { at: V(0, 1.0, FRONT_Z + 0.1), r: 0.6, max: 140, prio: 1 }
       case 'board':
@@ -2003,7 +2034,7 @@ export class SeaHome extends Stage {
     return {
       mode: this.mode, fixed: this.s.fixed, at: { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2) }, floor: this.walker.floor.id, inside: this.inside(), open: +this.openK.toFixed(2),
       btnAt: this.mode === 'coffee' ? this.toScreen(this.kitchen.btnCoffee.getWorldPosition(new Vector3()), 0.16, 200) : null,
-      taeng: { x: this.taeng.pos.x, z: this.taeng.pos.z }, work: this.work?.qa() ?? null, glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), taengZoom: this.taengZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
+      dad: { x: this.dad.pos.x, z: this.dad.pos.z }, work: this.work?.qa() ?? null, glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), dadZoom: this.dadZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
       shots: this.party.shots, dusk: +this.duskK.toFixed(2), show: this.show, splashes: this.splashes, plan: this.walker.plan, asleep: this.asleep, pose: this.k.pose, touches: this.touches, dolphin: this.dol.t < 1, bed: BED_Y, box: this.box.visible,
     }
   }

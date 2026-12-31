@@ -1,6 +1,6 @@
 // Everything round the sea house: the clear green lagoon with its sandy bed, coral and seagrass, the palm islet at the
 // jetty's end, Krabi's limestone towers on the horizon, a longtail at its mooring, and the things on the decks (the
-// diving board, the outdoor shower, the hammock, the radio, Grandma Taeng's bench, the paint pots and the planks).
+// diving board, the outdoor shower, the hammock, the radio, Mom and Dad's bench, the paint pots and the planks).
 import { BufferAttribute, Fog, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry, Vector3, type Scene } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { crown, planted, tuft } from '../../../../engine3d/foliage'
@@ -11,7 +11,7 @@ import { restingLongtail } from '../../trip/vehicles/krabi-hull'
 import { Sky } from '../boat-trip/bay/sky'
 import { foamRing, tower } from '../boat-trip/bay/scenery'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
-import { BED_Y, BOARD, HAMMOCK, ISLET, RADIO, SEA_Y, SHOWER, TAENG } from './layout'
+import { BED_Y, BENCH, BOARD, HAMMOCK, ISLET, RADIO, SEA_Y, SHOWER } from './layout'
 
 const { P, merge, solid } = K
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -213,11 +213,11 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   radio.userData.pick = 'radio'
   root.add(radio)
 
-  // Grandma Taeng's bench, with her flask and a cushion.
+  // Mom and Dad's bench, with a cushion each.
   const tb = new Group()
-  tb.position.set(TAENG.x, 0, TAENG.z)
-  tb.rotation.y = (TAENG.face * Math.PI) / 180
-  tb.add(solid(merge([P.rbox(1.15, 0.09, 0.5, 0.03, WOOD.pale, { at: [0, 0.4, 0] }), ...[-0.48, 0.48].flatMap((x) => [P.rbox(0.09, 0.4, 0.42, 0.02, WOOD.post, { at: [x, 0.2, 0] })]), P.rbox(1.15, 0.3, 0.07, 0.03, WOOD.pale, { at: [0, 0.74, -0.24], rot: [-0.12, 0, 0] }), P.rbox(0.62, 0.08, 0.44, 0.04, '#FFB8D0', { at: [0, 0.47, 0.01] })]), bag))
+  tb.position.set(BENCH.x, 0, BENCH.z)
+  tb.rotation.y = (BENCH.face * Math.PI) / 180
+  tb.add(solid(merge([P.rbox(BENCH.w, 0.09, 0.5, 0.03, WOOD.pale, { at: [0, 0.4, 0] }), ...[-0.66, 0.66].flatMap((x) => [P.rbox(0.09, 0.4, 0.42, 0.02, WOOD.post, { at: [x, 0.2, 0] })]), P.rbox(BENCH.w, 0.3, 0.07, 0.03, WOOD.pale, { at: [0, 0.74, -0.24], rot: [-0.12, 0, 0] }), P.rbox(0.66, 0.08, 0.44, 0.04, '#FFB8D0', { at: [-0.38, 0.47, 0.01] }), P.rbox(0.66, 0.08, 0.44, 0.04, '#8FE3C8', { at: [0.38, 0.47, 0.01] })]), bag))
   root.add(tb)
 
   // The paint pots, lined up on a plank by the side of the porch; the colors in them are what the roller dips into.
