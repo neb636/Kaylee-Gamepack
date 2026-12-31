@@ -9254,11 +9254,11 @@
     "file": "26cebeeb0064.mp3"
   },
   {
-    "text": "This house is yours now, dear!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 3192,
-    "file": "0c4f65030f4d.mp3"
+    "text": "Look! Our new sea house!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2496,
+    "file": "6b10590a2978.mp3"
   },
   {
     "text": "Tap a tool to fix something.",
@@ -9345,39 +9345,32 @@
     "file": "3cd9cc25fb7a.mp3"
   },
   {
-    "text": "So pretty!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1392,
-    "file": "a5d368111158.mp3"
+    "text": "You're a real builder!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1440,
+    "file": "ff57cb811c2c.mp3"
   },
   {
     "text": "It looks so happy!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1584,
-    "file": "8096b311788b.mp3"
-  },
-  {
-    "text": "You're a real builder!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1896,
-    "file": "babe6dda7a67.mp3"
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1776,
+    "file": "7898ade12027.mp3"
   },
   {
     "text": "Let's turn on the lights!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2040,
-    "file": "e79f6361769d.mp3"
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1728,
+    "file": "78faaf04f8f2.mp3"
   },
   {
-    "text": "Happy new house, dear!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2712,
-    "file": "a0e1ff69678f.mp3"
+    "text": "Happy new house!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1416,
+    "file": "08125fae0c63.mp3"
   },
   {
     "text": "Let's dance!",
@@ -9388,24 +9381,17 @@
   },
   {
     "text": "Ten out of ten!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1632,
-    "file": "23f4871b8578.mp3"
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1392,
+    "file": "9ecb268a2f78.mp3"
   },
   {
     "text": "Ha ha! What a splash!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2928,
-    "file": "260f5b4bf80a.mp3"
-  },
-  {
-    "text": "Again! Again!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1824,
-    "file": "f5fc21305adb.mp3"
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2328,
+    "file": "419237abbe35.mp3"
   },
   {
     "text": "A treasure for your shelf.",
@@ -9429,25 +9415,25 @@
     "file": "cf27cd17a849.mp3"
   },
   {
-    "text": "For me? Thank you, dear!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2856,
-    "file": "34cba2c357d5.mp3"
+    "text": "For me? Thank you!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2016,
+    "file": "e5fb28559fce.mp3"
   },
   {
     "text": "Wheeeee!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1464,
-    "file": "e21716baee42.mp3"
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1416,
+    "file": "b08e542dad91.mp3"
   },
   {
-    "text": "Oh my! Strong coffee!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2496,
-    "file": "9955a15cf062.mp3"
+    "text": "Whoa! Strong coffee!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1968,
+    "file": "b04857e49de2.mp3"
   },
   {
     "text": "Tap or slide anything.",
@@ -9464,25 +9450,32 @@
     "file": "d7e569513d8d.mp3"
   },
   {
-    "text": "Sawasdee ka! Nice house!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 3072,
-    "file": "49a54b6c570f.mp3"
+    "text": "Sawasdee ka! I love it here!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 3000,
+    "file": "77670fb60649.mp3"
+  },
+  {
+    "text": "Can you find the treasures?",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2016,
+    "file": "d43e349c179f.mp3"
   },
   {
     "text": "Coffee, please!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 1848,
-    "file": "edaade37ba55.mp3"
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1224,
+    "file": "aa9eca98e267.mp3"
   },
   {
     "text": "Jump off the board! I'll watch!",
-    "voice": "taeng",
-    "sig": "0da1b1b1e5",
-    "ms": 2640,
-    "file": "421220dd2839.mp3"
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2352,
+    "file": "e504aacf6ad1.mp3"
   },
   {
     "text": "Sea house sticker. It stands on long legs.",

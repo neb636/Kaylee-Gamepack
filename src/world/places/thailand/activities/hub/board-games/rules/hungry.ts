@@ -71,8 +71,12 @@ export interface Feel {
   plate: number
   cousins: number
   help: number
+  /** How many bites behind her the front cousin settles. */
+  room: number
 }
-export const FEEL_DEFAULTS: Feel = { neck: 7, chew: 0.34, plate: 0.42, cousins: 1.75, help: 0.32 }
+export const FEEL_DEFAULTS: Feel = { neck: 7, chew: 0.34, plate: 0.42, cousins: 1.75, help: 0.32, room: 0 }
+/** Bites of room one loss adds (and one win takes away). */
+const EASE = 1.5
 
 export interface Plate {
   course: number
@@ -90,7 +94,7 @@ export interface Plate {
   still: number
   /** How far the plate has turned. */
   turn: number
-  /** 0 after a win; one more after each loss, so the cousins get dreamier. */
+  /** How dreamy the cousins are (ease.ts): more after a loss, less after a win. */
   ease: number
   events: Event[]
   feel: Feel
@@ -291,14 +295,24 @@ function neck(p: Plate, seat: Seat, dt: number) {
   }
 }
 
-/** A cousin's go: they look, stretch, and miss about one in three. They slow down while they lead, and while she's away. */
+/** The cousin in front races her for the crown; the other two just enjoy the cake. With two people it's between them. */
+const rival = (p: Plate): Seat | null => (p.people.length > 1 ? null : ([1, 2, 3] as const).reduce((a, b) => (p.scores[b] > p.scores[a] ? b : a)))
+
+/**
+ * A cousin's go: they look, stretch, and miss about one in three. They slow down while they lead, and while she's away.
+ * The one in front wants to be just behind her: the further back, the quicker and surer, so a fast finger still gets a
+ * race. Every loss of hers leaves more room, every win a little less.
+ */
 function cousin(p: Plate, seat: Seat, dt: number) {
   const n = p.necks[seat]
-  if (n.mood !== 'wait' || p.still > 5) return
+  const lead = p.scores[seat] - p.scores[0]
+  const chase = rival(p) === seat ? Math.min(1, Math.max(0, -(lead + p.feel.room + p.ease * EASE) / 3)) : 0
+  // In a hurry, the next go comes with the mouth still full, as hers does.
+  if (p.still > 5 || !(n.mood === 'wait' || (chase > 0 && n.mood === 'chew' && n.t >= p.feel.chew * (1 - 0.7 * chase)))) return
   n.rest -= dt
   if (n.rest > 0) return
-  const lead = p.scores[seat] - p.scores[0]
-  const pace = Math.min(2.6, Math.max(0.55, 1 + lead * 0.1)) * (1 + 0.3 * Math.min(3, p.ease))
+  const tired = Math.max(0, p.ease)
+  const pace = Math.min(2.6, Math.max(0.55, 1 + lead * 0.1)) * (1 + 0.3 * Math.min(3, tired)) * (1 - 0.95 * chase)
   n.rest = p.feel.cousins * pace * (0.7 + p.random() * 0.6)
   const [mx, my] = rest(seat)
   const theirs = p.treats.filter((t) => t.z < 0.1 && reaches(seat, t.x, t.y) && !(t.kind === 'star' && p.t < 7)
@@ -306,7 +320,7 @@ function cousin(p: Plate, seat: Seat, dt: number) {
     && !p.necks.some((o, i) => i !== seat && o.mood === 'out' && hyp(o.tx - t.x, o.ty - t.y) < 0.25))
   if (!theirs.length) return
   const t = theirs.reduce((a, b) => (hyp(a.x - mx, a.y - my) < hyp(b.x - mx, b.y - my) ? a : b))
-  const off = p.random() < 0.32 + 0.06 * Math.min(3, p.ease) ? 0.3 : 0
+  const off = p.random() < (0.32 + 0.06 * Math.min(3, tired)) * (1 - chase) ? 0.3 : 0
   const a = p.random() * Math.PI * 2
   aim(p, seat, t.x + t.vx * 0.12 + Math.cos(a) * off, t.y + t.vy * 0.12 + Math.sin(a) * off)
 }

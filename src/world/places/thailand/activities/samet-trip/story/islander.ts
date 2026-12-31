@@ -7,6 +7,7 @@ import { bell } from '../../../../../../sdk'
 import type { Expression } from '../../../../../engine3d/characters/expressions'
 import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { FAMILY } from '../../../characters/family'
 import { Member } from '../../../characters/member'
 import { FIRE_DANCERS } from '../cast'
 
@@ -25,9 +26,9 @@ export class Islander {
   private droopGoal = 0
   private drooped = false
 
-  /** `voice`: their speaker in cast.json (their mouth moves when that voice plays). */
-  constructor(id: string, name: string, look: Look, bag: Bag, voice?: string) {
-    this.m = new Member({ id, name, who: name, height: look.height, spot: null, pitch: 220 }, bag, look, voice)
+  /** `voice`: their speaker in cast.json (their mouth moves when that voice plays). `look`: or a whole toy, already built. */
+  constructor(id: string, name: string, look: Look | Member, bag: Bag, voice?: string) {
+    this.m = look instanceof Member ? look : new Member({ id, name, who: name, height: look.height, spot: null, pitch: 220 }, bag, look, voice)
     this.m.root.userData.pick = id
   }
   get root() {
@@ -117,6 +118,12 @@ export class Islander {
     r.head.rotation.z += (tilt - r.head.rotation.z) * Math.min(1, dt * 12)
     r.head.rotation.x = nod
   }
+}
+
+/** One of the family (`ji`, `nick`...) with an islander's walk and faces: their own toy, their own voice. */
+export function familyIslander(id: string, bag: Bag) {
+  const who = FAMILY.find((f) => f.id === id)!
+  return new Islander(`family:${id}`, who.name, new Member({ ...who, spot: null }, bag), bag)
 }
 
 /** The fire dancers, as the story's two friends: Tuk (the green big brother, a worrier) and Kae (his mint little sister,

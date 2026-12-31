@@ -202,7 +202,7 @@ try {
             }
             world.collisions.assertClear()
           }
-          // Coffee for Grandma Taeng: she races round the porch, past the bench, the ladder and the radio's barrel.
+          // Coffee for Dad: he races round the porch, past the bench, the ladder and the radio's barrel.
           go('to the coffee machine', q => q.mode === 'coffee' && q.at.z < -2, 'coffee')
           for (let i = 0; i < 40; i++) world.update(0.05) // (the camera gets there)
           const button = world.qa().btnAt
@@ -211,11 +211,11 @@ try {
           world.pointerUp()
           go('with the glass', q => q.carrying, 'glass')
           go('out with the coffee', q => !q.inside && q.at.z > 2.8, 'door')
-          go('to Grandma Taeng', q => q.taengZoom >= 1, 'taeng')
+          go('to Dad', q => q.dadZoom >= 1, 'family:nick')
           let laps = 0
           go('the zoomies', q => {
-            if (q.taengZoom < 1) return true
-            if (++laps > 2 && world.collisions.blocked(q.taeng.x, q.taeng.z, 0.28)) throw Error('Grandma Taeng ran into something at ' + JSON.stringify(q.taeng))
+            if (q.dadZoom < 1) return true
+            if (++laps > 2 && world.collisions.blocked(q.dad.x, q.dad.z, 0.28)) throw Error('Dad ran into something at ' + JSON.stringify(q.dad))
             return false
           })
         }

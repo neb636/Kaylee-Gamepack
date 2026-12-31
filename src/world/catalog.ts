@@ -146,6 +146,7 @@ export const CATALOG = {
             { id: 'mountain-cup', name: 'Nan Mountain Cup', kind: 'game', tags: ['fast', 'race'], link: 'thailand/nan-trip/cup', sections: ['race', 'podium', 'cup-win'], card: 'thailand/cup', tile: './shelf/covers/thailand/cup.webp' },
           ],
         },
+        { id: 'sea-house', name: 'The Sea House', kind: 'activity', tags: ['making', 'playtime', 'water'], link: 'thailand/sea-house', card: 'thailand/sea-house', tile: './shelf/covers/thailand/sea-house.webp', featureTile: './shelf/covers/thailand/sea-house.webp', note: 'Fix it, have the party, then live there. One tile, and no pin on the Thailand map.' },
         { id: 'koh-samet', name: 'Koh Samet', kind: 'story', tags: ['adventure', 'water'], link: 'thailand/samet-trip', card: 'thailand/island', tile: './shelf/covers/thailand/island.webp', featureTile: './shelf/covers/thailand/island.webp', note: 'The Lost Fireflies: one tile, never split up.' },
       ],
     },
@@ -265,10 +266,10 @@ export interface CatalogList {
 /** Starting order before the home feed mixes the rows. */
 export const LISTS: readonly CatalogList[] = [
   { id: 'dressup', title: 'Dress up', tags: ['dressup'], first: ['wardrobe', 'santa-ride', 'barber', 'bath', 'alpaca'] },
-  { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'board-games', 'beach-house', 'harborland', 'big-frame'] },
+  { id: 'play', title: 'Playtime', tags: ['playtime'], first: ['agongs-house', 'sea-house', 'board-games', 'beach-house', 'harborland', 'big-frame'] },
   { id: 'yummy', title: 'Yummy things', tags: ['food'], first: ['pizzeria', 'cafe', 'dumplings', 'elephant-cafe'] },
   { id: 'zoom', title: 'Go fast', tags: ['fast'], first: ['racing-slide', 'santa-ride', 'slide', 'bike', 'boat-race'] },
-  { id: 'make', title: 'Make something', tags: ['making'], first: ['ice', 'giant-blocks', 'pyramid', 'postcard'] },
+  { id: 'make', title: 'Make something', tags: ['making'], first: ['sea-house', 'ice', 'giant-blocks', 'pyramid', 'postcard'] },
   { id: 'explore', title: 'Adventures', tags: ['adventure'], first: ['koh-samet', 'campfire', 'boat-trip', 'night'] },
   { id: 'care', title: 'Take care of them', tags: ['care'], first: ['vet', 'bath', 'forest'] },
   { id: 'krabi', title: 'Krabi', in: 'krabi', pins: ['baan-chang', 'pier', 'khaothong-hill'] },
