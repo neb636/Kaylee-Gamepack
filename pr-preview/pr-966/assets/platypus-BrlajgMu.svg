@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 446">
+  <!-- Pat the platypus. Flat, no outline: each part has a base, a shade below and to the right, and a light on top. -->
+  <defs>
+    <path id="tail" d="M160 262C158 212 118 158 62 150 22 146 0 170 2 200 6 246 62 292 128 292 148 290 160 280 160 262Z"/>
+    <path id="body" d="M236 184C190 186 146 212 130 248 112 280 106 318 114 338 126 362 190 378 262 378 340 382 420 366 440 318 452 280 440 220 420 190Z"/>
+    <path id="belly" d="M306 236C294 262 304 288 316 318 322 340 318 362 306 378 344 378 384 362 408 330 430 300 438 262 428 226Z"/>
+    <path id="hind" d="M130 250C112 278 104 312 110 336 112 350 116 360 122 366 142 376 168 374 182 364 188 352 206 342 210 316 214 276 196 240 166 236 150 234 138 238 130 250Z"/>
+    <path id="arm" d="M246 262C238 296 240 340 258 386 272 402 308 402 322 388 330 354 328 312 312 272 300 240 256 236 246 262Z"/>
+    <path id="far" d="M432 226C444 262 456 306 452 346 450 362 446 372 440 380 426 390 402 390 392 380 382 366 384 346 398 324 418 290 430 260 432 226Z"/>
+    <path id="head" d="M334 38C326 28 330 20 338 23 336 8 344-2 353 3 360 7 362 14 362 20 370 9 385 8 390 15 394 24 384 34 376 38 428 44 466 78 480 122 490 152 490 178 478 196 456 232 400 246 340 240 296 236 262 222 240 204 236 206 232 204 232 198 224 194 220 184 224 176 218 168 218 156 226 150 230 138 232 130 234 118 246 74 286 42 334 38Z"/>
+    <path id="top" d="M314 178C322 164 338 166 348 152 362 132 386 126 408 132 426 137 434 152 450 160 468 168 494 166 508 176 516 184 506 198 490 203 452 214 402 214 366 204 346 198 332 196 322 194 312 192 310 184 314 178Z"/>
+    <path id="foot" d="M28-14C30 0 28 8 18 14 8 20-2 26-2 34-1 42 8 44 16 41 24 38 30 42 36 48 42 54 54 54 60 47 64 41 70 39 78 41 88 45 99 43 100 35 100 26 88 20 78 14 68 8 64 0 64-14Z"/>
+    <clipPath id="ct"><use href="#tail"/></clipPath>
+    <clipPath id="cb"><use href="#body"/></clipPath>
+    <clipPath id="cy"><use href="#belly"/></clipPath>
+    <clipPath id="ch"><use href="#hind"/></clipPath>
+    <clipPath id="ca"><use href="#arm"/></clipPath>
+    <clipPath id="cf"><use href="#far"/></clipPath>
+    <clipPath id="cd"><use href="#head"/></clipPath>
+    <clipPath id="cp"><use href="#top"/></clipPath>
+    <clipPath id="co"><use href="#foot"/></clipPath>
+    <g id="paw">
+      <use href="#foot" fill="#66738a"/>
+      <g clip-path="url(#co)">
+        <path d="M10-20H80V6C64 12 40 12 20 8Z" fill="#4d586e"/>
+        <path d="M-10 36C2 38 8 38 17 35 28 32 36 44 46 44 58 44 62 34 74 35 88 38 94 38 106 28V60H-10Z" fill="#4d586e"/>
+      </g>
+      <path d="M36 20C32 24 29 30 27 36M57 20C61 24 65 30 67 36" fill="none" stroke="#4d586e" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Tail -->
+  <use href="#tail" fill="#835440"/>
+  <g clip-path="url(#ct)">
+    <path d="M-4 214C30 256 82 272 128 262 134 236 128 204 112 176L180 200V310H0Z" fill="#6a4233"/>
+    <path d="M18 184C24 168 42 162 60 166 76 170 88 178 94 186 76 178 58 176 44 180 32 184 26 194 22 200 18 196 16 190 18 184Z" fill="#9c6a53"/>
+  </g>
+
+  <!-- Far front foot and leg, then the body -->
+  <use href="#paw" transform="translate(388 377) scale(.94)"/>
+  <use href="#body" fill="#b57848"/>
+  <g clip-path="url(#cb)">
+    <path d="M100 340C160 362 250 350 330 350L440 300V390H100Z" fill="#94593a"/>
+    <path d="M162 226C178 208 200 198 222 196 226 204 216 210 204 214 188 220 178 228 170 234 162 238 158 232 162 226Z" fill="#cd9361"/>
+  </g>
+  <use href="#belly" fill="#ffdfb4"/>
+  <path clip-path="url(#cy)" d="M440 216C424 300 380 346 300 352V390H450Z" fill="#f1c391"/>
+  <use href="#far" fill="#a4683f"/>
+  <path clip-path="url(#cf)" d="M440 220C444 290 440 350 398 366L396 390H470V220Z" fill="#8a5236"/>
+
+  <!-- The head's shade on the chest -->
+  <g clip-path="url(#cb)">
+    <path d="M200 170H470V232C420 272 330 272 284 254 256 242 236 226 222 206Z" fill="#885035"/>
+    <path clip-path="url(#cy)" d="M200 170H470V232C420 272 330 272 284 254 256 242 236 226 222 206Z" fill="#dfa574"/>
+    <path clip-path="url(#cf)" d="M200 170H470V232C420 272 330 272 284 254 256 242 236 226 222 206Z" fill="#7b4630"/>
+  </g>
+
+  <!-- Near hind leg -->
+  <use href="#paw" transform="translate(92 370)"/>
+  <path clip-path="url(#cb)" d="M166 236C204 238 226 274 220 318 216 346 200 360 186 370L170 300Z" fill="#94593a"/>
+  <use href="#hind" fill="#b57848"/>
+  <g clip-path="url(#ch)">
+    <path d="M196 236C200 300 172 344 104 346V390H230V236Z" fill="#a4683f"/>
+    <path d="M128 276C134 260 144 252 156 252 162 254 160 260 154 262 144 268 138 280 134 292 126 294 124 286 128 276Z" fill="#cd9361"/>
+  </g>
+
+  <!-- Near front leg -->
+  <use href="#paw" transform="translate(255 390)"/>
+  <path clip-path="url(#cb)" d="M244 268C230 300 232 344 246 384H262V268Z" fill="#94593a"/>
+  <use href="#arm" fill="#b57848"/>
+  <g clip-path="url(#ca)">
+    <path d="M296 240C314 300 312 356 250 372V410H340V240Z" fill="#a4683f"/>
+    <path d="M200 170H470V232C420 272 330 272 284 254 256 242 236 226 222 206Z" fill="#885035"/>
+  </g>
+
+  <!-- Head -->
+  <use href="#head" fill="#b57848"/>
+  <g clip-path="url(#cd)">
+    <path d="M436 40C470 90 478 150 456 186 410 226 300 222 218 164V250H500V40Z" fill="#a1643e"/>
+    <path d="M334 38C346 44 364 44 376 38 384 34 394 24 390 15 388 26 376 32 362 32 350 34 340 32 331 24 326 26 328 32 334 38Z" fill="#a1643e"/>
+    <path d="M262 104C270 80 290 64 314 58 322 58 322 66 314 69 296 76 284 88 276 108 270 118 258 114 262 104Z" fill="#cd9361"/>
+  </g>
+  <ellipse cx="280" cy="176" rx="18" ry="14" fill="#fb8fa6"/>
+  <ellipse cx="460" cy="140" rx="14" ry="13" fill="#fb8fa6"/>
+  <g fill="none" stroke="#2c1a1c" stroke-linecap="round">
+    <path d="M288 150C290 130 314 128 318 148M416 118C420 104 440 104 442 121" stroke-width="8"/>
+    <path d="M284 110C288 103 294 100 300 100M414 80C420 78 426 79 430 83" stroke="#6a3d28" stroke-width="5"/>
+  </g>
+
+  <!-- Bill: the jaw and mouth under the top -->
+  <path d="M328 188C336 214 352 238 384 243 416 244 438 224 448 202Z" fill="#4d586e"/>
+  <path d="M344 192C352 214 366 232 388 233 410 232 424 218 432 200Z" fill="#7b2b45"/>
+  <path d="M360 206C366 220 376 230 390 230 402 229 410 222 414 211 398 202 376 200 360 206Z" fill="#fb8fa6"/>
+  <use href="#top" fill="#66738a"/>
+  <g clip-path="url(#cp)">
+    <path d="M308 182C330 186 346 184 370 192 410 202 470 200 514 176V220H308Z" fill="#535f76"/>
+    <path d="M356 160C364 146 378 138 394 138 402 140 400 146 392 147 380 150 372 156 366 164 360 168 354 166 356 160Z" fill="#8c99ae"/>
+  </g>
+  <g fill="#333c4f"><ellipse cx="373" cy="163" rx="5" ry="6"/><ellipse cx="408" cy="154" rx="4.500" ry="6"/></g>
+</svg>
