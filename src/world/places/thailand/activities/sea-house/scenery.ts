@@ -10,6 +10,7 @@ import { palmGeo } from '../../trip/plants'
 import { restingLongtail } from '../../trip/vehicles/krabi-hull'
 import { Sky } from '../boat-trip/bay/sky'
 import { foamRing, tower } from '../boat-trip/bay/scenery'
+import { parasol } from '../samet-trip/island/beach'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
 import { BED_Y, BENCH, BOARD, HAMMOCK, ISLET, RADIO, SEA_Y, SHOWER } from './layout'
 
@@ -140,9 +141,9 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   root.add(
     solid(
       merge([
+        // The parasol: Koh Samet's, a size smaller, leaning with its pole.
         P.cyl(0.04, 0.04, 2.3, WOOD.white, { at: [ISLET.x + 1.7, 1.1, ISLET.z + 0.9], rot: [0, 0, 0.12] }, 8),
-        ...Array.from({ length: 8 }, (_, i) => P.prism([[0, 0.42], [-0.56, 0], [0.56, 0]], 0.03, i % 2 ? '#FFFFFF' : '#FF8FB8', { rot: [0, 0, 0] }).rotateX(-1.18).translate(0, 0, 0.0).translate(0, 0, 0.97).rotateY((i * Math.PI) / 4).translate(ISLET.x + 1.57, 2.05, ISLET.z + 0.9)),
-        P.sphere(0.08, '#FFC83D', { at: [ISLET.x + 1.56, 2.28, ISLET.z + 0.9] }, 8),
+        parasol('#FF8FB8', '#FFFFFF').scale(0.74, 0.74, 0.74).rotateZ(0.12).translate(ISLET.x + 1.58, 2.02, ISLET.z + 0.9),
         P.rbox(1.0, 0.03, 1.9, 0.015, '#8FD0FF', { at: [ISLET.x + 1.9, 0.09, ISLET.z + 1.1], rot: [0, 0.2, 0] }),
         P.rbox(0.2, 0.034, 1.9, 0.015, '#FFFFFF', { at: [ISLET.x + 1.9, 0.092, ISLET.z + 1.1], rot: [0, 0.2, 0] }),
       ]),
@@ -221,10 +222,11 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   root.add(tb)
 
   // The paint pots, lined up on a plank by the side of the porch; the colors in them are what the roller dips into.
+  // (The paint sits clear of the can's own lid, at 0.36, and each rainbow ring clear of the last, or they flicker.)
   const pots: Group[] = []
   PAINTS.forEach((c) => {
     const g = new Group()
-    g.add(solid(merge([P.cyl(0.24, 0.21, 0.36, '#EDEAF5', { at: [0, 0.18, 0] }, 18), P.torus(0.24, 0.022, '#C9C4DA', { at: [0, 0.36, 0], rot: [Math.PI / 2, 0, 0] }), ...(c === 'rainbow' ? RAINBOW.map((q, i) => P.cyl(0.215, 0.215, 0.02, q, { at: [0, 0.35 + i * 0.0025, 0], scale: [1 - i * 0.16, 1, 1 - i * 0.16] }, 18)) : [P.cyl(0.215, 0.215, 0.02, c, { at: [0, 0.35, 0] }, 18)]), P.cyl(0.244, 0.232, 0.14, c === 'rainbow' ? '#FF8FB8' : c, { at: [0, 0.18, 0] }, 18)]), bag))
+    g.add(solid(merge([P.cyl(0.24, 0.21, 0.36, '#EDEAF5', { at: [0, 0.18, 0] }, 18), P.torus(0.24, 0.022, '#C9C4DA', { at: [0, 0.36, 0], rot: [Math.PI / 2, 0, 0] }), ...(c === 'rainbow' ? RAINBOW.map((q, i) => P.cyl(0.215, 0.215, 0.02, q, { at: [0, 0.362 + i * 0.005, 0], scale: [1 - i * 0.16, 1, 1 - i * 0.16] }, 18)) : [P.cyl(0.215, 0.215, 0.02, c, { at: [0, 0.362, 0] }, 18)]), P.cyl(0.244, 0.232, 0.14, c === 'rainbow' ? '#FF8FB8' : c, { at: [0, 0.18, 0] }, 18)]), bag))
     root.add(g)
     pots.push(g)
   })
