@@ -1,0 +1,12 @@
+{
+  "title": "Sea house: the umbrella and the paint pots",
+  "checkIn": "fix",
+  "kaylee": "The beach umbrella on the little island has its top back, and the paint in the pots no longer flickers.",
+  "questions": [],
+  "pictures": [
+    { "title": "The umbrella", "before": "pics/umbrella-before.jpg", "after": "pics/umbrella-after.jpg", "caption": "The same scalloped umbrella as Koh Samet, a size smaller" },
+    { "title": "The paint pots", "before": "pics/pots-before.jpg", "after": "pics/pots-after.jpg", "caption": "Solid paint, no pie slices" }
+  ],
+  "links": [{ "label": "The little island", "hash": "#/world/thailand/sea-house/home?at=islet" }, { "label": "Paint the house", "hash": "#/world/thailand/sea-house/paint" }],
+  "scenes": [{ "label": "The little island", "hash": "#/world/thailand/sea-house/home?at=islet" }, { "label": "Paint the house", "hash": "#/world/thailand/sea-house/paint" }]
+}
