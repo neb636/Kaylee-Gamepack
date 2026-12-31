@@ -6,8 +6,8 @@
   "intro": "",
   "page": "world-shelf-games.html",
   "audio": null,
-  "lines": 70,
-  "seconds": 105,
+  "lines": 71,
+  "seconds": 106,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -342,6 +342,20 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1186,
+      "flags": []
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/truck"
+      ],
+      "text": "Khaothong Hill.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/truck",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1536,
       "flags": []
     },
     {
