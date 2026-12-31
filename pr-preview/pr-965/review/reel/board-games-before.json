@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "board-games-before",
+  "title": "Board games before",
+  "video": "board-games-before.mp4",
+  "gif": "board-games-before.gif",
+  "seconds": 22,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "table-cousin-chooses",
+      "where": "table-cousin-chooses",
+      "seconds": 7,
+      "fps": 13.5,
+      "status": "ok"
+    },
+    {
+      "name": "hungry-star",
+      "where": "hungry-star",
+      "seconds": 12,
+      "fps": 10.9,
+      "status": "ok"
+    }
+  ]
+}
