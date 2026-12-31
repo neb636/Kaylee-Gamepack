@@ -147,10 +147,21 @@ try {
           if (things() > had) throw Error(`Sea house: painting left ${things() - had} things behind`)
           go('home for the slide', q => q.inside && q.at.z < 1.2, 'door')
           // The slide, wherever decorating lets it stand: down it and off, never through a wall or the kitchen's divider.
-          world.s.items = { ...world.s.items, slide: [-3.2, -1.35, 0] }
+          // Her furniture from before the room grew (an old save) moves out with the walls: all of it fits, none overlaps.
+          const { moveOut } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
+          const old = { sofa: [0.2, -3.0], table: [-1.9, -0.1], tv: [-4.2, 0.35], bed: [3.75, -2.45], lamp: [2.55, -3.2], tank: [4.05, 0.85], shelf: [2.35, -1.0], plant: [4.45, -0.6], teddy: [-0.7, -1.6], slide: [-3.2, -1.35], gum: [-4.35, -1.5], castle: [2.3, 1.15], disco: [0.5, -0.9], beanbag: [-2.6, 1.25] }
+          const kept = { items: world.s.items, pieces: world.pieces }
+          for (const mix of [Object.keys(old), ['bed', 'tank', 'slide', 'tv'], []]) {
+            world.s.items = Object.fromEntries(mix.map((id) => [id, [...moveOut(id, ...old[id]), 0]]))
+            world.pieces = new Map(Object.keys(old).map((id) => [id, null]))
+            for (const id of Object.keys(old)) if (!world.fits(id, ...world.placeOf(id))) throw Error('Sea house: the ' + id + ' from the old room does not fit at ' + world.placeOf(id))
+          }
+          world.s.items = kept.items
+          world.pieces = kept.pieces
+          world.s.items = { ...world.s.items, slide: [-3.85, -1.87, 0] }
           world.make('slide')
           let spots = 0
-          for (let x = -4.4; x < 4.6; x += 0.45) for (let z = -2.8; z < 1.8; z += 0.35) {
+          for (let x = -5.3; x < 5.5; x += 0.45) for (let z = -3.8; z < 1.8; z += 0.35) {
             if (!world.fits('slide', x, z)) continue
             spots++
             world.s.items.slide = [x, z, 0]
@@ -159,7 +170,7 @@ try {
             if (world.collisions.blocked(a, b, 0.07) || world.collisions.blocked(c, d, 0.2)) throw Error(`Sea house: the slide at ${x}, ${z} ends in something`)
           }
           if (spots < 8) throw Error('Sea house: nowhere to put the slide')
-          for (const [x, z] of [[-3.2, -1.35], [2.5, 0.3], [2.5, 1.03]]) {
+          for (const [x, z] of [[-3.85, -1.87], [2.9, 0.1], [2.9, 0.33]]) {
             if (!world.fits('slide', x, z)) continue
             world.s.items.slide = [x, z, 0]
             world.furnish()

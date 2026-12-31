@@ -7,7 +7,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Bag } from '../../../../engine3d/dispose'
 import { toon, toonGradient } from '../../../../engine3d/toon'
 import { K, LOOKS5, WOOD } from './kit'
-import { BED_Y, BULBS, DECKS, DIVIDER, DOOR, EAVE, FRONT_Z, GAP, GAPS, HOLES, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
+import { BED_Y, BULBS, DECKS, DIVIDER, BOARD, DOOR, EAVE, FRONT_Z, GAP, GAPS, HOLES, JETTY, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
+import { bulbCap, bulbGlass, gloss } from './tools'
 import { canvas, flooring, Grime, texture, wallpaper, WALL_W, WallPaint, weathered } from './paint'
 
 const { P, merge, solid } = K
@@ -106,7 +107,7 @@ export const GLASS: Record<Shape, string> = { heart: '#FF6FA5', star: '#FFC83D',
 export function glassShape(s: Shape, r: number, bag: Bag) {
   const g = new Group()
   const flat: { rot: [number, number, number] } = { rot: [-Math.PI / 2, 0, 0] }
-  g.add(solid(merge([P.prism(outline(s, r), 0.07, WOOD.pale, flat), P.prism(outline(s, r * 0.82), 0.1, GLASS[s], flat), P.prism(outline(s, r * 0.42), 0.104, new Color(GLASS[s]).lerp(new Color('#FFFFFF'), 0.45).getStyle(), { rot: flat.rot, at: [-r * 0.08, 0, -r * 0.1] })]), bag))
+  g.add(solid(P.prism(outline(s, r), 0.07, WOOD.pale, flat), bag), gloss([P.prism(outline(s, r * 0.82), 0.1, GLASS[s], flat), P.prism(outline(s, r * 0.42), 0.104, new Color(GLASS[s]).lerp(new Color('#FFFFFF'), 0.45).getStyle(), { rot: flat.rot, at: [-r * 0.08, 0, -r * 0.1] })], bag))
   return g
 }
 
@@ -152,20 +153,20 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   // ---------------------------------------------------------------- stilts and the floor's frame
   const under: BufferGeometry[] = [P.box(rx1 - rx0 + 0.34, 0.2, depth + 0.34, WOOD.post, { at: [0, -0.13, (rz0 + rz1) / 2] })]
   const post = (x: number, z: number, top = 0) => under.push(P.cyl(0.11, 0.14, top - BED_Y, WOOD.dark, { at: [x, (top + BED_Y) / 2, z] }, 8), P.cyl(0.17, 0.17, 0.12, '#7FA79C', { at: [x, SEA_Y - 0.06, z] }, 8))
-  for (const x of [-4.7, -1.6, 1.6, 4.7]) for (const z of [-3.5, -0.9, 1.7]) post(x, z, -0.2)
-  for (const x of [-6.6, -3.2, 0, 3.2, 7.6]) post(x, 4.75, -0.12)
-  for (const z of [-3.4, 0.4]) post(7.6, z, -0.12)
-  for (const x of [-9, -11, -13]) for (const z of [2.85, 4.05]) post(x, z, 0.35)
+  const inner = [rx0 + 0.1, rx0 / 3, rx1 / 3, rx1 - 0.1]
+  for (const x of inner) for (const z of [rz0 + 0.1, (rz0 + rz1) / 2, rz1 - 0.1]) post(x, z, -0.2)
+  for (const x of [PORCH[0] + 0.2, -5.2, -1, 3.45, PORCH[1] - 0.2]) for (const z of [4.1, PORCH[3] - 0.15]) post(x, z, -0.12)
+  for (const z of [rz0 + 0.2, -1.4]) post(PORCH[1] - 0.2, z, -0.12)
+  for (const x of [-9, -11, -13]) for (const z of [JETTY[2] + 0.15, JETTY[3] - 0.15]) post(x, z, 0.35)
   // Cross braces.
-  for (const [a, b] of [[-4.7, -1.6], [1.6, 4.7]] as const) for (const sd of [-1, 1]) under.push(P.box(Math.hypot(b - a, 0.9), 0.1, 0.07, WOOD.dark, { at: [(a + b) / 2, -0.62, 1.82], rot: [0, 0, (sd * 0.9) / (b - a)] }))
+  for (const [a, b] of [[inner[0], inner[1]], [inner[2], inner[3]]]) for (const sd of [-1, 1]) under.push(P.box(Math.hypot(b - a, 0.9), 0.1, 0.07, WOOD.dark, { at: [(a + b) / 2, -0.62, 1.82], rot: [0, 0, (sd * 0.9) / (b - a)] }))
   root.add(solid(merge(under), bag))
 
   // ---------------------------------------------------------------- the decks, plank by plank
   const planks: BufferGeometry[] = []
   const W = 0.23
   for (const [i, [x0, x1, z0, z1]] of DECKS.entries()) {
-    const jetty = i === 2
-    const [u0, u1, v0, v1] = jetty ? [x0, x1, z0, z1] : [x0, x1, z0, z1]
+    const [u0, u1, v0, v1] = [x0, x1, z0, z1]
     const n = Math.round((u1 - u0) / W)
     for (let k = 0; k < n; k++) {
       const x = u0 + ((k + 0.5) * (u1 - u0)) / n
@@ -180,6 +181,7 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
     }
     // The beams under them (they show through the gaps).
     planks.push(P.box(u1 - u0, 0.12, 0.12, WOOD.dark, { at: [(u0 + u1) / 2, -0.16, v0 + 0.3] }), P.box(u1 - u0, 0.12, 0.12, WOOD.dark, { at: [(u0 + u1) / 2, -0.16, v1 - 0.25] }))
+    if (i === 0) planks.push(P.box(u1 - u0, 0.12, 0.12, WOOD.dark, { at: [(u0 + u1) / 2, -0.16, GAP.z1 + 0.25] }))
   }
   // Rails: short posts with a drooping rope, open at the ladder and the diving board.
   let railTo = planks
@@ -203,12 +205,14 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   // (The front rail is its own piece: it steps aside while she paints and washes.)
   const railParts: BufferGeometry[] = []
   railTo = railParts
-  rail(-6.7, fz, 2.75, fz)
-  rail(4.05, fz, 5.75, fz)
+  rail(PORCH[0] + 0.1, fz, LADDER.x - 0.65, fz)
+  rail(LADDER.x + 0.65, fz, BOARD.x - 0.75, fz)
   railTo = planks
-  rail(7.7, fz, 7.7, -3.5)
-  rail(7.7, -3.5, 5.0, -3.5)
-  rail(-6.7, 1.95, -6.7, 2.5)
+  const [ex, bz] = [PORCH[1] - 0.1, rz0 + 0.1]
+  rail(ex, fz, ex, bz)
+  rail(ex, bz, rx1 + 0.2, bz)
+  rail(PORCH[0] + 0.1, 1.95, PORCH[0] + 0.1, JETTY[2] - 0.15)
+  rail(PORCH[0] + 0.1, JETTY[3] + 0.1, PORCH[0] + 0.1, fz)
   // The ladder into the sea.
   for (const s of [-0.3, 0.3]) planks.push(P.cyl(0.05, 0.05, 2.7, WOOD.white, { at: [LADDER.x + s, -0.55, LADDER.z + 0.06] }, 8), P.torus(0.16, 0.05, WOOD.white, { at: [LADDER.x + s, 0.8, LADDER.z - 0.1], rot: [0, Math.PI / 2, 0] }, Math.PI))
   for (let i = 0; i < 5; i++) planks.push(P.cyl(0.04, 0.04, 0.6, '#FF9EC4', { at: [LADDER.x, -0.25 - i * 0.36, LADDER.z + 0.06], rot: [0, 0, Math.PI / 2] }, 8))
@@ -244,7 +248,7 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   const wallTex = texture(wallArt.c, bag)
   const backMat = mapped(wallTex, bag)
   const sideInMat = mapped(wallTex, bag)
-  const backWindow = { x: -2.3, y: 1.62, w: 1.5, h: 0.95 }
+  const backWindow = { x: -3.2, y: 1.62, w: 1.5, h: 0.95 }
   const back = new Group()
   back.position.z = rz0 - WALL_T / 2
   const bout = clapboards(-WALL_W / 2, WALL_W / 2, WALL_H, [{ ...backWindow, x: -backWindow.x }], sideMat, bag)
@@ -348,7 +352,7 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   const halfW = WALL_W / 2 + 0.4
   const tile = bag.add(new CylinderGeometry(0.25, 0.25, 0.05, 14).scale(1, 1, 1.15))
   const colors = ['#F28C86', '#EE817E', '#F79B90', '#E97A7C'].map((c) => new Color(c))
-  const rows = 10
+  const rows = 11
   const spots: { m: Matrix4; c: Color }[] = []
   for (const sd of [1, -1]) {
     const lay = new Quaternion().setFromAxisAngle(V(1, 0, 0), sd * ROOF_ANGLE)
@@ -441,11 +445,11 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   }
   lights.add(solid(merge(line), bag))
   const off = toon('#D9D3E2')
-  const shape = bulbGeo(bag)
+  const shape = bag.add(bulbGlass())
   const bulbs = Array.from({ length: BULBS }, (_, i) => {
     const at = wire((i + 0.5) / BULBS)
-    at.y -= 0.16
-    const cap = solid(P.cyl(0.05, 0.06, 0.09, '#5E5468', { at: [0, 0.13, 0] }, 8), bag)
+    at.y -= 0.2
+    const cap = solid(merge(bulbCap()), bag)
     cap.position.copy(at)
     const mesh = new Mesh(shape, off)
     mesh.position.copy(at)
@@ -491,13 +495,6 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
       glowMat.opacity = k * 0.8
     },
   }
-}
-
-function bulbGeo(bag: Bag) {
-  const g = P.sphere(0.11, '#FFFFFF', { scale: [1, 1.25, 1] }, 12)
-  g.deleteAttribute('color')
-  g.deleteAttribute('grain')
-  return bag.add(g)
 }
 
 /** One new plank, in its own candy color, with its two nails' holes. */
