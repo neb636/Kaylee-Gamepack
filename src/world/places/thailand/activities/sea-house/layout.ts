@@ -51,11 +51,14 @@ export const LADDER_SEA: XZ = [3.4, 5.8]
 /** Where a dive or a cannonball lands. */
 export const DIVE_AT: XZ = [6.5, 8.3]
 
-/** Where Grandma Taeng sits, and where Kaylee stands to talk to her. */
-/** Grandma Taeng's coffee run, round and round the porch. */
-export const TAENG_LOOP: XZ[] = [[-3.6, 3.0], [6.9, 3.4], [6.9, 2.9], [-3.4, 3.0], [-3.4, 4.2], [3.0, 4.2], [7.0, 3.2], [-2, 2.8], [-3.4, 4.2], [2, 3.3], [-3.5, 3.0]]
-export const TAENG = { x: -5.75, z: 2.45, face: 30 }
-export const TAENG_AT: XZ = [-4.9, 3.5]
+/** Dad's coffee run, round and round the porch. */
+export const ZOOM_LOOP: XZ[] = [[-3.6, 3.0], [6.9, 3.4], [6.9, 2.9], [-3.4, 3.0], [-3.4, 4.2], [3.0, 4.2], [7.0, 3.2], [-2, 2.8], [-3.4, 4.2], [2, 3.3], [-3.5, 3.0]]
+/** Mom and Dad's bench: its middle, how far along it each of them sits, and where Kaylee stands to talk to them. */
+export const BENCH = { x: -5.85, z: 2.6, face: 30, w: 1.55, seat: 0.51 }
+const along = (d: number): XZ => [BENCH.x + Math.cos((BENCH.face * Math.PI) / 180) * d, BENCH.z - Math.sin((BENCH.face * Math.PI) / 180) * d]
+export const MOM_SEAT = along(-0.38)
+export const DAD_SEAT = along(0.38)
+export const BENCH_AT: XZ = [-4.9, 3.5]
 
 // ---------------------------------------------------------------- fixing the house
 

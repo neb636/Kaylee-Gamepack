@@ -1,6 +1,6 @@
 // The sea house: the QA scenarios of its verbs (each section already gets a screenshot by itself). Screens: her empty
 // old house from the porch, a coffee part-filled, the little island. Filmed: hammering the first plank down, a stripe of
-// paint, a cannonball off the board, and coffee for Grandma Taeng (the zoomies).
+// paint, a cannonball off the board, and coffee.
 // Not part of the app: Node runs it, Vite never sees it.
 
 const LINK = '#/world/thailand/sea-house'

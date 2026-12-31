@@ -19,4 +19,5 @@ export const HUNGRY = knobs('hungryTable', 'Hungry Unicorns', file, {
   plate: { value: 0.42, min: 0.1, max: 1, step: 0.02, label: 'Plate turning', unit: 'rad/s', main: true },
   help: { value: 0.32, min: 0.1, max: 0.6, step: 0.02, label: 'Finds the treat near a finger', unit: 'plates', main: true },
   cousins: { value: 1.75, min: 0.8, max: 4, step: 0.05, label: 'A bite from each cousin every', unit: 's', main: true },
+  room: { value: 0, min: -4, max: 8, step: 0.5, label: 'Front cousin stays behind her by', unit: 'bites', note: 'higher is easier', main: true },
 }, { sections: ['hungry'] })

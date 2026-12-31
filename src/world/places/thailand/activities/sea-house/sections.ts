@@ -1,5 +1,5 @@
 // The sea house, as deep-linkable sections: #/world/thailand/sea-house/<section>?...
-//   arrive    up the jetty: Grandma Taeng gives her the old house
+//   arrive    up the jetty: Mom and Dad show her the old house
 //   deck, roof, paint, windows   the four things to fix, in any order (she taps the tool floating by each)
 //   lights    all four fixed: the bulbs along the porch, while the sun goes down
 //   party     friends, music and her fireworks; then the stamp
@@ -22,7 +22,7 @@ export default defineSections('thailand', 'sea-house', {
     at: { default: '', values: ['', 'jetty', 'porch', 'home', 'sea', 'islet'], doc: 'where she stands (empty: where the section starts)' },
   },
   sections: [
-    { id: 'arrive', name: 'Grandma Taeng gives you the house', group: 'Fix it', params: ['fixed'] },
+    { id: 'arrive', name: 'Mom and Dad show you the house', group: 'Fix it', params: ['fixed'] },
     { id: 'deck', name: 'Fix the porch', group: 'Fix it', params: ['fixed'], links: [{ label: 'Fix the porch', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
     { id: 'roof', name: 'Fix the roof', group: 'Fix it', params: ['fixed'] },
     { id: 'paint', name: 'Paint the house', group: 'Fix it', params: ['fixed', 'color'] },

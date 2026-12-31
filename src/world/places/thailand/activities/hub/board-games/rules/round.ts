@@ -49,9 +49,9 @@ export function rematch(s: Round): TableParams {
 
 export function otherCard(s: Round) {
   // Only real, unscripted deals offer a choice. The unchosen card stays on top
-  // for the next player. A cousin draws blind just as she sees them do.
+  // for the next player. Everyone chooses, or whoever does wins every game.
   const alt = s.deck.draw[0]
-  if (!alt || !s.hand?.card || s.fixed || !human(s) || s.phase !== 'placing' || s.hand.from !== position(s)) return
+  if (!alt || !s.hand?.card || s.fixed || s.phase !== 'placing' || s.hand.from !== position(s)) return
   if (cardToken(s.hand.card) !== cardToken(alt)) return alt
 }
 
@@ -131,6 +131,19 @@ export function swapCard(s: Round): Round {
   const hand = plan(s.id, position(s), 0, alt)
   if (!s.hand!.second) hand.second = true
   return { ...s, hand, deck }
+}
+
+// Whether a cousin takes the other card. Behind, they look for the one that goes
+// further; ahead, they're having too much fun to look, and may even fancy the
+// shorter one. So a careful chooser gets a race and a dreamy one still wins a lot.
+// The last games shift it a little (ease.ts, -2 to 3).
+export function cousinSwaps(s: Round, ease: number, random = Math.random) {
+  const alt = otherCard(s)
+  if (!alt || human(s) || s.hand!.second) return false
+  const gap = s.pos[0] - s.pos[1] - ease * 3
+  const further = destination(position(s), alt) > s.hand!.to
+  const wantsFurther = random() < Math.min(1, Math.max(0, .4 + gap / 8))
+  return further === wantsFurther
 }
 
 // Show one dot per pip or matching sweet. A double card can stop at the first match.

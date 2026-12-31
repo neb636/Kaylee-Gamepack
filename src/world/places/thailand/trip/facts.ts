@@ -59,6 +59,5 @@ export const SAMET_FACTS = [
 export const SEA_HOUSE_FACTS = [
   { icon: '🌊', label: 'House on legs', say: L.seaHouse.facts.stilts },
   { icon: '🛶', label: 'Long-tail boat', say: L.seaHouse.facts.boat },
-  { icon: '🐢', label: 'Tortoises', say: L.seaHouse.facts.tortoise },
   { icon: '🦎', label: 'Geckos', say: L.seaHouse.facts.gecko },
 ]

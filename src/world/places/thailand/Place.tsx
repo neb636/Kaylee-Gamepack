@@ -2,12 +2,12 @@
 // map (activities/hub/map/, plan: thailand-map.md in git history) and taps Bangkok, Krabi, Nan or Koh Samet. Bangkok
 // opens the Bangkok map (activities/hub/bangkok/): the house (activities/hub/, where
 // she walks around, meets her family and pokes everything) and ICONSIAM (the mall day) each have a pin there. The places the family
-// loves become activities, four of them, all built and on for Kaylee: the boat trip in Krabi (activities/boat-trip/: the
+// loves become activities, five of them, all built and on for Kaylee: the boat trip in Krabi (activities/boat-trip/: the
 // bay, the stamp and the fiddler crab sticker); the mall day (activities/mall-trip/: Mom's question, the Veloz,
 // ICONSIAM, HarborLand's hall of mini games, the pizza table, home with the pizza box for Agong, the pizza slice
 // sticker); the Nan road trip (activities/nan-trip/: the Nan map, the mushroom farm, the rice farm, the salt wells, the
 // Nan Mountain Cup, the pink mushroom sticker); and the Koh Samet trip (activities/samet-trip/: the Lost Fireflies
-// story, four stops and the fire show, the pink mermaid sticker). The finale (route `party`), the family party, isn't
+// story, four stops and the fire show, the pink mermaid sticker); and the sea house (activities/sea-house/). The finale (route `party`), the family party, isn't
 // built yet: it shows `PartySoon`.
 import { lazy, use } from 'react'
 import { useStampFlow } from '../../kit/stampFlow'
@@ -93,7 +93,7 @@ export default function Place(props: PlaceProps) {
       </>
     )
   }
-  // The sea house on stilts: hers to fix, decorate and live in (in the works: no pin on the map yet).
+  // The sea house on stilts: hers to fix, decorate and live in, with Mom and Dad (from its home screen tile: no pin on the map).
   if (activity === 'sea-house' && info) {
     return (
       <>

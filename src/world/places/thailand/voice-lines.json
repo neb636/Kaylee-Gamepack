@@ -3611,8 +3611,8 @@
   "The Golden Mount is a temple on a hill in Bangkok.",
   "Muay Thai boxers dance the wai kru to thank their teacher.",
   {
-    "text": "This house is yours now, dear!",
-    "voice": "taeng"
+    "text": "Look! Our new sea house!",
+    "voice": "ji"
   },
   "Tap a tool to fix something.",
   "Click a tool to fix something.",
@@ -3627,24 +3627,20 @@
   "Tap the light bulbs.",
   "Click the light bulbs.",
   {
-    "text": "So pretty!",
-    "voice": "taeng"
+    "text": "You're a real builder!",
+    "voice": "nick"
   },
   {
     "text": "It looks so happy!",
-    "voice": "taeng"
-  },
-  {
-    "text": "You're a real builder!",
-    "voice": "taeng"
+    "voice": "ji"
   },
   {
     "text": "Let's turn on the lights!",
-    "voice": "taeng"
+    "voice": "nick"
   },
   {
-    "text": "Happy new house, dear!",
-    "voice": "taeng"
+    "text": "Happy new house!",
+    "voice": "ji"
   },
   {
     "text": "Let's dance!",
@@ -3652,44 +3648,44 @@
   },
   {
     "text": "Ten out of ten!",
-    "voice": "taeng"
+    "voice": "nick"
   },
   {
     "text": "Ha ha! What a splash!",
-    "voice": "taeng"
-  },
-  {
-    "text": "Again! Again!",
-    "voice": "taeng"
+    "voice": "ji"
   },
   "A treasure for your shelf.",
   "Hold a button to pour.",
   "Click and hold a button to pour.",
   {
-    "text": "For me? Thank you, dear!",
-    "voice": "taeng"
+    "text": "For me? Thank you!",
+    "voice": "nick"
   },
   {
     "text": "Wheeeee!",
-    "voice": "taeng"
+    "voice": "nick"
   },
   {
-    "text": "Oh my! Strong coffee!",
-    "voice": "taeng"
+    "text": "Whoa! Strong coffee!",
+    "voice": "nick"
   },
   "Tap or slide anything.",
   "Click or drag anything.",
   {
-    "text": "Sawasdee ka! Nice house!",
-    "voice": "taeng"
+    "text": "Sawasdee ka! I love it here!",
+    "voice": "ji"
+  },
+  {
+    "text": "Can you find the treasures?",
+    "voice": "ji"
   },
   {
     "text": "Coffee, please!",
-    "voice": "taeng"
+    "voice": "nick"
   },
   {
     "text": "Jump off the board! I'll watch!",
-    "voice": "taeng"
+    "voice": "nick"
   },
   "Sea house sticker. It stands on long legs.",
   "Houses by the sea stand on tall legs, so the waves go under.",

@@ -33,6 +33,8 @@ import { Monkey } from '../../src/world/places/thailand/activities/mall-trip/gam
 import { dressKart } from '../../src/world/places/thailand/activities/nan-trip/cup/karts'
 import { buildBasket } from '../../src/world/places/thailand/activities/nan-trip/mushrooms/shroom'
 import { lungNgob, sheaf } from '../../src/world/places/thailand/activities/nan-trip/rice/farm'
+import { outline } from '../../src/world/places/thailand/activities/sea-house/house'
+import { WOOD } from '../../src/world/places/thailand/activities/sea-house/kit'
 import { beachBall, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
 import { buildItem as packed } from '../../src/world/places/thailand/trip/props'
 import { buildKart, PINK_KART } from '../../src/world/places/thailand/trip/vehicles/kart'
@@ -485,6 +487,35 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     // (Held 0.34 up its length from the dipped end, which points up and in.)
     const along = new Vector3(-Math.sin(lean), Math.cos(lean), 0).multiplyScalar(0.34 * size)
     s.add(fry.root, { at: grip.clone().add(along).toArray(), tip: [0, 0, 180 - 38], scale: size })
+  },
+  'thailand/sea-house': (s) => {
+    // The pink house on its long legs (a short, chubby one: the game's is too wide for a card), and Kaylee on its porch
+    // with the paint roller.
+    const [pink, cream, D] = ['#FF9CC3', '#FFF6EA', 0.98]
+    const slope = Math.atan2(1.15, 1.45)
+    const heart = outline('heart', 1)
+    const window = (x: number, y: number) => [P.rbox(0.72, 0.74, 0.08, 0.04, cream, { at: [x, y, 0.78] }), P.rbox(0.56, 0.58, 0.1, 0.03, '#BDEBFF', { at: [x, y, 0.785] }), P.box(0.05, 0.58, 0.12, cream, { at: [x, y, 0.785] }), P.box(0.56, 0.05, 0.12, cream, { at: [x, y, 0.785] }), P.rbox(0.8, 0.16, 0.2, 0.04, cream, { at: [x, y - 0.44, 0.87] }), ...['#FFC83D', '#FF6FA5', '#B892FF', '#FFC83D'].map((c, i) => P.sphere(0.095, c, { at: [x - 0.28 + i * 0.187, y - 0.33, 0.9] }, 16))]
+    s.add(solid(merge([
+      // The sea, legs, porch, walls and the front's point.
+      P.cyl(2.05, 1.95, 0.24, '#4FC9E8', { at: [0, 0, 0.45], scale: [1, 1, 0.82] }, 64),
+      ...[-1.5, 0, 1.5].flatMap((x) => [-0.7, 1.55].map((z) => P.torus(0.19, 0.035, '#FFFFFF', { at: [x, 0.12, z], rot: [Math.PI / 2, 0, 0] }))),
+      ...[-1.5, 0, 1.5].flatMap((x) => [-0.7, 1.55].map((z) => P.cyl(0.1, 0.12, D + 0.1, WOOD.post, { at: [x, D / 2, z] }, 20))),
+      ...Array.from({ length: 9 }, (_, i) => P.rbox(0.385, 0.16, 2.7, 0.04, i % 2 ? WOOD.deck : WOOD.deckB, { at: [-1.6 + i * 0.4, D, 0.45] })),
+      P.rbox(2.5, 1.5, 1.5, 0.05, pink, { at: [0, D + 0.8, 0] }),
+      P.prism([[-1.25, 0], [1.25, 0], [0, 0.99]], 1.48, pink, { at: [0, D + 1.52, 0] }),
+      // The roof's two sides, with a row of round tiles along the front edge.
+      ...[-1, 1].flatMap((k) => [
+        P.rbox(1.95, 0.17, 2.0, 0.07, '#F0716F', { at: [k * 0.76, D + 1.98, 0.08], rot: [0, 0, -k * slope] }),
+        ...Array.from({ length: 6 }, (_, i) => P.sphere(0.17, i % 2 ? '#FF9A93' : '#F0716F', { at: [k * (0.12 + i * 0.27), D + 2.5 - i * 0.215, 1.06], scale: [1, 1, 0.5] }, 20)),
+      ]),
+      P.prism(heart.map(([x, y]): [number, number] => [x * 0.27, y * 0.27]), 0.1, '#FF4F9A', { at: [0, D + 1.86, 0.77] }),
+      ...window(-0.72, D + 0.95),
+      P.rbox(0.74, 1.24, 0.1, 0.05, cream, { at: [0.45, D + 0.68, 0.76] }),
+      P.rbox(0.6, 1.14, 0.12, 0.05, '#9062F3', { at: [0.45, D + 0.65, 0.775] }),
+    ]), s.bag), { yaw: -14 })
+    s.kaylee({ at: [0.72, D + 0.08, 1.5], yaw: -4, arms: [0, -0.5, 0, 2.5], mouth: 0.8, scale: 1.5 })
+    s.add(solid(merge([P.cyl(0.045, 0.05, 0.36, WOOD.pale, { at: [0, 0, 0] }, 20), P.cyl(0.02, 0.02, 0.34, '#8A8A92', { at: [0, 0.33, 0] }, 14), P.cyl(0.13, 0.13, 0.6, '#FFD84A', { at: [0, 0.56, 0], rot: [0, 0, Math.PI / 2] }, 32)]), s.bag), { at: [1.13, D + 0.92, 1.8], tip: [0, 0, -26], scale: 1.25 })
+    s.cam = { yaw: 0, pitch: 5, fov: 24 }
   },
   'thailand/truck': (s) => {
     // The hill's own truck, waiting in the parking lot: Mom and Dad aboard, Kaylee waving everyone on.
