@@ -17,6 +17,10 @@ export const levels = [
   ['thailand/activities/boat-trip/race/race', 'Race', { section: 'race', ribbons: ['pink'], packed: [], lap: 1, again: false }],
   ['thailand/activities/samet-trip/island/island', 'SametIsland', { at: 'nadan', flags: [], time: null }],
   ['thailand/activities/samet-trip/jetski/jetski', 'JetSki', { round: 'story' }],
+  ['thailand/activities/sea-house/home', 'SeaHome', {
+    save: { fixed: ['deck', 'roof', 'paint', 'windows', 'lights'], color: 'pink', wall: 0, floor: 0, items: {}, out: 0, shells: [], party: true },
+    mode: 'roam', at: 'porch', intro: false,
+  }],
   ['thailand/activities/nan-trip/salt/salt3d', 'SaltHut', { round: 'story' }],
   ['china/activities/wall/world', 'WallWorld', { section: 'story', seed: 7, tower: 0, lanterns: 0, ease: 0 }],
 ]

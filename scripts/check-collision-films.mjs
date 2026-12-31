@@ -35,7 +35,7 @@ try {
       const { [name]: World } = await import('/src/world/places/' + path + '.ts')
       const renderer = { info: { render: {} } }
       const events = new Proxy({}, { get: () => () => {} })
-      const reverse = ['Arrive', 'Hall', 'BigFrame', 'SaltHut'].includes(name)
+      const reverse = ['Arrive', 'Hall', 'BigFrame', 'SaltHut', 'SeaHome'].includes(name)
       const world = reverse ? new World(renderer, events, start) : new World(renderer, start, events)
       try {
         world.setSize(820, 1180, 80)
@@ -107,6 +107,117 @@ try {
             floors.add(world.qa().floor)
           }
           if (floors.size !== 3) throw Error('Missed a floor: ' + [...floors])
+        }
+        if (name === 'SeaHome') {
+          // Through the front door, onto every piece of furniture and up again, back out, along the porch and the
+          // jetty, down the ladder, up it again, off the diving board and home: she must never end up stuck or inside a wall.
+          const go = (what, want, id) => {
+            if (id) world.tap(0, 0, id)
+            for (let i = 0; i < 500; i++) {
+              world.update(0.05)
+              world.collisions.assertClear()
+              if (want(world.qa())) return
+            }
+            throw Error('Sea house: ' + what + ' ' + JSON.stringify(world.qa()))
+          }
+          go('in at the door', q => q.inside && q.at.z < 1.2, 'door')
+          for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
+          go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
+          go('the hammock', q => q.pose === 'sit', 'hammock')
+          go('down the ladder', q => q.floor === 'sea', 'ladder')
+          go('up the ladder', q => q.floor === 'deck', 'ladder')
+          go('off the board', q => q.floor === 'sea', 'board')
+          go('up again', q => q.floor === 'deck', 'ladder')
+          go('home', q => q.inside && q.at.z < 1.2, 'door')
+          // Every job, opened from round the side by the shower: she's never walked through the house to it.
+          for (const job of ['deck', 'roof', 'paint', 'windows', 'lights']) {
+            go('to the shower', q => q.at.x > 6.5 && q.at.z < -1.8, 'shower')
+            for (let i = 0; i < 60; i++) world.update(0.05)
+            world.go(job)
+            for (let i = 0; i < 160; i++) {
+              world.update(0.05)
+              const { x, y, z } = world.qa().at
+              if (y < 1 && world.collisions.blocked(x, z, 0.1)) throw Error(`Sea house: through a wall to the ${job} at ${x}, ${z}`)
+            }
+            world.go('roam')
+            world.collisions.assertClear()
+          }
+          go('home again', q => q.inside && q.at.z < 1.2, 'door')
+          // Off on a coffee, then a job: the coffee wears off, and she stays where the job put her.
+          world.zoom = 8
+          for (let i = 0; i < 20; i++) world.update(0.05)
+          world.go('roof')
+          for (let i = 0; i < 100; i++) {
+            world.update(0.05)
+            const { x, y } = world.qa().at
+            if (Math.abs(x - 3) > 0.3 || y < 1.5) throw Error('Sea house: wandered off the scaffold ' + JSON.stringify(world.qa().at))
+          }
+          world.go('roam')
+          go('home once more', q => q.inside && q.at.z < 1.2, 'door')
+          // From the fridge to the coffee machine, but out again on the way: it doesn't open after all.
+          for (const [from, to] of [['fridge', 'coffee'], ['coffee', 'fridge']]) {
+            world.go(from, true)
+            world.go(to)
+            world.update(0.05)
+            world.go('roam')
+            for (let i = 0; i < 80; i++) world.update(0.05)
+            if (world.qa().mode !== 'roam') throw Error(`Sea house: the ${to} opened after she left`)
+          }
+          // In and out of the painting, over and over: nothing piles up.
+          const things = () => {
+            let n = 0
+            const count = (bag) => { for (const item of bag.items) item.items ? count(item) : n++ }
+            count(world.bag)
+            return n
+          }
+          const had = things()
+          for (let i = 0; i < 5; i++) {
+            world.go('paint')
+            world.update(0.05)
+            world.go('roam')
+          }
+          if (things() > had) throw Error(`Sea house: painting left ${things() - had} things behind`)
+          go('home for the slide', q => q.inside && q.at.z < 1.2, 'door')
+          // The slide, wherever decorating lets it stand: down it and off, never through a wall or the kitchen's divider.
+          world.s.items = { ...world.s.items, slide: [-3.2, -1.35, 0] }
+          world.make('slide')
+          let spots = 0
+          for (let x = -4.4; x < 4.6; x += 0.45) for (let z = -2.8; z < 1.8; z += 0.35) {
+            if (!world.fits('slide', x, z)) continue
+            spots++
+            world.s.items.slide = [x, z, 0]
+            world.furnish()
+            const [a, b, c, d] = [x, z + 0.75, x, z + 1.15]
+            if (world.collisions.blocked(a, b, 0.07) || world.collisions.blocked(c, d, 0.2)) throw Error(`Sea house: the slide at ${x}, ${z} ends in something`)
+          }
+          if (spots < 8) throw Error('Sea house: nowhere to put the slide')
+          for (const [x, z] of [[-3.2, -1.35], [2.5, 0.3], [2.5, 1.03]]) {
+            if (!world.fits('slide', x, z)) continue
+            world.s.items.slide = [x, z, 0]
+            world.furnish()
+            go('to the slide', q => q.at.y > 0.9, 'item:slide')
+            for (let i = 0; i < 40; i++) {
+              world.update(0.05)
+              if (!world.qa().inside) throw Error('Sea house: the slide went through the wall')
+            }
+            world.collisions.assertClear()
+          }
+          // Coffee for Grandma Taeng: she races round the porch, past the bench, the ladder and the radio's barrel.
+          go('to the coffee machine', q => q.mode === 'coffee' && q.at.z < -2, 'coffee')
+          for (let i = 0; i < 40; i++) world.update(0.05) // (the camera gets there)
+          const button = world.qa().btnAt
+          world.pointerDown(button.x, button.y)
+          go('a full glass', q => q.glass >= 1)
+          world.pointerUp()
+          go('with the glass', q => q.carrying, 'glass')
+          go('out with the coffee', q => !q.inside && q.at.z > 2.8, 'door')
+          go('to Grandma Taeng', q => q.taengZoom >= 1, 'taeng')
+          let laps = 0
+          go('the zoomies', q => {
+            if (q.taengZoom < 1) return true
+            if (++laps > 2 && world.collisions.blocked(q.taeng.x, q.taeng.z, 0.28)) throw Error('Grandma Taeng ran into something at ' + JSON.stringify(q.taeng))
+            return false
+          })
         }
         if (name === 'SametIsland') {
           const { walkways, reach } = world.qa()

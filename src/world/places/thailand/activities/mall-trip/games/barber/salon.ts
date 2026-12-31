@@ -138,7 +138,7 @@ export class Salon extends Stage {
   private told = false
 
   constructor(renderer: WebGLRenderer, private bev: BarberEvents, start: { round: Round; hair: string }) {
-    super(renderer, bev)
+    super(renderer, bev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#DCEBFF')
     this.rig.fov = 30

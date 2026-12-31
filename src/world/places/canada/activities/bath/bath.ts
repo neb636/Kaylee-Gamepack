@@ -185,7 +185,7 @@ export class BubbleBathWorld implements World3D {
   readonly timers = new Timers()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'rainforest', 1, 3.4)
   private w = 1
   private h = 1
   private tall = false

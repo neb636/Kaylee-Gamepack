@@ -305,7 +305,7 @@ try {
     assert.ok(path.half >= TRUCK.half)
     const on = road.sampleAt(joins), off = path.sampleAt(path.length)
     assert.ok(Math.hypot(off.x - on.x, off.z - on.z) < HALF && off.tx * on.tx + off.tz * on.tz > 0.98, 'the way out joins the road')
-    // The whole body along the way out and up the road, bend by bend, against the parked cars, the shelter and the trees.
+    // The whole body along the way out and up the road, bend by bend, against the parked cars, the station and the trees.
     const c = bag.collisions
     const run = (r, from, to, lats) => {
       for (const lat of lats) for (let s = from; s < to; s++) {
@@ -346,7 +346,7 @@ try {
           assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
         }
     }
-    // Aunt Joy jumps out from beside the shelter to her place behind the truck.
+    // Aunt Joy jumps out from beside the station to her place behind the truck.
     {
       const [a, b] = [JOY_FROM, WAIT.joy].map(([x, z]) => ({ x, z }))
       const hit = c.sweep(a, b, 0.4, LOT_Y + 0.05, LOT_Y + 1.9, FILM)

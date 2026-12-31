@@ -161,7 +161,7 @@ export class Hall extends Stage {
     private hev: HallEvents,
     start: HallStart,
   ) {
-    super(renderer, hev)
+    super(renderer, hev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#2E2748')
     this.rig.fov = 32

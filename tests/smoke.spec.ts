@@ -187,14 +187,16 @@ const placeIds = readdirSync('src/world/places', { withFileTypes: true })
   .filter((name) => !readFileSync(`src/world/places/${name}/meta.ts`, 'utf8').includes('noMap: true'))
 
 test("Santa's Sleigh Ride: the bare link plays, its stamp brings the trophy, and the way out is home", async ({ page }) => {
+  // As the countries below: a 3D scene in a browser with no GPU. A slow runner needs nearly all of the usual 30 s.
+  test.setTimeout(2 * 60_000)
   const errors = trackErrors(page)
   await start(page, '#/world/christmas')
   await expect(page.locator('.world canvas').first()).toBeVisible({ timeout: 30_000 })
   await expect(page).toHaveURL(/#\/world\/christmas\/ride\/lane/)
-  await expect(page.getByRole('button', { name: 'Back to the games' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Back to the games' })).toBeVisible({ timeout: 30_000 })
   await page.evaluate(() => window.__kayleeWorld?.finish?.())
   await page.getByRole('button', { name: 'On to the trophy' }).click()
-  await expect(page.getByRole('heading', { name: /you did it!/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /you did it!/i })).toBeVisible({ timeout: 30_000 })
   expect(errors).toEqual([])
 })
 

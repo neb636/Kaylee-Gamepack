@@ -137,7 +137,7 @@ export class VetClinic extends Stage {
   private heartN = 0
 
   constructor(renderer: WebGLRenderer, private vev: VetEvents, start: { patient: PatientId }) {
-    super(renderer, vev)
+    super(renderer, vev, 'mall')
     const { scene, bag } = this
     bag.add({ dispose: clinicBed() })
     scene.background = new Color('#E9FBF4')

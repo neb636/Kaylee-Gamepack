@@ -1,11 +1,11 @@
-// Chompy the mama crocodile: a layered SVG puppet in side view, facing right. She breathes, blinks, watches her finger,
+// Chompy the mama crocodile: a layered SVG puppet in side view, facing right, drawn flat with no outline: every part has
+// a base, a shade below and to the right, and a light on top, and tones alone keep the parts apart. She breathes, blinks, watches her finger,
 // her tail sways on springs (it lags and swishes after every move), and her long lower jaw is hinged: it opens with her
 // voice and wider as a baby comes near her snout. Actions: snap, gulp, swim, cheer, dance, wiggle, nod.
 // `inMouth` shows babies peeking out between her teeth; `babies` rides them on her head and back.
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
 import { bell, clamp, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
 import { art } from '../art'
-import { inkPass, useInk } from '../../../kit/ink'
 
 export interface ChompyProps {
   height: string
@@ -16,24 +16,28 @@ export interface ChompyProps {
   babies?: number
 }
 
-// The same leaf green, cream and ink as her hatchlings (assets/baby-croc.svg), so they read as one family.
+// The same leaf green, cream and pink as her hatchlings (assets/baby-croc.svg), so they read as one family.
 const INK = '#35532F'
 const SKIN = '#97C76D'
 const SKIN_LIGHT = '#C3E59A'
 const SKIN_SHADE = '#7BAE56'
+const SKIN_FAR = '#6AA04C' // the far legs, behind everything
 const SKIN_DARK = '#5B9447'
+const SKIN_DEEP = '#4A7E3A'
 const BELLY = '#F7ECC0'
-const BELLY_SHADE = '#EBD9A0'
-const PLATE = '#DCC98F'
-const PINK = '#FF9DA6'
-const BOW = '#E97C96'
+const BELLY_SHADE = '#DDC285'
+const PLATE = '#CFB273'
+const PINK = '#FBA8A6'
+const BOW = '#EE7F9C'
+const BOW_SHADE = '#CF5C80'
+const BOW_LIGHT = '#FBAFC1'
 const THROAT = '#8E2A55'
 const THROAT_DEEP = '#6B1D45'
 const MOUTH = '#D9507F'
 const TONGUE = '#FF8DB1'
 const TONGUE_LINE = '#E86D98'
-const TOOTH = '#FFF7F0'
-const W = 5
+const TOOTH = '#FFFDF8'
+const TOOTH_SHADE = '#E6DBD6'
 
 // Key points (viewBox 0 0 720 400, ground at y = 380).
 const HIP: [number, number] = [182, 268] // where the tail joins the body
@@ -65,11 +69,13 @@ function throatPath(a: number) {
 const BODY = 'M156 276 C150 208 236 186 318 186 C398 186 450 214 454 266 C458 322 404 348 316 350 C230 352 160 340 156 276Z'
 const BELLY_PATH = 'M176 300 C222 330 300 340 362 336 C404 332 436 318 452 290 C448 334 402 350 316 350 C236 352 184 338 176 300Z'
 // A big round dome of a head with a bump over each eye, and the long snout reaching forward and rising into a round
-// nose bump, all one outline.
+// nose bump, all one shape.
 const HEAD = 'M396 226 C392 176 414 132 452 126 C460 100 506 96 520 116 C530 98 566 102 574 130 C578 148 579 166 580 180 C596 197 620 201 647 191 Q660 169 676 184 C695 180 705 198 700 216 Q699 247 662 256 C618 265 536 254 482 262 Q413 272 396 226Z'
 // Lower jaw, drawn around its hinge (0,0) closed: tucked under the snout, with a pale chin and throat.
 const JAW = 'M-26 -2 C-24 26 10 42 60 42 C110 42 158 30 186 10 C196 2 192 -8 180 -8 L-10 -8 C-22 -8 -26 -6 -26 -2Z'
 const CHIN = 'M-22 12 C-6 34 30 42 60 42 C110 42 158 30 186 10 C176 26 140 18 100 20 C50 22 6 22 -22 12Z'
+/** The shade her upper lip drops on the top of the jaw, so the white teeth show against it. */
+const LIP_SHADE = 'M-26 -8 L188 -8 C196 -6 194 4 186 10 C150 13 120 12 90 12 C40 13 0 14 -25 8Z'
 // Teeth: small rounded cream bumps. Upper ones hang from the upper jaw line, lower ones sit on the jaw.
 const UPPER_TEETH = [510, 556, 602, 642]
 const LOWER_TEETH = [70, 116, 158]
@@ -99,10 +105,10 @@ function tailPath(a: number, b: number) {
     y += Math.sin(ang) * (len / TAIL_N)
   }
   const width = (u: number) => lerp(58, 8, u ** 0.85)
-  // `side` = +1 is the outside (bottom) edge, -1 the inside (top) edge; `k` scales how far out from the middle.
-  const edge = (side: number, k = 1) =>
+  // `side` = +1 is the outside (bottom) edge, -1 the inside (top) edge; `k` scales how far out from the middle (a function of `u` tapers it).
+  const edge = (side: number, k: number | ((u: number) => number) = 1) =>
     pts.map(([px, py, pa], i) => {
-      const w = width(i / TAIL_N) * k * side
+      const w = width(i / TAIL_N) * (typeof k === 'number' ? k : k(i / TAIL_N)) * side
       return `${(px - Math.sin(pa) * w).toFixed(1)} ${(py + Math.cos(pa) * w).toFixed(1)}`
     })
   const top = edge(-1)
@@ -110,10 +116,10 @@ function tailPath(a: number, b: number) {
   const [tx, ty, ta] = pts[TAIL_N]
   const cap = `Q${(tx + Math.cos(ta) * 12).toFixed(1)} ${(ty + Math.sin(ta) * 12).toFixed(1)} `
   const d = `M${top.join(' L')} ${cap}${bottom[TAIL_N]} L${[...bottom].reverse().join(' L')}Z`
-  // The pale underside: a band along the outside of the curl.
-  const inner = edge(-1, 0.3)
-  const band = `M${top.join(' L')} L${[...inner].reverse().join(' L')}Z`
-  return { d, band, pts, width }
+  /** A stripe along the tail, from `k1` to `k2` of the way out from the middle. */
+  const stripe = (k1: number, k2: number) => `M${edge(1, k1).join(' L')} L${edge(1, k2).reverse().join(' L')}Z`
+  // The pale underside (a band along the outside of the curl) with its shade, the green shade above it, and the light on top.
+  return { d, band: stripe(-1, -0.3), rim: stripe(-1, -0.76), shade: stripe(-0.32, -0.06), light: `M${edge(1).join(' L')} L${edge(1, (u) => 1 - 0.24 * Math.min(1, u * 3)).reverse().join(' L')}Z`, pts, width }
 }
 
 type Part =
@@ -121,6 +127,9 @@ type Part =
   | 'body'
   | 'tail'
   | 'tailBand'
+  | 'tailRim'
+  | 'tailShade'
+  | 'tailLight'
   | 'tailSpots'
   | 'tailBumps'
   | 'head'
@@ -133,7 +142,6 @@ type Part =
   | 'legFR'
   | 'legBL'
   | 'legBR'
-  | 'tailInk'
   | 'blush'
   | 'bow'
   | 'rider0'
@@ -144,7 +152,6 @@ type Part =
 /** Chompy the crocodile. Actions: snap, gulp, swim, cheer, dance, wiggle, nod. Voice: chompy. */
 export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ height, style, inMouth = 0, babies = 0 }, ref) {
   const id = useId().replace(/:/g, '')
-  const ink = useInk<Part>()
   const st = useRef({ tailA: spring(60, 6), tailB: spring(40, 4.5), rootRot: 0, jaw: 0 }).current
   const props = useRef({ inMouth, babies })
   props.current = { inMouth, babies }
@@ -253,7 +260,9 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       const tail = tailPath(ta, tb)
       setA(p.tail, 'd', tail.d)
       setA(p.tailBand, 'd', tail.band)
-      setA(p.tailInk, 'd', tail.d)
+      setA(p.tailRim, 'd', tail.rim)
+      setA(p.tailShade, 'd', tail.shade)
+      setA(p.tailLight, 'd', tail.light)
       // Bumps along the inside of the curl and spots on the tail follow the curve.
       const place = (group: Element | undefined, from: number, step: number, out: number) => {
         const kids = group?.children
@@ -288,7 +297,6 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       setT(p.legFR, `rotate(${-legSwing * 0.8 - paddle} 436 296)`)
       setT(p.legBR, `rotate(${-legSwing * 0.8 + paddle} 258 296)`)
       setT(p.blush, `translate(462 232) scale(${blush})`)
-      ink.sync(p)
       setT(p.bow, `rotate(${bow} 452 118)`)
 
       // Babies riding on her back bob out of time with each other.
@@ -312,53 +320,70 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
   const eye = (side: 'N' | 'F', x: number, y: number, s: number) => (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <clipPath id={`${id}-eye${side}`}>
-        <ellipse rx="22" ry="25" />
+        <ellipse rx="24" ry="28" />
       </clipPath>
       <g ref={part(`eye${side}Open`)}>
-        <ellipse rx="22" ry="25" fill="#fff" stroke={INK} strokeWidth="4.5" />
+        <ellipse rx="22" ry="25" fill="#fff" />
         {/* A big dark eye with a green rim and two glints. */}
         <g ref={part(`eye${side}Pupil`)}>
           <ellipse cx="2.5" cy="1.5" rx="17.5" ry="20.5" fill={`url(#${id}-iris)`} />
           <circle cx="-4.5" cy="-7" r="6.6" fill="#fff" />
           <circle cx="9.5" cy="11" r="2.9" fill="#fff" />
         </g>
-        <rect ref={part(`eye${side}Lid`)} x="-26" y="-27" width="52" height="0" fill={SKIN} clipPath={`url(#${id}-eye${side})`} />
+        <path d="M-23 -7 C-20 -21 -9 -27 1 -27 C11 -27 20 -20 22.5 -7 C17 -16 10 -21.5 1 -21.5 C-9 -21.5 -17 -17 -23 -7Z" fill={INK} />
+        {/* The lid's round lower edge is her lash line and slides over the upper one, so a blink reads as a closed eye. */}
+        <rect ref={part(`eye${side}Lid`)} x="-28" y="-32" width="56" height="0" rx="28" ry="22" fill={SKIN} stroke={INK} strokeWidth="5" clipPath={`url(#${id}-eye${side})`} />
+        <path d={side === 'N' ? 'M-20 -13 L-29 -17 M-14 -20 L-21 -27' : 'M19 -13 L27 -18 M13 -20 L19 -27'} stroke={INK} strokeWidth="4" strokeLinecap="round" />
       </g>
       <path ref={part(`eye${side}Happy`)} d="M-16 4 Q0 -16 16 4" fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" style={{ display: 'none' }} />
-      {/* A soft green lid over the eye bump. */}
-      <path d="M-23 -22 Q-2 -42 23 -23" fill="none" stroke={SKIN_DARK} strokeWidth="5" strokeLinecap="round" />
+      {/* A soft light on the eye bump. */}
+      <path d="M-17 -34 Q0 -46 18 -35 Q1 -40 -17 -34Z" fill={SKIN_LIGHT} />
     </g>
   )
 
-  // Chunky legs: a round haunch that melts into the body, a short ankle and a foot pointing forward with cream claws.
-  // Near legs share one outline with the body and tail (the ink pass), so there is no seam where they join; a soft
-  // crease over the haunch shows the leg. Far legs sit behind the body with their own outline, in a darker green.
+  // Chunky legs: a round haunch, a short ankle and a foot pointing forward with cream claws. A crescent of shade on the
+  // body behind each near haunch lifts it off her side. Far legs sit behind the body in a darker green.
   const legPath = (x: number, y: number) =>
     `M${x - 34} ${y - 14} C${x - 40} ${y + 20} ${x - 32} ${y + 48} ${x - 30} ${y + 62} C${x - 32} ${y + 74} ${x - 24} ${y + 80} ${x - 10} ${y + 80} L${x + 40} ${y + 80} C${x + 58} ${y + 80} ${x + 60} ${y + 60} ${x + 42} ${y + 56} C${x + 32} ${y + 54} ${x + 26} ${y + 46} ${x + 28} ${y + 34} C${x + 34} ${y + 8} ${x + 30} ${y - 18} ${x + 8} ${y - 26} C${x - 12} ${y - 32} ${x - 30} ${y - 28} ${x - 34} ${y - 14}Z`
-  const claws = (x: number, y: number) =>
-    [x + 6, x + 22, x + 38].map((tx) => (
-      <path key={tx} d={`M${tx - 7} ${y + 80} C${tx - 8} ${y + 70} ${tx + 6} ${y + 68} ${tx + 8} ${y + 78} C${tx + 8} ${y + 84} ${tx - 6} ${y + 86} ${tx - 7} ${y + 80}Z`} fill={BELLY} stroke={INK} strokeWidth="3.2" />
-    ))
+  const claws = (x: number, y: number, fill: string) =>
+    [x + 5, x + 22, x + 39].map((tx) => <path key={tx} d={`M${tx - 6.5} ${y + 80} C${tx - 8} ${y + 66} ${tx + 6} ${y + 64} ${tx + 7} ${y + 80}Z`} fill={fill} />)
+  /** A leg in its shade tone with the base laid over it, up and to the left, clipped to the leg. */
+  const leg = (name: Part, x: number, y: number, base: string, shade: string) => (
+    <>
+      <clipPath id={`${id}-${name}`}>
+        <path d={legPath(x, y)} />
+      </clipPath>
+      <path d={legPath(x, y)} fill={shade} />
+      <g clipPath={`url(#${id}-${name})`}>
+        <path d={legPath(x, y)} fill={base} transform="translate(-9 -5)" />
+      </g>
+    </>
+  )
   const farLeg = (name: Part, x: number, y: number) => (
     <g ref={part(name)}>
-      <path d={legPath(x, y)} fill={SKIN_SHADE} stroke={INK} strokeWidth={W} />
-      {claws(x, y)}
+      {leg(name, x, y, SKIN_FAR, SKIN_DARK)}
+      {claws(x, y, BELLY_SHADE)}
     </g>
   )
   const nearLeg = (name: Part, x: number, y: number) => (
     <g ref={part(name)}>
-      <path d={legPath(x, y)} fill={SKIN} />
-      <path d={`M${x - 33} ${y + 26} C${x - 36} ${y + 2} ${x - 26} ${y - 22} ${x - 2} ${y - 25} C${x + 20} ${y - 26} ${x + 32} ${y - 6} ${x + 30} ${y + 22}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <path d={`M${x - 24} ${y - 25} C${x - 4} ${y - 42} ${x + 44} ${y - 36} ${x + 41} ${y + 6} C${x + 40} ${y + 20} ${x + 36} ${y + 28} ${x + 28} ${y + 34} L${x} ${y}Z`} fill={SKIN_SHADE} />
+      {leg(name, x, y, SKIN, SKIN_SHADE)}
+      <path d={`M${x - 30} ${y + 8} C${x - 30} ${y - 12} ${x - 18} ${y - 23} ${x + 2} ${y - 22} C${x - 12} ${y - 16} ${x - 22} ${y - 8} ${x - 30} ${y + 8}Z`} fill={SKIN_LIGHT} />
       <circle cx={x - 8} cy={y + 12} r="8" fill={SKIN_DARK} />
       <circle cx={x + 10} cy={y + 24} r="5" fill={SKIN_DARK} />
       <circle cx={x - 4} cy={y + 34} r="4.5" fill={SKIN_DARK} />
-      {claws(x, y)}
+      {claws(x, y, BELLY)}
     </g>
   )
-  const NEAR_LEGS: [Part, number, number][] = [
-    ['legBL', 226, 300],
-    ['legFL', 404, 300],
-  ]
+  /** A rounded scute, `h` tall, its right side in shade. */
+  const scute = (h: number) => (
+    <>
+      <path d={`M-19 2 Q-9 ${-h * 0.45} -3 ${-h + 2} Q0 ${-h - 2} 3 ${-h + 2} Q9 ${-h * 0.45} 19 2Z`} fill={SKIN_DARK} />
+      <path d={`M1 ${-h} Q2 ${-h} 3 ${-h + 2} Q9 ${-h * 0.45} 19 2 L6 2 Q5 ${-h * 0.5} 1 ${-h}Z`} fill={SKIN_DEEP} />
+    </>
+  )
+  const TAIL = tailPath(0, 0)
 
   // The riders sit low enough for their feet to meet her back and crown.
   const RIDERS = [
@@ -384,21 +409,28 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           <stop offset="0.8" stopColor="#1C2A22" />
           <stop offset="1" stopColor="#4F8246" />
         </radialGradient>
-        <radialGradient id={`${id}-blush`}>
-          <stop offset="0.2" stopColor={PINK} stopOpacity="0.95" />
-          <stop offset="1" stopColor={PINK} stopOpacity="0" />
-        </radialGradient>
         <clipPath id={`${id}-body`}>
           <path d={BODY} />
         </clipPath>
+        <clipPath id={`${id}-belly`}>
+          <path d={BELLY_PATH} />
+        </clipPath>
+        <clipPath id={`${id}-head`}>
+          <path d={HEAD} />
+        </clipPath>
+        <clipPath id={`${id}-jaw`}>
+          <path d={JAW} />
+        </clipPath>
       </defs>
       <g ref={part('root')} strokeLinejoin="round">
-        {/* Far legs and the bumps on the back and tail sit behind, each with their own outline. */}
+        {/* Far legs and the bumps on the back and tail sit behind. */}
         {farLeg('legFR', 436, 296)}
         {farLeg('legBR', 258, 296)}
         <g ref={part('tailBumps')}>
           {Array.from({ length: 7 }, (_, i) => (
-            <path key={i} d="M-16 2 L0 25 L16 2Z" fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
+            <g key={i}>
+              <g transform="scale(-1 -1)">{scute(27)}</g>
+            </g>
           ))}
         </g>
         {[
@@ -409,32 +441,33 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           [350, 192],
           [386, 200],
         ].map(([x, y]) => (
-          <path key={x} d={`M${x - 18} ${y + 10} L${x + 2} ${y - 19} L${x + 19} ${y + 10}Z`} fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
+          <g key={x} transform={`translate(${x + 1} ${y + 8})`}>
+            {scute(30)}
+          </g>
         ))}
-        {/* One outline around the tail, body and near legs together (see ink.ts), so they read as one animal. */}
-        <g {...inkPass(W, INK)}>
-          <path ref={part('tailInk')} d={tailPath(0, 0).d} />
-          <path d={BODY} />
-          {NEAR_LEGS.map(([name, x, y]) => (
-            <path key={name} ref={ink.twin(name)} d={legPath(x, y)} />
-          ))}
-        </g>
         <g ref={part('body')}>
           <path d={BODY} fill={SKIN} />
-          {/* Light along her back, shade above the cream belly, and belly plates. */}
+          {/* Light along her back, shade above the cream belly and under her head, and belly plates. */}
           <g clipPath={`url(#${id}-body)`}>
-            <path d="M176 232 C214 198 280 190 330 192 C380 194 420 206 440 232" fill="none" stroke={SKIN_LIGHT} strokeWidth="9" strokeLinecap="round" opacity="0.7" />
-            <path d={BELLY_PATH} fill={SKIN_SHADE} transform="translate(0 -13)" opacity="0.8" />
+            <path d="M190 224 C230 180 290 178 330 180 C380 182 420 198 446 232 C416 206 376 199 326 198 C276 197 226 204 190 224Z" fill={SKIN_LIGHT} />
+            <path d={BELLY_PATH} fill={SKIN_SHADE} transform="translate(0 -15)" />
+            <path d={HEAD} fill={SKIN_SHADE} transform="translate(-13 9)" />
           </g>
-          <path d={BELLY_PATH} fill={BELLY} />
-          <path d="M296 337 q-4 6 -3 13 M320 339 q-4 6 -3 12 M344 338 q-4 6 -3 12 M366 336 q-4 6 -3 13" fill="none" stroke={PLATE} strokeWidth="4" strokeLinecap="round" />
+          <path d={BELLY_PATH} fill={BELLY_SHADE} />
+          <g clipPath={`url(#${id}-belly)`}>
+            <path d="M150 260 H470 V300 C440 330 400 340 316 341 C240 342 190 330 150 300Z" fill={BELLY} />
+          </g>
+          <path d="M296 337 q-4 6 -3 11 M320 339 q-4 5 -3 9 M344 338 q-4 5 -3 10 M366 336 q-4 5 -3 11" fill="none" stroke={PLATE} strokeWidth="4" strokeLinecap="round" />
           {SPOTS.map(([x, y, r]) => (
             <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={SKIN_DARK} />
           ))}
         </g>
         {/* The tail is filled over the body, so its pale underside flows into her belly without a break. */}
-        <path ref={part('tail')} d={tailPath(0, 0).d} fill={SKIN} />
-        <path ref={part('tailBand')} d={tailPath(0, 0).band} fill={BELLY} />
+        <path ref={part('tail')} d={TAIL.d} fill={SKIN} />
+        <path ref={part('tailLight')} d={TAIL.light} fill={SKIN_LIGHT} />
+        <path ref={part('tailShade')} d={TAIL.shade} fill={SKIN_SHADE} />
+        <path ref={part('tailBand')} d={TAIL.band} fill={BELLY} />
+        <path ref={part('tailRim')} d={TAIL.rim} fill={BELLY_SHADE} />
         <g ref={part('tailSpots')}>
           {Array.from({ length: 5 }, (_, i) => (
             <ellipse key={i} rx="9" ry="7" fill={SKIN_DARK} />
@@ -446,26 +479,36 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
               that swing with the lower jaw. */}
           <path ref={part('throat')} fill={`url(#${id}-throat)`} style={{ display: 'none' }} />
           <g ref={part('jaw')} transform={`translate(${HINGE[0]} ${HINGE[1]})`}>
-            <path ref={part('floor')} d={floorPath(0)} fill={`url(#${id}-floor)`} stroke={INK} strokeWidth="4" />
+            <path ref={part('floor')} d={floorPath(0)} fill={`url(#${id}-floor)`} />
             {/* A soft tongue lying along the lower jaw (hidden under the snout while the mouth is shut). */}
             <g ref={part('tongue')}>
               <path d="M-8 -8 C2 -22 40 -29 84 -28 C112 -27 132 -22 132 -15 C132 -10 124 -8 114 -8Z" fill={TONGUE} />
               <path d="M34 -18 C58 -21 84 -21 108 -17" fill="none" stroke={TONGUE_LINE} strokeWidth="3.5" strokeLinecap="round" />
             </g>
             {LOWER_TEETH.map((x) => (
-              <path key={x} d={`M${x - 10} -6 C${x - 8} -28 ${x + 8} -28 ${x + 10} -6Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
+              <g key={x}>
+                <path d={`M${x - 11} -6 C${x - 8} -30 ${x + 8} -30 ${x + 11} -6Z`} fill={TOOTH_SHADE} />
+                <path d={`M${x - 11} -6 C${x - 8} -28 ${x + 2} -28 ${x + 5} -6Z`} fill={TOOTH} />
+              </g>
             ))}
             {/* Her whole lower jaw is cream, like her belly, with plates under the chin. */}
-            <path d={JAW} fill={BELLY} stroke={INK} strokeWidth={W} />
-            <path d={CHIN} fill={BELLY_SHADE} />
-            <path d="M34 14 q-3 9 0 20 M68 15 q-3 9 0 20 M102 14 q-3 8 0 17 M134 11 q-3 6 0 12" fill="none" stroke={PLATE} strokeWidth="3.5" strokeLinecap="round" />
+            <path d={JAW} fill={BELLY} />
+            <g clipPath={`url(#${id}-jaw)`}>
+              <path d={CHIN} fill={BELLY_SHADE} transform="translate(0 7)" />
+              <path d={LIP_SHADE} fill={BELLY_SHADE} />
+            </g>
+            <path d="M34 19 q-3 7 0 15 M68 20 q-3 7 0 15 M102 19 q-3 6 0 12 M134 17 q-3 4 0 7" fill="none" stroke={PLATE} strokeWidth="3.5" strokeLinecap="round" />
           </g>
-          <path d={HEAD} fill={SKIN} stroke={INK} strokeWidth={W} />
-          <path d="M419 190q5-40 34-52l14-3q-29 20-38 55Z" fill={SKIN_LIGHT} opacity="0.8" />
-          <path d="M590 200q30 12 54 5" stroke={SKIN_LIGHT} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+          <path d={HEAD} fill={SKIN_SHADE} />
+          <g clipPath={`url(#${id}-head)`}>
+            <path d={HEAD} fill={SKIN} transform="translate(-6 -9)" />
+            {/* Light on the crown and along the top of her snout. */}
+            <path d="M400 206 C396 164 418 128 456 122 L474 128 C440 138 420 160 414 206 C412 216 402 216 400 206Z" fill={SKIN_LIGHT} />
+            <path d="M584 184 C604 200 624 201 644 190 C652 180 660 176 670 181 C660 184 655 192 648 199 C626 210 602 206 584 184Z" fill={SKIN_LIGHT} />
+          </g>
           <g fill={SKIN_DARK}><circle cx="596" cy="216" r="3.6"/><circle cx="608" cy="221" r="2.8"/><circle cx="617" cy="214" r="2.2"/><circle cx="424" cy="212" r="4"/><circle cx="414" cy="226" r="3"/><circle cx="430" cy="228" r="2.4"/></g>
           {UPPER_TEETH.map((x) => (
-            <path key={x} d={`M${x - 9} ${UPPER_TIP[1] - 2} Q${x} ${UPPER_TIP[1] + 20} ${x + 9} ${UPPER_TIP[1] - 2}Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
+            <path key={x} d={`M${x - 10} ${UPPER_TIP[1] - 2} C${x - 7} ${UPPER_TIP[1] + 16} ${x + 7} ${UPPER_TIP[1] + 16} ${x + 10} ${UPPER_TIP[1] - 2}Z`} fill={TOOTH} />
           ))}
           {/* Babies peek out between her lips. */}
           <g ref={part('passengers')}>
@@ -483,11 +526,15 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           {eye('N', 497, 156, 1.06)}
           {/* A big smile curling up at the back of her mouth. */}
           <path d="M482 262 C470 262 456 256 450 244" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-          <ellipse ref={part('blush')} rx="27" ry="17" fill={`url(#${id}-blush)`} transform="translate(462 232)" />
+          <ellipse ref={part('blush')} rx="22" ry="13" fill={PINK} transform="translate(462 232)" />
           <g transform="translate(-14 6)">
             <g ref={part('bow')}>
-            <path d="M452 118 C424 88 406 120 418 134 C428 146 446 128 452 118Z M452 118 C474 84 500 108 490 128 C482 144 460 128 452 118Z" fill={BOW} stroke={INK} strokeWidth="4.5" />
-            <circle cx="452" cy="120" r="10" fill={BOW} stroke={INK} strokeWidth="4.5" />
+              <path d="M452 118 C424 84 402 116 415 135 C426 150 446 130 452 118Z M452 118 C474 80 504 106 493 129 C484 148 460 130 452 118Z" fill={BOW} />
+              <path d="M452 119 C440 118 428 124 417 137 C428 148 446 130 452 119Z M452 119 C466 118 480 122 491 132 C482 146 460 130 452 119Z" fill={BOW_SHADE} />
+              <path d="M416 118 C418 107 427 103 435 107 C427 108 421 112 416 118Z M470 107 C478 99 488 102 491 111 C484 106 478 105 470 107Z" fill={BOW_LIGHT} />
+              <circle cx="452" cy="120" r="11.5" fill={BOW_SHADE} />
+              <circle cx="451" cy="118.5" r="9.5" fill={BOW} />
+              <path d="M444 117 C445 111 451 109 455 112 C450 112 447 114 444 117Z" fill={BOW_LIGHT} />
             </g>
           </g>
         </g>

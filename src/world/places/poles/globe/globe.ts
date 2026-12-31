@@ -20,6 +20,7 @@ import { buildAnimal, type Rig } from '../../../engine3d/characters/animal'
 import { FaceLife } from '../../../engine3d/characters/face'
 import { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P } from '../../../engine3d/geo'
+import type { LightStyle } from '../../../engine3d/look'
 import { makeLights, PAL } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
 import { POLES_LOOKS } from '../characters/looks'
@@ -436,6 +437,7 @@ export class PolesGlobe implements World3D {
   ) {
     // The friends' toon rigs (characters/looks.ts) need the engine's ambient and sun; the globe draws its own light.
     makeLights(this.scene)
+    this.scene.userData.airStyle = 'globe' satisfies LightStyle
     this.scene.background = this.bg
     this.rig.fov = 32
     this.rig.lag = 0.55

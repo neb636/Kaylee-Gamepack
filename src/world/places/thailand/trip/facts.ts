@@ -54,3 +54,11 @@ export const SAMET_FACTS = [
   { icon: '🌅', label: 'Sunset', say: L.samet.trip.facts.sunset },
   { icon: '🌟', label: 'Fireflies', say: L.samet.trip.facts.fireflies },
 ]
+
+/** The sea house's stamp screen. */
+export const SEA_HOUSE_FACTS = [
+  { icon: '🌊', label: 'House on legs', say: L.seaHouse.facts.stilts },
+  { icon: '🛶', label: 'Long-tail boat', say: L.seaHouse.facts.boat },
+  { icon: '🐢', label: 'Tortoises', say: L.seaHouse.facts.tortoise },
+  { icon: '🦎', label: 'Geckos', say: L.seaHouse.facts.gecko },
+]

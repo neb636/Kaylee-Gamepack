@@ -156,7 +156,7 @@ export class Arrive extends Stage {
   private hinted = new Set<string>()
 
   constructor(renderer: WebGLRenderer, private ev: ArriveEvents, start: { socks?: string; skipGlimpse?: boolean } = {}) {
-    super(renderer, ev, 'sunny')
+    super(renderer, ev, 'city')
     const { scene, bag } = this
     this.rig.fov = 34
     // ---------------------------------------------------------------- the glimpse

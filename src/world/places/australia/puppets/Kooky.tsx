@@ -1,9 +1,9 @@
-// Kooky the kookaburra: a layered SVG puppet, drawn by hand, seen from the side. A plump cream bird with a brown cap and eye stripe, brown
+// Kooky the kookaburra: a layered SVG puppet, drawn by hand in flat tones (no outline), seen from the side. A plump cream bird with a brown cap and eye stripe, brown
 // wings with blue shoulders, a short barred tail and a big beak that opens with his voice. He breathes, blinks, watches
 // her finger, and can nod, cheer, laugh (head back, beak wide, the kookaburra's "ha ha ha"), wave, dance and wiggle.
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
 import { bell, clamp, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { inkPass as inkPassIn, line as lineIn, useInk } from '../../../kit/ink'
+import { line as lineIn } from '../../../kit/ink'
 
 export interface KookyProps {
   height?: string
@@ -14,29 +14,40 @@ export interface KookyProps {
 }
 
 const CREAM = '#FCEFD9'
-const CREAM_SHADE = '#F1D9B8'
+const CREAM_SHADE = '#E7BD9F'
+const CREAM_DEEP = '#D4A283'
 const BROWN = '#A9714B'
 const BROWN_DARK = '#8A5638'
+const BROWN_DEEP = '#74452F'
 const BROWN_LIGHT = '#C58F65'
 const BLUE = '#7CCBF5'
 const BLUE_DARK = '#4FA8E0'
-const BEAK_TOP = '#5F4B57'
-const BEAK_TOP_LIGHT = '#7D6774'
+const BLUE_DEEP = '#3D8FC9'
+const BLUE_LIGHT = '#B5E3FB'
+const BEAK_TOP = '#6B5563'
+const BEAK_TOP_LIGHT = '#8E7886'
+const BEAK_TOP_DARK = '#533F4C'
 const BEAK_LOW = '#F7BC62'
+const BEAK_LOW_DARK = '#E99A3C'
 const FOOT = '#F6A23C'
+const FOOT_DARK = '#DB7F2B'
 const PINK = '#FF9DB6'
 const INK = '#3F2A26'
-const inkPass = () => inkPassIn(undefined, INK)
-const line = (width?: number) => lineIn(width, INK)
+const line = (width: number, color = INK) => lineIn(width, color)
 
 // He is drawn from the side, facing right: one eye, his beak out in front, a wing folded on his flank, tail behind.
 const HEAD = 'M208 64 C260 64 298 100 298 150 C298 200 260 236 208 236 C156 236 118 200 118 150 C118 100 156 64 208 64Z'
 const BODY = 'M178 196 C246 196 292 252 292 318 C292 382 250 420 184 420 C118 420 84 380 84 320 C84 254 118 196 178 196Z'
-// A wing hangs from its shoulder (0 0): round on top, three feather tips at the bottom.
-const WING = 'M-4 -16 C20 -22 38 0 40 36 C42 70 36 102 20 126 C17 118 13 113 8 109 C6 119 0 126 -7 130 C-9 120 -12 113 -17 107 C-22 113 -28 116 -34 116 C-38 82 -34 22 -4 -16Z'
+// His cream front, from his throat round to his tail end.
+const FRONT = 'M206 180 C168 226 150 292 164 350 C172 388 196 412 232 430 L310 430 L310 180Z'
+// A wing hangs from its shoulder (0 0): round on top, three soft feather tips at the bottom.
+const WING = 'M-2 -17 C22 -22 38 0 40 36 C42 68 38 96 27 117 C22 126 12 126 9 116 C8 126 3 133 -5 133 C-13 133 -16 126 -16 116 C-20 122 -27 124 -33 120 C-39 116 -38 108 -39 100 C-42 60 -32 -12 -2 -17Z'
+const WING_SHADE = 'M20 -24 C32 16 28 72 10 114 L12 140 H60 V-24Z'
+// One tail feather, from its root (0 0), pointing right.
+const FEATHER = 'M0 -12 L80 -13 C96 -13 103 -7 103 0 C103 7 96 13 80 13 L0 12Z'
 // The beak, from its hinge (0 0), pointing right.
-const BEAK_UP = 'M-24 -34 C22 -46 98 -30 140 -6 C144 2 136 9 126 5 C88 2 40 5 -10 10Z'
-const BEAK_DOWN = 'M-12 4 C40 2 88 0 124 3 C102 28 50 38 -8 30Z'
+const BEAK_UP = 'M-10 -36 C34 -44 100 -30 138 -8 C146 -2 138 9 126 6 C88 2 40 5 -10 11 C-24 8 -26 -30 -10 -36Z'
+const BEAK_DOWN = 'M-14 2 C40 2 88 0 122 3 C104 27 52 39 -4 32 C-16 28 -18 10 -14 2Z'
 const HINGE = [282, 172] as const
 /** The beak's size on his face. */
 const BEAK = 0.8
@@ -48,7 +59,6 @@ type Part = 'root' | 'shadow' | 'body' | 'head' | 'crest' | 'tail' | 'wingL' | '
 export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ height, style, flip, onTap }, ref) {
   const id = useId().replace(/:/g, '')
   const st = useRef({ headRot: 0, crest: spring(150, 8), tail: spring(120, 7) }).current
-  const ink = useInk<Part>()
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'kooky',
     actions: { nod: 0.6, cheer: 1.1, laugh: 1.5, wave: 1.1, dance: 1.8, wiggle: 0.7, jump: 0.75 },
@@ -178,168 +188,163 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
         const at = (ang: number, r: number, off: number) => `${(HINGE[0] + (Math.cos(ang) * r - Math.sin(ang) * off) * BEAK).toFixed(1)} ${(HINGE[1] + (Math.sin(ang) * r + Math.cos(ang) * off) * BEAK).toFixed(1)}`
         setA(p.mouth, 'd', `M${at(a, -12, 4)} L${at(a, 112, 4)} Q${at((a + b) / 2, 70, 4)} ${at(b, 112, 6)} L${at(b, -12, 14)}Z`)
       }
-      ink.sync(p)
     },
   })
 
-  // Each group is drawn twice: an ink copy (one outline around the whole group), then the fills and details on top.
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
-
-  const foot = (side: 'L' | 'R', pass: boolean) => (
-    <g ref={r(side === 'L' ? 'footL' : 'footR', pass)}>
+  // The far foot is in the shade tone.
+  const foot = (side: 'L' | 'R') => (
+    <g ref={part(side === 'L' ? 'footL' : 'footR')}>
       {/* a short leg and three round toes, pointing the way he looks */}
-      <path d="M-7 -16 L7 -16 L8 0 C20 -4 34 2 34 10 C34 17 22 18 14 15 C12 21 -4 21 -6 15 C-12 18 -20 16 -20 10 C-20 4 -14 0 -8 2Z" fill={FOOT} />
-      {!pass && <path d="M-6 15 L-2 7 M14 15 L10 7" {...line(2.6)} />}
+      <path d="M-8 -22 L8 -22 C7 -10 8 -4 11 -1 C24 -5 36 1 36 10 C36 18 24 20 16 16 C13 22 -4 22 -7 16 C-13 20 -22 17 -22 10 C-22 3 -14 0 -9 1 C-7 -4 -7 -12 -8 -22Z" fill={side === 'L' ? FOOT_DARK : FOOT} />
+      {side === 'R' && <path d="M-8 -22 L8 -22 C7 -14 7 -9 9 -4 Q0 0 -8 -4Z" fill={FOOT_DARK} />}
+      <path d="M-6 15 Q-6 10 -3 7 M16 15 Q15 10 11 7" {...line(2.6, side === 'L' ? '#BD6820' : FOOT_DARK)} />
     </g>
   )
 
+  /** A wing's feathers in one set of tones: shoulder, the blue patch every kookaburra has, long feathers. */
+  const plumage = (base: string, light: string, crease: string, blue: string, blueLight: string, blueEdge: string) => (
+    <>
+      <path d={WING} fill={base} />
+      <path d="M-50 60 C-20 -30 20 -24 48 24 C20 10 -14 12 -50 34Z" fill={light} />
+      <path d="M-16 118 C-18 108 -16 98 -12 88 M9 118 C11 108 11 98 9 88" {...line(3, crease)} />
+      {/* three scallops of blue, darker along the hem */}
+      {[blueEdge, blue].map((c, i) => (
+        <path key={i} transform={i ? undefined : 'translate(0 6)'} d="M-50 40 C-30 32 12 34 50 46 V76 H44 a14.500 10 0 0 1 -29 -4 a14.500 10 0 0 1 -29 -1 a14.500 10 0 0 1 -29 1 H-50Z" fill={c} />
+      ))}
+      <path d="M-50 40 C-30 32 12 34 50 46 V56 C14 44 -24 42 -50 51Z" fill={blueLight} />
+    </>
+  )
+
   // Behind his body: the far wing (out of sight until he lifts it) and his tail.
-  const behind = (pass: boolean) => (
+  const behind = (
     <>
-      <g ref={r('wingR', pass)}>
-        <path d={WING} fill={BROWN_DARK} />
-        {!pass && (
-          <g clipPath={`url(#${id}-wing)`}>
-            <path d="M-46 30 C-30 22 10 22 50 34 L50 74 C14 60 -22 60 -46 72Z" fill={BLUE_DARK} />
-            <path d="M-20 110 L-14 88 M8 112 L8 90" {...line(2.4)} />
-          </g>
-        )}
+      <g ref={part('wingR')}>
+        <g clipPath={`url(#${id}-wing)`}>{plumage(BROWN_DARK, BROWN_DARK, BROWN_DEEP, BLUE_DARK, BLUE_DARK, BLUE_DEEP)}</g>
       </g>
-      <g ref={r('tail', pass)}>
+      <g ref={part('tail')}>
         {/* three tail feathers fanning down and back, brown with blue bars and pale tips */}
-        <path d="M14 -22 C-14 -18 -50 2 -78 34 C-84 42 -78 52 -68 50 C-74 60 -66 70 -56 66 C-58 76 -48 82 -38 76 C-12 60 14 36 30 8Z" fill={BROWN} />
-        {!pass && (
-          <>
-            <path d="M-78 34 C-84 42 -78 52 -68 50 C-74 60 -66 70 -56 66 C-58 76 -48 82 -38 76 C-34 73 -30 70 -26 67 C-36 56 -52 40 -66 22 C-70 26 -74 30 -78 34Z" fill={BLUE} />
-            <path d="M-78 34 C-84 42 -78 52 -68 50 C-74 60 -66 70 -56 66 C-58 76 -48 82 -38 76 C-44 68 -62 48 -72 28Z" fill="#F6FBFF" opacity="0.75" />
-            <path d="M-68 50 C-56 40 -44 30 -30 22 M-56 66 C-44 54 -30 42 -14 32" {...line(2.4)} />
-          </>
-        )}
-      </g>
-    </>
-  )
-
-  const lower = (pass: boolean) => (
-    <>
-      {foot('L', pass)}
-      {foot('R', pass)}
-      <g ref={r('body', pass)}>
-        <path d={BODY} fill={BROWN} />
-        {!pass && (
-          <g clipPath={`url(#${id}-body)`}>
-            {/* brown back, a big cream front, shade under his chin and belly */}
-            <path d="M206 180 C168 226 150 292 164 350 C176 396 226 430 300 430 L300 180Z" fill={CREAM} />
-            <path d="M164 350 C176 396 226 430 300 430 L300 372 C262 404 204 400 164 350Z" fill={CREAM_SHADE} opacity="0.8" />
-            <ellipse cx="226" cy="222" rx="74" ry="24" fill={CREAM_SHADE} opacity="0.7" />
-            <path d="M84 330 C92 386 130 420 184 420 C150 404 124 372 116 322Z" fill={BROWN_DARK} opacity="0.5" />
-            {/* little flecks on his chest */}
-            <g fill={BROWN_LIGHT} opacity="0.85">
-              <path d="M222 282 q5 9 0 15 q-5 -6 0 -15Z M252 300 q5 9 0 15 q-5 -6 0 -15Z M228 330 q5 9 0 15 q-5 -6 0 -15Z M258 344 q5 9 0 15 q-5 -6 0 -15Z M236 374 q5 9 0 15 q-5 -6 0 -15Z" />
-            </g>
+        {[128, 156, 142].map((turn) => (
+          <g key={turn} transform={`translate(14 0) rotate(${turn})`} clipPath={`url(#${id}-feather)`}>
+            <path d={FEATHER} fill={BROWN} />
+            <path d="M62 -20 Q68 0 62 20 H90 V-20Z" fill={BLUE} />
+            <path d="M84 -20 Q90 0 84 20 H110 V-20Z" fill="#EDF6FF" />
+            {/* the lower edge of each feather */}
+            <path d="M0 -20 H66 Q67 -12 67 -5 Q34 -5 0 -2Z" fill={BROWN_DARK} />
+            <path d="M62 -20 Q64 -12 65 -5 L87 -5 Q87 -12 84 -20Z" fill={BLUE_DARK} />
+            <path d="M84 -20 Q87 -12 87 -5 Q96 -5 104 0 L110 -20Z" fill="#C3DBF3" />
+            {/* the shade of his body and wing */}
+            <path d="M0 -20 H52 Q58 0 52 20 H0Z" fill={BROWN_DEEP} />
           </g>
-        )}
+        ))}
       </g>
     </>
   )
 
-  const wing = (pass: boolean) => (
-    <g ref={r('wingL', pass)}>
-      <path d={WING} fill={BROWN} />
-      {!pass && (
-        <g clipPath={`url(#${id}-wing)`}>
-          {/* the blue patch every kookaburra has, then rows of brown feathers */}
-          <path d="M-46 44 C-30 36 10 36 50 48 L50 86 C14 72 -22 72 -46 84Z" fill={BLUE} />
-          <path d="M-46 44 C-30 36 10 36 50 48 L50 57 C14 45 -22 45 -46 55Z" fill="#B5E3FB" />
-          <path d="M-38 74 q10 11 20 0 q10 11 20 0 q10 11 20 0 q10 11 20 0" fill="none" stroke={BLUE_DARK} strokeWidth="3" strokeLinecap="round" />
-          <path d="M-50 96 C-20 84 20 86 52 100 L52 150 L-50 150Z" fill={BROWN_DARK} opacity="0.55" />
-          <path d="M-12 -18 C12 -20 34 -6 42 20 C20 6 -6 4 -28 14 C-26 0 -20 -10 -12 -18Z" fill={BROWN_LIGHT} />
-          <path d="M-20 108 L-14 90 M8 110 L8 92" {...line(2)} />
+  const lower = (
+    <>
+      {foot('L')}
+      {foot('R')}
+      <g ref={part('body')} clipPath={`url(#${id}-body)`}>
+        {/* a dark brown back, a big cream front, shade under his chin, down his chest and under his belly */}
+        <path d="M80 190 H212 L190 300 L240 430 H80Z" fill={BROWN_DARK} />
+        <path d="M84 318 C104 372 150 396 200 392 L240 430 H84Z" fill={BROWN_DEEP} />
+        <path d={HEAD} transform="translate(-4 18)" fill={BROWN_DEEP} />
+        <g clipPath={`url(#${id}-front)`}>
+          <path d={BODY} fill={CREAM} />
+          <path d="M232 212 C278 250 290 326 248 366 C222 390 188 386 160 352 L150 430 H310 V200Z" fill={CREAM_SHADE} />
+          <path d={HEAD} transform="translate(-4 13)" fill={CREAM_DEEP} />
+          {/* little flecks on his chest */}
+          <path d="M222 286 q5 9 0 15 q-5 -6 0 -15Z M250 302 q5 9 0 15 q-5 -6 0 -15Z M226 330 q5 9 0 15 q-5 -6 0 -15Z M252 340 q5 9 0 15 q-5 -6 0 -15Z M206 356 q5 9 0 15 q-5 -6 0 -15Z" fill={BROWN_LIGHT} />
         </g>
-      )}
+      </g>
+    </>
+  )
+
+  const wing = (
+    <g ref={part('wingL')}>
+      <g clipPath={`url(#${id}-wing)`}>
+        {plumage(BROWN, BROWN_LIGHT, BROWN_DARK, BLUE, BLUE_LIGHT, BLUE_DARK)}
+        {/* the shade side falls over every feather */}
+        <g clipPath={`url(#${id}-wingShade)`}>{plumage(BROWN_DARK, BROWN, BROWN_DEEP, BLUE_DARK, BLUE, BLUE_DEEP)}</g>
+      </g>
     </g>
   )
 
   // The beak sits on the head and turns with it; its two halves open at the hinge.
-  const beak = (pass: boolean) => (
+  const beak = (
     <>
-      {!pass && <path ref={part('mouth')} fill="#8E2B3B" stroke={INK} strokeWidth="3" strokeLinejoin="round" style={{ display: 'none' }} />}
-      <g ref={r('beakDown', pass)}>
-        {!pass && <path ref={part('tongue')} d="M18 6 C40 -12 78 -10 96 6Z" fill="#FF8FA8" style={{ display: 'none' }} />}
+      <path ref={part('mouth')} fill="#8E2B3B" style={{ display: 'none' }} />
+      <g ref={part('beakDown')}>
+        <path ref={part('tongue')} d="M18 6 C40 -12 78 -10 96 6Z" fill="#FF8FA8" style={{ display: 'none' }} />
         <path d={BEAK_DOWN} fill={BEAK_LOW} />
-        {!pass && <path d="M-6 26 C40 32 86 24 112 10 C98 30 50 40 -8 32Z" fill="#E99A3C" />}
+        <path d="M-15 20 C36 27 86 20 122 3 C104 27 52 39 -4 32 C-10 30 -14 26 -15 20Z" fill={BEAK_LOW_DARK} />
       </g>
-      <g ref={r('beakUp', pass)}>
+      <g ref={part('beakUp')}>
         <path d={BEAK_UP} fill={BEAK_TOP} />
-        {!pass && (
-          <>
-            <path d="M-14 -30 C28 -38 86 -26 124 -8 C84 -20 30 -24 -16 -18Z" fill={BEAK_TOP_LIGHT} />
-            <ellipse cx="14" cy="-14" rx="3.200" ry="2" fill="#3A2B33" />
-          </>
-        )}
+        <path d="M-20 -4 C40 -10 96 -8 141 -1 C140 5 134 8 126 6 C88 2 40 5 -10 11 C-16 9 -19 4 -20 -4Z" fill={BEAK_TOP_DARK} />
+        <path d="M-6 -31 C32 -37 86 -26 122 -9 C84 -19 30 -24 -10 -19 C-14 -22 -12 -30 -6 -31Z" fill={BEAK_TOP_LIGHT} />
+        <ellipse cx="14" cy="-13" rx="4" ry="2.400" fill={BEAK_TOP_DARK} />
       </g>
     </>
   )
 
-  const head = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      <g ref={r('crest', pass)}>
-        {/* a spiky crest at the back of his head that flops as he moves */}
-        <path d="M176 70 C156 54 130 50 106 58 C120 64 128 70 130 78 C112 78 98 86 90 100 C106 98 118 100 126 106 C114 112 106 122 104 136 C122 124 142 118 164 118Z" fill={BROWN} />
+  const head = (
+    <g ref={part('head')}>
+      <g ref={part('crest')}>
+        {/* a spiky crest at the back of his head that flops as he moves: three plump feathers, darker underneath */}
+        <path d="M190 74 C166 48 132 42 107 52 C102 54 102 59 107 61 C120 66 127 72 131 80 C112 78 96 86 88 98 C86 103 89 106 94 105 C108 102 118 104 124 110 C113 114 104 124 102 135 C102 140 106 141 110 138 C124 128 144 122 170 124Z" fill={BROWN} />
+        <path d="M104 58 C126 58 146 66 158 82 L131 80 C127 72 120 66 107 61 C105 60 104 59 104 58Z M88 103 C106 92 128 94 144 104 L124 110 C118 104 108 102 94 105 C91 106 89 105 88 103Z M102 137 C112 122 128 114 150 114 L170 124 C144 122 124 128 110 138 C107 140 103 140 102 137Z" fill={BROWN_DARK} />
       </g>
-      <path d={HEAD} fill={CREAM} />
-      {!pass && (
-        <>
-          <g clipPath={`url(#${id}-head)`}>
-            {/* brown cap, running down the back of his head */}
-            <path d="M100 40 H310 V110 C292 100 268 96 244 100 C212 106 186 104 160 116 C140 126 128 150 122 190 L100 190Z" fill={BROWN} />
-            <path d="M150 92 C176 72 222 66 262 80 C226 78 186 84 158 104Z" fill={BROWN_LIGHT} />
-            {/* the stripe that runs back from his eye */}
-            <path d="M236 132 C204 126 166 136 134 160 C136 180 144 196 156 208 C186 198 218 180 240 160Z" fill={BROWN} />
-            {/* shade under his cheek */}
-            <path d="M176 236 C226 240 276 216 296 172 L300 250 L170 250Z" fill={CREAM_SHADE} opacity="0.7" />
+      <g clipPath={`url(#${id}-head)`}>
+        {/* a brown cap, running down the back of his head, and a cream face */}
+        <path d={HEAD} fill={BROWN} />
+        <path d="M310 112 C292 102 268 98 244 101 C212 106 186 104 162 116 C142 127 134 156 138 206 L100 230 V250 H310Z" fill={CREAM} />
+        {/* shade down the front of his face and under his cheek */}
+        <path d="M283 102 C294 152 270 206 212 222 C180 227 154 217 138 202 L100 230 V250 H310 V112 Q296 105 283 102Z" fill={CREAM_SHADE} />
+        <path d="M146 100 C164 76 206 66 250 78 C212 78 182 84 160 104 C152 110 142 107 146 100Z" fill={BROWN_LIGHT} />
+        {/* the stripe that runs back from his eye */}
+        <path d="M240 128 C204 122 168 134 144 154 C136 162 140 192 158 202 C168 206 220 184 246 160Z" fill={BROWN} />
+        <path d="M141 180 C172 178 214 168 246 148 V160 C220 184 168 206 158 202 C149 197 143 189 141 180Z" fill={BROWN_DARK} />
+      </g>
+      <ellipse ref={part('blush')} rx="17" ry="11" fill={PINK} opacity="0.85" />
+      <g ref={part('eye')}>
+        <g ref={part('eyeOpen')}>
+          <ellipse rx="15" ry="18.500" fill="#2E1C1A" />
+          <g ref={part('eyePupil')}>
+            <circle cx="4" cy="-7" r="5.800" fill="#fff" />
+            <circle cx="-4.500" cy="6" r="2.500" fill="#fff" />
           </g>
-          <ellipse ref={part('blush')} rx="17" ry="11" fill={PINK} opacity="0.85" />
-          <g ref={part('eye')}>
-            <g ref={part('eyeOpen')}>
-              <ellipse rx="15" ry="18.500" fill="#2E1C1A" />
-              <g ref={part('eyePupil')}>
-                <circle cx="4" cy="-7" r="5.800" fill="#fff" />
-                <circle cx="-4.500" cy="6" r="2.500" fill="#fff" />
-              </g>
-            </g>
-            <path ref={part('eyeHappy')} d="M-15 6 Q0 -14 15 6" {...line(4.800)} style={{ display: 'none' }} />
-          </g>
-          {/* the beak keeps its own outline over the face */}
-          <g {...inkPass()}>{beak(true)}</g>
-          {beak(false)}
-        </>
-      )}
+        </g>
+        <path ref={part('eyeHappy')} d="M-15 6 Q0 -14 15 6" {...line(4.800)} style={{ display: 'none' }} />
+      </g>
+      {beak}
     </g>
   )
 
   return (
     <svg ref={svg} viewBox="0 0 400 450" onClick={onTap} role={onTap ? 'button' : undefined} aria-label="Kooky the kookaburra" style={{ height, aspectRatio: '400 / 450', overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
       <defs>
-        <clipPath id={`${id}-head`}>
-          <path d={HEAD} />
-        </clipPath>
-        <clipPath id={`${id}-body`}>
-          <path d={BODY} />
-        </clipPath>
-        <clipPath id={`${id}-wing`}>
-          <path d={WING} />
-        </clipPath>
+        {(
+          [
+            ['head', HEAD],
+            ['body', BODY],
+            ['front', FRONT],
+            ['wing', WING],
+            ['wingShade', WING_SHADE],
+            ['feather', FEATHER],
+          ] as const
+        ).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
       </defs>
       <ellipse ref={part('shadow')} rx="96" ry="10" fill="#2B2350" opacity="0.2" />
-      <g ref={part('root')} strokeLinejoin="round">
-        <g {...inkPass()}>{behind(true)}</g>
-        {behind(false)}
-        <g {...inkPass()}>{lower(true)}</g>
-        {lower(false)}
-        <g {...inkPass()}>{head(true)}</g>
-        {head(false)}
-        <g {...inkPass()}>{wing(true)}</g>
-        {wing(false)}
+      <g ref={part('root')}>
+        {behind}
+        {lower}
+        {head}
+        {wing}
       </g>
     </svg>
   )

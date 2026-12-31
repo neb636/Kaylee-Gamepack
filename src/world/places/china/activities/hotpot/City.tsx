@@ -357,23 +357,42 @@ function Lantern() {
   )
 }
 
-/** The station's cat, a chubby cream one with ginger patches, sitting on the roof (a critter: China's ink line). */
+/** The station's cat, a chubby cream one with ginger patches, sitting on the roof: flat tones, no outline. */
+const CAT = '#FBEDE0'
+const CAT_SHADE = '#EBCBBE'
+const CAT_DEEP = '#D9AFA8'
+const GINGER = '#F9B27A'
+const GINGER_SHADE = '#E8945C'
 function Cat() {
   return (
     <svg viewBox="0 0 90 80" aria-hidden style={{ height: '100%', display: 'block', overflow: 'visible' }}>
-      <path d="M70 70 C88 66 90 46 80 40 C76 38 74 42 78 46 C82 52 78 62 66 64" fill="#F7E7DA" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M18 72 C12 50 22 30 44 30 C66 30 74 50 68 72Z" fill="#F7E7DA" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M50 31 C62 34 70 48 68 72 L56 72 C60 56 58 42 50 31Z" fill="#F2D2BE" />
-      <path d="M22 40 L18 14 L36 26Z M58 26 L72 14 L68 40Z" fill="#F7E7DA" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M58 27 L69 18 L66 34Z" fill="#F9B27A" />
-      <ellipse cx="44" cy="44" rx="27" ry="21" fill="#F7E7DA" stroke={INK} strokeWidth="3" />
-      <path d="M52 25 C64 28 70 36 71 44 C64 40 58 34 52 25Z" fill="#F9B27A" />
-      <circle cx="35" cy="45" r="3" fill="#4A2616" />
-      <circle cx="53" cy="45" r="3" fill="#4A2616" />
-      <path d="M40 51 Q44 55 48 51" stroke={INK} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <ellipse cx="28" cy="52" rx="5" ry="3" fill="#F9C4C0" />
-      <ellipse cx="60" cy="52" rx="5" ry="3" fill="#F9C4C0" />
-      <path d="M30 72 L30 64 M58 72 L58 64" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      {/* the tail, curling up behind her, with a ginger tip */}
+      <path d="M60 73 C86 74 95 50 83 38 C78 33 71 38 75 44 C81 52 76 62 60 63Z" fill="#DDB8B0" />
+      <path d="M88 47 C87.5 43.5 86 40.5 83 38 C78 33 71 38 75 44 C76.5 46 77.3 48 77.5 50 C81 51 85 50 88 47Z" fill={GINGER_SHADE} />
+      {/* the body, darker under the chin and down the right */}
+      <path d="M22 73 C13 73 13 62 15 54 C18 42 28 34 44 34 C60 34 70 42 73 54 C75 62 75 73 66 73Z" fill={CAT} />
+      <path d="M58 38 C67 42 71 47 73 54 C75 62 75 73 66 73 H56 C63 64 64 50 58 38Z" fill={CAT_SHADE} />
+      <path d="M17 50 C24 73 64 73 71 50 L62 40 H26Z" fill={CAT_DEEP} />
+      {/* the front paws */}
+      <path d="M29 60 C36 58 39 63 39 67.5 C39 72.5 36 73.6 31 73.6 C25 73.6 23 71.5 24 67.5 C24.5 64.5 26 61 29 60Z M59 60 C52 58 49 63 49 67.5 C49 72.5 52 73.6 57 73.6 C63 73.6 65 71.5 64 67.5 C63.5 64.5 62 61 59 60Z" fill={CAT} />
+      <path d="M29.5 72.5 V69.5 M34 72.5 V69.5 M54 72.5 V69.5 M58.5 72.5 V69.5" stroke={CAT_DEEP} strokeWidth="1.8" strokeLinecap="round" />
+      {/* the ears, the right one ginger */}
+      <path d="M15.8 42 C13.8 32 14.6 22 17 15 C18 12 20 12 22 13.5 C28 17 34 22 39 28Z" fill={CAT} />
+      <path d="M72.2 42 C74.2 32 73.4 22 71 15 C70 12 68 12 66 13.5 C60 17 54 22 49 28Z" fill={GINGER_SHADE} />
+      <path d="M21 33 C19.5 27 19.5 22 20.5 18.5 C25 21 29 24.5 32 28Z M67 33 C68.5 27 68.5 22 67.5 18.5 C63 21 59 24.5 56 28Z" fill="#F7A9A9" />
+      {/* the head, with her patch and its shade */}
+      <ellipse cx="44" cy="44" rx="28.5" ry="21.5" fill={CAT} />
+      <path d="M61 26.8 C68 30.5 72.5 37 72.5 44 C72.5 56 60 65.5 44 65.5 C35 65.5 27 62.5 22 57.7 C40 64 58 60 64 48 C67 41 65.5 33 61 26.8Z" fill={CAT_SHADE} />
+      <path d="M49 22.9 C62.5 24.5 72.5 33 72.5 44 C62 43 53 35 49 22.9Z" fill={GINGER} />
+      <path d="M61 26.8 C68 30.5 72.5 37 72.5 44 C70 43.8 68 43.2 65.8 42.2 C66 37 64.5 31.5 61 26.8Z" fill={GINGER_SHADE} />
+      <ellipse cx="33.5" cy="45" rx="4" ry="4.8" fill="#4A2616" />
+      <ellipse cx="54.5" cy="45" rx="4" ry="4.8" fill="#4A2616" />
+      <circle cx="35" cy="43" r="1.6" fill="#fff" />
+      <circle cx="56" cy="43" r="1.6" fill="#fff" />
+      <ellipse cx="26" cy="52.5" rx="5" ry="3" fill="#F9B7B7" />
+      <ellipse cx="62" cy="52.5" rx="5" ry="3" fill="#F9B7B7" />
+      <path d="M41.8 49 H46.2 C46.2 50.5 45 51.7 44 51.7 C43 51.7 41.8 50.5 41.8 49Z" fill="#EE8790" />
+      <path d="M38.5 53 C39.5 56 43 56 44 52.8 C45 56 48.5 56 49.5 53" stroke="#4A2616" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
@@ -584,31 +603,53 @@ function Steam({ size }: { size: number }) {
 
 /** A tiny face in the cabin window: Sparkle's (pink, a little gold horn) or Hong's (red-orange, cream cheeks). */
 function RiderFace({ cx, cy, who }: { cx: number; cy: number; who: 'sparkle' | 'hong' }) {
-  const eye = '#4A2616'
+  const eyes = (
+    <>
+      <ellipse cx="-8.5" cy="1" rx="3.8" ry="4.6" fill="#4A2616" />
+      <ellipse cx="8.5" cy="1" rx="3.8" ry="4.6" fill="#4A2616" />
+      <circle cx="-7.2" cy="-0.9" r="1.5" fill="#fff" />
+      <circle cx="9.8" cy="-0.9" r="1.5" fill="#fff" />
+    </>
+  )
   if (who === 'sparkle')
     return (
-      <g>
-        <path d={`M${cx - 4} ${cy - 21} L${cx + 2} ${cy - 40} L${cx + 7} ${cy - 20}Z`} fill={GOLD} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <circle cx={cx} cy={cy} r="23" fill="#FFE6EF" stroke={INK} strokeWidth="3.5" />
-        <path d={`M${cx - 22} ${cy - 6} C${cx - 20} ${cy - 26} ${cx - 2} ${cy - 30} ${cx + 10} ${cy - 20} C${cx} ${cy - 18} ${cx - 10} ${cy - 12} ${cx - 22} ${cy - 6}Z`} fill={PINK} />
-        <circle cx={cx - 8} cy={cy + 2} r="3.4" fill={eye} />
-        <circle cx={cx + 9} cy={cy + 2} r="3.4" fill={eye} />
-        <ellipse cx={cx - 15} cy={cy + 10} rx="5" ry="3" fill="#FFB3CC" />
-        <ellipse cx={cx + 16} cy={cy + 10} rx="5" ry="3" fill="#FFB3CC" />
-        <path d={`M${cx - 4} ${cy + 10} Q${cx} ${cy + 14} ${cx + 4} ${cy + 10}`} stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <g transform={`translate(${cx} ${cy})`}>
+        {/* ears, then the horn behind her forelock */}
+        <path d="M-20 -8 C-23 -19 -21 -27 -17 -30 C-11 -27 -7 -22 -6 -17Z" fill="#FFE6EF" />
+        <path d="M20 -8 C23 -19 21 -27 17 -30 C11 -27 7 -22 6 -17Z" fill="#F7BDD3" />
+        <path d="M-6 -18 L1 -41 C1.5 -42.5 2.5 -42.5 3 -41 L9 -18Z" fill={GOLD} />
+        <path d="M2.5 -41.8 C2.8 -41.7 2.9 -41.4 3 -41 L9 -18 H3Z" fill="#EFA532" />
+        <circle r="23" fill="#FFE6EF" />
+        <path d="M13 -19 C19 -15 23 -8 23 0 C23 12.7 12.7 23 0 23 C-7 23 -13 20 -17.5 15 C0 21 15 14 17 0 C18 -7 16.5 -13 13 -19Z" fill="#F7BDD3" />
+        <path d="M-22.8 -3 C-23 -17 -13 -25.5 -1 -25 C6 -24.8 12 -22 15 -17.5 C9 -18.5 5 -17.5 1 -14 C-1 -11.5 -4 -10 -8 -10.5 C-13 -9.5 -18 -7 -22.8 -3Z" fill={PINK} />
+        <path d="M15 -17.5 C9 -18.5 5 -17.5 1 -14 C-1 -11.5 -4 -10 -8 -10.5 C-3 -13 0 -19 5 -23.9 C9 -22.7 13 -20.5 15 -17.5Z" fill="#EC6FA2" />
+        {eyes}
+        <ellipse cx="-14.5" cy="9" rx="4.8" ry="3" fill="#FFA3C2" />
+        <ellipse cx="14" cy="9" rx="4.8" ry="3" fill="#FF97BA" />
+        <path d="M-4.5 9.5 C-2.5 13 2.5 13 4.5 9.5" stroke="#4A2616" strokeWidth="2" fill="none" strokeLinecap="round" />
       </g>
     )
   return (
-    <g>
-      <path d={`M${cx - 22} ${cy - 6} L${cx - 22} ${cy - 30} L${cx - 4} ${cy - 20}Z M${cx + 22} ${cy - 6} L${cx + 22} ${cy - 30} L${cx + 4} ${cy - 20}Z`} fill="#E4703C" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <circle cx={cx} cy={cy} r="23" fill="#E4703C" stroke={INK} strokeWidth="3.5" />
-      <ellipse cx={cx} cy={cy + 9} rx="15" ry="10" fill="#FFF1DC" />
-      <ellipse cx={cx - 11} cy={cy - 8} rx="5" ry="4" fill="#FFF1DC" />
-      <ellipse cx={cx + 11} cy={cy - 8} rx="5" ry="4" fill="#FFF1DC" />
-      <circle cx={cx - 8} cy={cy + 1} r="3.4" fill={eye} />
-      <circle cx={cx + 8} cy={cy + 1} r="3.4" fill={eye} />
-      <ellipse cx={cx} cy={cy + 7} rx="3" ry="2.2" fill="#5B2F24" />
-      <path d={`M${cx - 4} ${cy + 11} Q${cx} ${cy + 14} ${cx + 4} ${cy + 11}`} stroke={INK} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    <g transform={`translate(${cx} ${cy})`}>
+      <path d="M-21 -5 C-26 -17 -24 -28 -18 -31 C-11 -30 -5 -25 -3 -19Z" fill="#E4703C" />
+      <path d="M21 -5 C26 -17 24 -28 18 -31 C11 -30 5 -25 3 -19Z" fill="#C9572E" />
+      <path d="M-19 -13 C-21 -20 -20 -25 -17 -27 C-13 -26 -9 -23 -7 -19Z" fill="#FFF1DC" />
+      <path d="M19 -13 C21 -20 20 -25 17 -27 C13 -26 9 -23 7 -19Z" fill="#F2C69F" />
+      <circle r="23" fill="#E4703C" />
+      <path d="M13 -19 C19 -15 23 -8 23 0 C23 12.7 12.7 23 0 23 C-7 23 -13 20 -17.5 15 C0 21 15 14 17 0 C18 -7 16.5 -13 13 -19Z" fill="#C9572E" />
+      <path d="M-20.5 -4 C-20 -12 -14 -19 -6 -21 C-12 -16 -15 -11 -16 -4Z" fill="#F0894F" />
+      {/* cheek tufts, muzzle and brows */}
+      <path d="M-10 6 C-14 1 -20 0 -25 2 C-24 4 -25 6 -26 8 C-24 9 -24 11 -24 13 C-18 16 -11 13 -10 6Z" fill="#FFF1DC" />
+      <path d="M10 6 C14 1 20 0 25 2 C24 4 25 6 26 8 C24 9 24 11 24 13 C18 16 11 13 10 6Z" fill="#F2C69F" />
+      <path d="M0 0 C7 0 13 5 13 11 C13 17 7 20 0 20 C-7 20 -13 17 -13 11 C-13 5 -7 0 0 0Z" fill="#FFF1DC" />
+      <path d="M12.7 9 C13.8 16 7 20 0 20 C-5 20 -9.5 18.5 -11.7 15.5 C-2 19 9 17 12.7 9Z" fill="#F2C69F" />
+      <ellipse cx="-10.5" cy="-9" rx="4.6" ry="3" transform="rotate(-14 -10.5 -9)" fill="#FFF1DC" />
+      <ellipse cx="10.5" cy="-9" rx="4.6" ry="3" transform="rotate(14 10.5 -9)" fill="#FFF1DC" />
+      {eyes}
+      <ellipse cx="-14.5" cy="9.5" rx="4" ry="2.6" fill="#F7A9A0" />
+      <ellipse cx="14.5" cy="9.5" rx="4" ry="2.6" fill="#F7A9A0" />
+      <ellipse cy="7" rx="3.2" ry="2.3" fill="#5B2F24" />
+      <path d="M-4.5 11.5 C-2.5 14.8 2.5 14.8 4.5 11.5" stroke="#4A2616" strokeWidth="2" fill="none" strokeLinecap="round" />
     </g>
   )
 }

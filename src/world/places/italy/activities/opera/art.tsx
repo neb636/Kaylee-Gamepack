@@ -1,8 +1,9 @@
 // The opera's look, drawn in code in Italy's sticker style (../../STYLE.md): one warm brown outline (INK), flat pastel
-// fills, at most one shade band, kawaii faces. One straight-on, eye-level camera from the audience, like the other
+// fills, at most one shade band, kawaii faces. The audience, the pigeon, the baby owl and the star have no outline: a
+// base, a shade (right and underneath) and a light tone (top left). One straight-on, eye-level camera from the audience, like the other
 // Italy scenes. The Arena di Verona: the four arches of its "Ala" on the rim, pink stone terraces where the audience
 // lights little candles, a stage with red curtains, the backs of the audience's heads in front.
-import type { CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { BLUSH, EYE, INK } from '../../puppets/ink'
 
 const STONE = '#F6CDB0'
@@ -31,9 +32,10 @@ export function Stars({ W, H, night }: { W: number; H: number; night: number }) 
 export function Moon({ r, wink }: { r: number; wink: boolean }) {
   return (
     <svg viewBox="-60 -60 120 120" width={r * 2} height={r * 2} style={{ display: 'block', overflow: 'visible' }}>
-      <circle r={52} fill="#FFF4C8" stroke={INK} strokeWidth={5} />
-      <circle cx={18} cy={-20} r={9} fill="#F6E3A6" />
-      <circle cx={-22} cy={22} r={6} fill="#F6E3A6" />
+      <circle r={54} fill="#FFF4C8" />
+      <path d="M20 -50 A54 54 0 0 1 -20 50 A66 66 0 0 0 20 -50Z" fill="#F6E1A0" />
+      <circle cx={18} cy={-20} r={9} fill="#F0D88C" />
+      <circle cx={-22} cy={22} r={6} fill="#F0D88C" />
       <circle cx={-14} cy={4} r={4.5} fill={EYE} />
       {wink ? <path d="M8 4 q6 -6 12 0" fill="none" stroke={EYE} strokeWidth={4} strokeLinecap="round" /> : <circle cx={14} cy={4} r={4.5} fill={EYE} />}
       <ellipse cx={-26} cy={14} rx={7} ry={4} fill={BLUSH} />
@@ -119,74 +121,151 @@ export function Candle({ lit, size }: { lit: boolean; size: number }) {
   )
 }
 
+// The same tones as Civetta (../../puppets/Civetta.tsx).
+const OWL = {
+  brown: '#BF906B', light: '#D3A884', shade: '#A27553', deep: '#875C42', speck: '#F9E8D0', cream: '#FBECD6', creamShade: '#EBCDA9',
+  chevron: '#C4946C', face: '#F8E4C9', faceShade: '#EACBA6', iris: '#FFE04A', irisShade: '#F5B52E', beak: '#F9AE7C', beakShade: '#E88C58',
+}
+const OWL_BODY = 'M0 -52 C32 -52 50 -28 50 6 C50 42 30 64 0 64 C-30 64 -50 42 -50 6 C-50 -28 -32 -52 0 -52 Z'
+const OWL_BELLY = 'M0 4 C20 4 31 18 31 34 C31 50 18 58 0 58 C-18 58 -31 50 -31 34 C-31 18 -20 4 0 4 Z'
+
 /** The baby owl in the stands: eyes from wide open (1) to asleep (0); round and startled when the band is too loud. */
 export function BabyOwl({ open, startled, size }: { open: number; startled: boolean; size: number }) {
-  const eyeH = startled ? 15 : Math.max(1.5, open * 12)
+  const id = useId()
+  const o = startled ? 1 : Math.max(0, Math.min(1, open))
+  const asleep = o < 0.12
+  const r = startled ? 19 : 17
+  // The lid comes down over the eye from the top: the corners of its curved edge are `lid` below the middle.
+  const lid = r * (0.7 - o * 1.7)
+  const lidW = Math.sqrt(r * r - lid * lid)
   return (
     <svg viewBox="-60 -70 120 140" width={size} height={size * 1.17} style={{ display: 'block', overflow: 'visible' }}>
-      <path d="M-34 -40 L-40 -66 L-16 -50 Z M34 -40 L40 -66 L16 -50 Z" fill="#B98A66" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-      <ellipse cx={0} cy={6} rx={46} ry={56} fill="#C9A27A" stroke={INK} strokeWidth={5} />
-      <ellipse cx={0} cy={26} rx={28} ry={30} fill="#F7E7DA" />
-      {[-1, 1].map((s) => (
-        <g key={s}>
-          <path d={`M${s * 44} 0 Q${s * 60} 30 ${s * 38} 52`} fill="#B98A66" stroke={INK} strokeWidth={4} strokeLinecap="round" />
-          <circle cx={s * 18} cy={-16} r={17} fill="#FFF7F0" stroke={INK} strokeWidth={3.5} />
-          <ellipse cx={s * 18} cy={-16} rx={startled ? 9 : 8} ry={eyeH / 1.6} fill={EYE} />
-          <ellipse cx={s * 32} cy={6} rx={7} ry={4} fill={BLUSH} />
+      <clipPath id={`${id}b`}>
+        <path d={OWL_BODY} />
+      </clipPath>
+      <clipPath id={`${id}t`}>
+        <path d={OWL_BELLY} />
+      </clipPath>
+      <path d="M-24 58 h20 v8 a4 4 0 0 1 -6.7 3 a4 4 0 0 1 -6.6 0 a4 4 0 0 1 -6.7 -3 Z" fill={OWL.beak} />
+      <path d="M4 58 h20 v8 a4 4 0 0 1 -6.7 3 a4 4 0 0 1 -6.6 0 a4 4 0 0 1 -6.7 -3 Z" fill={OWL.beakShade} />
+      <path d="M-42 -26 C-45 -42 -46 -56 -43 -65 Q-41 -69 -37 -66 C-28 -60 -18 -54 -10 -48 Z" fill={OWL.light} />
+      <path d="M42 -26 C45 -42 46 -56 43 -65 Q41 -69 37 -66 C28 -60 18 -54 10 -48 Z" fill={OWL.shade} />
+      <path d={OWL_BODY} fill={OWL.brown} />
+      <g clipPath={`url(#${id}b)`}>
+        <path d="M-60 -10 C-44 -34 -20 -44 14 -52 L0 -70 H-60 Z" fill={OWL.light} />
+        <path d="M34 -60 C46 -20 44 16 28 36 C12 54 -20 58 -50 40 V80 H60 V-60 Z" fill={OWL.shade} />
+      </g>
+      <path d="M-14 -44 v3 M0 -46 v3 M14 -44 v3 M-7 -38 v3 M7 -38 v3" stroke={OWL.speck} strokeWidth={4} strokeLinecap="round" />
+      <path d={OWL_BELLY} fill={OWL.cream} />
+      <path clipPath={`url(#${id}t)`} d="M24 0 C28 30 16 52 -26 52 V70 H40 V0 Z M-40 0 H40 V14 C20 22 -20 22 -40 14 Z" fill={OWL.creamShade} />
+      <path d="M-12 27 l4 4 l4 -4 M4 27 l4 4 l4 -4 M-20 37 l4 4 l4 -4 M-4 37 l4 4 l4 -4 M12 37 l4 4 l4 -4 M-12 47 l4 4 l4 -4 M4 47 l4 4 l4 -4" fill="none" stroke={OWL.chevron} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+      {/* wings folded at the sides, over the belly's edge */}
+      <path d="M-46 -2 C-58 14 -59 38 -46 54 C-35 48 -30 26 -36 6 Z" fill={OWL.light} />
+      <path d="M46 -2 C58 14 59 38 46 54 C35 48 30 26 36 6 Z" fill={OWL.deep} />
+      <path d="M-46 14 v3 M-49 26 v3 M-42 24 v3 M-45 37 v3" stroke={OWL.speck} strokeWidth={3.6} strokeLinecap="round" />
+      <path d="M46 14 v3 M49 26 v3 M42 24 v3 M45 37 v3" stroke={OWL.creamShade} strokeWidth={3.6} strokeLinecap="round" />
+      {/* the face: a soft heart round the eyes */}
+      <path d="M0 -30 C10 -41 42 -42 44 -16 C45 6 20 17 0 11 C-20 17 -45 6 -44 -16 C-42 -42 -10 -41 0 -30 Z" fill={OWL.faceShade} />
+      <path d="M0 -30 C10 -41 40 -41 41 -17 C41 2 19 13 0 7 C-20 13 -45 4 -44 -16 C-42 -42 -10 -41 0 -30 Z" fill={OWL.face} />
+      <ellipse cx={-32} cy={4} rx={8} ry={4.5} fill={BLUSH} />
+      <ellipse cx={32} cy={4} rx={8} ry={4.5} fill={BLUSH} />
+      {[-19, 19].map((x) => (
+        <g key={x} transform={`translate(${x} -15)`}>
+          {asleep ? (
+            <>
+              <circle r={r} fill={OWL.faceShade} />
+              <path d="M-10 2 Q0 11 10 2" fill="none" stroke={EYE} strokeWidth={4} strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <circle r={r} fill={OWL.irisShade} />
+              <circle cy={1} r={r - 2} fill={OWL.iris} />
+              <circle r={startled ? 10 : 11} fill={EYE} />
+              <circle cx={-3.5} cy={-4} r={3.8} fill="#fff" />
+              <circle cx={4} cy={4.5} r={1.8} fill="#fff" />
+              {o < 1 && (
+                <>
+                  <path d={`M${-lidW - 0.5} ${lid} A${r + 0.5} ${r + 0.5} 0 ${lid > 0 ? 1 : 0} 1 ${lidW + 0.5} ${lid} Q0 ${lid + lidW * 0.5} ${-lidW - 0.5} ${lid} Z`} fill={OWL.faceShade} />
+                  <path d={`M${-lidW} ${lid} Q0 ${lid + lidW * 0.5} ${lidW} ${lid}`} fill="none" stroke={OWL.shade} strokeWidth={2.6} strokeLinecap="round" />
+                </>
+              )}
+            </>
+          )}
         </g>
       ))}
-      <path d="M-6 -2 L0 8 L6 -2 Z" fill="#FFC83D" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-      <path d="M-14 60 v8 M-6 60 v8 M6 60 v8 M14 60 v8" stroke="#FFC83D" strokeWidth={5} strokeLinecap="round" />
+      <path d="M-7 -4 Q0 -9 7 -4 Q5 6 0 11 Q-5 6 -7 -4 Z" fill={OWL.beak} />
+      <path d="M1 -6.5 Q5 -6.5 7 -4 Q5 6 0 11 Q3 2 1 -6.5 Z" fill={OWL.beakShade} />
     </svg>
   )
 }
 
-/** A pigeon on the arena's rim (Gino's cousin). */
+/** A pigeon on the arena's rim (Gino's cousin, in Gino's tones: ../../puppets/Gino.tsx). */
 export function Pigeon({ size }: { size: number }) {
   return (
     <svg viewBox="-50 -44 100 80" width={size} height={size * 0.8} style={{ display: 'block', overflow: 'visible' }}>
-      <path d="M30 4 L52 -4 L44 14 Z" fill="#8E9AAE" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-      <ellipse cx={4} cy={8} rx={34} ry={22} fill="#B7C1D1" stroke={INK} strokeWidth={4.5} />
-      <path d="M-4 0 Q14 -6 28 8" fill="none" stroke="#8E9AAE" strokeWidth={5} strokeLinecap="round" />
-      <circle cx={-24} cy={-16} r={16} fill="#B7C1D1" stroke={INK} strokeWidth={4.5} />
-      <path d="M-34 -6 Q-22 6 -10 -4" fill="#9ED9B8" stroke={INK} strokeWidth={3} />
-      <circle cx={-28} cy={-19} r={3.5} fill={EYE} />
-      <ellipse cx={-32} cy={-10} rx={4} ry={2.5} fill={BLUSH} />
-      <path d="M-40 -16 L-50 -12 L-40 -10 Z" fill="#FFC83D" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
-      <path d="M-4 28 v8 M10 28 v8" stroke="#FF8FB8" strokeWidth={4.5} strokeLinecap="round" />
+      <path d="M11 26 h5 v7 c3 0 3 4 0 4 h-11 c-3 0 -2 -4 1 -4 h5 Z" fill="#DD7342" />
+      <path d="M-5 26 h5 v7 c3 0 3 4 0 4 h-11 c-3 0 -2 -4 1 -4 h5 Z" fill="#F58E57" />
+      {/* tail, then the body: shade first, the lit part on top */}
+      <path d="M24 0 L50 -8 Q55 -8 55 -3 L52 12 Q50 17 45 16 L22 20 Z" fill="#6A68A6" />
+      <path d="M24 0 L44 -6 L46 5 L22 14 Z" fill="#8F8DC4" />
+      <path d="M-40 -14 C-42 10 -30 31 2 31 C28 31 42 18 40 4 C30 -8 6 -8 -6 -18 Z" fill="#ABA8D3" />
+      <path d="M-40 -14 C-42 8 -30 24 -4 24 C16 24 30 16 34 1 C22 -7 4 -9 -6 -18 Z" fill="#CBC9E8" />
+      {/* the shiny neck: green over purple */}
+      <path d="M-40.5 -12 C-41 -5 -40 2 -37 7 q5 4 9 0 q5 4 9 -1 q5 2 8 -4 q4 0 6 -7 L-8 -20 Z" fill="#A779CF" />
+      <path d="M-40.5 -14 C-41 -8 -40.5 -4 -39 0 q5 4 9 0 q5 3 9 -1 q5 1 8 -5 q3 0 5 -5 L-10 -22 Z" fill="#6FC3A4" />
+      <circle cx={-24} cy={-19} r={18.5} fill="#838BC4" />
+      <ellipse cx={-25.5} cy={-20.5} rx={17} ry={16.8} fill="#9BA3D6" />
+      <path d="M-38 -24 C-36 -32 -30 -35 -23 -35 C-28 -32 -33 -29 -38 -24 Z" fill="#B4BAE4" />
+      {/* the folded wing, three rows of feathers */}
+      <path d="M-10 4 C2 -7 24 -4 46 14 Q48 18 43 18 Q42 23 36 21 C14 27 -10 22 -10 4 Z" fill="#6A68A6" />
+      <path d="M-10 4 C2 -7 22 -4 35 8 q0 6 -7 5 q-3 6 -9 3 q-5 5 -10 0 C-3 17 -10 12 -10 4 Z" fill="#9D9BCF" />
+      <path d="M-10 4 C-2 -6 12 -5 22 2 q0 6 -6 5 q-3 5 -9 2 q-5 3 -9 0 Q-8 9 -10 4 Z" fill="#CFCDEC" />
+      <path d="M-40 -15 L-51 -11 Q-52 -8 -48 -8 L-39 -9 Z" fill="#EC9548" />
+      <path d="M-40 -18 Q-49 -17 -52 -10 Q-46 -12 -38 -11 Z" fill="#F9B45F" />
+      <ellipse cx={-40.5} cy={-17.5} rx={3.6} ry={2.6} fill="#FFF7F0" />
+      <circle cx={-29} cy={-22} r={6.6} fill="#fff" />
+      <circle cx={-29.6} cy={-21.8} r={5.2} fill={EYE} />
+      <circle cx={-31.2} cy={-24} r={1.9} fill="#fff" />
+      <ellipse cx={-25} cy={-10.5} rx={5} ry={3} fill={BLUSH} />
     </svg>
   )
 }
 
 const HEADS = [
-  { fur: '#D9CCFF', ears: 'bunny' },
-  { fur: '#FFC2A8', ears: 'cat' },
-  { fur: '#C9A27A', ears: 'bear' },
-  { fur: '#A8DCFF', ears: 'cat' },
-  { fur: '#FF8FB8', ears: 'bunny' },
-  { fur: '#FBEA9A', ears: 'bear' },
+  { fur: '#D9CCFF', shade: '#B9A8EA', light: '#EDE6FF', ears: 'bunny' },
+  { fur: '#FFC2A8', shade: '#EC9C88', light: '#FFDCCB', ears: 'cat' },
+  { fur: '#C9A27A', shade: '#A67D5D', light: '#DFBF9B', ears: 'bear' },
+  { fur: '#A8DCFF', shade: '#7DB6E8', light: '#CFEDFF', ears: 'cat' },
+  { fur: '#FF8FB8', shade: '#E56C9C', light: '#FFB5D0', ears: 'bunny' },
+  { fur: '#FBEA9A', shade: '#E5C468', light: '#FFF6C8', ears: 'bear' },
 ] as const
+/** The left ear from behind; the right one is its mirror, in the shade. */
+const HEAD_EARS = {
+  bunny: 'M-27 -14 C-38 -40 -35 -72 -23 -73 C-9 -74 -4 -48 -6 -22 Z',
+  cat: 'M-41 2 C-41 -20 -37 -42 -33 -49 Q-30 -53 -26 -50 L0 -30 Z',
+  bear: 'M-45 -30 a16 16 0 1 1 32 0 a16 16 0 1 1 -32 0 Z',
+}
+const HEAD_BACK = 'M-47 60 C-51 8 -42 -34 0 -35 C42 -34 51 8 47 60 Z'
 
 /** The back of an audience member's head in the front row: a bunny, a kitten or a bear cub. */
 export function CrowdHead({ i, size }: { i: number; size: number }) {
   const h = HEADS[i % HEADS.length]
+  const id = useId()
   return (
     <svg viewBox="-50 -70 100 130" width={size} height={size * 1.3} style={{ display: 'block', overflow: 'visible' }}>
-      {h.ears === 'bunny' && (
-        <g fill={h.fur} stroke={INK} strokeWidth={4.5}>
-          <ellipse cx={-16} cy={-44} rx={10} ry={26} transform="rotate(-10 -16 -44)" />
-          <ellipse cx={16} cy={-44} rx={10} ry={26} transform="rotate(10 16 -44)" />
-        </g>
-      )}
-      {h.ears === 'cat' && <path d="M-36 -12 L-30 -48 L-6 -30 Z M36 -12 L30 -48 L6 -30 Z" fill={h.fur} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />}
-      {h.ears === 'bear' && (
-        <g fill={h.fur} stroke={INK} strokeWidth={4.5}>
-          <circle cx={-28} cy={-28} r={13} />
-          <circle cx={28} cy={-28} r={13} />
-        </g>
-      )}
-      <path d="M-44 60 C-48 10 -40 -30 0 -32 C40 -30 48 10 44 60 Z" fill={h.fur} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M-30 -6 Q0 -20 30 -6" fill="none" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" opacity={0.45} />
+      <clipPath id={id}>
+        <path d={HEAD_BACK} />
+      </clipPath>
+      <path d={HEAD_EARS[h.ears]} fill={h.fur} />
+      <path d={HEAD_EARS[h.ears]} fill={h.shade} transform="scale(-1 1)" />
+      <path d={HEAD_BACK} fill={h.fur} />
+      <g clipPath={`url(#${id})`}>
+        <path d="M22 -40 C40 -8 38 34 22 70 H60 V-40 Z" fill={h.shade} />
+        <path d="M-56 14 C-46 -12 -26 -26 12 -34 L0 -50 H-60 Z" fill={h.light} />
+        {/* the shoulders, in the soft shade under the head */}
+        <path d="M-60 26 C-34 50 34 50 60 26 V70 H-60 Z" fill={h.shade} />
+        <path d="M-60 40 C-44 44 -30 52 -18 70 H-60 Z" fill={h.fur} />
+      </g>
     </svg>
   )
 }
@@ -203,16 +282,30 @@ export function Podium({ w, h, style }: { w: number; h: number; style?: CSSPrope
   )
 }
 
+const STAR = 'M-4.5 -44 Q0 -53 4.5 -44 L13 -24 Q15 -19 20 -18.5 L43 -17 Q52 -15 45.5 -8.5 L28 6.5 Q24 10 25.5 15 L32 36 Q34 46 25 41 L5 28.5 Q0 25.5 -5 28.5 L-25 41 Q-34 46 -32 36 L-25.5 15 Q-24 10 -28 6.5 L-45.5 -8.5 Q-52 -15 -43 -17 L-20 -18.5 Q-15 -19 -13 -24 Z'
+
 /** A kawaii star (the wand's tip and the Trevi wishing star). */
 export function StarFace({ size, glow = false }: { size: number; glow?: boolean }) {
+  const id = useId()
   return (
     <svg viewBox="-50 -50 100 100" width={size} height={size} style={{ display: 'block', overflow: 'visible', filter: glow ? 'drop-shadow(0 0 10px #FFF2A8)' : undefined }}>
-      <path d="M0 -46 L13 -15 L46 -14 L20 7 L29 40 L0 21 L-29 40 L-20 7 L-46 -14 L-13 -15 Z" fill="#FFE27A" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <circle cx={-9} cy={0} r={3.5} fill={EYE} />
-      <circle cx={9} cy={0} r={3.5} fill={EYE} />
-      <path d="M-5 8 q5 5 10 0" fill="none" stroke={EYE} strokeWidth={3} strokeLinecap="round" />
-      <ellipse cx={-17} cy={8} rx={5} ry={3} fill={BLUSH} />
-      <ellipse cx={17} cy={8} rx={5} ry={3} fill={BLUSH} />
+      <clipPath id={id}>
+        <path d={STAR} />
+      </clipPath>
+      <path d={STAR} fill="#F5B93F" />
+      <g clipPath={`url(#${id})`}>
+        <path d={STAR} fill="#FFDB66" transform="translate(-5 -7)" />
+        <path d="M-3 -40 Q-4 -46 0 -45 L-10 -20 Q-12 -14 -18 -13.5 L-38 -12 Q-46 -13 -40 -15 L-21 -16.5 Q-14 -17 -12 -22 Z" fill="#FFF0AE" />
+      </g>
+      {[-10, 10].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={-2} rx={4.4} ry={5.4} fill={EYE} />
+          <circle cx={x - 1.4} cy={-4} r={1.7} fill="#fff" />
+        </g>
+      ))}
+      <path d="M-5 7 q5 5 10 0" fill="none" stroke={EYE} strokeWidth={3} strokeLinecap="round" />
+      <ellipse cx={-18} cy={7} rx={5.5} ry={3.4} fill="#FFAFA6" />
+      <ellipse cx={18} cy={7} rx={5.5} ry={3.4} fill="#FFAFA6" />
     </svg>
   )
 }

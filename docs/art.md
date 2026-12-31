@@ -5,8 +5,12 @@
 **Scenes, props and characters are SVG, drawn in code or written by a script, never generated** (the user,
 2026-12-02: the hand-drawn levels looked far better than the generated pictures they replaced).
 
-- **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery (no outlines; a base, a shade and
-  a light tone; light from the top left), and the country's ink line on what she plays with and on the puppets.
+- **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery and characters (no outlines; a base,
+  a cool shade and a light tone; light from the top left), and the country's ink line only on props she plays with.
+- **No character has a dark outline** (the user, 2026-12): puppets, small animals in a scene and their stickers. Where two
+  parts of the same color meet (an arm on a belly, a chin on a chest), a shade tone separates them. Pale characters get
+  a cool lavender or rosy shade so they read on cream and snow. Only small details are lines: a mouth, a shut eye, lashes,
+  toes, a crease, in a deeper tone of the part they lie on. Look at a new one on cream, sand and green.
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
 - **The bar is the best we've drawn, and new art should beat it.** The levels below are where to see the style
   (palette, ink line, camera, shading); they are the floor for craft, not the target. Copy their look, not their level
@@ -37,7 +41,7 @@ sprites and Italy's old olive tree (the user preferred it to a redraw: ask befor
 **Redrawing a character the user cares about** (Shelly the sea turtle, 2026-12-07): two puppets of her were turned
 down before one stayed (`australia/puppets/Shelly.tsx`). What was wrong both times was anatomy, not polish: a flat
 round head stuck on a ball. Ask for reference pictures early and draw their structure (the neck, the head's turn, the
-dome of the shell, pointed flippers, big glossy eyes), in our own palette and ink line. Put the puppet next to the
+dome of the shell, pointed flippers, big glossy eyes), in our own palette and flat tones. Put the puppet next to the
 reference in every screenshot round. Reference pictures the user sends stay out of the repo and off review pages.
 
 **3D** is built from code; a modelled character starts from a generated concept picture (`docs/3d-models.md`).

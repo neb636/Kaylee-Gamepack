@@ -94,7 +94,7 @@ const POOL_YAW = (s: number) => -phi(s)
 
 export const MOUNTAIN: FilmSet<MountainSet> = {
   id: 'bike',
-  look: { sky: ['#8CC8F2', '#B9DBF5', SKY], fog: [SKY, 260, 2400], clouds: false },
+  look: { sky: ['#8CC8F2', '#B9DBF5', SKY], fog: [SKY, 260, 2400], clouds: false, air: 'autumn' },
   build(s, root) {
     const course = new Course()
     const mtn = new Mountain(course, s.bag)

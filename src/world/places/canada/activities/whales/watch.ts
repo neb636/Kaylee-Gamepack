@@ -171,7 +171,7 @@ export class WhaleWatch implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'coast', 1, 5.5)
   private coast: Coast
   private water: Water
   private anchorEls = new Map<string, HTMLElement>()

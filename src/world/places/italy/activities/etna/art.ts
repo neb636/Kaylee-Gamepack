@@ -1,8 +1,8 @@
 // Snow on a Volcano's own pictures, drawn by hand as SVG (docs/art.md: no generated pictures in this level).
 // Scenery (the far volcano, clouds, trees, the cactus, lava rocks, the umbrella, the granita stand) is in the game
 // shelf's flat look (src/world/shelf/STYLE.md): no outlines, a base, a shade and a light tone, light from the top
-// left. What she plays with and the critters (the fruit, the snow drifts, the crab, the gull) keep Italy's brown ink
-// line, like the puppets. Every one is a straight-on side view, standing on the trail's ground line.
+// left. The crab and the gull are flat too, like the puppets. What she plays with (the fruit, the snow drifts) keeps
+// Italy's brown ink line. Every one is a straight-on side view, standing on the trail's ground line.
 // Kept here rather than in ../../art.ts so only this activity imports them.
 import chestnut from '../../assets/etna-chestnut-tree.svg'
 import cloud1 from '../../assets/etna-cloud-1.svg'

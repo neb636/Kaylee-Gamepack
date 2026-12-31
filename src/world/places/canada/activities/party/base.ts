@@ -13,7 +13,7 @@ export abstract class Base3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   protected bag = new Bag()
-  protected lights = makeLights(this.scene)
+  protected lights = makeLights(this.scene, 'rinkdusk', 1, 5.5)
   protected anchorEls = new Map<string, HTMLElement>()
   protected hintEl: HTMLElement | null = null
   protected raycaster = new Raycaster()

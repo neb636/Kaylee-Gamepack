@@ -1,6 +1,6 @@
 // The Nile, drawn by hand in SVG (no generated pictures): a sky, far dunes with the pyramids, a village in the sand, the
 // green bank, the water and the reeds in front, each on its own strip so they slide by at different speeds. Scenery has
-// no outlines and soft flat tones; the things she plays with (flowers, the wheel, ducks, fish) get the puppets' ink line.
+// no outlines and soft flat tones; the ducks and fish are flat too; the wheel and the reeds have an ink line.
 import { motion, useAnimationControls } from 'motion/react'
 import { useId, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { INK } from '../../../../kit/ink'
@@ -300,31 +300,53 @@ export function Reeds() {
   )
 }
 
-/** A little white duck, swimming to the left. */
+/** A little white duck, swimming to the left. Flat tones, no outline: lavender shade keeps her white on the water. */
 export function Duck() {
   return (
     <svg viewBox="0 0 100 80" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
-      <ellipse cx="50" cy="68" rx="40" ry="6" fill="#fff" opacity="0.5" />
-      <path d="M22 44 C22 60 36 68 56 68 C76 68 90 60 92 42 C82 48 70 46 62 40 C52 34 36 32 22 44Z" fill="#fff" {...ink(3)} />
-      <path d="M52 48 C60 44 72 46 78 52 C70 58 58 58 52 48Z" fill="#E4DDF6" />
-      <circle cx="28" cy="30" r="15" fill="#fff" {...ink(3)} />
-      <path d="M15 30 L2 33 C2 38 8 40 16 37Z" fill="#FF9C57" {...ink(3)} />
-      <circle cx="24" cy="26" r="2.8" fill={INK} />
-      <ellipse cx="30" cy="35" rx="4" ry="2.6" fill="#FF9DB0" opacity="0.8" />
+      <ellipse cx="54" cy="68" rx="42" ry="6.5" fill="#fff" opacity="0.5" />
+      {/* her body: the tail tips up at the back, the underside in the shade */}
+      <path d="M17 42 C13 58 30 70 55 70 C78 70 93 60 95.5 39 C95.7 36 92.5 35 90.5 37 C83 44.5 71 45 62 40 C53 35 48 34 42 32 C32 29 19 33 17 42Z" fill="#fff" />
+      <path d="M16.4 47 C17.5 61.5 33 70.2 55 70.2 C78 70 93 60 95.5 39 C95.6 37.4 94.7 36.4 93.5 36.1 C91 52 76 61.5 56 61.5 C38 61.5 22 56.5 16.4 47Z" fill="#D3C8F0" />
+      {/* the shade her head drops on her neck */}
+      <path d="M17.5 41 C24 51 42 51 48 34 C40 26 30 27 24 32Z" fill="#E4DDF6" />
+      {/* her wing */}
+      <path d="M46 46 C56 41 72 43 83 49.5 C81 53 78 54 75 53.7 C73.5 56.7 70 57.7 66.5 57 C56 59 48 55 46 46Z" fill="#C4B7EA" />
+      <path d="M46 44.5 C56 39.5 72 41.5 83 48 C80.5 51 77 51.7 74 51 C72 53.7 68.5 54.7 65 53.8 C55 55 48 52 46 44.5Z" fill="#EFE9FB" />
+      {/* her head, turned to the light */}
+      <circle cx="28" cy="29" r="16.5" fill="#fff" />
+      <path d="M42.7 21 A16.7 16.7 0 0 1 15.8 40.6 C30 43 41 34 42.7 21Z" fill="#E4DDF6" />
+      <path d="M24 13.5 C24 8 28 6 32 7.5 C29.5 9 29.5 11 31 13Z" fill="#fff" />
+      {/* her beak: a small smile between the top and the bottom */}
+      <path d="M14 33 C10 34 5 34.5 3.5 34.5 C4 39 11 41.5 16.5 38Z" fill="#E57A35" />
+      <path d="M13.5 27 C10 30.5 5 31.5 1.5 32 C-0.5 32.5 0 35.5 2.5 35.8 C8 36.5 14 35.5 17 33 C18 30 16.5 27 13.5 27Z" fill="#FF9C57" />
+      <ellipse cx="22.8" cy="25.5" rx="3.3" ry="3.9" fill={INK} />
+      <circle cx="21.9" cy="23.9" r="1.3" fill="#fff" />
+      <ellipse cx="29" cy="34" rx="4.2" ry="2.7" fill="#FF9DB0" opacity="0.8" />
     </svg>
   )
 }
 
-/** A fish, drawn mid-leap (nose up). */
+/** A fish, drawn mid-leap (nose up), in flat tones with no outline. */
 export function Fish() {
   return (
     <svg viewBox="0 0 80 50" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
-      <path d="M62 25 L78 10 C76 20 76 30 78 40Z" fill="#FF9C57" {...ink(3)} />
-      <path d="M6 25 C16 8 44 6 64 25 C44 44 16 42 6 25Z" fill="#FFC83D" {...ink(3)} />
-      <path d="M30 12 C36 4 46 4 50 12Z" fill="#FF9C57" {...ink(3)} />
-      <path d="M40 19 C46 24 46 28 40 32" stroke="#EBA123" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <circle cx="19" cy="22" r="3.2" fill={INK} />
-      <circle cx="20" cy="21" r="1" fill="#fff" />
+      {/* the tail and the back fin tuck in behind the body */}
+      <path d="M56 25 C64 20 69 12 76 8.5 C79 7.3 80.5 9.5 79.5 12 C76.5 20 76.5 30 79.5 38 C80.5 41 78.5 43 76 41.5 C69 38 64 30 56 25Z" fill="#FF9C57" />
+      <path d="M56 25 C65 26.5 72 27 77.2 26 C77.3 30 78 34 79.5 38 C80.5 41 78.5 43 76 41.5 C69 38 64 30 56 25Z" fill="#E57A35" />
+      <path d="M26 14 C30 4 42 1 52 6.5 C54 8 52 10 51.5 15Z" fill="#FF9C57" />
+      <path d="M33 38 C35 43 40 46.5 45 45.5 C46.5 44 45 41 45.5 37Z" fill="#E57A35" />
+      <path d="M4.5 25 C15 6.5 45 4.5 65.5 25 C45 45.5 15 43.5 4.5 25Z" fill="#FFC83D" />
+      <path d="M6.5 28 C18 38 47 39 65.5 25 C45 45.5 17 43.5 6.5 28Z" fill="#EBA123" />
+      <path d="M14 16.5 C22 10.5 33 9 43 11.5" stroke="#FFE189" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+      {/* her side fin and a few scales */}
+      <path d="M36 23 C44 20.5 50 23.5 51.5 28.5 C46 32.5 38 31 36 23Z" fill="#FF9C57" />
+      <path d="M36 23 C40 28.5 46 30 51.5 28.5 C46 32.5 38 31 36 23Z" fill="#E57A35" />
+      <path d="M47 16.5 q2.5 2 0 4.5 M54.5 20 q2.5 2 0 4.5" stroke="#EBA123" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <ellipse cx="18.5" cy="21" rx="3.9" ry="4.5" fill={INK} />
+      <circle cx="17.6" cy="19.2" r="1.5" fill="#fff" />
+      <ellipse cx="24.5" cy="28.5" rx="3.6" ry="2.3" fill="#FF9DB0" opacity="0.85" />
+      <path d="M11 28.8 q3 2.4 5.8 0.4" stroke={INK} strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
   )
 }

@@ -29,10 +29,12 @@ import {
   WebGLRenderTarget,
   type Camera,
   type Fog,
+  type Object3D,
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
 import { flag } from './flags'
+import { lightStyle, prepareDaylight } from './look'
 import { aimShadows, SUN } from './shadows'
 import type { GoldenLook } from './goldenLook'
 
@@ -179,6 +181,7 @@ uniform vec3 uHazeColor;
 uniform vec2 uHazeSpan;
 uniform vec2 uFogSpan;
 uniform vec3 uGlare;
+uniform vec2 uSunAt;
 uniform float uVignette;
 uniform vec3 uVignetteTint;
 uniform float uVignetteRich;
@@ -215,6 +218,9 @@ void main() {
   float z = eyeZ( px );
   float k = 0.0;
   vec2 uv = gl_FragCoord.xy / uSize;
+  // How near the sun's side of the picture this is (it warms the air there, and glows over all of it below).
+  float sunny = 1.0 - smoothstep( 0.0, 1.05, length( ( uv - uSunAt ) * vec2( 1.0, 0.85 ) ) );
+  sunny *= sunny;
   // Soft focus: far things (and the sky) take the small soft copy of the frame.
   if ( uFocus.z > 0.0 ) {
     float far = uFocus.z * ( z > 0.0 ? smoothstep( uFocus.x, uFocus.y, z ) : 1.0 );
@@ -249,7 +255,7 @@ void main() {
     float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
     c *= mix( vec3( 1.0 ), uAOTint * mix( vec3( 1.0 ), c / top, uAORich ), k );
     // Air between the camera and far things.
-    c = mix( c, uHazeColor, uHaze * smoothstep( uHazeSpan.x, uHazeSpan.y, z ) );
+    c = mix( c, min( uHazeColor + uGlare * sunny, vec3( 1.0 ) ), uHaze * smoothstep( uHazeSpan.x, uHazeSpan.y, z ) );
   }
   if ( uDebug == 1 ) {
     gl_FragColor = vec4( vec3( 1.0 - k ), 1.0 );
@@ -268,9 +274,8 @@ void main() {
   c = clamp( c, 0.0, 1.0 );
   c = mix( c, c * c * ( 3.0 - 2.0 * c ), uContrast );
   c *= mix( uDarks, uBrights, smoothstep( 0.0, 1.0, luma ) );
-  // The sun's haze, from just past the top right corner.
-  float sunny = 1.0 - smoothstep( 0.0, 1.05, length( ( uv - vec2( 1.04, 1.08 ) ) * vec2( 1.0, 0.85 ) ) );
-  c = 1.0 - ( 1.0 - c ) * ( 1.0 - uGlare * sunny * sunny );
+  // The sun's own glow.
+  c = 1.0 - ( 1.0 - c ) * ( 1.0 - uGlare * sunny );
   // Darker corners, deeper in each color's own hue (the edge of a lamp's pool of light).
   vec2 v = ( uv - 0.5 ) * vec2( 1.0, uSize.y / uSize.x * 1.3 );
   float vtop = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
@@ -282,14 +287,13 @@ void main() {
 /**
  * Finishes every perspective frame `renderer` draws to the screen in the look, and aims the sun's shadows first. Call
  * before anything else wraps `renderer.render` (the reversed-depth wrapper goes outside this one, so cameras are already
- * reversed in here). Returns how to take it off and free its textures.
+ * reversed in here). `lookOf` says which look's numbers a scene is finished with: read every frame, so one pass serves
+ * them all. Returns how to take it off and free its textures.
  */
-export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean, render: WebGLRenderer['render'], L: GoldenLook) {
-
-  // Multisampled (L.samples) unless the device fell back to FXAA. `?aa=msaa|fxaa` holds one (as softPass.ts), and so
-  // does `?soft=samples:0` (FXAA).
-  const held = flag('aa') ?? (L.samples > 0 ? null : 'fxaa')
-  const msaaSamples = L.samples > 0 ? L.samples : 4
+export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean, render: WebGLRenderer['render'], lookOf: (scene: Object3D) => GoldenLook) {
+  // Multisampled unless the device fell back to FXAA. `?aa=msaa|fxaa` holds one (as softPass.ts).
+  const held = flag('aa')
+  const msaaSamples = 4
   let multisampled = held !== 'fxaa'
   const scene = new WebGLRenderTarget(1, 1, { samples: multisampled ? msaaSamples : 0, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
@@ -312,7 +316,7 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
     uBounds: { value: new Vector4() },
   }
   const pass = (fragmentShader: string, uniforms: ShaderMaterial['uniforms']) => new ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false })
-  const aoMat = pass(AO_FRAG, { ...depthU, uRadius: { value: L.aoRadius }, uScale: { value: 0.05 }, uRange: { value: L.aoRange }, uHeight: { value: 1 } })
+  const aoMat = pass(AO_FRAG, { ...depthU, uRadius: { value: 0 }, uScale: { value: 0.05 }, uRange: { value: 2 }, uHeight: { value: 1 } })
   const focusU = { value: new Vector3() }
   const quarterMat = pass(QUARTER_FRAG, { ...depthU, tColor: { value: scene.texture }, uTexel: { value: new Vector2() }, uFocus: focusU })
   const downMat = pass(DOWN_FRAG, { tSrc: { value: g4.texture }, uTexel: { value: new Vector2() }, uFrom: { value: 0 } })
@@ -327,23 +331,25 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
     uFocus: focusU,
     uAOSize: { value: new Vector2() },
     uSize: { value: new Vector2() },
-    uAO: { value: L.ao },
-    uAOTint: { value: L.aoTint },
-    uAORich: { value: L.aoRich },
-    uGlow: { value: L.bloom },
-    uSaturation: { value: L.saturation },
-    uContrast: { value: L.contrast },
-    uDarks: { value: L.darks },
-    uBrights: { value: L.brights },
-    uHaze: { value: L.haze },
-    uHazeColor: { value: L.hazeColor },
+    // (The look's own numbers: dress() sets them for the scene being drawn.)
+    uAO: { value: 0 },
+    uAOTint: { value: [1, 1, 1] },
+    uAORich: { value: 0 },
+    uGlow: { value: 0 },
+    uSaturation: { value: 1 },
+    uContrast: { value: 0 },
+    uDarks: { value: [1, 1, 1] },
+    uBrights: { value: [1, 1, 1] },
+    uHaze: { value: 0 },
+    uHazeColor: { value: [1, 1, 1] },
     uHazeSpan: { value: new Vector2() },
     uFogSpan: { value: new Vector2() },
-    uGlare: { value: new Vector3(...L.glareTint).multiplyScalar(L.glare) },
-    uVignette: { value: L.vignette },
-    uVignetteTint: { value: L.vignetteTint },
-    uVignetteRich: { value: L.vignetteRich },
-    uDebug: { value: L.debug },
+    uGlare: { value: new Vector3() },
+    uSunAt: { value: new Vector2(1.04, 1.08) },
+    uVignette: { value: 0 },
+    uVignetteTint: { value: [1, 1, 1] },
+    uVignetteRich: { value: 0 },
+    uDebug: { value: 0 },
     // (A uniform, not a define: falling back to FXAA mid-game mustn't compile a new shader.)
     uSmooth: { value: !multisampled },
   })
@@ -355,9 +361,32 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
   quadScene.add(quad)
   const quadCam = new OrthographicCamera()
 
+  let dressed: GoldenLook | null = null
+  function dress(L: GoldenLook) {
+    if (L === dressed) return
+    dressed = L
+    aoMat.uniforms.uRadius.value = L.aoRadius
+    aoMat.uniforms.uRange.value = L.aoRange
+    const u = compMat.uniforms
+    u.uAO.value = L.ao
+    u.uAOTint.value = L.aoTint
+    u.uAORich.value = L.aoRich
+    u.uSaturation.value = L.saturation
+    u.uContrast.value = L.contrast
+    u.uDarks.value = L.darks
+    u.uBrights.value = L.brights
+    u.uHaze.value = L.haze
+    u.uHazeColor.value = L.hazeColor
+    u.uVignette.value = L.vignette
+    u.uVignetteTint.value = L.vignetteTint
+    u.uVignetteRich.value = L.vignetteRich
+    u.uDebug.value = L.debug
+  }
+
   const size = new Vector2()
   const view = new Vector4()
   const cut = new Vector4()
+  const sunward = new Vector3()
 
   let stale = false
   function fit(w: number, h: number) {
@@ -388,7 +417,17 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
   const drawFrame: WebGLRenderer['render'] = (s, camera: Camera) => {
     const cam = camera as PerspectiveCamera
     if (renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera || !(s as Scene).isScene) return render(s, camera)
-    aimShadows(renderer, s as Scene, camera)
+    const L = lookOf(s)
+    dress(L)
+    // (A world that only takes this finish keeps the daylight look's lights and shadows: look.ts.)
+    if (lightStyle(s)) aimShadows(renderer, s as Scene, camera)
+    else prepareDaylight(s, camera)
+    // The sun's own glow comes in over the edge of the picture it stands beyond, and fades as the camera turns its back
+    // on it (shadows.ts knows where it is).
+    sunward.copy(SUN.toward).transformDirection(cam.matrixWorldInverse)
+    const side = Math.max(-1, Math.min(1, sunward.x / 0.5))
+    compMat.uniforms.uSunAt.value.set(0.5 + 0.54 * side, 1.08)
+    compMat.uniforms.uGlare.value.set(...L.glareTint).multiplyScalar(L.glare * (1 - Math.max(0, Math.min(1, (sunward.z - 0.35) / 0.65)) * 0.7))
     const pr = renderer.getPixelRatio()
     renderer.getDrawingBufferSize(size)
     fit(size.x, size.y)
