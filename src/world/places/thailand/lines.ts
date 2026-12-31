@@ -19,6 +19,8 @@ const kids = by('kids')
 // otter), the boat captain (a pelican) and the green taxi's driver (a sun bear).
 const tuk = by('tuk')
 const kae = by('kae')
+// Grandma Taeng, the tortoise from the Nan Mountain Cup, who gives her the sea house.
+const taeng = by('taeng')
 const otter = by('otter')
 const pelican = by('pelican')
 const sunbear = by('sunbear')
@@ -1706,6 +1708,37 @@ export const L = {
         chaYen: "Cha yen is Thai iced tea. It's orange.",
         elephant: "The elephant is Thailand's animal.",
       },
+    },
+  },
+  // The sea house (activities/sea-house/): Grandma Taeng's old house on stilts, hers to fix, decorate and live in.
+  seaHouse: {
+    hello: taeng('This house is yours now, dear!'),
+    start: onDevice('Tap a tool to fix something.', 'Click a tool to fix something.'),
+    deck: onDevice('Slide the plank in.', 'Drag the plank in.'),
+    // Sparkle, once: the first plank is in and its nails pop up.
+    nails: onDevice('Tap the nails.', 'Click the nails.'),
+    roof: 'Put each shape in its hole.',
+    paint: 'Pick a color, then paint the wall.',
+    windows: onDevice('Rub the windows clean.', 'Click and wiggle to clean the windows.'),
+    lights: onDevice('Tap the light bulbs.', 'Click the light bulbs.'),
+    fixed: [taeng('So pretty!'), taeng('It looks so happy!'), taeng("You're a real builder!")],
+    all: taeng("Let's turn on the lights!"),
+    party: { taeng: taeng('Happy new house, dear!'), kae: kae("Let's dance!"), sky: onDevice('Tap the sky for fireworks.', 'Click the sky for fireworks.') },
+    dive: [taeng('Ten out of ten!'), taeng('Ha ha! What a splash!'), taeng('Again! Again!')],
+    treasure: 'A treasure for your shelf.',
+    coffee: onDevice('Hold a button to pour.', 'Click and hold a button to pour.'),
+    sip: taeng('For me? Thank you, dear!'),
+    zoom: taeng('Wheeeee!'),
+    after: taeng('Oh my! Strong coffee!'),
+    decorate: onDevice('Tap or slide anything.', 'Click or drag anything.'),
+    taeng: [taeng('Sawasdee ka! Nice house!'), taeng('Coffee, please!'), taeng("Jump off the board! I'll watch!")],
+    // The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).
+    sticker: 'Sea house sticker. It stands on long legs.',
+    facts: {
+      stilts: 'Houses by the sea stand on tall legs, so the waves go under.',
+      boat: 'A Thai long-tail boat wears flowers for good luck.',
+      tortoise: 'Tortoises can live to be more than a hundred.',
+      gecko: 'Geckos can walk on glass.',
     },
   },
 }

@@ -1,0 +1,38 @@
+// The sea house, as deep-linkable sections: #/world/thailand/sea-house/<section>?...
+//   arrive    up the jetty: Grandma Taeng gives her the old house
+//   deck, roof, paint, windows   the four things to fix, in any order (she taps the tool floating by each)
+//   lights    all four fixed: the bulbs along the porch, while the sun goes down
+//   party     friends, music and her fireworks; then the stamp
+//   home      living there, inside (fridge, coffee: their close-ups; decorate: the paintbrush)
+//   swim      in the lagoon: treasures, the diving board, dolphins
+// `fixed` says what's already mended (a bare link has what that section needs). The house is saved on the iPad as she
+// plays; a link whose `fixed` isn't her own house opens a pretend one and leaves hers alone. A job's own link always has
+// that job still to do.
+import { defineSections } from '../../../../kit/sections'
+import { JOBS } from './layout'
+import { PAINT_NAMES } from './names'
+
+export const STARTS = ['arrive', 'home', ...JOBS, 'lights', 'party', 'fridge', 'coffee', 'decorate', 'swim'] as const
+export type StartId = (typeof STARTS)[number]
+
+export default defineSections('thailand', 'sea-house', {
+  params: {
+    fixed: { default: '', doc: `what's mended: none, all, or a list of ${JOBS.join(', ')} (empty: what the section needs)` },
+    color: { default: 'pink', values: PAINT_NAMES, doc: 'the color of the walls, once painted' },
+    at: { default: '', values: ['', 'jetty', 'porch', 'home', 'sea', 'islet'], doc: 'where she stands (empty: where the section starts)' },
+  },
+  sections: [
+    { id: 'arrive', name: 'Grandma Taeng gives you the house', group: 'Fix it', params: ['fixed'] },
+    { id: 'deck', name: 'Fix the porch', group: 'Fix it', params: ['fixed'], links: [{ label: 'Fix the porch', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
+    { id: 'roof', name: 'Fix the roof', group: 'Fix it', params: ['fixed'] },
+    { id: 'paint', name: 'Paint the house', group: 'Fix it', params: ['fixed', 'color'] },
+    { id: 'windows', name: 'Wash the windows', group: 'Fix it', params: ['fixed'] },
+    { id: 'lights', name: 'Turn on the party lights', group: 'Fix it', params: ['fixed', 'color'] },
+    { id: 'party', name: 'The house party', group: 'Fix it', params: ['fixed', 'color'] },
+    { id: 'home', name: 'At home', group: 'Live there', params: ['fixed', 'color', 'at'], links: [{ label: 'At home' }, { label: 'On the porch', params: { at: 'porch' } }, { label: 'On the little island', params: { at: 'islet' } }] },
+    { id: 'fridge', name: 'The fridge', group: 'Live there', params: ['fixed', 'color'] },
+    { id: 'coffee', name: 'Make coffee', group: 'Live there', params: ['fixed', 'color'] },
+    { id: 'decorate', name: 'Decorate', group: 'Live there', params: ['fixed', 'color'] },
+    { id: 'swim', name: 'Swim', group: 'Live there', params: ['fixed', 'color'] },
+  ],
+})

@@ -1,0 +1,17 @@
+[
+ { "id": "sea-hammer", "label": "Hammer on a nail", "prompt": "One bright wooden toy hammer tap on a nail in a wooden plank, playful and clean. Close recording, no music, no voices.", "seconds": 0.6 },
+ { "id": "sea-plank", "label": "Plank drops in", "prompt": "A wooden plank dropping snugly into place in a boardwalk, soft clunk. Clean close recording, no music, no voices.", "seconds": 0.8 },
+ { "id": "sea-roller", "label": "Paint roller", "prompt": "A wet paint roller rolling smoothly over a wooden wall, soft sticky swish, steady. Seamless loop, clean close recording, no music, no voices.", "seconds": 4, "loop": true },
+ { "id": "sea-scrub", "label": "Soapy sponge on glass", "prompt": "A soapy sponge rubbing a window, squeaky and bubbly, playful, steady. Seamless loop, clean close recording, no music, no voices.", "seconds": 4, "loop": true },
+ { "id": "sea-shingle", "label": "Glass shape clicks in", "prompt": "A small stained glass shape clicking into a wooden frame with a tiny glassy chime. Clean close recording, no music, no voices.", "seconds": 1 },
+ { "id": "sea-roof", "label": "The roof lifts off", "prompt": "A toy dollhouse roof lifting off with a gentle creak and an airy whoosh. Clean, magical, no music, no voices.", "seconds": 1.4 },
+ { "id": "sea-fridge", "label": "Fridge door", "prompt": "An old friendly fridge door opening with a soft suction pop and a cool hum. Clean close recording, no music, no voices.", "seconds": 1.2 },
+ { "id": "sea-coffee", "label": "Coffee pouring", "prompt": "A cute coffee machine gurgling and pouring into a glass, warm and steady. Seamless loop, clean close recording, no music, no voices.", "seconds": 4, "loop": true },
+ { "id": "sea-zoom", "label": "Coffee zoomies", "prompt": "A comic cartoon zip running round and round very fast, whirring feet, playful. No music, no voices.", "seconds": 2 },
+ { "id": "sea-cannonball", "label": "Cannonball", "prompt": "One huge happy cannonball splash into the sea with water raining back down. Clean, no music, no voices.", "seconds": 2 },
+ { "id": "sea-board", "label": "Diving board", "prompt": "A springy diving board twanging, cartoon wobble, short. Clean, no music, no voices.", "seconds": 1 },
+ { "id": "sea-shower", "label": "Shower", "prompt": "A gentle outdoor shower raining on wooden boards. Seamless loop, clean, no music, no voices.", "seconds": 4, "loop": true },
+ { "id": "sea-box", "label": "Moving box opens", "prompt": "A cardboard box popping open with a happy little cartoon pop. Clean close recording, no music, no voices.", "seconds": 0.9 },
+ { "id": "sea-firework", "label": "Small firework", "prompt": "One small soft pastel firework, a light whistle up and a gentle sparkling pop far away. Not loud, no music, no voices.", "seconds": 2 },
+ { "id": "sea-lagoon", "label": "Lagoon all round", "prompt": "Calm lagoon water lapping at wooden stilts, a light breeze, far off birds. Seamless ambience loop, no music, no voices.", "seconds": 15, "loop": true }
+]

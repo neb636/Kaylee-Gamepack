@@ -27,6 +27,8 @@ const meta: PlaceMeta = {
     { id: 'nan-trip', name: 'Road Trip to Nan', icon: '🚙', pos: { x: 45, y: 14 }, sticker: { name: 'Pink mushroom', img: art.mushroom, fact: L.nan.trip.sticker } },
     { id: 'samet-trip', name: 'Koh Samet Island', icon: '🏝️', pos: { x: 52, y: 62 }, sticker: { name: 'Pink mermaid', img: art.mermaid, fact: L.samet.trip.sticker } },
   ],
+  // Built, and waiting for the user's "ship it" (then it needs a pin on the map: activities/hub/map/).
+  inTheWorks: [{ id: 'sea-house', name: 'The Sea House', icon: '🏠', pos: { x: 62, y: 70 }, sticker: { name: 'Sea house', img: art.seaHouse, fact: L.seaHouse.sticker } }],
   facts: [
     { icon: '👋', label: 'Sawasdee!', say: L.facts.hello },
     { icon: '🐘', label: 'Elephants', say: L.facts.elephant },

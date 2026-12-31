@@ -3543,5 +3543,90 @@
   "At HarborLand, everyone wears grip socks.",
   "Lopburi is a town full of monkeys.",
   "The Golden Mount is a temple on a hill in Bangkok.",
-  "Muay Thai boxers dance the wai kru to thank their teacher."
+  "Muay Thai boxers dance the wai kru to thank their teacher.",
+  {
+    "text": "This house is yours now, dear!",
+    "voice": "taeng"
+  },
+  "Tap a tool to fix something.",
+  "Click a tool to fix something.",
+  "Slide the plank in.",
+  "Drag the plank in.",
+  "Tap the nails.",
+  "Click the nails.",
+  "Put each shape in its hole.",
+  "Pick a color, then paint the wall.",
+  "Rub the windows clean.",
+  "Click and wiggle to clean the windows.",
+  "Tap the light bulbs.",
+  "Click the light bulbs.",
+  {
+    "text": "So pretty!",
+    "voice": "taeng"
+  },
+  {
+    "text": "It looks so happy!",
+    "voice": "taeng"
+  },
+  {
+    "text": "You're a real builder!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Let's turn on the lights!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Happy new house, dear!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Let's dance!",
+    "voice": "kae"
+  },
+  {
+    "text": "Ten out of ten!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Ha ha! What a splash!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Again! Again!",
+    "voice": "taeng"
+  },
+  "A treasure for your shelf.",
+  "Hold a button to pour.",
+  "Click and hold a button to pour.",
+  {
+    "text": "For me? Thank you, dear!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Wheeeee!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Oh my! Strong coffee!",
+    "voice": "taeng"
+  },
+  "Tap or slide anything.",
+  "Click or drag anything.",
+  {
+    "text": "Sawasdee ka! Nice house!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Coffee, please!",
+    "voice": "taeng"
+  },
+  {
+    "text": "Jump off the board! I'll watch!",
+    "voice": "taeng"
+  },
+  "Sea house sticker. It stands on long legs.",
+  "Houses by the sea stand on tall legs, so the waves go under.",
+  "A Thai long-tail boat wears flowers for good luck.",
+  "Geckos can walk on glass."
 ]
