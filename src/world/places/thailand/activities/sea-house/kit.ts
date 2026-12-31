@@ -3,6 +3,8 @@
 import { surfaces } from '../../../../engine3d/surface'
 
 export const WOOD = { deck: '#DDB98C', deckB: '#D2AB7C', old: '#B7A189', oldB: '#A8937C', post: '#B08860', dark: '#8C6A4C', pale: '#EFD9B8', white: '#FFF6EA' } as const
+/** The garden's soil. */
+export const SOIL = '#8E5F42'
 
 export const K = surfaces({
   [WOOD.deck]: ['wood'],
@@ -12,6 +14,7 @@ export const K = surfaces({
   [WOOD.post]: ['wood'],
   [WOOD.dark]: ['wood'],
   [WOOD.pale]: ['wood'],
+  [SOIL]: ['earth'],
 })
 
 /** One look: its main color, a second, a light one and a wood. */

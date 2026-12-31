@@ -12,6 +12,7 @@ import { HudButton } from '../../../../kit/Hud'
 import { useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
 import { TripGuide, type TripGuideHandle } from '../../trip/legs/Guide'
+import { pretendGarden } from './garden'
 import { HOME_ANCHORS, NEW_HOME, SeaHome, type HomeSave, type HomeStart, type Mode } from './home'
 import { PAINTS } from './kit'
 import { JOBS, moveOut, type ItemId, type Job } from './layout'
@@ -40,8 +41,9 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
     // A link to a job has that job still to do, whatever its list says. (Only painting is done over and over.)
     const fixed = readFixed(param('fixed'), start).filter((j) => j === 'paint' || j !== start)
     const color = PAINTS[PAINT_NAMES.indexOf(param('color') as (typeof PAINT_NAMES)[number])] ?? PAINTS[0]
-    const pretend = start !== null && !(param('fixed') !== '' && same(fixed, mine.fixed) && color === mine.color)
-    const save: HomeSave = pretend ? { ...NEW_HOME, fixed, color, party: start !== 'lights' && start !== 'party' && !isJob(start) && start !== 'arrive' && fixed.length === JOBS.length } : mine
+    const grown = param('garden')
+    const pretend = start !== null && !(!grown && param('fixed') !== '' && same(fixed, mine.fixed) && color === mine.color)
+    const save: HomeSave = pretend ? { ...NEW_HOME, fixed, color, party: start !== 'lights' && start !== 'party' && !isJob(start) && start !== 'arrive' && fixed.length === JOBS.length, garden: pretendGarden(grown) } : mine
     const at = param('at') as HomeStart['at'] | ''
     const mode: Mode = !start || start === 'arrive' || start === 'home' || start === 'swim' ? 'roam' : start
     const fresh = start === null && mine.fixed.length === 0 && !mine.party
@@ -60,7 +62,7 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   const link = (m: Mode, first = false) => {
     const s = state.current
     const id: StartId = m === 'roam' ? (first && start === 'swim' ? 'swim' : s.fixed.length || s.party ? 'home' : 'arrive') : m
-    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))], ...(first && { at: open.from.at }) })
+    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))], ...(first && { at: open.from.at }), ...(first && id === 'garden' && { garden: param('garden') }) })
   }
   useEffect(() => link(mode, true), [])
 

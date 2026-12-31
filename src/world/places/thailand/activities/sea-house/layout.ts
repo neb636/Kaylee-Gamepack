@@ -8,6 +8,7 @@
 //   ~~~ ==========|  porch (paint, windows, planks)            |
 //                 +---------------------------ladder---board---+
 //                               the sea to swim in
+// The jetty goes to the sand island: the hammock, palms, and the garden inside its picket fence.
 export type XZ = [number, number]
 /** [x0, x1, z0, z1] */
 export type Rect = [number, number, number, number]
@@ -32,8 +33,15 @@ export const WINDOWS = [
 export const PORCH: Rect = [-7.8, 9.1, 1.8, 6.4]
 export const SIDE: Rect = [ROOM[1], PORCH[1], ROOM[2], 1.8]
 export const JETTY: Rect = [-13.2, PORCH[0], 2.7, 5.0]
-/** The little sand island at the jetty's end. */
-export const ISLET = { x: -17, z: 3.2, r: 4.4 }
+/** The sand island at the jetty's end (its flat top; the sand slopes into the sea round it). */
+export const ISLET = { x: -19.4, z: 3.6, r: 6.8 }
+/** Where she walks on it: rectangles that together stay on the dry sand. */
+export const ISLET_FLOORS: Rect[] = [[-23.9, -14.6, -0.6, 7.9], [-25, -13, 1.2, 6], [-22.4, -16.4, -2, 9.2]]
+/** Its palms (x, z), and the parasol's pole. */
+export const PALMS: XZ[] = [[-22.4, -0.1], [-16.2, -0.9], [-24.7, 0.9], [-19.2, -1.6]]
+export const PARASOL: XZ = [-15.3, 7.1]
+/** The mushroom stools by the parasol: x, z, how big. */
+export const STOOLS: [number, number, number][] = [[-16.3, 7.4, 1], [-15.5, 8.0, 0.8]]
 export const DECKS: Rect[] = [PORCH, SIDE, JETTY]
 
 /** The sea's top, how deep she floats in it, and its sandy bed. */
@@ -101,8 +109,8 @@ export const DIVIDER = { x: 1.85, z0: ROOM[2], z1: -1.67, h: 1.15, t: 0.12 }
 export const SHOWER = { x: 8.35, z: -3.7 }
 export const SHOWER_AT: XZ = [8.35, -3.45]
 /** The hammock hangs on the islet. */
-export const HAMMOCK = { x: -17.2, z: 2.0, len: 2.3 }
-export const HAMMOCK_AT: XZ = [-17.2, 3.0]
+export const HAMMOCK = { x: -15.7, z: 0.6, len: 2.3 }
+export const HAMMOCK_AT: XZ = [-15.7, 1.6]
 export const RADIO = { x: 8.5, z: 2.3 }
 /** The paint tins wait along the house's side wall (x, z of the first; a step along each way), out of her way. */
 export const TINS = { x: 6.2, z: -0.1, dx: 0.54, dz: 0.56, cols: 2 }
@@ -146,6 +154,26 @@ export const BOXED: ItemId[] = ['beanbag', 'teddy', 'gum', 'slide', 'disco', 'ca
 export const MOVING_BOX = { x: 1.20, z: 0.12 }
 /** How many looks each thing (and the walls and the floor) has. */
 export const STYLES = 5
+
+// ---------------------------------------------------------------- the garden on the island
+
+/** What she can sow, in the order the packets stand. */
+export const SEEDS = ['tulip', 'sunflower', 'strawberry', 'carrot', 'melon', 'magic'] as const
+export type Seed = (typeof SEEDS)[number]
+/** The raised bed: its middle, its size, how high its soil is; its plants in rows (x, z of each, the back row first). */
+export const GARDEN = { x: -20.9, z: 5, w: 4.4, d: 2.9, h: 0.26 }
+export const PLOTS: XZ[] = [-0.9, 0, 0.9].flatMap((dz) => [-1.56, -0.52, 0.52, 1.56].map((dx): XZ => [GARDEN.x + dx, GARDEN.z + dz]))
+/** The shelf with the seed packets in front of the bed, and in front of that the can, the bunny's burrow, the basket. */
+export const PACKETS = { z: 7.1, step: 0.84, y: 0.3 }
+export const packetAt = (i: number): XZ => [GARDEN.x + (i - (SEEDS.length - 1) / 2) * PACKETS.step, PACKETS.z]
+export const CAN_AT: XZ = [GARDEN.x - 1.5, 8.1]
+export const BURROW: XZ = [GARDEN.x, 8.15]
+export const BASKET_AT: XZ = [GARDEN.x + 1.5, 8.1]
+/** The picket fence round it: its back, its two sides; the way in is the flower arch on the side of the jetty. */
+export const FENCE = { x0: -24.0, x1: -17.5, z0: 1.9, z1: 6.5 }
+export const ARCH = { x: FENCE.x1, z: 4.3, w: 1.5, h: 2.1 }
+/** The path behind the bed where she stands while she gardens. */
+export const GARDEN_AT: XZ = [GARDEN.x, 2.85]
 
 // ---------------------------------------------------------------- the sea
 
