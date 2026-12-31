@@ -1,0 +1,11 @@
+{
+  "title": "The Sea House: Mom and Dad move in",
+  "checkIn": "fix",
+  "kaylee": "Mom and Dad are at the sea house instead of Grandma Taeng, the turtle. She opens it from its own tile on the home screen.",
+  "questions": ["Should it have a pin on the Thailand map too?", "A small sea turtle still swims in the lagoon. Keep it?"],
+  "reels": [{ "name": "sea-house-family", "moments": [] }],
+  "pictures": [{ "title": "On the home screen", "after": "pics/home.jpg", "caption": "In Playtime and Make something, iPad and iPhone" }],
+  "tableReads": [["thailand", "seaHouse"]],
+  "links": [{ "label": "Play from the start", "hash": "#/world/thailand/sea-house/arrive" }, { "label": "Give Dad a coffee", "hash": "#/world/thailand/sea-house/coffee" }],
+  "scenes": [{ "label": "The porch", "hash": "#/world/thailand/sea-house/home?at=porch" }]
+}
