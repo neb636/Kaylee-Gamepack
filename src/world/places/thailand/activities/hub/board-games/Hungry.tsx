@@ -11,6 +11,7 @@ import { drawCount, drawCrumbs, drawPlate, FLAT, loadImages, project, R, ROW_Y, 
 import { Friend } from './art/Friends'
 import { HUNGRY } from './feel'
 import { COUSINS, NAMES, UNICORNS, cousinUnicorn, type CousinId, type TableParams, type UnicornColor } from './list'
+import { easeOf, played } from './rules/ease'
 import { chomp, COURSES, FULL, jiggle, OUT, SEATS, setPlate, step, winners, type Kind, type Plate, type Seat } from './rules/hungry'
 import { fx } from './sounds'
 import type { TableProps } from './TableUI'
@@ -22,8 +23,6 @@ const COLOR: Record<Kind, string[]> = {
 }
 export const MANE: Record<UnicornColor, string> = { pink: '#F2689A', lavender: '#7E5CC9', mint: '#2BA392', sunny: '#F08A3C' }
 
-/** A loss makes the cousins dreamier next time, a win wakes them up. Per visit. */
-let ease = 0
 const whole = (v: string | undefined, most: number) => clamp(Math.floor(Number(v)) || 0, 0, most)
 
 /** What everyone had eaten, from a link and back into one. */
@@ -47,7 +46,7 @@ function seating(vs: CousinId, piece: UnicornColor) {
 
 export function Hungry({ view, table }: TableProps) {
   const { vs, piece, local, params, round, portrait } = view
-  const [plate] = useState<Plate>(() => setPlate({ course: clamp(whole(params.course, COURSES + 1), 1, COURSES + 1), ...eaten(params), two: local, ease, feel: HUNGRY }))
+  const [plate] = useState<Plate>(() => setPlate({ course: clamp(whole(params.course, COURSES + 1), 1, COURSES + 1), ...eaten(params), two: local, ease: easeOf('hungry'), feel: HUNGRY }))
   const [{ cousins, coats }] = useState(() => seating(vs, piece))
   const [phase, setPhase] = useState<'playing' | 'counting' | 'finished'>(plate.phase === 'done' ? 'counting' : 'playing')
   const [scores, setScores] = useState<readonly number[]>(plate.phase === 'done' ? [0, 0, 0, 0] : [...plate.scores])
@@ -186,7 +185,7 @@ export function Hungry({ view, table }: TableProps) {
   function finish() {
     crowned.current = winners(plate.scores)
     const won = crowned.current.includes(0)
-    ease = won ? Math.max(0, ease - 1) : ease + 1
+    if (!local) played('hungry', won)
     setScores([...plate.scores])
     setPhase('finished')
     ends.finished()
