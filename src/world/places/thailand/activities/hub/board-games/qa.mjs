@@ -178,6 +178,8 @@ export const motion = [
     await land(page)
     await page.waitForFunction(() => window.__thaiHouseQA().table.me === 30)
   }),
+  // Ken is well behind: he looks at both cards and takes the ice cream.
+  moment('table-cousin-chooses',7,'candy?vs=ken&turn=cousin&me=20&them=7&pack=mix~green,icecream,blue,orange~pink',page => wait(page,'awaiting'),'cousin'),
   moment('chutes-ladder-middle',7,'chutes?me=6&them=4&rolls=2,1',ride),
   moment('chutes-ladder-high',7,'chutes?me=16&them=10&rolls=2,1',ride),
   moment('chutes-slide-low',7,'chutes?me=13&them=10&rolls=2,1',ride),

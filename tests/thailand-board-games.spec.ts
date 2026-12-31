@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { advance, begin, checkpoint, land, moveTo, otherCard, rematch, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
+import { advance, begin, checkpoint, cousinSwaps, land, moveTo, otherCard, position, rematch, stops, swapCard, throwTurn } from '../src/world/places/thailand/activities/hub/board-games/rules/round'
+import { nextEase } from '../src/world/places/thailand/activities/hub/board-games/rules/ease'
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
 import { CHUTES, CHUTES_END, chutesRoll, LADDERS, square } from '../src/world/places/thailand/activities/hub/board-games/rules/chutes'
@@ -301,6 +302,55 @@ test.describe('Playing a turn by hand', () => {
   })
 })
 
+test.describe('How hard the cousins try', () => {
+  const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const random = seeded(7)
+  /** Her wins out of `n` Sundae Trails: `smart` is how often she takes the card that goes further (else either one). */
+  const trails = (n: number, smart: number, ease = 0) => {
+    let wins = 0
+    for (let g = 0; g < n; g++) {
+      let s = begin('candy', false, {}, random)
+      for (let i = 0; s.phase !== 'finished' && i < 2000; i++) {
+        if (s.phase === 'awaiting' || s.phase === 'cousin') s = throwTurn(s, random)
+        else if (s.phase === 'placing') {
+          const alt = otherCard(s)
+          const swap = s.turn ? cousinSwaps(s, ease, random) : !!alt && (random() < smart ? destination(position(s), alt) > s.hand!.to : random() < 0.5)
+          if (swap) s = swapCard(s)
+          s = land(moveTo(s, stops(s).at(-1)!), true)
+        } else s = advance(s)
+      }
+      expect(s.phase).toBe('finished')
+      wins += s.turn ? 0 : 1
+    }
+    return wins / n
+  }
+
+  test('Sundae Trail is a race: the best chooser can lose, one who picks any card still wins about half, more after losses', () => {
+    const best = trails(1000, 1)
+    expect(best).toBeGreaterThan(0.72)
+    expect(best).toBeLessThan(0.92)
+    expect(trails(1000, 0)).toBeGreaterThan(0.45)
+    expect(trails(1000, 0, 2)).toBeGreaterThan(trails(1000, 0, -2))
+  })
+
+  test('a cousin changes cards once at most, never hers, and never a card from a link', () => {
+    const always = () => 0
+    const s = advance(throwTurn(begin('candy', false, { me: '20', them: '7', turn: 'cousin', pack: 'mix~green,icecream,blue~pink' })))
+    expect(otherCard(s)?.landmark).toBe('icecream')
+    expect(cousinSwaps(s, 0, always)).toBe(true)
+    const swapped = swapCard(s)
+    expect(stops(swapped).at(-1)).toBe(30)
+    expect(cousinSwaps(swapped, 0, always)).toBe(false)
+    expect(cousinSwaps(advance(throwTurn(begin('candy', false, { pack: 'mix~green,icecream~pink' }))), 0, always)).toBe(false)
+    expect(cousinSwaps(advance(throwTurn(begin('candy', false, { turn: 'cousin', deck: 'green,icecream' }))), 0, always)).toBe(false)
+  })
+
+  test('one loss is enough to ease off, however many wins came before', () => {
+    expect([0, -1, -2].map((e) => nextEase(e, true))).toEqual([-1, -2, -2])
+    expect([-2, 0, 1, 3].map((e) => nextEase(e, false))).toEqual([1, 1, 2, 3])
+  })
+})
+
 test.describe('Hungry Unicorns rules', () => {
   const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const run = (p: Plate, secs: number, each?: () => void) => {
@@ -334,11 +384,18 @@ test.describe('Hungry Unicorns rules', () => {
     expect(p.eaten.flat()).not.toContain('bubble')
   })
 
-  test('she wins most rounds even when slow, and nearly always after losing', () => {
-    const wins = (every: number, ease: number) => Array.from({ length: 40 }, (_, i) => winners(play(every, i + 1, ease).p.scores).includes(0)).filter(Boolean).length
-    expect(wins(1.1, 0)).toBeGreaterThanOrEqual(34)
-    expect(wins(1.8, 0)).toBeGreaterThanOrEqual(26)
-    expect(wins(2.4, 3)).toBeGreaterThanOrEqual(32)
+  test('a close race at any speed: she wins most rounds, loses some, and does better after a loss', () => {
+    const rounds = (every: number, ease: number) => Array.from({ length: 40 }, (_, i) => play(every, i * 77 + 1, ease).p.scores)
+    const wins = (all: number[][]) => all.filter((s) => winners(s).includes(0)).length
+    const steady = rounds(1.1, 0), slow = rounds(1.8, 0)
+    expect(wins(steady)).toBeGreaterThanOrEqual(28)
+    expect(wins(slow)).toBeGreaterThanOrEqual(24)
+    // After a couple of wins the cousins are wide awake, so she can lose one.
+    expect(wins(rounds(1.1, -2))).toBeLessThanOrEqual(35)
+    // And it's close: a few bites, never twice as many.
+    const ahead = steady.reduce((n, s) => n + s[0] - Math.max(...s.slice(1)), 0) / steady.length
+    expect(ahead).toBeLessThan(7)
+    expect(wins(rounds(2.4, 2))).toBeGreaterThanOrEqual(30)
   })
 
   test('the cousins wait while she is away, so an iPad put down never plays the round without her', () => {

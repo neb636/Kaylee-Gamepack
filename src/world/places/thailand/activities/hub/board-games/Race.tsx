@@ -11,7 +11,8 @@ import { FEEL } from './feel'
 import { fx } from './sounds'
 import { NAMES } from './list'
 import { cardToken } from './rules/candy'
-import { advance, begin, checkpoint, human, land, moveTo, otherCard, position, rematch, stops, swapCard, throwTurn, type RaceId, type Round } from './rules/round'
+import { easeOf, played } from './rules/ease'
+import { advance, begin, checkpoint, cousinSwaps, human, land, moveTo, otherCard, position, rematch, stops, swapCard, throwTurn, type RaceId, type Round } from './rules/round'
 import type { TableProps } from './TableUI'
 import './race.css'
 
@@ -111,7 +112,10 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
       case 'ride':
         if (!mine) {
           if (s.phase === 'ride') table.say(s.hand?.ride?.kind === 'chute' ? lines.slide : lines.ladder)
-          later(260, () => set(moveTo(s, stops(s).at(-1)!)))
+          const go = () => set(moveTo(s, stops(s).at(-1)!))
+          // Two cards on the table: a look at both, and maybe a change of mind, slow enough to follow.
+          if (cousinSwaps(s, easeOf('candy'))) later(750, () => { fx.flip(); set(swapCard) })
+          else later(otherCard(s) ? 600 : 260, go)
         } else if (prompt) {
           const cue = s.phase === 'ride' ? s.hand!.ride!.kind : s.hand?.card ? s.hand.card.landmark ? 'picture' : 'sweet' : 'dots'
           const pair = !!otherCard(s)
@@ -136,6 +140,7 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
         break
       case 'finished':
         ends.finished()
+        if (id === 'candy' && !view.local) played(id, !s.turn)
         fx.prize()
         void friend.current?.play('cheer')
         if (!s.turn || view.local) {
@@ -177,7 +182,7 @@ export function Race({ id, view, table }: TableProps & { id: RaceId }) {
       {won ? <HudButton role="again" icon="again" size="lg" label="Play again" pulse onClick={() => table.again(rematch(s))}/>
         : <>
           <Throw key={s.turns} round={s} start={() => set(throwTurn(s))} settle={() => set(advance)} nudge={nudge}
-            swap={() => { fx.flip(); set(swapCard) }}/>
+            swap={() => { if (!mine) return fx.lift(); fx.flip(); set(swapCard) }}/>
           {s.hand && !s.hand.card && !s.hand.nap && s.phase !== 'rolling' && <div className="gn-beads" aria-hidden="true">
             {Array.from({ length:s.hand.to-s.hand.from },(_,i) => <i key={i} className={position(s) > s.hand!.from+i ? 'gn-spent' : ''}/>)}
           </div>}
