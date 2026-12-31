@@ -7,108 +7,10 @@
   "page": "thailand-seaHouse.html",
   "audio": "thailand-seaHouse.mp3",
   "lines": 40,
-  "seconds": 59,
-  "missing": 14,
+  "seconds": 85,
+  "missing": 0,
   "names": 0,
   "flags": [
-    {
-      "key": "seaHouse.hello",
-      "text": "Look! Our new sea house!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fixed.1",
-      "text": "You're a real builder!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fixed.2",
-      "text": "It looks so happy!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.all",
-      "text": "Let's turn on the lights!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.party.mom",
-      "text": "Happy new house!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.dive.0",
-      "text": "Ten out of ten!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.dive.1",
-      "text": "Ha ha! What a splash!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.sip",
-      "text": "For me? Thank you!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.zoom",
-      "text": "Wheeeee!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.after",
-      "text": "Whoa! Strong coffee!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.mom.0",
-      "text": "Sawasdee ka! I love it here!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.mom.1",
-      "text": "Can you find the treasures?",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.dad.0",
-      "text": "Coffee, please!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.dad.1",
-      "text": "Jump off the board! I'll watch!",
-      "flags": [
-        "not recorded"
-      ]
-    },
     {
       "key": "seaHouse.sticker",
       "text": "Sea house sticker. It stands on long legs.",
@@ -142,11 +44,12 @@
       "key": "seaHouse.hello",
       "part": "seaHouse",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        0,
+        2.37
+      ]
     },
     {
       "path": [
@@ -162,8 +65,8 @@
       "ms": 2160,
       "flags": [],
       "span": [
-        0,
-        2.05
+        4.05,
+        6.11
       ]
     },
     {
@@ -180,8 +83,8 @@
       "ms": 2400,
       "flags": [],
       "span": [
-        2.44,
-        4.73
+        6.49,
+        8.77
       ]
     },
     {
@@ -198,8 +101,8 @@
       "ms": 1896,
       "flags": [],
       "span": [
-        6.41,
-        8.22
+        10.46,
+        12.26
       ]
     },
     {
@@ -216,8 +119,8 @@
       "ms": 1728,
       "flags": [],
       "span": [
-        8.61,
-        10.25
+        12.65,
+        14.29
       ]
     },
     {
@@ -234,8 +137,8 @@
       "ms": 1488,
       "flags": [],
       "span": [
-        11.94,
-        13.35
+        15.97,
+        17.39
       ]
     },
     {
@@ -252,8 +155,8 @@
       "ms": 1008,
       "flags": [],
       "span": [
-        13.74,
-        14.7
+        17.78,
+        18.73
       ]
     },
     {
@@ -269,8 +172,8 @@
       "ms": 2088,
       "flags": [],
       "span": [
-        16.39,
-        18.38
+        20.42,
+        22.4
       ]
     },
     {
@@ -286,8 +189,8 @@
       "ms": 2784,
       "flags": [],
       "span": [
-        18.77,
-        21.41
+        22.79,
+        25.43
       ]
     },
     {
@@ -304,8 +207,8 @@
       "ms": 1992,
       "flags": [],
       "span": [
-        23.1,
-        25
+        27.12,
+        29.01
       ]
     },
     {
@@ -322,8 +225,8 @@
       "ms": 2328,
       "flags": [],
       "span": [
-        25.39,
-        27.6
+        29.4,
+        31.61
       ]
     },
     {
@@ -340,8 +243,8 @@
       "ms": 2160,
       "flags": [],
       "span": [
-        29.28,
-        31.34
+        33.29,
+        35.34
       ]
     },
     {
@@ -358,8 +261,8 @@
       "ms": 1656,
       "flags": [],
       "span": [
-        31.73,
-        33.31
+        35.73,
+        37.31
       ]
     },
     {
@@ -376,8 +279,8 @@
       "ms": 1104,
       "flags": [],
       "span": [
-        34.99,
-        36.05
+        38.99,
+        40.04
       ]
     },
     {
@@ -391,11 +294,12 @@
       "key": "seaHouse.fixed.1",
       "part": "seaHouse › fixed",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1440,
+      "flags": [],
+      "span": [
+        40.43,
+        41.8
+      ]
     },
     {
       "path": [
@@ -408,11 +312,12 @@
       "key": "seaHouse.fixed.2",
       "part": "seaHouse › fixed",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1776,
+      "flags": [],
+      "span": [
+        42.18,
+        43.87
+      ]
     },
     {
       "path": [
@@ -424,11 +329,12 @@
       "key": "seaHouse.all",
       "part": "seaHouse",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1728,
+      "flags": [],
+      "span": [
+        45.56,
+        47.19
+      ]
     },
     {
       "path": [
@@ -441,11 +347,12 @@
       "key": "seaHouse.party.mom",
       "part": "seaHouse › party",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1416,
+      "flags": [],
+      "span": [
+        48.88,
+        50.23
+      ]
     },
     {
       "path": [
@@ -461,8 +368,8 @@
       "ms": 936,
       "flags": [],
       "span": [
-        37.73,
-        38.62
+        50.61,
+        51.5
       ]
     },
     {
@@ -480,8 +387,8 @@
       "ms": 2686,
       "flags": [],
       "span": [
-        40.31,
-        42.91
+        53.19,
+        55.79
       ]
     },
     {
@@ -499,8 +406,8 @@
       "ms": 2267,
       "flags": [],
       "span": [
-        43.3,
-        45.52
+        56.18,
+        58.39
       ]
     },
     {
@@ -514,11 +421,12 @@
       "key": "seaHouse.dive.0",
       "part": "seaHouse › dive",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        60.07,
+        61.4
+      ]
     },
     {
       "path": [
@@ -531,11 +439,12 @@
       "key": "seaHouse.dive.1",
       "part": "seaHouse › dive",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2328,
+      "flags": [],
+      "span": [
+        61.78,
+        63.99
+      ]
     },
     {
       "path": [
@@ -551,8 +460,8 @@
       "ms": 1541,
       "flags": [],
       "span": [
-        47.2,
-        48.74
+        64.38,
+        65.91
       ]
     },
     {
@@ -568,8 +477,8 @@
       "ms": 1704,
       "flags": [],
       "span": [
-        50.43,
-        52.04
+        67.59,
+        69.21
       ]
     },
     {
@@ -586,8 +495,8 @@
       "ms": 1872,
       "flags": [],
       "span": [
-        53.74,
-        55.52
+        70.89,
+        72.68
       ]
     },
     {
@@ -604,8 +513,8 @@
       "ms": 2880,
       "flags": [],
       "span": [
-        55.91,
-        58.65
+        73.06,
+        75.79
       ]
     },
     {
@@ -618,11 +527,12 @@
       "key": "seaHouse.sip",
       "part": "seaHouse",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2016,
+      "flags": [],
+      "span": [
+        77.48,
+        79.4
+      ]
     },
     {
       "path": [
@@ -634,11 +544,12 @@
       "key": "seaHouse.zoom",
       "part": "seaHouse",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1416,
+      "flags": [],
+      "span": [
+        79.78,
+        81.13
+      ]
     },
     {
       "path": [
@@ -650,11 +561,12 @@
       "key": "seaHouse.after",
       "part": "seaHouse",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1968,
+      "flags": [],
+      "span": [
+        81.52,
+        83.39
+      ]
     },
     {
       "path": [
@@ -670,8 +582,8 @@
       "ms": 2232,
       "flags": [],
       "span": [
-        60.33,
-        62.45
+        85.07,
+        87.19
       ]
     },
     {
@@ -688,8 +600,8 @@
       "ms": 2016,
       "flags": [],
       "span": [
-        62.84,
-        64.76
+        87.58,
+        89.49
       ]
     },
     {
@@ -703,11 +615,12 @@
       "key": "seaHouse.mom.0",
       "part": "seaHouse › mom",
       "when": "Tapped on their bench.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 3000,
+      "flags": [],
+      "span": [
+        91.18,
+        94.02
+      ]
     },
     {
       "path": [
@@ -720,11 +633,12 @@
       "key": "seaHouse.mom.1",
       "part": "seaHouse › mom",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2016,
+      "flags": [],
+      "span": [
+        94.41,
+        96.33
+      ]
     },
     {
       "path": [
@@ -737,11 +651,12 @@
       "key": "seaHouse.dad.0",
       "part": "seaHouse › dad",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 1224,
+      "flags": [],
+      "span": [
+        98.01,
+        99.18
+      ]
     },
     {
       "path": [
@@ -754,11 +669,12 @@
       "key": "seaHouse.dad.1",
       "part": "seaHouse › dad",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2352,
+      "flags": [],
+      "span": [
+        99.57,
+        101.8
+      ]
     },
     {
       "path": [
@@ -775,8 +691,8 @@
         "long"
       ],
       "span": [
-        66.44,
-        70.6
+        103.48,
+        107.63
       ]
     },
     {
@@ -795,8 +711,8 @@
         "long"
       ],
       "span": [
-        72.29,
-        77.38
+        109.32,
+        114.4
       ]
     },
     {
@@ -815,8 +731,8 @@
         "long"
       ],
       "span": [
-        77.77,
-        81.17
+        114.79,
+        118.18
       ]
     },
     {
@@ -833,8 +749,8 @@
       "ms": 2616,
       "flags": [],
       "span": [
-        81.56,
-        84.05
+        118.57,
+        121.06
       ]
     }
   ]
