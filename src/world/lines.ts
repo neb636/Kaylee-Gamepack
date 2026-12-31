@@ -86,6 +86,7 @@ export const WORLD_LINES = {
       'thailand/boatrace': 'The boat race.',
       'thailand/truck': 'Khaothong Hill.',
       'thailand/hill': 'Paint the sunset.',
+      'thailand/sea-house': 'The sea house.',
       'thailand/three': 'The number three road.',
       'thailand/mushrooms': 'The mushroom farm.',
       'thailand/rice': 'The rice farm.',
