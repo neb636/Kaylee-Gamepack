@@ -12,16 +12,17 @@ import { DragPlane, Flights, nearestSlot } from '../../../../engine3d/drag'
 import type { Floaters } from '../../../../engine3d/floaters'
 import { setGlow } from '../../../../engine3d/glow'
 import { radialAlpha, softTexture } from '../../../../engine3d/softTexture'
-import { PAL, toon } from '../../../../engine3d/toon'
+import { PAL } from '../../../../engine3d/toon'
 import { knobs } from '../../../../kit/knobs'
 import type { Avatar } from '../../characters/avatar'
 import { L } from '../../lines'
 import type { AnchorSpot } from '../../trip/legs/stage'
 import { glassShape, plank, type House } from './house'
 import { K, PAINTS, WOOD } from './kit'
-import { BULBS, FRONT_Z, GAP, GAPS, HOLES, WALL_H, WINDOWS, type Job, type XZ } from './layout'
+import { BULBS, FRONT_Z, GAP, GAPS, HOLES, ROOM, TINS, WALL_H, WINDOWS, type Job, type XZ } from './layout'
 import type { Scenery } from './scenery'
 import { sfx } from './sounds'
+import { hammer, nail, paintRoller, sponge, type Roller } from './tools'
 
 const { P, merge, solid } = K
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
@@ -111,7 +112,7 @@ export class DeckWork implements Work {
   constructor(private c: Ctx) {
     c.house.lights.visible = false
     c.house.rails.visible = false
-    this.hammer = solid(merge([P.cyl(0.045, 0.055, 0.75, WOOD.pale, { at: [0, 0.38, 0] }, 10), P.rbox(0.42, 0.2, 0.2, 0.06, '#9B7BFF', { at: [0, 0.8, 0] }), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.11, 0.11, 0.08, '#FFE08A', { at: [-0.23, 0.8, 0], rot: [0, 0, Math.PI / 2] }, 14)]), c.bag)
+    this.hammer = hammer(c.bag)
     this.hammer.visible = false
     c.root.add(this.hammer)
     this.outline = new Mesh(c.bag.add(new PlaneGeometry(GAP.w + 0.12, GAP.z1 - GAP.z0 + 0.18).rotateX(-Math.PI / 2)), c.bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0.5, depthWrite: false })))
@@ -191,7 +192,7 @@ export class DeckWork implements Work {
         c.drops.burst(V(this.gx, 0.1, this.gz), 8, 1.2, 1.4, 0.5, 0.07)
         this.outline.visible = false
         for (const z of [GAP.z0 + 0.3, GAP.z1 - 0.3]) {
-          const g = solid(merge([P.cyl(0.03, 0.03, 0.3, '#A9A7BC', { at: [0, -0.13, 0] }, 8), P.cyl(0.115, 0.1, 0.055, '#FFD84D', { at: [0, 0.03, 0] }, 16)]), c.keep)
+          const g = nail(c.keep)
           g.position.set(this.gx, 0.24, z)
           c.root.add(g)
           this.nails.push({ g, hits: 0, x: this.gx, z })
@@ -226,7 +227,7 @@ export class DeckWork implements Work {
     c.house.planks[this.i].visible = true
     if (this.loose) c.root.remove(this.loose)
     for (const n of this.nails) {
-      // The nails' heads stay, little gold dots.
+      // The nails' heads stay, little steel dots.
       n.g.position.y = 0.025
       n.g.scale.set(0.6, 0.4, 0.6)
       c.house.planks[this.i].attach(n.g)
@@ -254,7 +255,7 @@ export class DeckWork implements Work {
     s.t = Math.min(1, s.t + dt / 0.34)
     this.hammer.visible = s.t < 1
     if (s.t < 1) {
-      this.hammer.position.set(s.x + 0.72, 0.28, s.z)
+      this.hammer.position.set(s.x + 0.9, 0.34, s.z)
       // (Swinging from her right: the head comes down on the nail.)
       this.hammer.rotation.z = 0.5 + (s.t < 0.33 ? (s.t / 0.33) * 1.07 : 1.07 - ((s.t - 0.33) / 0.67) * 0.9)
     }
@@ -438,11 +439,14 @@ export class RoofWork implements Work {
 
 // ================================================================ the paint
 
+/** The middle of each half of the wall (a tall screen shows one at a time). */
+const HALF = ROOM[1] / 2 + 0.05
+
 export class PaintWork implements Work {
   readonly id = 'paint'
   private color: string
-  private roller = new Group()
-  private drum: Group
+  private tool: Roller
+  private roller: Group
   private last: Vector3 | null = null
   private down_ = false
   private speed = 0
@@ -459,22 +463,17 @@ export class PaintWork implements Work {
     this.color = PAINTS.includes(color as (typeof PAINTS)[number]) ? color : PAINTS[0]
     c.house.lights.visible = false
     c.house.rails.visible = false
-    this.drum = solid(P.cyl(0.13, 0.13, 0.58, '#FFFFFF', { rot: [0, 0, Math.PI / 2] }, 18), c.bag)
-    this.roller.add(this.drum, solid(merge([P.cyl(0.022, 0.022, 0.42, '#8A8A92', { at: [0.34, -0.14, 0.05], rot: [0.2, 0, 0] }, 8), P.cyl(0.022, 0.022, 0.4, '#8A8A92', { at: [0.17, -0.34, 0.09], rot: [0, 0, Math.PI / 2] }, 8), P.cyl(0.05, 0.06, 0.5, PAL.hotpink, { at: [0, -0.62, 0.12], rot: [0.12, 0, 0] }, 12)]), c.bag))
+    this.tool = paintRoller(c.bag, this.color)
+    this.roller = this.tool.root
     this.roller.position.set(1.2, 1.3, FRONT_Z + 0.35)
     c.root.add(this.roller)
-    this.wet()
     this.pots()
     c.walk([-1.4, 2.6])
   }
-  private wet() {
-    const m = this.drum.children[0] as Mesh
-    m.material = toon(this.color === 'rainbow' ? '#FFB6DA' : this.color)
-  }
   /** The pots stand in front of the part of the wall she's painting. */
   private pots() {
-    const cx = this.tall ? (this.part ? 2.5 : -2.5) : 0
-    const gap = this.tall ? 0.72 : 1.05
+    const cx = this.tall ? (this.part ? HALF : -HALF) : 0
+    const gap = this.tall ? 0.8 : 1.15
     this.c.sea.pots.forEach((p, i) => {
       p.position.set(cx + (i - 2.5) * gap, 0, 3.55)
       p.scale.setScalar(this.tall ? 1.15 : 1.4)
@@ -485,8 +484,8 @@ export class PaintWork implements Work {
       this.tall = tall
       this.pots()
     }
-    if (tall) return { center: V(this.part ? 2.5 : -2.5, 1.0, FRONT_Z + 0.6), half: V(2.6, 1.7, 0.7), yaw: 0, pitch: 9, minDist: 5 }
-    return { center: V(0, 1.1, FRONT_Z + 0.6), half: V(4.95, 1.7, 0.7), yaw: 0, pitch: 9, minDist: 6 }
+    if (tall) return { center: V(this.part ? HALF : -HALF, 1.0, FRONT_Z + 0.6), half: V(3.1, 1.7, 0.7), yaw: 0, pitch: 9, minDist: 5 }
+    return { center: V(0, 1.1, FRONT_Z + 0.6), half: V(5.85, 1.7, 0.7), yaw: 0, pitch: 11, minDist: 6 }
   }
   private at(x: number, y: number) {
     return onPlane(this.c, x, y, OUT, V(0, 0, FRONT_Z + 0.06))
@@ -497,7 +496,7 @@ export class PaintWork implements Work {
   }
   private pick(i: number) {
     this.color = PAINTS[i]
-    this.wet()
+    this.tool.wet(this.color)
     this.dip = 0
     sfx.splash()
     const p = this.c.sea.pots[i].position
@@ -541,7 +540,7 @@ export class PaintWork implements Work {
     this.fresh = this.color
     this.painted += this.c.house.paint.roll(a.x, a.y, at.x, y, FIX.roller, this.color)
     this.speed = Math.min(1, this.speed + d * 1.4)
-    this.drum.rotation.x += (y - a.y) * 7 + d
+    this.tool.drum.rotation.x += (y - a.y) * 7 + d
     this.last = at.clone().setY(y)
     this.roller.position.set(at.x, y, FRONT_Z + 0.2)
     if (Math.random() < d * 5) this.c.drops.emit(V(at.x, y, FRONT_Z + 0.2), V((Math.random() - 0.5) * 1.6, 1 + Math.random(), 0.8 + Math.random()), 0.6, 0.07, this.color === 'rainbow' ? -1 : PAINTS.indexOf(this.color as never))
@@ -588,13 +587,13 @@ export class PaintWork implements Work {
       this.roller.position.y += (1.25 + Math.sin(t * 2) * 0.05 - this.roller.position.y) * dt * 3
       this.roller.position.z += (FRONT_Z + 0.55 - this.roller.position.z) * dt * 6
     }
-    this.roller.rotation.z = Math.sin(this.dip * Math.PI) * 0.6
+    this.roller.rotation.z = Math.sin(this.dip * Math.PI) * 0.6 + 0.07
     c.sea.pots.forEach((p, i) => (p.rotation.z = PAINTS[i] === this.color ? Math.sin(t * 4) * 0.05 : 0))
     // Kaylee runs along beside the roller, never under it.
     const k = c.k
     if (!k.walking && this.last) {
       const x = this.last.x > k.position.x ? this.last.x - 1.7 : this.last.x + 1.7
-      if (Math.abs(this.last.x - k.position.x) < 1.1 || Math.abs(this.last.x - k.position.x) > 3) c.walk([clamp(x, this.tall && this.part ? 0.2 : -4.8, this.tall && !this.part ? -0.2 : 4.8), 2.6])
+      if (Math.abs(this.last.x - k.position.x) < 1.1 || Math.abs(this.last.x - k.position.x) > 3) c.walk([clamp(x, this.tall && this.part ? 0.2 : ROOM[0], this.tall && !this.part ? -0.2 : ROOM[1]), 2.6])
       else k.lookAt(this.last.x, this.last.y, this.last.z)
     }
     // The last bits paint themselves, dot by dot, then the sides of the house too.
@@ -640,7 +639,7 @@ export class PaintWork implements Work {
 /** The pots wait at the end of the porch until she wants them. */
 export function parkPots(sea: Scenery) {
   sea.pots.forEach((p, i) => {
-    p.position.set(5.35 + (i % 3) * 0.52, 0, 0.35 + Math.floor(i / 3) * 0.55)
+    p.position.set(TINS.x + (i % TINS.cols) * TINS.dx, 0, TINS.z + Math.floor(i / TINS.cols) * TINS.dz)
     p.scale.setScalar(1)
   })
 }
@@ -662,7 +661,7 @@ export class WindowWork implements Work {
   constructor(private c: Ctx) {
     c.house.lights.visible = false
     c.house.rails.visible = false
-    this.sponge = solid(merge([P.rbox(0.46, 0.3, 0.2, 0.09, '#FFD84D', {}), P.rbox(0.46, 0.3, 0.07, 0.03, '#6CCB9F', { at: [0, 0, 0.11] }), ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.035, '#F2B92E', { at: [-0.15 + i * 0.075, (i % 2) * 0.1 - 0.05, -0.09] }, 6)), P.sphere(0.028, '#2B2330', { at: [-0.08, 0.04, 0.15] }, 8), P.sphere(0.028, '#2B2330', { at: [0.08, 0.04, 0.15] }, 8), P.torus(0.05, 0.012, '#2B2330', { at: [0, -0.01, 0.15], rot: [0, 0, Math.PI] }, Math.PI)]), c.bag)
+    this.sponge = sponge(c.bag)
     c.root.add(this.sponge)
     // Who's inside, waving: a little tokay gecko on the glass.
     const g = '#8FA9E8'
@@ -710,7 +709,7 @@ export class WindowWork implements Work {
     this.rubs += d
     this.speed = Math.min(1, this.speed + d * 1.5)
     this.last.copy(at)
-    this.sponge.position.set(clamp(at.x, w.x - 1.1, w.x + 1.1), clamp(at.y, w.y - 0.8, w.y + 0.8), FRONT_Z + 0.22)
+    this.sponge.position.set(clamp(at.x, w.x - 1.2, w.x + 1.2), clamp(at.y, w.y - 0.8, w.y + 0.8), FRONT_Z + 0.22)
     if (Math.random() < 0.25 + d * 3) this.c.drops.emit(V(at.x + (Math.random() - 0.5) * 0.3, at.y, FRONT_Z + 0.3), V((Math.random() - 0.5) * 0.7, 0.5 + Math.random() * 0.6, 0.4), 0.9, 0.09 + Math.random() * 0.08, 6)
     if (g.art.clean > 0.86) this.clean()
   }
@@ -787,13 +786,13 @@ export class LightsWork implements Work {
   private tall = false
   private half = 0
   constructor(private c: Ctx) {
-    c.walk([-0.6, 3.7], () => c.k.face(0))
+    c.walk([-0.6, 4.6], () => c.k.face(0))
   }
   shot(tall: boolean): Shot {
     this.tall = tall
     const n = this.lit.size
-    if (tall) return { center: V(this.half ? 3.9 : -2.9, 1.75, 3.4), half: V(3.7, 2.1, 1.8), yaw: 0, pitch: 6, minDist: 6 }
-    return { center: V(0.5, 1.75, 3), half: V(7.4 - n * 0.02, 2.0, 1.8), yaw: 0, pitch: 6, minDist: 6 }
+    if (tall) return { center: V(this.half ? 4.8 : -3.4, 1.75, 4.4), half: V(4.4, 2.1, 1.8), yaw: 0, pitch: 8, minDist: 6 }
+    return { center: V(0.65, 1.75, 4), half: V(8.5 - n * 0.02, 2.0, 1.8), yaw: 0, pitch: 8, minDist: 6 }
   }
   private near(x: number, y: number) {
     const s = nearestSlot(this.c.house.bulbs.map((b, i) => ({ key: i, ...screen(this.c, b.at) })).filter((q) => !this.lit.has(q.key)), x, y, 58)

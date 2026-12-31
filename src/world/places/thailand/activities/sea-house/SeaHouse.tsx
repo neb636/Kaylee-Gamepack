@@ -14,7 +14,7 @@ import { useTopLeft } from '../../../../kit/topLeft'
 import { TripGuide, type TripGuideHandle } from '../../trip/legs/Guide'
 import { HOME_ANCHORS, NEW_HOME, SeaHome, type HomeSave, type HomeStart, type Mode } from './home'
 import { PAINTS } from './kit'
-import { JOBS, type Job } from './layout'
+import { JOBS, moveOut, type ItemId, type Job } from './layout'
 import { PAINT_NAMES } from './names'
 import DEF, { type StartId } from './sections'
 
@@ -24,12 +24,19 @@ const needs = (id: StartId | null): Job[] => (id === null || id === 'arrive' || 
 const readFixed = (q: string, id: StartId | null): Job[] => (q === 'all' ? [...JOBS] : q === 'none' ? [] : q ? q.split(',').filter(isJob) : needs(id))
 const same = (a: Job[], b: Job[]) => a.length === b.length && a.every((j) => b.includes(j))
 
+/** Her house as it was saved. One from before the room grew: its furniture moves out to the new walls with it. */
+function movedIn(saved: HomeSave): HomeSave {
+  if (saved.room === 2) return { ...NEW_HOME, ...saved }
+  const items = Object.fromEntries(Object.entries(saved.items ?? {}).map(([id, [x, z, look]]) => [id, [...moveOut(id as ItemId, x, z), look]]))
+  return { ...NEW_HOME, ...saved, items, room: 2 }
+}
+
 export function SeaHouse({ onDone }: { onDone(): void }) {
   const [saved, setSaved] = useSaved<HomeSave>('thailand:sea-house', NEW_HOME)
   const { start, param, enter } = useSections(DEF)
   // Hers, unless a link asks for a house in another state: then a pretend one.
   const [open] = useState(() => {
-    const mine: HomeSave = { ...NEW_HOME, ...saved }
+    const mine = movedIn(saved)
     // A link to a job has that job still to do, whatever its list says. (Only painting is done over and over.)
     const fixed = readFixed(param('fixed'), start).filter((j) => j === 'paint' || j !== start)
     const color = PAINTS[PAINT_NAMES.indexOf(param('color') as (typeof PAINT_NAMES)[number])] ?? PAINTS[0]
