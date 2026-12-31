@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 1024">
+  <!-- Mrs. Goose, a dumpling-shop guest. Flat, no outline: white feathers have cool lavender shades so they show on cream. -->
+  <defs>
+    <path id="under" d="M150 272C78 246-6 164 6 96 18 40 92 32 160 46L470 200C536 246 556 316 516 344 480 370 410 370 350 346Z"/>
+    <path id="top" d="M100 39C170 38 222 54 300 66L452 82C502 128 530 190 537 262 538 286 535 300 531 304 512 252 460 222 396 200 320 174 274 126 230 94 194 66 150 46 100 39Z"/>
+    <path id="crown" d="M220 62C240 20 290 2 338 3 398 5 438 40 454 86L404 134C340 114 280 80 220 62Z"/>
+    <path id="head" d="M250 90C200 114 164 160 158 206 140 230 144 264 164 282 190 306 226 314 238 350 250 392 252 440 240 490L230 540H400L378 480C346 410 346 352 370 316 392 284 398 250 394 190Z"/>
+    <path id="body" d="M240 486C230 530 200 558 160 580 110 610 84 680 76 780 34 806 26 856 52 878 50 908 68 926 90 925 102 944 128 950 152 942 240 970 390 970 474 942 500 952 530 944 544 924 570 918 584 898 580 876 606 852 600 806 568 784 574 740 574 700 552 664 534 612 480 580 440 560 404 536 384 506 378 480Z"/>
+    <path id="wing" d="M168 576C124 598 102 628 105 648 70 664 54 700 68 728 54 754 62 784 86 790 90 818 114 832 140 820 154 846 186 850 206 834 224 846 246 842 258 826 286 840 302 818 297 784 290 730 262 690 230 660 210 640 204 610 200 590Z"/>
+    <path id="tip" d="M345 690C340 646 384 606 440 604 484 602 512 640 508 698 504 722 482 728 468 716 460 738 430 740 418 722 406 736 386 734 380 714 362 722 346 710 345 690Z"/>
+    <path id="bag" d="M372 690 526 700C540 700 546 708 548 720L570 806C574 826 562 836 542 838 484 844 410 842 362 834 338 830 330 816 334 796L352 712C356 696 362 690 372 690Z"/>
+    <path id="foot" d="M-16-112C-22-122 8-124 14-112 14-86 22-66 42-52 62-42 80-30 78-14 76-2 56-6 44-4 30 2 22 26 2 30-16 30-24 6-40-2-54-8-74 4-80-8-84-22-64-34-46-46-24-62-16-86-16-112Z"/>
+    <path id="petal" d="M0-6C-34-30-28-70 0-70 28-70 34-30 0-6Z"/>
+    <g id="pearl"><circle r="17.500" fill="#e3c9b4"/><circle cx="-2" cy="-2.500" r="14.500" fill="#fff3df"/><circle cx="-6" cy="-7" r="4.500" fill="#fff"/></g>
+    <clipPath id="cu"><use href="#under"/></clipPath><clipPath id="ct"><use href="#top"/></clipPath>
+    <clipPath id="cc"><use href="#crown"/></clipPath><clipPath id="ch"><use href="#head"/></clipPath>
+    <clipPath id="cb"><use href="#body"/></clipPath><clipPath id="cw"><use href="#wing"/></clipPath>
+    <clipPath id="ci"><use href="#tip"/></clipPath><clipPath id="cg"><use href="#bag"/></clipPath>
+    <clipPath id="cf"><use href="#foot"/></clipPath>
+  </defs>
+
+  <!-- Hat, behind the head: ribbon tails and the underside of the brim -->
+  <path d="M500 190C540 220 580 280 580 338 580 350 572 348 562 344 552 342 546 360 538 358 530 356 540 320 538 290 534 250 516 216 500 190Z" fill="#e0557f"/>
+  <path d="M506 192C556 214 616 252 643 306 648 318 638 316 628 318 616 320 612 350 602 346 592 300 548 242 506 192Z" fill="#f4749a"/>
+  <path d="M500 192C512 166 536 146 562 150 580 152 578 164 572 176 566 190 568 212 552 218 534 220 514 206 500 192Z" fill="#f4749a"/>
+  <path d="M500 192C524 184 548 184 568 192 566 206 562 216 552 218 534 220 514 206 500 192Z" fill="#e0557f"/>
+  <use href="#under" fill="#f58fb0"/>
+  <g clip-path="url(#cu)">
+    <path d="M104 38C190 50 230 70 250 100L170 300C112 236 158 110 104 38Z" fill="#e4759b"/>
+    <path d="M380 180C440 210 520 260 540 330 500 268 440 262 408 296 392 314 384 340 380 380H330Z" fill="#e4759b"/>
+  </g>
+
+  <!-- Body -->
+  <use href="#body" fill="#ece6fa"/>
+  <g clip-path="url(#cb)">
+    <path d="M620 560V990H40V900C70 930 110 900 150 890 240 930 380 930 460 880 540 850 560 740 520 560Z" fill="#cdc1ea"/>
+    <path d="M146 960C140 900 180 868 230 878 280 900 350 900 390 878 440 862 480 900 474 960Z" fill="#b8aadd"/>
+    <path d="M200 590C214 640 250 650 276 690 312 744 326 800 308 838 282 866 240 852 200 860 150 868 100 850 76 800V600Z" fill="#b8aadd"/>
+    <path d="M330 700C322 640 370 588 440 588 500 584 540 620 566 700L586 800C594 838 578 850 546 852H380C330 852 306 836 314 796 320 764 334 730 330 700Z" fill="#b8aadd"/>
+    <path d="M216 520C250 604 360 610 412 520L380 470H230Z" fill="#cdc1ea"/>
+  </g>
+
+  <!-- Neck and head -->
+  <use href="#head" fill="#ece6fa"/>
+  <g clip-path="url(#ch)">
+    <path d="M400 190C392 250 376 290 330 308 290 322 250 320 220 306L236 352C264 372 300 362 318 350 322 420 330 480 340 545H420Z" fill="#cdc1ea"/>
+    <path d="M200 128C214 122 226 118 236 118 276 168 330 208 400 228V180L250 80Z" fill="#cdc1ea"/>
+  </g>
+
+  <!-- Necklace -->
+  <path clip-path="url(#cb)" d="M212 520C236 600 380 606 410 506L392 500C360 560 262 570 228 512Z" fill="#b8aadd"/>
+  <use href="#pearl" x="228" y="508"/><use href="#pearl" x="242" y="534"/><use href="#pearl" x="268" y="551"/><use href="#pearl" x="300" y="559"/><use href="#pearl" x="333" y="556"/><use href="#pearl" x="363" y="543"/><use href="#pearl" x="386" y="522"/><use href="#pearl" x="396" y="496"/>
+
+  <!-- Near wing -->
+  <use href="#wing" fill="#ece6fa"/>
+  <g clip-path="url(#cw)" fill="#cdc1ea">
+    <path d="M68 728C76 744 92 750 106 744 92 760 86 776 86 790 94 806 116 806 130 792 126 806 130 816 140 820 160 832 184 822 192 800 192 816 198 828 206 834 226 838 242 824 244 802 248 814 252 822 258 826 282 816 284 740 226 656L330 700V870H40V728Z"/>
+    <path fill="#faf8ff" d="M126 654C134 628 156 614 178 612 190 612 190 624 180 628 162 634 150 646 144 662 138 674 122 668 126 654Z"/>
+  </g>
+
+  <!-- Handbag -->
+  <use href="#bag" fill="#ffa3bf"/>
+  <g clip-path="url(#cg)">
+    <path d="M372 680C358 740 350 790 356 850H320V690Z" fill="#e4759b"/>
+    <path d="M340 814C430 826 520 816 552 730L600 740V860H330Z" fill="#f087a9"/>
+    <path d="M366 712C364 776 400 792 448 792 506 792 544 768 550 700Z" fill="#e4759b"/>
+    <path d="M366 690C362 764 400 778 448 778 506 778 540 756 548 690Z" fill="#ffc3d4"/>
+  </g>
+  <use href="#tip" fill="#ece6fa"/>
+  <g clip-path="url(#ci)" fill="#cdc1ea">
+    <path d="M345 690C354 696 366 690 374 678 372 694 374 706 380 714 396 718 410 706 414 688 412 704 414 714 418 722 440 728 456 714 460 692 460 704 462 710 468 716 490 712 500 660 470 604H540V760H330Z"/>
+    <path fill="#faf8ff" d="M364 660C370 640 390 626 412 624 422 624 422 634 414 637 398 642 386 652 380 666 374 676 360 672 364 660Z"/>
+  </g>
+  <path d="M430 604C484 590 530 630 536 704L508 706C506 650 480 612 430 604Z" fill="#e4759b"/>
+  <path d="M430 604C484 590 530 630 536 704L524 705C518 650 486 608 430 604Z" fill="#ffb3c9"/>
+  <use href="#pearl" x="446" y="778"/>
+
+  <!-- Feet -->
+  <g id="feet">
+    <g transform="translate(197 988)"><use href="#foot" fill="#ff9d3c"/><g clip-path="url(#cf)" fill="#e97f22"><path d="M-30-130H30V-84C10-76-10-78-30-90ZM10-60C40-40 50-20 40 40H100V-40Z"/><path d="M-16-44C-22-28 -32-16 -44-8M0-40C-2-22 -2-8 0 6" fill="none" stroke="#e97f22" stroke-width="6" stroke-linecap="round"/></g></g>
+    <g transform="matrix(-1 0 0 1 408 988)"><use href="#foot" fill="#ff9d3c"/><g clip-path="url(#cf)" fill="#e97f22"><path d="M-30-130H30V-84C10-76-10-78-30-90ZM-10-60C-40-40-50-20-40 40H-100V-40Z"/><path d="M16-44C22-28 32-16 44-8M0-40C2-22 2-8 0 6" fill="none" stroke="#e97f22" stroke-width="6" stroke-linecap="round"/></g></g>
+  </g>
+
+  <!-- Face -->
+  <ellipse cx="187" cy="222" rx="18" ry="15" fill="#ffa3bd"/><ellipse cx="358" cy="264" rx="18" ry="15" fill="#ffa3bd"/>
+  <g fill="none" stroke="#4a2a3a" stroke-width="5" stroke-linecap="round">
+    <path d="M203 186C197 188 192 186 189 181M201 194C195 197 190 197 186 194M352 226C358 226 362 222 364 217M354 234C360 236 365 234 368 230"/>
+    <path d="M208 150C214 144 222 142 230 146M350 194C358 194 364 198 367 205" stroke="#9a87c4"/>
+  </g>
+  <g fill="#33202e"><ellipse cx="213" cy="198" rx="14" ry="19" transform="rotate(8 213 198)"/><ellipse cx="341" cy="233" rx="14" ry="19" transform="rotate(8 341 233)"/></g>
+  <g fill="#fff"><circle cx="209" cy="190" r="5.500"/><circle cx="337" cy="225" r="5.500"/><circle cx="217" cy="206" r="2.800"/><circle cx="345" cy="241" r="2.800"/></g>
+  <path d="M206 246C200 254 206 258 212 262 218 286 234 296 252 294 272 292 286 282 296 274 306 276 312 270 308 262Z" fill="#e97f22"/>
+  <path d="M204 250C200 242 206 238 216 238 234 232 240 206 262 206 286 208 284 236 298 254 306 260 312 262 308 270 302 276 292 266 280 268 254 274 230 266 204 250Z" fill="#ffa647"/>
+  <path d="M238 236C242 224 250 216 260 216" fill="none" stroke="#ffcb85" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#c9611a"><ellipse cx="250" cy="232" rx="3.500" ry="5"/><ellipse cx="271" cy="237" rx="3.500" ry="5"/></g>
+
+  <!-- Hat, in front -->
+  <use href="#top" fill="#ffb3c9"/>
+  <path clip-path="url(#ct)" d="M200 60C290 90 350 130 420 146 470 160 510 200 540 310L560 80H300Z" fill="#f58fb0"/>
+  <use href="#crown" fill="#ffb3c9"/>
+  <g clip-path="url(#cc)">
+    <path d="M370 0C400 30 410 60 404 100L470 140V0Z" fill="#f58fb0"/>
+    <path d="M210 60C230 48 246 52 262 54 320 62 370 78 414 100L470 90V150H380Z" fill="#f4749a"/>
+    <path d="M404 96 470 90V150H380Z" fill="#e0557f"/>
+    <path d="M262 40C276 24 296 16 318 16 328 18 326 26 318 28 300 30 288 36 276 46 266 52 256 48 262 40Z" fill="#ffd6e2"/>
+  </g>
+
+  <!-- Flower -->
+  <path d="M440 116C414 108 400 86 408 64 434 66 450 88 440 116ZM486 124C492 104 514 94 538 100 534 122 510 136 486 124Z" fill="#7db35a"/>
+  <path d="M440 116C432 96 422 80 408 64 434 66 450 88 440 116ZM486 124C504 118 522 110 538 100 534 122 510 136 486 124Z" fill="#5f9648"/>
+  <g transform="translate(460 137)">
+    <g fill="#e0557f" transform="translate(3 5)"><use href="#petal" transform="rotate(8)"/><use href="#petal" transform="rotate(80)"/><use href="#petal" transform="rotate(152)"/><use href="#petal" transform="rotate(224)"/><use href="#petal" transform="rotate(296)"/></g>
+    <g fill="#ff8fb3"><use href="#petal" transform="rotate(8)"/><use href="#petal" transform="rotate(80)"/><use href="#petal" transform="rotate(152)"/><use href="#petal" transform="rotate(224)"/><use href="#petal" transform="rotate(296)"/></g>
+    <circle r="17" fill="#f7cf86"/><circle cx="-2" cy="-2" r="14" fill="#fff3d0"/>
+  </g>
+</svg>

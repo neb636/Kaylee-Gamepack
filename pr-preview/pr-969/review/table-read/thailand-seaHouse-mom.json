@@ -1,0 +1,68 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "seaHouse.mom",
+  "title": "Thailand › Sea House › Mom",
+  "intro": "Tapped on their bench.",
+  "page": "thailand-seaHouse-mom.html",
+  "audio": null,
+  "lines": 3,
+  "seconds": 7,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "seaHouse.mom.2",
+      "text": "Our island needs a garden!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "seaHouse",
+        "mom",
+        "0"
+      ],
+      "text": "Sawasdee ka! I love it here!",
+      "voice": "ji",
+      "key": "seaHouse.mom.0",
+      "part": "seaHouse › mom",
+      "when": "Tapped on their bench.",
+      "ms": 3000,
+      "flags": []
+    },
+    {
+      "path": [
+        "seaHouse",
+        "mom",
+        "1"
+      ],
+      "text": "Can you find the treasures?",
+      "voice": "ji",
+      "key": "seaHouse.mom.1",
+      "part": "seaHouse › mom",
+      "when": "",
+      "ms": 2016,
+      "flags": []
+    },
+    {
+      "path": [
+        "seaHouse",
+        "mom",
+        "2"
+      ],
+      "text": "Our island needs a garden!",
+      "voice": "ji",
+      "key": "seaHouse.mom.2",
+      "part": "seaHouse › mom",
+      "when": "",
+      "ms": 2328,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}

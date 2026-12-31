@@ -1,0 +1,188 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "seaHouse.garden",
+  "title": "Thailand › Sea House › Garden",
+  "intro": "",
+  "page": "thailand-seaHouse-garden.html",
+  "audio": null,
+  "lines": 7,
+  "seconds": 17,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "seaHouse.garden.sow.touch",
+      "text": "Pick some seeds. Slide them over the soil.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.sow.mouse",
+      "text": "Pick some seeds. Drag them over the soil.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.water.touch",
+      "text": "Now slide the watering can.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.water.mouse",
+      "text": "Now drag the watering can.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.pull.touch",
+      "text": "Pull one up.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.pull.mouse",
+      "text": "Click and drag one up.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.garden.full",
+      "text": "Wow! Look at your garden!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "sow",
+        "touch"
+      ],
+      "text": "Pick some seeds. Slide them over the soil.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.sow.touch",
+      "part": "seaHouse › garden › sow",
+      "when": "Sparkle, the first time she's at the empty garden.",
+      "ms": 3024,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "sow",
+        "mouse"
+      ],
+      "text": "Pick some seeds. Drag them over the soil.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.sow.mouse",
+      "part": "seaHouse › garden › sow",
+      "when": "",
+      "ms": 3360,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "water",
+        "touch"
+      ],
+      "text": "Now slide the watering can.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.water.touch",
+      "part": "seaHouse › garden › water",
+      "when": "Sparkle, once: a few seeds are in.",
+      "ms": 2016,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "water",
+        "mouse"
+      ],
+      "text": "Now drag the watering can.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.water.mouse",
+      "part": "seaHouse › garden › water",
+      "when": "",
+      "ms": 2520,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "pull",
+        "touch"
+      ],
+      "text": "Pull one up.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.pull.touch",
+      "part": "seaHouse › garden › pull",
+      "when": "Sparkle, once: three plants are grown and she hasn't pulled one yet.",
+      "ms": 1680,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "pull",
+        "mouse"
+      ],
+      "text": "Click and drag one up.",
+      "voice": "sparkle",
+      "key": "seaHouse.garden.pull.mouse",
+      "part": "seaHouse › garden › pull",
+      "when": "",
+      "ms": 1872,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "garden",
+        "full"
+      ],
+      "text": "Wow! Look at your garden!",
+      "voice": "ji",
+      "key": "seaHouse.garden.full",
+      "part": "seaHouse › garden",
+      "when": "Mom, once: all twelve are in bloom and the rainbow comes out.",
+      "ms": 2304,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
