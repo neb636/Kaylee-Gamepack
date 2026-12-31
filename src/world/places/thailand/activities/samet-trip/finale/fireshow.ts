@@ -244,7 +244,7 @@ export class FireShow implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene, 'evening')
+  private lights = makeLights(this.scene, 'firelight')
   private fill = new PointLight('#d6dfff', 0, 5.2)
   private isl: Island
   private props: Props

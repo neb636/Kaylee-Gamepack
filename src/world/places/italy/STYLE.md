@@ -1,21 +1,21 @@
 # Italy art style (add-on to `art/STYLE.md`)
 
-**Every Italy level is drawn by hand** (`docs/art.md`): scenery in the game shelf's flat look with no outlines,
-and what she plays with, the critters and the friends in the brown ink line below. Each level's tones live beside
+**Every Italy level is drawn by hand** (`docs/art.md`): scenery, friends and critters in the game shelf's flat look with no outlines,
+and what she plays with in the brown ink line below. Each level's tones live beside
 its scenes (e.g. `activities/pizzeria/scenes/stage.tsx`, `activities/trevi/scenes/tones.tsx`); Venice's pictures
 are written by `scripts/venice-art.mjs`. The olive tree keeps its generated picture (the user preferred it), and the
 map still has generated pictures: redraw it by hand when it next changes. The prompt block below is only for
 stickers, puzzle pictures, puppets' reference pictures and `Buddy` sprites.
 
-Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
-code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby
+Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the props drawn in
+code and the generated pictures look like one world: one warm brown outline on props, none on characters, flat pastel fills, chubby
 rounded shapes, and blushing kawaii faces. What changes is the palette and the mood: **sunny summer postcard Italy**.
 
 ## The rules
 
 - **Outline: warm espresso brown `#6E3B24`**, never near-black. Rounded caps and joins, one even felt-tip weight
   (about 1% of the image width for near objects), inner details a bit thinner in the same brown.
-  SVG puppets: `INK = '#6E3B24'` (`puppets/ink.ts`), outline 5 units on a 400-unit-tall viewBox, details ~3.5.
+  Props in code: `INK = '#6E3B24'` (`puppets/ink.ts`), outline 5 units on a 400-unit-tall viewBox, details ~3.5.
 - **Fills: flat pastels**, at most one soft flat shade band per shape. No gradients, textures or photo detail.
 - **Blush `#F9C4C0`**, tiny dark-brown dot eyes `#4A2616` or happy arcs, set wide and low, small smiles.
 - **Palette:** the base palette (pink `#FF8FB8`, hot pink `#FF4F9A`, lavender `#D9CCFF`, butter `#FBEA9A`, mint

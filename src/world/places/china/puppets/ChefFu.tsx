@@ -1,9 +1,11 @@
 // Chef Fu: a big, round, jolly pig chef (reference: art/source/world/china/cheffu.png). A layered SVG puppet: his tall
 // hat wobbles on a spring, his ears flop, his mustache twitches, and his arms knead, toss and wave. In the kitchen he
 // stands behind the counter, so the head, hat, arms and hands carry every action (hands come up over the counter).
+// Flat look, no outline: every material is a base, a shade (right and lower side) and a small light (top left). His
+// whites have a warm cream rim and a rosy shade, so they show on a cream wall.
 import { forwardRef, useState, type CSSProperties } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetFrame, type PuppetHandle } from '../../../../sdk'
-import { EYE, inkPass, line, TONGUE, useInk } from './ink'
+import { EYE, TONGUE } from './ink'
 
 export const CHEFFU_ACTIONS: Record<string, number> = { knead: 1.6, toss: 1.4, laugh: 1.6, quick: 1.3, aiyo: 1.5, wave: 1.5, cheer: 1.2, nod: 0.7, shake: 1.0 }
 
@@ -13,21 +15,33 @@ type Part =
   | 'mustL' | 'mustR' | 'mouth' | 'tongue' | 'smile' | 'sweat' | 'dough'
 
 const PINK = '#FDADA8'
-const PINK_SHADE = '#F4968F'
-const SNOUT = '#F99490'
-const HOOF = '#6A3020'
-const CREAM = '#FCF2DE'
-const JACKET = '#FAF1DC'
-const JACKET_SHADE = '#F2E1C6'
+const PINK_SHADE = '#F28F8B'
+const PINK_LIGHT = '#FFC6C0'
+const SNOUT = '#F98F8F'
+const SNOUT_SHADE = '#E67478'
+const SNOUT_LIGHT = '#FFAFAC'
+const HOOF = '#7A3B28'
+const HOOF_SHADE = '#5F2B1D'
+const WHITE = '#FBE9CF'
+const WHITE_LIGHT = '#FFF8E9'
+const WHITE_SHADE = '#E8CBBB'
+const WHITE_DEEP = '#D6B0A2'
 const APRON = '#FC9E7C'
-const APRON_SHADE = '#F08A68'
+const APRON_SHADE = '#EB7F60'
+const APRON_LIGHT = '#FFBB9C'
 const JADE = '#7CCBA2'
-const JADE_SHADE = '#5FB48A'
+const JADE_SHADE = '#55A882'
+const JADE_LIGHT = '#A2E0BF'
 const RED = '#E8504F'
+const RED_SHADE = '#B8323F'
 const MUSTACHE = '#853D1C'
+const MUSTACHE_LIGHT = '#A85A30'
 const BLUSH_PIG = '#FB8583'
-const MOUTH = '#D9585A'
+const MOUTH = '#B93C48'
 const FLOUR = '#FFF4DC'
+
+/** Thin details only: brows, happy eyes, creases. */
+const line = (width: number, stroke: string) => ({ fill: 'none', stroke, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' }) as const
 
 // Arm angles [shoulder, elbow] in degrees. 0 = hanging straight down; positive swings the hand outward and up.
 type Arm = [number, number]
@@ -218,7 +232,6 @@ function chefMotion() {
 /** Chef Fu. Actions: knead, toss, laugh, quick, aiyo, wave, cheer, nod, shake. Voice: cheffu. */
 export const ChefFu = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void }>(function ChefFu({ height, style, flip, onTap }, ref) {
   const [motion] = useState(() => chefMotion())
-  const ink = useInk<Part>()
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'cheffu',
     actions: CHEFFU_ACTIONS,
@@ -265,167 +278,177 @@ export const ChefFu = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       setT(p.sweat, `translate(0 ${(1 - r.sweat) * -10 + Math.sin(f.t * 3) * 2})`)
       show(p.dough, r.dough !== null)
       if (r.dough !== null) setT(p.dough, `translate(0 ${-r.dough}) rotate(${r.dough * 1.5} 200 -6)`)
-      ink.sync(p)
     },
   })
 
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
-
-  // Legs, round body, chef jacket and apron: one outline around the lot.
-  const body = (pass: boolean) => (
+  // Legs, round body, chef jacket and apron.
+  const body = (
     <>
-      <path fill={PINK} d="M122 400 L168 400 L170 452 C170 470 118 470 118 452 Z" />
-      <path fill={PINK} d="M232 400 L278 400 L282 452 C282 470 230 470 230 452 Z" />
-      <path fill={PINK} d="M200 300 C282 300 318 344 314 390 C310 426 268 436 200 436 C132 436 90 426 86 390 C82 344 118 300 200 300Z" />
-      <path fill={JACKET} d="M92 250 C120 238 280 238 308 250 C326 268 334 320 326 360 C290 372 110 372 74 360 C66 320 74 268 92 250Z" />
-      <path fill={APRON} d="M80 344 C140 350 260 350 320 344 L312 406 C262 418 138 418 88 406 Z" />
-      {!pass && (
-        <>
-          {/* Hooves */}
-          <path fill={HOOF} d="M118 452 C118 470 170 470 170 452 C162 458 126 458 118 452Z" />
-          <path fill={HOOF} d="M230 452 C230 470 282 470 282 452 C274 458 238 458 230 452Z" />
-          <path {...line(3)} d="M144 456 L144 468 M256 456 L256 468 M118 452 C126 458 162 458 170 452 M230 452 C238 458 274 458 282 452" />
-          {/* One soft shade band on the belly below the apron and on the jacket's lower edge */}
-          <path fill={PINK_SHADE} d="M94 414 C104 428 140 434 200 434 C260 434 296 428 306 414 C290 424 256 428 200 428 C144 428 110 424 94 414Z" />
-          <path fill={JACKET_SHADE} d="M72 340 C110 352 290 352 328 340 L326 358 C290 368 110 368 74 358 Z" />
-          <path fill={APRON_SHADE} d="M90 392 C140 402 260 402 310 392 L312 406 C262 418 138 418 88 406 Z" />
-          {/* Double-breasted jacket: two seams and red knot buttons */}
-          <path {...line(3)} d="M134 284 C132 304 132 326 134 344 M266 284 C268 304 268 326 266 344" />
-          {[
-            [152, 300],
-            [248, 300],
-            [152, 326],
-            [248, 326],
-          ].map(([x, y]) => (
-            <g key={`${x}-${y}`} transform={`translate(${x} ${y})`} fill={RED}>
-              <circle cx="-3.6" cy="-3.6" r="3.6" />
-              <circle cx="3.6" cy="-3.6" r="3.6" />
-              <circle cx="-3.6" cy="3.6" r="3.6" />
-              <circle cx="3.6" cy="3.6" r="3.6" />
-              <circle r="2" fill="#B8323F" />
-            </g>
-          ))}
-          {/* Apron: waistband line, a pocket seam, and the bow tied at his side */}
-          <path {...line(3)} d="M80 344 C140 350 260 350 320 344 M84 356 C140 362 260 362 316 356" />
-          <path {...line(2.6)} d="M118 368 C120 384 122 396 126 404" />
-        </>
-      )}
+      {[144, 256].map((x) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path fill={PINK} d="M-27 396 L27 396 C27 420 24 436 25 454 L-25 454 C-24 436 -27 420 -27 396Z" />
+          <path fill={PINK_SHADE} d="M-27 396 L27 396 C27 420 24 436 25 454 L15 454 C16 447 16 443 14 439 C2 442 -14 441 -25.5 434 C-25.5 424 -27 414 -27 396Z" />
+          <path fill={HOOF} d="M-25 449 C-14 454 14 454 25 449 C29 456 29 463 26 467 C22 472 -22 472 -26 467 C-29 463 -29 456 -25 449Z" />
+          <path fill={HOOF_SHADE} d="M25 449 C29 456 29 463 26 467 C22 472 -22 472 -26 467 C-10 467 14 468 25 449Z" />
+          <path {...line(2.6, HOOF_SHADE)} d="M0 458 L0 468" />
+        </g>
+      ))}
+      {/* The belly under the apron, all in its shade */}
+      <path fill={PINK_SHADE} d="M84 380 C86 424 132 438 200 438 C268 438 314 424 316 380Z" />
+      {/* Jacket: a cream rim, a big light front, a rosy shade down the right side */}
+      <path fill={WHITE} d="M92 250 C120 238 280 238 308 250 C326 268 334 312 327 356 L73 356 C66 312 74 268 92 250Z" />
+      <path fill={WHITE_LIGHT} d="M112 262 C160 250 240 250 270 262 C284 290 284 326 280 356 L90 356 C84 320 92 284 112 262Z" />
+      <path fill={WHITE_SHADE} d="M308 250 C326 268 334 312 327 356 L290 356 C300 318 300 282 284 246 C294 247 302 248 308 250Z" />
+      {/* Shade under his chin and scarf */}
+      <path fill={WHITE_SHADE} d="M94 250 C140 238 260 238 306 250 L297 268 C262 296 138 296 103 268Z" />
+      <path {...line(2.6, WHITE_DEEP)} d="M134 290 C132 306 132 324 133 340 M266 290 C268 306 268 324 267 340" />
+      {/* Red knot buttons */}
+      {[
+        [152, 304],
+        [248, 304],
+        [152, 327],
+        [248, 327],
+      ].map(([x, y]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`} fill={RED}>
+          <circle cx="-3.6" cy="-3.6" r="3.8" />
+          <circle cx="3.6" cy="-3.6" r="3.8" />
+          <circle cx="-3.6" cy="3.6" r="3.8" />
+          <circle cx="3.6" cy="3.6" r="3.8" />
+          <circle r="2.2" fill={RED_SHADE} />
+        </g>
+      ))}
+      {/* Apron, wrapped right round his waist */}
+      <path fill={WHITE_SHADE} d="M72 334 C140 342 260 342 328 334 L327 354 L73 354Z" />
+      <path fill={APRON} d="M71 342 C140 350 260 350 329 342 C330 366 325 388 317 405 C264 419 136 419 83 405 C75 388 70 366 71 342Z" />
+      <path fill={APRON_SHADE} d="M329 342 C330 366 325 388 317 405 C264 419 136 419 83 405 C81 401 79 396 77 391 C140 404 240 404 284 392 C292 376 296 362 296 346 C308 345 320 343 329 342Z" />
+      <path fill={APRON_LIGHT} d="M71 342 C140 350 260 350 329 342 L329 355 C260 363 140 363 71 355Z" />
+      <path fill={APRON} d="M296 346 C308 345 320 343 329 342 L329 355 C318 356.5 306 358 294 359Z" />
+      <path {...line(2.6, APRON_SHADE)} d="M112 370 C113 380 115 388 118 394" />
     </>
   )
-  const bow = (pass: boolean) => (
-    <g transform="translate(322 352)">
-      <path fill={APRON} d="M0 0 C10 -18 26 -16 26 -4 C26 6 12 8 0 0 Z M0 0 C4 16 2 34 -6 44 L6 44 C14 30 12 14 0 0Z M0 0 C14 10 24 26 24 38 L32 34 C30 20 18 6 0 0Z" />
-      {!pass && <circle fill={APRON_SHADE} r="6" />}
+  const bow = (
+    <g transform="translate(322 350)">
+      <path fill={APRON} d="M-3 2 C5 14 3 30 -5 43 C0 47 6 47 11 44 C17 30 14 14 4 0Z" />
+      <path fill={APRON_SHADE} d="M4 4 C10 16 10 32 4 46 C7 46 9 45 11 44 C17 30 14 14 4 0Z" />
+      <path fill={APRON} d="M0 2 C14 8 22 24 22 41 C27 41 32 39 35 36 C33 18 20 4 4 -2Z" />
+      <path fill={APRON} d="M0 0 C6 -20 28 -22 30 -7 C31 6 13 11 0 0Z" />
+      <path fill={APRON_LIGHT} d="M5 -5 C10 -16 22 -18 25 -10 C18 -12 10 -9 5 -5Z" />
+      <circle fill={APRON_SHADE} r="7" />
+      <circle fill={APRON} cx="-1" cy="-1" r="5" />
     </g>
   )
-  const scarf = (pass: boolean) => (
+  const scarf = (
     <>
-      <path fill={JADE} d="M104 256 C150 276 250 276 296 256 L292 272 C250 292 150 292 108 272 Z" />
-      <path fill={JADE} d="M200 290 L166 322 C174 332 190 330 197 318 Z M200 290 L234 322 C226 332 210 330 203 318 Z" />
-      <circle fill={JADE} cx="200" cy="291" r="12" />
-      {!pass && (
-        <>
-          <path fill={JADE_SHADE} d="M108 272 C150 292 250 292 292 272 L293 268 C250 286 150 286 107 268 Z" />
-          <path {...line(2.6)} d="M186 306 L178 318 M214 306 L222 318" />
-          <circle {...line(3.2)} cx="200" cy="291" r="12" />
-        </>
-      )}
+      <path fill={JADE_SHADE} d="M103 254 C150 274 250 274 297 254 C299 262 297 269 293 274 C250 297 150 297 107 274 C103 269 101 262 103 254Z" />
+      <path fill={JADE} d="M105 270 C152 290 248 290 292 271 L293 274 C250 297 150 297 107 274Z" />
+      <path fill={JADE} d="M200 288 C184 298 170 310 163 322 C172 336 191 334 199 320Z" />
+      <path fill={JADE_SHADE} d="M200 288 C216 298 230 310 237 322 C228 336 209 334 201 320Z" />
+      <path fill={JADE} d="M200 288 C214 298 224 308 230 320 C222 328 210 326 202 316Z" />
+      <path {...line(2.6, JADE_SHADE)} d="M188 304 L179 318 M212 304 L219 316" />
+      <circle fill={JADE_SHADE} cx="201" cy="293" r="13" />
+      <circle fill={JADE} cx="199.5" cy="291" r="12" />
+      <path fill={JADE_LIGHT} d="M190 289 C191 282 198 280 204 282 C198 283 193 285 190 289Z" />
     </>
   )
-  // Arm: sleeve (shoulder to cuff), then the forearm with a trotter hand (dark two-toed hoof tip).
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
-      {pass ? <path fill="none" d="M-21 -6 L-19 44 C-19 53 19 53 19 44 L21 -6" /> : <path fill={JACKET} d="M-21 -6 C-21 -17 21 -17 21 -6 L19 44 C19 53 -19 53 -19 44 Z" />}
-      {!pass && <path {...line(2.6)} d="M-12 30 C-4 34 6 34 13 30" />}
-      <g ref={r(s === 'L' ? 'foreL' : 'foreR', pass)}>
-        <path fill={PINK} d="M-15 0 C-15 -8 15 -8 15 0 L17 24 C18 44 -18 44 -17 24 Z" />
-        {!pass && (
-          <>
-            <path fill={HOOF} d="M-17 27 C-18 44 18 44 17 27 C9 33 -9 33 -17 27Z" />
-            <path {...line(2.6)} d="M0 31 L0 41" />
-            <path {...line(3)} d="M-17 -2 C-6 4 6 4 17 -2" />
-          </>
-        )}
+  // Arm: a sleeve that ends in a circle round the elbow, then the cuff and a trotter hand (dark two-toed hoof tip).
+  const arm = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'armL' : 'armR')}>
+      <path fill={WHITE} d="M-23 0 C-23 -29 23 -29 23 0 C23 16 20 30 19 44 C19 69 -19 69 -19 44 C-20 30 -23 16 -23 0Z" />
+      <path fill={WHITE_LIGHT} d="M-16 0 C-16 -17 7 -17 7 0 C6 14 1 26 -7 35 C-10 38 -13 36 -13 32 C-13 22 -16 12 -16 0Z" />
+      <path fill={WHITE_SHADE} d="M23 2 C22 18 20 30 19 44 C19 58 6 65 -5 62 C6 56 9 48 10 38 C12 24 16 12 23 2Z" />
+      <g ref={part(s === 'L' ? 'foreL' : 'foreR')}>
+        <path fill={PINK} d="M-15 0 L15 0 C15 10 18 18 18 30 L-18 30 C-18 18 -15 10 -15 0Z" />
+        <path fill={PINK_SHADE} d="M-15 2 L15 2 C15.5 12 18 18 18 30 L9 30 C10 22 10 16 8 11 C0 13 -9 13 -15.5 10Z" />
+        <path fill={HOOF} d="M-18 25 C-8 31 8 31 18 25 C21 36 14 44 0 44 C-14 44 -21 36 -18 25Z" />
+        <path fill={HOOF_SHADE} d="M18 25 C21 36 14 44 0 44 C-5 44 -9 43 -12 41 C4 42 12 36 13 27.500Z" />
+        <path {...line(2.6, HOOF_SHADE)} d="M0 33 L0 42" />
+        <path fill={WHITE} d="M-19 0 C-19 -25 19 -25 19 0 L19.5 3 C10 9 -10 9 -19.5 3Z" />
+        <path fill={WHITE_SHADE} d="M19.5 3 C19.5 -4 17 -11 12 -14 C12 -9 11 -4 8 -1 C1 3 -9 3 -19 -1 L-19.5 3 C-10 9 10 9 19.5 3Z" />
       </g>
     </g>
   )
-  const head = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      <g ref={r('earL', pass)}>
-        <path fill={PINK} d="M158 114 C146 96 124 86 104 90 C86 94 70 112 62 138 C78 136 94 140 104 152 C114 138 132 126 158 124 Z" />
-        {!pass && <path fill={PINK_SHADE} d="M140 110 C128 102 112 100 100 104 C92 110 88 118 90 126 C104 118 120 114 140 114 Z" />}
+  const head = (
+    <g ref={part('head')}>
+      <g ref={part('earL')}>
+        <path fill={PINK} d="M160 112 C146 94 124 85 104 89 C84 93 68 112 60 136 C59 140 61 142 65 141 C80 139 94 143 104 154 C120 146 146 140 166 136Z" />
+        <path fill={PINK_LIGHT} d="M136 95 C124 89 114 87 104 89 C88 92 75 106 66 122 C80 104 100 92 136 95Z" />
+        <path fill={PINK_SHADE} d="M146 113 C130 103 112 102 100 108 C92 113 88 121 88 131 C96 135 102 140 106 147 C118 138 134 128 150 124Z" />
       </g>
-      <g ref={r('earR', pass)}>
-        <path fill={PINK} d="M242 114 C254 96 276 86 296 90 C314 94 330 112 338 138 C322 136 306 140 296 152 C286 138 268 126 242 124 Z" />
-        {!pass && <path fill={PINK_SHADE} d="M260 110 C272 102 288 100 300 104 C308 110 312 118 310 126 C296 118 280 114 260 114 Z" />}
+      <g ref={part('earR')}>
+        <path fill={PINK} d="M240 112 C254 94 276 85 296 89 C316 93 332 112 340 136 C341 140 339 142 335 141 C320 139 306 143 296 154 C280 146 254 140 234 136Z" />
+        <path fill={PINK_SHADE} d="M254 113 C270 103 288 102 300 108 C308 113 312 121 312 131 C304 135 298 140 294 147 C282 138 266 128 250 124Z M296 89 C316 93 332 112 340 136 C341 140 339 142 335 141 C332 140.6 329 140.5 326 140.7 C324 122 314 102 296 89Z" />
       </g>
       <path fill={PINK} d="M200 104 C270 104 318 140 320 194 C322 244 272 274 200 274 C128 274 78 244 80 194 C82 140 130 104 200 104Z" />
-      {!pass && (
-        <>
-          <path fill={PINK_SHADE} d="M92 232 C112 260 150 272 200 272 C250 272 288 260 308 232 C292 256 252 266 200 266 C148 266 108 256 92 232Z" />
-          <ellipse fill={BLUSH_PIG} cx="118" cy="200" rx="19" ry="13" />
-          <ellipse fill={BLUSH_PIG} cx="282" cy="200" rx="19" ry="13" />
-          {/* Eyes: tiny dots that look around and blink, or happy arcs */}
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
-              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                <ellipse fill={EYE} rx="7.5" ry="9.5" />
-                <circle fill="#fff" cx="-2.4" cy="-3.6" r="2.8" />
-              </g>
-              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4.5, EYE)} d="M-12 4 Q0 -10 12 4" />
-            </g>
-          ))}
-          <path ref={part('browL')} {...line(3.4)} d="M146 138 Q156 131 166 136" />
-          <path ref={part('browR')} {...line(3.4)} d="M234 136 Q244 131 254 138" />
-          {/* Flour on his snout and cheeks */}
-          {[
-            [168, 176, 3.4],
-            [176, 168, 2.6],
-            [164, 186, 2.4],
-            [174, 184, 2],
-            [228, 170, 3],
-            [236, 180, 2.6],
-            [226, 186, 2.2],
-            [196, 156, 2.4],
-            [208, 150, 2],
-          ].map(([x, y, rr]) => (
-            <circle key={`${x}-${y}`} fill={FLOUR} cx={x} cy={y} r={rr} />
-          ))}
-          {/* Mouth (open when he talks or laughs), then the snout and mustache over its top edge */}
-          <path ref={part('mouth')} {...line(3.2)} fill={MOUTH} d="" />
-          <path ref={part('tongue')} fill={TONGUE} d="" />
-          <path ref={part('smile')} {...line(3.4)} d="M184 222 Q200 234 216 222" />
-          <ellipse fill={SNOUT} stroke="#6E3B24" strokeWidth={4} cx="200" cy="188" rx="34" ry="24" />
-          <ellipse fill={EYE} cx="189" cy="189" rx="4.6" ry="7" />
-          <ellipse fill={EYE} cx="211" cy="189" rx="4.6" ry="7" />
-          <circle fill={FLOUR} cx="186" cy="176" r="2.6" />
-          <circle fill={FLOUR} cx="214" cy="178" r="2" />
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'mustL' : 'mustR')}>
-              <path
-                fill={MUSTACHE}
-                stroke="#6E3B24"
-                strokeWidth={3.6}
-                strokeLinejoin="round"
-                d="M2 -7 C-8 -11 -20 -11 -31 -5 C-39 -1 -46 -1 -50 -7 C-54 -14 -49 -21 -42 -20 C-36 -19 -35 -13 -39 -11 C-42 -10 -43 -7 -40 -5 C-33 1 -23 7 -12 7 C-4 7 2 4 2 1 Z"
-              />
-              <path {...line(2, '#6E3B24')} d="M-12 -2 C-20 -1 -26 1 -30 3" />
-            </g>
-          ))}
-          {/* Sweat drop (aiyo!) */}
-          <path ref={part('sweat')} fill="#A8DCFF" stroke="#6E3B24" strokeWidth={3} d="M300 118 C306 130 312 138 306 146 C300 152 290 148 292 138 C293 132 298 126 300 118Z" />
-        </>
-      )}
-      {/* The tall puffy hat (its own outline, so it can wobble) */}
-      <g ref={r('hat', pass)}>
-        <path fill={CREAM} d="M152 80 C128 78 112 62 116 42 C120 22 142 14 158 22 C164 2 184 -8 204 -4 C224 0 236 12 238 24 C256 14 282 22 286 42 C290 62 274 78 250 80 Z" />
-        <path fill={CREAM} d="M148 66 C182 74 220 74 254 66 L258 118 C222 126 180 126 144 118 Z" />
-        {!pass && (
-          <>
-            <path fill="#F0E0C4" d="M145 106 C180 114 222 114 257 106 L258 118 C222 126 180 126 144 118 Z" />
-            <path {...line(3.2)} d="M148 68 C182 76 220 76 254 68 M170 30 C168 42 168 54 170 62 M204 16 C202 32 202 48 204 64 M236 30 C238 42 238 54 236 62" />
-          </>
-        )}
+      <path fill={PINK_SHADE} d="M240 108 C290 119 318.5 152 320 194 C322 244 272 274 200 274 C128 274 78 244 80 194 C88 236 136 260 200 260 C262 259 304 236 304 192 C304 156 282 126 240 108Z" />
+      <path fill={PINK_LIGHT} d="M90 172 C98 148 116 130 142 122 C124 134 108 150 102 170 C99 180 88 182 90 172Z" />
+      <ellipse fill={BLUSH_PIG} opacity="0.8" cx="117" cy="202" rx="20" ry="13" />
+      <ellipse fill={BLUSH_PIG} opacity="0.8" cx="283" cy="202" rx="20" ry="13" />
+      {/* Shade on his forehead, under the hat */}
+      <path fill={PINK_SHADE} d="M140 110 C170 100 230 100 260 110 L259 124 C226 134 176 134 143 126Z" />
+      {/* Eyes: dots that look around and blink, or happy arcs */}
+      {(['L', 'R'] as const).map((s) => (
+        <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
+          <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+            <ellipse fill={EYE} rx="9.5" ry="11.5" />
+            <circle fill="#fff" cx="-3" cy="-4.2" r="3.6" />
+            <circle fill="#fff" cx="3.2" cy="4.4" r="1.7" />
+          </g>
+          <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4.5, EYE)} d="M-12 4 Q0 -10 12 4" />
+        </g>
+      ))}
+      <path ref={part('browL')} {...line(4, MUSTACHE)} d="M146 138 Q156 131 166 136" />
+      <path ref={part('browR')} {...line(4, MUSTACHE)} d="M234 136 Q244 131 254 138" />
+      {/* Flour on his snout and cheeks */}
+      {[
+        [172, 166, 2.6],
+        [161, 180, 2.8],
+        [229, 167, 2.8],
+        [239, 180, 2.6],
+        [196, 153, 2.6],
+        [208, 147, 2],
+      ].map(([x, y, rr]) => (
+        <circle key={`${x}-${y}`} fill={FLOUR} cx={x} cy={y} r={rr} />
+      ))}
+      {/* Mouth (open when he talks or laughs), then the snout and mustache over its top edge */}
+      <path ref={part('mouth')} fill={MOUTH} d="" />
+      <path ref={part('tongue')} fill={TONGUE} d="" />
+      <path ref={part('smile')} {...line(3.6, MOUTH)} d="M184 222 Q200 234 216 222" />
+      <ellipse fill={SNOUT_SHADE} cx="200" cy="188" rx="36" ry="26" />
+      <ellipse fill={SNOUT} cx="198.5" cy="185.5" rx="34" ry="23.3" />
+      <path fill={SNOUT_LIGHT} d="M170 183 C172 171 186 165 202 165 C190 168 180 174 176 184 C174 188 169 188 170 183Z" />
+      <ellipse fill={EYE} cx="188.5" cy="187" rx="4.8" ry="7" />
+      <ellipse fill={EYE} cx="211" cy="187" rx="4.8" ry="7" />
+      <circle fill={FLOUR} cx="214" cy="173" r="2.4" />
+      <circle fill={FLOUR} cx="222" cy="179" r="1.7" />
+      {(['L', 'R'] as const).map((s) => (
+        <g key={s} ref={part(s === 'L' ? 'mustL' : 'mustR')}>
+          <path
+            fill={MUSTACHE}
+            d="M3 -9 C-8 -13 -21 -13 -32 -6.5 C-39 -2.5 -44 -4 -46 -8 C-48 -12 -46 -16.5 -42.5 -16 C-40.5 -15.5 -40.5 -13.5 -42 -12.5 C-39.5 -9.5 -35 -11.5 -35.5 -16 C-36 -21 -42 -23.5 -47 -21 C-53.5 -17.5 -54.5 -9.5 -51 -3.5 C-47 2.5 -42 2.5 -38 0 C-31 5.5 -22 9.5 -12 9.5 C-4 9.5 3 6 3 1Z"
+          />
+          <path {...line(2.6, MUSTACHE_LIGHT)} d="M-9 -7 C-18 -8 -26 -6 -33 -2" />
+        </g>
+      ))}
+      {/* Sweat drop (aiyo!) */}
+      <g ref={part('sweat')}>
+        <path fill="#8FCBF5" d="M300 114 C306 127 314 137 308 147 C302 154 290 150 290.5 139 C291 131 298 125 300 114Z" />
+        <path fill="#D8F0FF" d="M298 127 C294 133 292 138 294 143 C297 141 298 134 298 127Z" />
+      </g>
+      {/* The tall puffy hat, on its own spring so it can wobble */}
+      <g ref={part('hat')}>
+        <path fill={WHITE} d="M146 60 L256 60 L259 118 C222 127 180 127 143 118Z" />
+        <path fill={WHITE_LIGHT} d="M158 74 L206 74 C210 88 210 102 206 117 C190 118 174 117 157 114Z" />
+        <path fill={WHITE_SHADE} d="M146 64 L256 64 L259 118 C252 120 244 121.5 236 122.5 C238 108 238 98 236 88 C206 93 172 91 145 84Z" />
+        {/* Puffs: right one in shade, then left, then the tall middle one */}
+        <path fill={WHITE_SHADE} d="M236 22 C258 10 286 22 289 46 C291 68 274 81 250 82 L206 82Z" />
+        <path fill={WHITE} d="M234 24 C252 14 272 22 275 42 C277 60 262 71 244 72 L206 76Z" />
+        <path fill={WHITE} d="M160 20 C140 11 117 21 113 43 C110 65 128 81 152 82 L200 82Z" />
+        <path fill={WHITE_LIGHT} d="M158 27 C142 20 126 28 123 45 C121 60 134 70 152 70 L190 70Z" />
+        <path fill={WHITE_SHADE} d="M160 20 C172 40 172 66 164 82 L240 82 C252 62 250 40 239 22Z" />
+        <path fill={WHITE_SHADE} d="M128 75 C160 82 230 82 270 77 C264 80.5 257 82 250 82 L152 82 C143 81.5 134.5 79 128 75Z" />
+        <path fill={WHITE} d="M156 34 C156 8 176 -7 202 -6 C228 -5 246 12 245 38 C244 58 234 72 222 80 L176 80 C164 70 156 54 156 34Z" />
+        <path fill={WHITE_LIGHT} d="M166 36 C166 14 182 2 202 3 C220 4 230 18 229 38 C228 54 220 66 210 74 L184 74 C174 64 166 52 166 36Z" />
+        <path {...line(2.8, WHITE_SHADE)} d="M186 74 C182 64 180 56 180 48 M208 74 C212 64 213 56 213 48" />
       </g>
     </g>
   )
@@ -441,24 +464,17 @@ export const ChefFu = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
     >
       <ellipse ref={part('shadow')} rx="110" ry="11" fill="#6E3B24" opacity="0.16" />
       <g ref={part('root')}>
-        <g {...inkPass()}>{body(true)}</g>
-        {body(false)}
-        <g {...inkPass()}>{bow(true)}</g>
-        {bow(false)}
-        <g {...inkPass()}>{scarf(true)}</g>
-        {scarf(false)}
-        <g {...inkPass()}>{head(true)}</g>
-        {head(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
-          </g>
-        ))}
+        {body}
+        {bow}
+        {scarf}
+        {head}
+        {arm('L')}
+        {arm('R')}
         {/* The dough ball he tosses (only during toss) */}
         <g ref={part('dough')} style={{ display: 'none' }}>
-          <ellipse fill="#F7E7DA" stroke="#6E3B24" strokeWidth={5} cx="200" cy="-6" rx="26" ry="22" />
-          <path fill="#F2D2BE" d="M178 0 C186 14 214 14 222 0 C216 10 184 10 178 0Z" />
+          <ellipse fill="#E3B99B" cx="200" cy="-6" rx="29" ry="25" />
+          <ellipse fill="#F6DCC0" cx="197.5" cy="-9" rx="26" ry="21.5" />
+          <path fill="#FFF3E0" d="M176 -10 C177 -21 190 -28 203 -27 C193 -24 186 -18 183 -9 C181 -5 176 -6 176 -10Z" />
         </g>
       </g>
     </svg>

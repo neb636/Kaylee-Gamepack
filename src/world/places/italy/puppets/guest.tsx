@@ -2,12 +2,12 @@
 // files is mostly its drawing. They breathe, blink, watch her finger, talk with their own voice, and know the moves
 // the pizzeria asks a customer for: jump, cheer, nod, dance, wiggle and wave.
 //
-// A guest is drawn on a 400 x 480 box with its feet at (200, 470), in Italy's line (ink.ts), with these parts:
+// A guest is drawn on a 400 x 480 box with its feet at (200, 470), in flat tones with no outline, with these parts:
 //   root, shadow, head, armL, armR (each arm hangs straight down from its shoulder at 0 degrees),
 //   eyeL / eyeR (each holding openL / openR and the happy arc happyL / happyR), mouth, smile.
 import type { Ref } from 'react'
 import { bell, lerp, setA, setT, show, smooth, span, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
-import { EYE, line, useInk } from './ink'
+import { EYE, line } from './ink'
 
 export const GUEST_ACTIONS: Record<string, number> = { jump: 0.75, cheer: 1.1, nod: 0.6, dance: 1.4, wiggle: 0.6, wave: 1.3 }
 
@@ -33,8 +33,7 @@ export interface GuestRig {
 }
 
 export function useGuest(ref: Ref<PuppetHandle> | undefined, rig: GuestRig) {
-  const ink = useInk<GuestPart>()
-  const { svg, part } = usePuppet<GuestPart>(ref, {
+  return usePuppet<GuestPart>(ref, {
     voice: rig.voice,
     actions: GUEST_ACTIONS,
     eyes: [(rig.eyeL[0] + rig.eyeR[0]) / 2, rig.eyeL[1]],
@@ -117,12 +116,8 @@ export function useGuest(ref: Ref<PuppetHandle> | undefined, rig: GuestRig) {
         setA(p.mouth, 'd', `M${mx - w} ${my}Q${mx} ${my + 3} ${mx + w} ${my}Q${mx + w * 0.85} ${my + d} ${mx} ${my + d + 1}Q${mx - w * 0.85} ${my + d} ${mx - w} ${my}Z`)
       } else setA(p.mouth, 'd', '')
       show(p.smile, m <= 0.05)
-      ink.sync(p)
     },
   })
-  /** `ref={r('head', pass)}`: the part in the color copy, its twin in the ink copy. */
-  const r = (name: GuestPart, pass: boolean) => (pass ? ink.twin(name) : part(name))
-  return { svg, part, r }
 }
 
 /** Both eyes: dark ovals with two highlights, and the happy arcs that replace them on a cheer. */

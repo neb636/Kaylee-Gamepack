@@ -95,6 +95,13 @@ export const HUD_ICONS = {
       <path d="M7 3.500v17" stroke="var(--hud-face, #fff)" strokeWidth={1.4} />
     </svg>
   ),
+  /** Decorate the room. */
+  brush: (
+    <svg {...S}>
+      <path d="M20.300 3.700a2.200 2.200 0 0 0-3.100 0L9.300 11.600l3.100 3.100 7.900-7.900a2.200 2.200 0 0 0 0-3.100Z" fill="currentColor" />
+      <path d="M8 13.200c-2.400 0-3.700 1.700-3.900 3.700-.1 1.200-.6 2.100-1.500 2.700 1.300 1 3.100 1.400 4.900 1.100 2.500-.4 4-2.300 3.700-4.600Z" fill="currentColor" />
+    </svg>
+  ),
 } as const
 export type HudIcon = keyof typeof HUD_ICONS
 

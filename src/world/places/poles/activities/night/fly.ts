@@ -33,6 +33,7 @@ import { box, DRIVE, type Solid } from '../../../../engine3d/collisions'
 import { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { Particles } from '../../../../engine3d/particles'
+import { turnAir } from '../../../../engine3d/look'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import { knobs, watch } from '../../../../kit/knobs'
@@ -180,7 +181,7 @@ export class FlyWorld implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'polar', 1, 8)
   private sky: PolarSky
   private sea: PolarSea
   private aurora: Aurora
@@ -850,6 +851,8 @@ export class FlyWorld implements World3D {
     this.lightK = [A.light[0] + (B.light[0] - A.light[0]) * k, A.light[1] + (B.light[1] - A.light[1]) * k]
     this.lights.ambient.color.set(A.tint).lerp(tmpC.set(B.tint), k)
     this.lights.sun.color.copy(this.lights.ambient.color)
+    // From the south's day (the fifth key) to the night (the last), the glow and the air go with it.
+    turnAir(this.scene, 'polarnight', smoothstep(KEYS[4].x, KEYS[6].x, x))
     // The storm closes the fog in.
     const s = smoothstep(STORM_AT, STORM_AT + 30, x)
     this.fog.near = 70 - s * 55

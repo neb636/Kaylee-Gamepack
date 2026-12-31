@@ -3276,13 +3276,6 @@
     "file": "ab5266cb75ed.mp3"
   },
   {
-    "text": "Surprise! Aunt Joy is coming too!",
-    "voice": "joy",
-    "sig": "c3cd84e045",
-    "ms": 2592,
-    "file": "5306b66f2b30.mp3"
-  },
-  {
     "text": "Tap the truck to hop in.",
     "voice": "sparkle",
     "sig": "3c12c62125",
@@ -3316,13 +3309,6 @@
     "sig": "a2881bb105",
     "ms": 1128,
     "file": "df6292b30412.mp3"
-  },
-  {
-    "text": "Wheee! Again, again!",
-    "voice": "joy",
-    "sig": "c3cd84e045",
-    "ms": 2304,
-    "file": "3ef83f1c474f.mp3"
   },
   {
     "text": "We made it to the top!",
@@ -9518,5 +9504,264 @@
     "sig": "3c12c62125",
     "ms": 5495,
     "file": "26cebeeb0064.mp3"
+  },
+  {
+    "text": "This house is yours now, dear!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 3192,
+    "file": "0c4f65030f4d.mp3"
+  },
+  {
+    "text": "Tap a tool to fix something.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2160,
+    "file": "dcd4a9637075.mp3"
+  },
+  {
+    "text": "Click a tool to fix something.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2400,
+    "file": "88f79d97e8c0.mp3"
+  },
+  {
+    "text": "Slide the plank in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1896,
+    "file": "e8982d6651c8.mp3"
+  },
+  {
+    "text": "Drag the plank in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1728,
+    "file": "2144ee145dd0.mp3"
+  },
+  {
+    "text": "Tap the nails.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1488,
+    "file": "bbf034da0ede.mp3"
+  },
+  {
+    "text": "Click the nails.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1008,
+    "file": "ce679b62975b.mp3"
+  },
+  {
+    "text": "Put each shape in its hole.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2088,
+    "file": "ceeac50eb4a7.mp3"
+  },
+  {
+    "text": "Pick a color, then paint the wall.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2784,
+    "file": "20f94de3beda.mp3"
+  },
+  {
+    "text": "Rub the windows clean.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1992,
+    "file": "6f850babeeb9.mp3"
+  },
+  {
+    "text": "Click and wiggle to clean the windows.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2328,
+    "file": "bf1e69bb7a87.mp3"
+  },
+  {
+    "text": "Tap the light bulbs.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2160,
+    "file": "b65156374274.mp3"
+  },
+  {
+    "text": "Click the light bulbs.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1656,
+    "file": "3cd9cc25fb7a.mp3"
+  },
+  {
+    "text": "So pretty!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1392,
+    "file": "a5d368111158.mp3"
+  },
+  {
+    "text": "It looks so happy!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1584,
+    "file": "8096b311788b.mp3"
+  },
+  {
+    "text": "You're a real builder!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1896,
+    "file": "babe6dda7a67.mp3"
+  },
+  {
+    "text": "Let's turn on the lights!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2040,
+    "file": "e79f6361769d.mp3"
+  },
+  {
+    "text": "Happy new house, dear!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2712,
+    "file": "a0e1ff69678f.mp3"
+  },
+  {
+    "text": "Let's dance!",
+    "voice": "kae",
+    "sig": "515df55c74",
+    "ms": 936,
+    "file": "37a34295e1dd.mp3"
+  },
+  {
+    "text": "Ten out of ten!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1632,
+    "file": "23f4871b8578.mp3"
+  },
+  {
+    "text": "Ha ha! What a splash!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2928,
+    "file": "260f5b4bf80a.mp3"
+  },
+  {
+    "text": "Again! Again!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1824,
+    "file": "f5fc21305adb.mp3"
+  },
+  {
+    "text": "A treasure for your shelf.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1704,
+    "file": "1f84f62d96aa.mp3"
+  },
+  {
+    "text": "Hold a button to pour.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1872,
+    "file": "2caf95621ba2.mp3"
+  },
+  {
+    "text": "Click and hold a button to pour.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2880,
+    "file": "cf27cd17a849.mp3"
+  },
+  {
+    "text": "For me? Thank you, dear!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2856,
+    "file": "34cba2c357d5.mp3"
+  },
+  {
+    "text": "Wheeeee!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1464,
+    "file": "e21716baee42.mp3"
+  },
+  {
+    "text": "Oh my! Strong coffee!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2496,
+    "file": "9955a15cf062.mp3"
+  },
+  {
+    "text": "Tap or slide anything.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2232,
+    "file": "0d4ce4e04bae.mp3"
+  },
+  {
+    "text": "Click or drag anything.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2016,
+    "file": "d7e569513d8d.mp3"
+  },
+  {
+    "text": "Sawasdee ka! Nice house!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 3072,
+    "file": "49a54b6c570f.mp3"
+  },
+  {
+    "text": "Coffee, please!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 1848,
+    "file": "edaade37ba55.mp3"
+  },
+  {
+    "text": "Jump off the board! I'll watch!",
+    "voice": "taeng",
+    "sig": "0da1b1b1e5",
+    "ms": 2640,
+    "file": "421220dd2839.mp3"
+  },
+  {
+    "text": "Sea house sticker. It stands on long legs.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 4368,
+    "file": "8796276a793b.mp3"
+  },
+  {
+    "text": "Houses by the sea stand on tall legs, so the waves go under.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 5352,
+    "file": "12040ea6dd9f.mp3"
+  },
+  {
+    "text": "A Thai long-tail boat wears flowers for good luck.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3576,
+    "file": "691e91eb30d4.mp3"
+  },
+  {
+    "text": "Geckos can walk on glass.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2616,
+    "file": "ba1e84b903ab.mp3"
   }
 ]

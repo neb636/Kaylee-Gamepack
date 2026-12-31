@@ -8,8 +8,8 @@
 // Two looks, like Etna and the pizzeria (src/world/places/italy/STYLE.md):
 // - Scenery (houses, bridges, the far skyline, clouds, the washing line) is in the game shelf's flat look
 //   (src/world/shelf/STYLE.md): no outlines, a base, a shade and a light tone, light from the top left.
-// - What she plays with and the critters (boats, posts, passing boats, ducks, pigeons, the lion, the window friends,
-//   the lantern) keep Italy's brown ink line, like the puppets.
+// - The critters (ducks, pigeons, the lion, the window friends) are flat too, like the puppets.
+// - What she plays with (boats, posts, passing boats, the lantern) keeps Italy's brown ink line.
 // One camera: straight-on side view, everything standing on the waterline.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -679,88 +679,206 @@ for (const [name, a, b, title] of [['blue', '#6EC3E6', '#3FA5D0', 'A blue stripe
 }
 
 // ---------- critters ----------
-const PIGEON = { body: '#B9B4CE', wing: '#9A94B4', dark: '#827BA0', head: '#A9A3C4', beak: '#FFB07A', feet: '#FF8F6B' }
+// Flat like the houses (no outline): each form is a base with a cool shade on its lower right and a small light.
+let forms = 0
+/** A flat form: the shape in `fill`, then its tones and markings, cut to the shape. */
+function form(d, fill, ...tones) {
+  const id = `f${++forms}`
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath>${P(d, fill)}<g clip-path="url(#${id})">${tones.join('')}</g>`
+}
+const oval = (cx, cy, rx, ry = rx) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 1 ${rx * 2} 0a${rx} ${ry} 0 1 1 ${-rx * 2} 0Z`
+/** A round form lit from the top left: `t` is [base, shade, light]. */
+const ball = (cx, cy, rx, ry, t, ...marks) =>
+  form(oval(cx, cy, rx, ry), t[1], E(cx - rx * 0.13, cy - ry * 0.13, rx * 1.01, ry * 1.01, t[0]), E(cx - rx * 0.5, cy - ry * 0.6, rx * 0.3, ry * 0.15, t[2], `transform="rotate(-38 ${cx - rx * 0.5} ${cy - ry * 0.6})"`), ...marks)
+
+// The pigeons wear the gondolier's own tones (puppets/Gino.tsx).
+const PIGEON = {
+  body: ['#CBC9E8', '#ABA8D3', '#DEDCF3'],
+  head: ['#9BA3D6', '#838BC4', '#B4BAE4'],
+  wing: ['#B7B5DE', '#9D9BCF', '#CFCDEC'],
+  feather: '#8F8DC4',
+  tip: '#6A68A6',
+  deep: '#59578F',
+  green: ['#6FC3A4', '#4FA58B', '#9ADFC0'],
+  purple: ['#A779CF', '#8C60B8'],
+  beak: ['#F9B45F', '#EC9548'],
+  feet: ['#F58E57', '#DD7342'],
+}
+/** A small dark eye in a white ring, so it shows on a blue head. */
+const ringEye = (x, y, r) => C(x, y, r * 1.3, '#fff') + eye(x, y, r)
+/** A pigeon's tail (stretched out behind when it flies), body, neck and head, turned right; its wing and feet go on
+ *  top and behind. */
+function pigeonBird(flying = false) {
+  let s = flying
+    ? form('M38 56L-26 76C-31 78 -30 88 -24 90L42 88Z', PIGEON.feather, P('M-34 68L-10 66L-5 96H-34Z', PIGEON.tip), S('M-30 83L30 73', PIGEON.deep, 2.4))
+    : form('M34 60L4 80C0 83 1 91 6 93L38 88Z', PIGEON.feather, P('M0 76L18 70L24 96H0Z', PIGEON.tip), S('M2 87L30 74', PIGEON.deep, 2.4))
+  s += P('M87 19C93 18 97 22 96 26C95 29 90 30 85 29Z', PIGEON.beak[0]) + P('M85 25L96 25.5C95 29 90 31 85 30Z', PIGEON.beak[1])
+  s += form(
+    'M18 66C22 46 38 36 51 30H88C93 48 91 67 78 79C65 91 43 92 30 86C20 81 16 74 18 66Z',
+    PIGEON.body[1],
+    P('M10 60C20 40 40 20 60 26L88 34C90 50 86 62 74 72C60 83 38 84 20 78Z', PIGEON.body[0]),
+    P('M44 28H98V54q-5 5 -9 1q-5 6 -10 2q-6 5 -11 -1q-6 2 -10 -4q-7 0 -10 -7Z', PIGEON.purple[0]),
+    P('M82 28H98V54q-5 5 -9 1q-3 3 -5 3q4 -12 -2 -30Z', PIGEON.purple[1]),
+    P('M44 26H98V46q-5 5 -9 1q-5 5 -10 1q-6 4 -11 -1q-6 1 -10 -5q-6 -1 -8 -5Z', PIGEON.green[0]),
+    P('M44 26H62L60 43q-6 -1 -8 -5Z', PIGEON.green[2]),
+    P('M50 32C58 42 80 46 92 38V26H50Z', PIGEON.green[1]),
+  )
+  return s + ball(70, 23, 20, 19, PIGEON.head) + blush(67, 31, 5, 3.4) + ringEye(76, 22, 4.6) + E(87, 19.5, 3.4, 2.4, '#FFF7F0')
+}
 {
   // A pigeon on the walkway.
-  let s = tube('M46 84V95M58 84V95M41 96H51M53 96H63', PIGEON.feet, 3.6, 4.4)
-  s += inked(7, P('M84 22l11 4l-11 5z', PIGEON.beak), P('M16 62C14 40 30 24 52 26C56 14 68 6 78 12C88 18 88 30 82 38C84 50 82 64 72 76C60 88 40 90 28 82L6 88L16 72Z', PIGEON.body))
-  s += P('M52 26C56 14 68 6 78 12C88 18 88 30 82 38C76 44 62 44 54 36Z', PIGEON.head)
-  s += P('M54 36C62 44 76 44 82 38C83 42 83 46 82 50C72 54 60 50 53 42Z', '#8FE3C8') + P('M53 42C60 50 72 54 82 50C82 54 81 57 80 60C70 62 58 56 52 48Z', '#B9A6F5')
-  s += P('M20 60C30 48 48 46 62 54C68 62 64 74 52 80C42 84 30 82 22 78L8 86L16 72Z', PIGEON.wing) + S('M30 62q12 6 26 2M28 72q10 4 22 2', PIGEON.dark, 3)
-  s += eye(74, 23, 3.8) + blush(70, 32, 5, 3.2) + C(84, 22, 2.4, '#FFF7F0')
+  let s = S('M62 82V95M57 96H68', PIGEON.feet[1], 4.4) + S('M47 84V95M42 97H53', PIGEON.feet[0], 4.4)
+  s += pigeonBird()
+  s += form(
+    'M59 51C69 58 65 74 52 80C38 86 20 84 5 89C13 80 18 67 28 58C37 50 50 46 59 51Z',
+    PIGEON.wing[0],
+    P('M0 100V60H20C27 68 30 78 28 90Z', PIGEON.tip),
+    P('M22 58q9 3 9 10q7 2 6 9q5 3 3 10H22q4 -7 -3 -11q3 -9 3 -18Z', PIGEON.feather),
+    P('M70 58C68 72 52 82 26 84L30 92L70 90Z', PIGEON.wing[1]),
+    E(48, 56, 14, 5, PIGEON.wing[2], 'transform="rotate(-14 48 56)"'),
+    S('M46 65q1 6 -5 7M55 63q2 7 -5 9', PIGEON.feather, 2.6),
+  )
   save('pigeon', 97, 100, 'A pigeon', s)
 }
 {
   // The pigeon taking off: wings up.
-  let s = inked(7, P('M40 50C26 40 18 22 22 4C34 10 46 22 54 40Z', PIGEON.wing))
-  s += tube('M52 86l-6 8M62 86l-2 9', PIGEON.feet, 3.6, 4.4)
-  s += inked(7, P('M100 34l11 4l-11 5z', PIGEON.beak), P('M22 76C24 56 44 42 66 42C70 30 82 22 92 26C102 30 104 42 98 50C98 62 92 76 80 84C64 94 42 92 32 84L8 94L22 76Z', PIGEON.body))
-  s += P('M66 42C70 30 82 22 92 26C102 30 104 42 98 50C90 54 76 52 68 46Z', PIGEON.head) + P('M68 46C76 53 90 55 98 50C98 54 97 58 96 61C86 63 74 59 67 52Z', '#8FE3C8')
-  s += inked(7, P('M44 62C40 40 48 16 66 2C76 18 78 42 68 64C60 70 50 68 44 62Z', PIGEON.wing))
-  s += S('M56 22q6 16 2 34M64 16q6 18 0 40', PIGEON.dark, 3)
-  s += eye(90, 36, 3.8) + blush(86, 45, 5, 3.2) + C(100, 34, 2.4, '#FFF7F0')
+  let s = G('translate(-4 4)', form('M46 58C28 46 14 26 17 5C18 1 22 1 24 4C27 8 29 9 31 8C34 7 36 9 37 12C44 24 54 36 62 48Z', PIGEON.feather, P('M8 -4H40V14L18 28Z', PIGEON.tip), S('M27 13L42 38', PIGEON.deep, 2.6)))
+  s += S('M70 86L62 96', PIGEON.feet[1], 4) + S('M60 84L50 94', PIGEON.feet[0], 4)
+  s += G('translate(36 13) rotate(6) scale(0.8)', pigeonBird(true))
+  s += form(
+    'M46 74C32 62 30 38 42 11C44 5 51 5 51 12C54 7 60 9 60 16C64 13 69 17 68 23C72 23 74 28 72 33C71 50 68 64 62 72C58 78 51 78 46 74Z',
+    PIGEON.wing[0],
+    P('M28 0H80V48q-4 5 -9 1q-5 4 -10 -1q-5 2 -9 -4q-6 1 -9 -5q-6 0 -8 -5Z', PIGEON.feather),
+    P('M28 0H80V36q-5 4 -9 -1q-5 2 -8 -4q-6 1 -9 -5q-6 0 -8 -5q-5 0 -8 -4Z', PIGEON.tip),
+    S('M51 12L49 24M60 17L56 29M68 24L64 33', PIGEON.deep, 2.4),
+    P('M74 40C70 56 64 66 48 71L52 82L78 76Z', PIGEON.wing[1]),
+    E(43, 54, 3.5, 9, PIGEON.wing[2], 'transform="rotate(-14 43 54)"'),
+  )
   save('pigeon-fly', 115, 100, 'A pigeon flying off', s)
 }
 {
   // Mother duck, on the water.
-  let s = inked(7, P('M122 32C134 31 141 37 140 42C135 47 127 47 120 44Z', '#FF9C57'), P('M26 58L4 44L12 66C8 82 30 96 68 96C104 96 128 86 130 64C132 54 126 50 122 50C128 40 126 22 112 16C96 10 82 22 84 38C84 44 86 48 88 52C70 46 44 48 26 58Z', '#D9A870'))
-  s += P('M12 66C8 82 30 96 68 96C104 96 128 86 130 64C120 82 100 88 68 88C40 88 20 80 12 66Z', '#B98450')
-  s += P('M30 66C44 54 70 52 90 60C92 72 80 82 62 82C48 82 36 76 30 66Z', '#B98450') + S('M44 66q14 6 32 0M48 74q10 4 22 0', '#8A5B3D', 2.6)
-  s += P('M88 50C96 56 108 56 120 50C116 44 112 40 112 40C104 46 94 44 88 38Z', '#F3D9B0', 'opacity="0.9"')
-  s += eye(108, 30, 4.2) + blush(102, 40, 5.5, 3.5) + S('M124 39h12', INK, 2)
+  const DUCK = ['#D9A870', '#B98450', '#EBC596']
+  const DEEP = '#96643F'
+  let s = P('M120 28C131 28 143 34 142 40C141 46 130 49 119 46Z', '#FF9C57') + P('M120 38C130 41 138 41 142 39C142 46 130 49 119 46Z', '#EC7F42')
+  s += form(
+    'M3 42C12 51 23 55 33 53C50 45 72 46 92 54H122C130 57 133 64 132 71C129 88 104 97 68 97C30 97 8 85 9 66C9 58 5 51 3 42Z',
+    DUCK[0],
+    P('M0 66C14 80 40 87 68 87C98 87 122 78 126 52H140V100H0Z', DUCK[1]),
+    P('M3 42C12 51 23 55 33 53L22 66C14 60 6 52 3 42Z', DUCK[1]),
+    P('M82 44H132C131 60 122 68 110 69C98 69 86 60 82 44Z', DUCK[1]),
+  )
+  s += form(
+    'M27 63C40 50 72 48 90 58C97 70 86 84 65 84C47 84 35 74 14 73C21 71 23 67 27 63Z',
+    '#A5724A',
+    P('M16 66C40 44 80 46 98 60C95 72 80 77 66 76q-4 -4 -9 -1q-4 -5 -10 -2q-5 -4 -10 -2q-8 -4 -21 -4Z', DUCK[0]),
+    P('M98 58C95 72 80 77 66 76C80 73 86 66 84 54Z', DUCK[1]),
+    E(58, 57, 17, 3.5, DUCK[2], 'transform="rotate(-6 58 57)"'),
+    S('M50 63q4 5 9 1M63 64q4 5 9 1', DEEP, 2.4),
+  )
+  s += P('M84 44C92 55 114 57 124 47C125 52 123 56 120 59C108 64 92 61 86 53Z', '#F6E0BB') + P('M124 47C125 52 123 56 120 59C116 61 111 62 107 62C113 59 117 54 118 51Z', '#E2C08F')
+  s += ball(105, 34, 23.5, 21.5, DUCK, P('M80 8H132V20C118 14 96 16 80 30Z', DEEP), P('M80 30C82 20 90 16 98 14L104 17C94 18 86 24 80 34Z', '#AD7A4E'))
+  s += blush(100, 43, 6, 4) + eye(111, 32, 5.2) + S('M138 38.5q-7 3 -12 1', '#C9602F', 2)
   save('duck', 143, 100, 'A duck', s)
 }
 {
   // A duckling.
-  let s = inked(7, P('M98 36C108 35 113 40 112 44C108 48 102 48 96 46Z', '#FF9C57'), P('M18 56L4 48L8 66C6 84 24 96 50 96C76 96 92 84 92 66C92 62 91 59 90 56C100 48 102 30 92 20C80 8 60 12 56 28C54 36 56 44 60 50C44 46 28 48 18 56Z', '#FFE27A'))
-  s += P('M8 66C6 84 24 96 50 96C76 96 92 84 92 66C84 82 70 88 50 88C30 88 14 80 8 66Z', '#F2C94C') + P('M28 66C36 58 52 58 62 64C62 74 54 80 44 80C36 80 30 74 28 66Z', '#F2C94C')
-  s += S('M70 12q2 -8 8 -8M76 12q4 -6 9 -4', '#F2C94C', 3)
-  s += eye(82, 32, 4.6) + blush(74, 42, 6, 4)
+  const CHICK = ['#FFE27A', '#F4C34E', '#FFF1B0']
+  let s = P('M94 32C104 31 114 37 113 42C111 47 101 49 92 47Z', '#FF9C57') + P('M94 40C102 42 109 42 113 41C112 47 101 49 92 47Z', '#EC7F42')
+  s += S('M72 16Q70 6 79 4M78 16Q81 8 89 8', CHICK[1], 4)
+  s += form(
+    'M3 46C10 52 17 56 24 55C36 48 50 49 64 54H88C93 58 95 64 94 70C92 87 76 97 50 97C23 97 5 85 7 66C7 59 4 53 3 46Z',
+    CHICK[0],
+    P('M0 66C14 82 32 87 50 87C74 87 88 78 89 54H104V100H0Z', CHICK[1]),
+    P('M56 50H96C94 62 86 67 77 67C66 67 58 61 56 50Z', CHICK[1]),
+  )
+  s += form('M26 67C34 57 56 56 64 66C64 78 56 85 44 84C34 83 28 80 18 80C23 76 23 71 26 67Z', CHICK[1], P('M18 66C34 50 58 54 66 66C62 74 54 77 47 76q-3 -5 -8 -2q-4 -5 -9 -3Z', '#FFD763'), E(42, 63, 10, 2.8, CHICK[2], 'transform="rotate(-8 42 63)"'))
+  s += ball(77, 35, 24, 23, CHICK) + blush(70, 45, 6.5, 4.4) + eye(84, 33, 5.6) + S('M109 40.5q-6 3 -11 1', '#C9602F', 2)
   save('duckling', 115, 100, 'A duckling', s)
 }
 {
-  // The winged lion on his column (the lion of Venice). He roars when tapped.
+  // The winged lion on his column (the lion of Venice): a golden statue. He roars when tapped.
   const GOLD = ['#FFC83D', '#EBA123', '#FFE189']
-  let s = inked(6, R(22, 184, 78, 14, 5, TRIM), R(36, 148, 50, 40, 2, TRIM), R(20, 136, 82, 14, 6, TRIM))
-  s += R(62, 150, 24, 34, 0, TRIM_SHADE) + R(20, 144, 82, 6, 3, TRIM_SHADE) + R(22, 192, 78, 6, 3, TRIM_SHADE) + S('M46 154v28M56 154v28', TRIM_SHADE, 3)
-  // tail, wing, body, head
-  s += tube('M42 126C24 128 14 116 20 102', GOLD[0], 6, 6) + inked(6, C(21, 98, 8, GOLD[1]))
-  s += inked(6, P('M56 104C34 100 14 78 10 46C22 58 30 61 38 61C31 50 29 38 31 24C42 44 52 53 62 59L66 98Z', GOLD[2]))
-  s += S('M22 64q10 14 28 22M36 62q8 12 20 20', GOLD[1], 2.8)
-  s += inked(6, P('M40 136C34 112 40 92 56 84L82 84C94 96 98 116 96 136Z', GOLD[0]))
-  s += P('M70 84L82 84C94 96 98 116 96 136H78C82 116 80 98 70 84Z', GOLD[1], 'opacity="0.55"') + S('M66 110v26M80 112v24', INK, 2.6)
-  const mane = [...Array(10)].map((_, i) => C(76 + 25 * Math.cos((i * Math.PI) / 5), 60 + 25 * Math.sin((i * Math.PI) / 5), 11.5, GOLD[1])).join('')
-  s += inked(6, mane, C(58, 40, 7, GOLD[0]), C(94, 40, 7, GOLD[0]), C(76, 60, 23, GOLD[0]))
-  s += C(58, 40, 3, '#FF9CC0') + C(94, 40, 3, '#FF9CC0') + E(78, 69, 12, 9, '#FFF3D6')
-  s += happyEye(68, 58, 9) + happyEye(88, 58, 9) + P('M74 63.500h8l-4 5z', EYE) + S('M78 68.500v3q-4 4 -8 1M78 71.500q4 4 8 1', EYE, 2.2) + blush(62, 67, 5, 3.2) + blush(94, 67, 5, 3.2)
+  const DEEP = '#CC7F1E'
+  const DARK_STONE = '#DCC4B2'
+  // column: base, shaft with flutes, top slab
+  let s = form('M41 148H81L83 188H39Z', STONE, R(69, 144, 20, 50, 0, DARK_STONE), S('M49 158v24M59 158v24', DARK_STONE, 3), R(34, 144, 54, 9, 0, '#CDB3A1'))
+  s += form('M23 183H99Q102 183 102 187V194Q102 198 98 198H24Q20 198 20 194V187Q20 183 23 183Z', STONE, R(16, 191, 90, 9, 0, DARK_STONE), R(16, 182, 90, 3, 0, TRIM))
+  s += form('M23 134H99Q104 134 104 140Q104 149 98 149H24Q18 149 18 140Q18 134 23 134Z', STONE, R(14, 143, 94, 8, 0, DARK_STONE), R(14, 133, 94, 3, 0, TRIM))
+  // tail, far wing behind the mane, body, the near front leg, paws
+  s += S('M44 129C26 131 14 119 19 104', GOLD[1], 7) + form('M20 109C10 106 9 95 17 88C28 90 33 101 27 108C25 110 22 110 20 109Z', DEEP, P('M20 109C10 106 9 95 17 88C20 94 20 102 20 109Z', GOLD[1]))
+  s += form(
+    'M58 106C32 102 12 80 7 46C6 41 11 41 13 44C18 52 25 56 33 57C28 46 26 34 29 22C30 18 34 18 36 22C44 42 54 52 66 58L72 100Z',
+    GOLD[0],
+    P('M33 57C46 60 56 66 70 78V56L40 16H24Z', '#DE9320'),
+    S('M11 42C18 54 26 60 40 64', GOLD[2], 5),
+    P('M4 40C16 72 34 90 72 96V110H40L4 70Z', GOLD[1]),
+    S('M36 62C42 70 52 76 60 78M20 58C28 72 40 80 54 84', GOLD[1], 3),
+  )
+  s += form(
+    'M40 136C33 112 40 90 58 82H84C97 96 101 116 99 136Z',
+    GOLD[0],
+    P('M84 80C98 96 102 116 100 138H86C89 116 90 98 78 80Z', GOLD[1]),
+    P('M44 78H104C104 92 92 99 78 99C62 99 50 92 44 78Z', GOLD[1]),
+    P('M36 138C36 120 46 110 58 112C66 116 66 128 63 138Z', GOLD[2]),
+    P('M63 138C67 126 66 116 58 111C68 112 73 122 71 138Z', GOLD[1]),
+    P('M84 138C82 126 83 114 84 104L87 104C87 116 88 128 88 138Z', DEEP),
+  )
+  s += P('M36 136C36 128 43 126 51 126C59 126 65 129 65 136Z', GOLD[0]) + P('M71 136C71 129 76 127 81 127C85 127 88 130 88 136Z', GOLD[2]) + P('M88 136C88 129 92 127 96 127C101 127 104 130 104 136Z', GOLD[1])
+  // mane, ears, face
+  const tuft = (i, r, fill) => C(77 + r * Math.cos((i * Math.PI) / 6), 59 + r * Math.sin((i * Math.PI) / 6), 10.5, fill)
+  s += [...Array(12)].map((_, i) => tuft(i, 27, i < 3 || i === 11 ? DEEP : GOLD[1])).join('') + C(77, 59, 29, GOLD[1])
+  s += ball(57, 39, 8, 8, GOLD) + C(57.5, 40, 4, '#FF9CC0') + ball(97, 39, 8, 8, GOLD) + C(96.5, 40, 4, '#FF9CC0')
+  s += ball(77, 60, 25, 24, GOLD) + E(79, 70, 13, 9.5, '#FFF3D6')
+  s += happyEye(67, 58, 10, 3) + happyEye(90, 58, 10, 3) + P('M74 63.5Q79 62 84 63.5Q83 69 79 69.5Q75 69 74 63.5Z', EYE) + S('M79 69v3q-4 4 -8 1M79 72q4 4 8 1', EYE, 2.2) + blush(60, 68, 5, 3.4) + blush(96, 67, 4.5, 3.4)
   save('lion', 121, 200, 'The winged lion on his column', s)
 }
 {
   // Who pops up in a window: a ginger cat, waving.
-  let s = inked(7, C(116, 78, 16, '#FFB061'), P('M26 34L22 4L50 20Z', '#FFB061'), P('M98 34L102 4L74 20Z', '#FFB061'), P('M12 120C12 100 30 92 62 92C94 92 112 100 112 120Z', '#FFB061'), E(62, 62, 46, 40, '#FFB061'))
-  s += P('M28 28L26 12L40 21Z', '#FF9CC0') + P('M96 28L98 12L84 21Z', '#FF9CC0') + E(62, 76, 22, 16, '#FFF3D6')
-  s += S('M52 28v12M62 25v14M72 28v12', '#E8863A', 4) + S('M20 60h10M20 70h8M104 60h-10M104 70h-8', '#E8863A', 3.6)
-  s += eye(46, 60, 5.4) + eye(78, 60, 5.4) + P('M58 69h8l-4 5z', '#FF8FB8') + S('M62 74v3q-5 5 -10 1M62 77q5 5 10 1', EYE, 2.4) + blush(36, 74, 7, 4.5) + blush(88, 74, 7, 4.5)
-  s += E(116, 80, 6, 5, '#FF9CC0') + C(108, 70, 2.6, '#FF9CC0') + C(116, 67, 2.6, '#FF9CC0') + C(124, 70, 2.6, '#FF9CC0')
+  const GINGER = ['#FFB061', '#EE9048', '#FFCB8F']
+  const STRIPE = '#DE7936'
+  const CREAM = '#FFF3D6'
+  let s = form('M9 120C10 98 30 90 62 90C90 90 106 98 110 120Z', GINGER[0], P('M88 88C98 96 101 108 100 120H116V88Z', GINGER[1]), P('M20 88H106C104 101 84 108 62 108C40 108 24 101 20 88Z', GINGER[1]), form(oval(62, 120, 24, 19), CREAM, P('M20 88H106C104 101 84 108 62 108C40 108 24 101 20 88Z', '#EBCFA6')))
+  s += form('M86 122C90 108 95 98 101 90L122 97C119 108 116 116 114 124Z', GINGER[0], P('M110 88L124 94L118 124H106C110 112 113 100 110 88Z', GINGER[1]))
+  s += P('M22 44L18 8C18 3 23 2 27 4L56 24Z', GINGER[0]) + P('M27 32L25 14L42 26Z', '#FF9CC0') + P('M102 44L106 8C106 3 101 2 97 4L68 24Z', GINGER[1]) + P('M97 32L99 14L82 26Z', '#FF85AF')
+  s += ball(62, 60, 49, 42, GINGER, S('M50 14V30M62 10V34M74 14V30', STRIPE, 5), S('M8 58H25M9 70H24', STRIPE, 4.5), S('M115 58H100M114 70H101', STRIPE, 4.5))
+  s += E(62, 77, 24, 17, CREAM) + eye(43, 59, 7.4) + eye(81, 59, 7.4) + C(41, 62, 1.5, '#fff') + C(79, 62, 1.5, '#fff')
+  s += P('M57 68Q62 66 67 68Q66 73 62 74Q58 73 57 68Z', '#F2719E') + S('M62 74v3q-5 5 -10 1M62 77q5 5 10 1', EYE, 2.6) + blush(32, 75, 8, 5) + blush(92, 75, 8, 5)
+  s += ball(116, 80, 19, 18, GINGER) + E(115, 84, 7, 5.5, '#FF9CC0') + C(105, 75, 3, '#FF9CC0') + C(113, 70, 3, '#FF9CC0') + C(122, 73, 3, '#FF9CC0')
   save('cat-window', 140, 120, 'A cat waving from a window', s)
 }
 {
-  // A pigeon nonna in a flowery headscarf, waving a hanky.
-  let s = inked(7, P('M96 96C104 80 118 70 134 72C130 88 122 102 108 110Z', PIGEON.wing), P('M14 120C14 102 32 94 62 94C92 94 110 102 110 120Z', PIGEON.body), C(62, 62, 40, PIGEON.head))
-  s += inked(6, P('M20 62C16 30 38 12 62 12C86 12 108 30 104 62C92 44 78 38 62 38C46 38 32 44 20 62Z', '#FF8FB8'), P('M50 96q12 8 24 0l4 12q-8 2 -12 -4l-4 10l-4 -10q-4 6 -12 4z', '#FF8FB8'))
-  for (const [x, y] of [[40, 28], [62, 22], [84, 28], [28, 44], [96, 44]]) s += C(x, y, 3.4, '#FFF7F0')
-  s += P('M56 70h12l-6 9z', PIGEON.beak) + S('M56 70h12', INK, 2)
-  s += C(44, 60, 10, 'none', `stroke="#EBA123" stroke-width="3"`) + C(80, 60, 10, 'none', `stroke="#EBA123" stroke-width="3"`) + S('M54 60h16', '#EBA123', 3)
-  s += happyEye(44, 61, 9) + happyEye(80, 61, 9) + blush(34, 76, 6.5, 4) + blush(90, 76, 6.5, 4)
-  s += S('M112 92q8 -8 16 -10M116 100q6 -6 12 -8', PIGEON.dark, 3)
+  // A pigeon nonna in a flowery headscarf and golden glasses, waving a wing.
+  const SCARF = ['#FF8FB8', '#E7699C', '#FFB3CF']
+  let s = form('M12 120C13 102 32 92 62 92C92 92 108 102 111 120Z', PIGEON.body[0], P('M90 90C100 100 102 110 101 122H118V90Z', PIGEON.body[1]), P('M18 90H106C104 106 86 113 62 113C38 113 20 106 18 90Z', PIGEON.body[1]))
+  s += form(
+    'M88 116C90 96 99 78 113 65C117 62 122 65 120 69C125 65 131 68 129 73C134 71 139 75 136 80C140 81 141 87 137 89C139 93 137 97 133 98C124 110 114 118 102 122Z',
+    PIGEON.wing[0],
+    P('M98 74q9 0 11 8q9 0 10 9q8 1 8 9q5 1 7 7L150 90V54H98Z', PIGEON.feather),
+    P('M109 64q8 1 9 9q9 0 9 8q7 1 7 8q4 1 6 7L150 90V50H109Z', PIGEON.tip),
+    P('M140 90C124 102 108 110 92 112L98 126L140 116Z', PIGEON.wing[1], 'opacity="0.8"'),
+  )
+  s += form('M17 66C13 30 34 8 62 8C90 8 111 30 107 66C104 88 88 102 62 102C36 102 20 88 17 66Z', SCARF[0], P('M86 6C110 24 106 70 84 100L124 110V6Z', SCARF[1]), E(35, 26, 15, 6, SCARF[2], 'transform="rotate(-42 35 26)"'))
+  for (const [x, y] of [[43, 24], [66, 17], [88, 27], [27, 45], [98, 47]]) s += flower(x, y, 3.8, '#FFF7F0')
+  s += form(oval(62, 68, 35, 32), PIGEON.head[1], E(59, 66, 33, 30, PIGEON.head[0]), P('M26 30H98V56C90 40 78 36 62 36C46 36 34 42 27 58Z', PIGEON.head[1]))
+  // the knot under her chin
+  s += P('M58 100C48 96 40 98 36 104C42 108 42 112 44 116C52 114 58 108 62 103Z', SCARF[0]) + P('M66 100C76 96 84 98 88 104C82 108 82 112 80 116C72 114 66 108 62 103Z', SCARF[1]) + ball(62, 101, 7, 6, SCARF)
+  s += blush(38, 81, 6.5, 4.4) + blush(86, 81, 6.5, 4.4)
+  s += C(45, 65, 11.5, '#FFF7F0', 'opacity="0.35"') + C(79, 65, 11.5, '#FFF7F0', 'opacity="0.35"') + S(`${oval(45, 65, 11.5)}${oval(79, 65, 11.5)}M56.5 63Q62 60 67.5 63`, '#F6BE3B', 3)
+  s += happyEye(45, 67, 11, 3) + happyEye(79, 67, 11, 3)
+  s += P('M53 78Q62 71 71 78Q69 89 62 91Q55 89 53 78Z', PIGEON.beak[0]) + P('M53 79Q62 85 71 79Q69 89 62 91Q55 89 53 79Z', PIGEON.beak[1]) + E(62, 75, 6.5, 3.4, '#FFF7F0')
   save('nonna-window', 140, 120, 'A pigeon grandma waving from a window', s)
 }
 {
   // A baby pigeon, all fluff, flapping hello.
-  let s = inked(7, P('M96 88C108 70 122 62 136 66C132 84 122 98 106 106Z', '#D5D0E8'), P('M4 66C18 62 32 70 44 88L34 106C18 98 8 84 4 66Z', '#D5D0E8'), P('M16 120C16 100 34 92 70 92C106 92 124 100 124 120Z', '#D5D0E8'), C(70, 60, 42, '#D5D0E8'))
-  s += S('M62 20q-2 -12 6 -16M72 18q4 -10 12 -10M54 24q-8 -8 -4 -16', '#B9B4CE', 4)
-  s += E(70, 78, 20, 12, '#F1EEF9') + P('M62 68h16l-8 11z', PIGEON.beak) + S('M62 68h16', INK, 2)
-  s += eye(52, 56, 6) + eye(88, 56, 6) + blush(40, 72, 7.5, 4.5) + blush(100, 72, 7.5, 4.5)
+  const FLUFF = ['#D5D0EE', '#B3ADDA', '#EAE6F8']
+  let s = form('M46 116C24 110 6 92 2 68C1 63 6 61 9 64C11 59 16 59 18 63C21 59 26 61 27 65C40 70 50 82 56 96Z', FLUFF[0], P('M0 74C14 87 34 92 62 84V120H10Z', FLUFF[1]), S('M12 71L22 82M23 71L31 80', FLUFF[1], 3))
+  s += form('M94 116C116 110 134 92 138 68C139 63 134 61 131 64C129 59 124 59 122 63C119 59 114 61 113 65C100 70 90 82 84 96Z', FLUFF[1], P('M78 84C106 92 126 87 140 74V56H78Z', FLUFF[0]), S('M128 71L118 82M117 71L109 80', FLUFF[1], 3))
+  s += form('M16 120C17 100 36 90 70 90C104 90 123 100 124 120Z', FLUFF[0], P('M104 90C112 100 114 110 114 122H130V90Z', FLUFF[1]), P('M22 88H118C114 104 94 111 70 111C46 111 26 104 22 88Z', FLUFF[1]))
+  s += S('M62 22Q58 8 67 4M71 20Q73 8 83 6M54 25Q46 17 49 8', FLUFF[1], 5)
+  s += ball(70, 60, 46, 43, FLUFF) + E(70, 79, 22, 14, '#F4F1FB')
+  s += eye(50, 57, 8) + eye(90, 57, 8) + C(48, 60.5, 1.6, '#fff') + C(88, 60.5, 1.6, '#fff') + blush(37, 74, 8, 5) + blush(103, 74, 8, 5)
+  s += P('M61 71Q70 64 79 71Q77 82 70 84Q63 82 61 71Z', PIGEON.beak[0]) + P('M61 72Q70 78 79 72Q77 82 70 84Q63 82 61 72Z', PIGEON.beak[1]) + E(70, 68, 6, 3, '#FFF7F0')
   save('babypigeon-window', 140, 120, 'A baby pigeon flapping from a window', s)
 }
 {

@@ -1,46 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210">
   <title>Scarab</title>
-  <!-- A happy scarab beetle, drawn by hand in Egypt's ink-line look (like Miu and the pot): a turquoise shell, a gold
-       head with a face, six legs and two antennae. The secret passage's scarab and its sticker. -->
-  <defs>
-    <clipPath id="shell"><ellipse cx="100" cy="132" rx="50" ry="56"/></clipPath>
-  </defs>
-  <!-- legs and antennae: ink, then gold inside -->
-  <g fill="none" stroke="#3F2A26" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M62 100 C44 94 34 82 28 68M58 126 C40 126 28 130 18 140M66 152 C52 160 46 172 44 186"/>
-    <path d="M138 100 C156 94 166 82 172 68M142 126 C160 126 172 130 182 140M134 152 C148 160 154 172 156 186"/>
-    <path d="M86 50 C80 34 72 26 60 24M114 50 C120 34 128 26 140 24"/>
+  <!-- A happy scarab beetle, drawn by hand in flat tones with no outline: a turquoise shell, a gold head with a face,
+       six legs and two antennae. The secret passage's scarab and its sticker. -->
+  <!-- legs and antennae, the right ones in the shade -->
+  <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#EBA123" d="M66 102 C44 94 34 82 28 68M62 126 C40 126 28 130 18 140M70 150 C52 160 46 172 44 186"/>
+    <path stroke="#D0851A" d="M134 102 C156 94 166 82 172 68M138 126 C160 126 172 130 182 140M130 150 C148 160 154 172 156 186"/>
+    <path stroke="#EBA123" stroke-width="8" d="M88 50 C82 34 74 26 60 24"/>
+    <path stroke="#D0851A" stroke-width="8" d="M112 50 C118 34 126 26 140 24"/>
   </g>
-  <g fill="none" stroke="#EBA123" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M62 100 C44 94 34 82 28 68M58 126 C40 126 28 130 18 140M66 152 C52 160 46 172 44 186"/>
-    <path d="M138 100 C156 94 166 82 172 68M142 126 C160 126 172 130 182 140M134 152 C148 160 154 172 156 186"/>
-    <path d="M86 50 C80 34 72 26 60 24M114 50 C120 34 128 26 140 24"/>
-  </g>
-  <g fill="#FFC83D" stroke="#3F2A26" stroke-width="4"><circle cx="58" cy="24" r="8"/><circle cx="142" cy="24" r="8"/></g>
-  <!-- one ink line round the head, the collar and the shell -->
-  <g fill="#3F2A26" stroke="#3F2A26" stroke-width="10" stroke-linejoin="round">
-    <ellipse cx="100" cy="132" rx="50" ry="56"/>
-    <rect x="62" y="74" width="76" height="26" rx="13"/>
-    <ellipse cx="100" cy="62" rx="32" ry="26"/>
-  </g>
-  <!-- the shell: turquoise, darker on the right, a line down the middle, a shine -->
-  <ellipse cx="100" cy="132" rx="50" ry="56" fill="#3FC1CF"/>
-  <g clip-path="url(#shell)"><path d="M100 70 H160 V200 H100 Z" fill="#1F9CB3" opacity="0.55"/></g>
-  <path d="M100 82 V186" stroke="#3F2A26" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="78" cy="116" rx="9" ry="17" fill="#8FE3EA" transform="rotate(14 78 116)"/>
-  <circle cx="84" cy="150" r="4" fill="#8FE3EA"/>
-  <circle cx="124" cy="140" r="5" fill="#8FE3EA" opacity="0.7"/>
-  <!-- the gold collar and head -->
-  <rect x="62" y="74" width="76" height="26" rx="13" fill="#EBA123"/>
-  <path d="M72 82 H96" stroke="#FFE189" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="100" cy="62" rx="32" ry="26" fill="#FFC83D"/>
-  <path d="M80 48 C86 42 94 40 102 40" stroke="#FFE189" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="57" cy="24" r="10" fill="#FFC83D"/><circle cx="54" cy="21" r="3.4" fill="#FFE189"/>
+  <circle cx="143" cy="24" r="10" fill="#EBA123"/><circle cx="141" cy="22" r="6" fill="#FFC83D"/>
+  <!-- the shell: two wing cases, the right one in the shade, a dark rim below and a shine -->
+  <ellipse cx="100" cy="132" rx="54" ry="60" fill="#3FC1CF"/>
+  <path d="M100 72 C130 72 154 99 154 132 C154 165 130 192 100 192Z" fill="#2BAABE"/>
+  <path d="M46.5 140 C49 170 71 192 100 192 C129 192 154 165 154 132 C154 120 151 109 145 100 C148 146 126 176 98 176 C75 176 56 162 46.5 140Z" fill="#1F9CB3"/>
+  <path d="M98 98 H102 L101.5 192 H98.5Z" fill="#157F95"/>
+  <path d="M100 176 L105 192 H95Z" fill="#157F95"/>
+  <ellipse cx="74" cy="126" rx="9" ry="17" fill="#8FE3EA" transform="rotate(14 74 126)"/>
+  <circle cx="78" cy="155" r="4.5" fill="#8FE3EA"/>
+  <circle cx="124" cy="130" r="5" fill="#8FE3EA" opacity="0.7"/>
+  <!-- the gold collar, its shade on the shell, and the head on top -->
+  <path d="M56 98 C70 116 130 116 144 98Z" fill="#157F95"/>
+  <rect x="57" y="72" width="86" height="32" rx="16" fill="#EBA123"/>
+  <path d="M64 100 C90 100 126 99 139 80 C142 83 143 85 143 88 C143 97 136 104 127 104 H73 C69.5 104 66.5 102.5 64 100Z" fill="#D0851A"/>
+  <ellipse cx="100" cy="61" rx="36" ry="30" fill="#FFC83D"/>
+  <path d="M127 41 C133 46.5 136 53.5 136 61 C136 78 120 91 100 91 C88 91 77.5 86.5 71 79 C98 87 128 74 127 41Z" fill="#F2B02E"/>
+  <path d="M76 50 C80 43 87 38.5 95 37.5" stroke="#FFE189" stroke-width="5.5" stroke-linecap="round" fill="none"/>
   <!-- the face -->
-  <ellipse cx="86" cy="62" rx="7" ry="8.5" fill="#3F2A26"/>
-  <ellipse cx="114" cy="62" rx="7" ry="8.5" fill="#3F2A26"/>
-  <circle cx="88.5" cy="58.5" r="2.8" fill="#fff"/>
-  <circle cx="116.5" cy="58.5" r="2.8" fill="#fff"/>
-  <ellipse cx="76" cy="72" rx="6" ry="3.6" fill="#FF8FB8" opacity="0.7"/>
-  <ellipse cx="124" cy="72" rx="6" ry="3.6" fill="#FF8FB8" opacity="0.7"/>
-  <path d="M94 72 Q100 78 106 72" fill="none" stroke="#3F2A26" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="86" cy="61" rx="7.6" ry="9.4" fill="#3F2A26"/>
+  <ellipse cx="114" cy="61" rx="7.6" ry="9.4" fill="#3F2A26"/>
+  <circle cx="83.5" cy="57" r="3.2" fill="#fff"/><circle cx="88.5" cy="65" r="1.5" fill="#fff"/>
+  <circle cx="111.5" cy="57" r="3.2" fill="#fff"/><circle cx="116.5" cy="65" r="1.5" fill="#fff"/>
+  <ellipse cx="75" cy="72" rx="6.5" ry="4" fill="#FF8FB8" opacity="0.8"/>
+  <ellipse cx="125" cy="72" rx="6.5" ry="4" fill="#FF8FB8" opacity="0.8"/>
+  <path d="M94 74 Q100 80 106 74" fill="none" stroke="#3F2A26" stroke-width="3.4" stroke-linecap="round"/>
 </svg>

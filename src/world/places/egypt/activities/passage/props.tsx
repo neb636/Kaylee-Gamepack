@@ -1,5 +1,5 @@
-// The things in the tunnels, drawn by hand in Egypt's ink-line look (like Miu and the pot): the treasure door with its
-// scarab locks, the sleepy bat, the pile of old pots at a dead end, a torch flame, the sparkles that show through the
+// The things in the tunnels, drawn by hand in Egypt's ink-line look (like the pot; the bat and the scarabs are
+// flat, with no outline): the treasure door with its scarab locks, the sleepy bat, the pile of old pots at a dead end, a torch flame, the sparkles that show through the
 // dark and the finger that shows her how to drag. Each sits in its own small <svg>, so it moves as one piece.
 import { motion } from 'motion/react'
 import { useId, type CSSProperties } from 'react'
@@ -15,7 +15,7 @@ function LockScarab({ on }: { on: boolean }) {
     <g>
       <ellipse cy="-5" rx="3.6" ry="2.6" fill="#FFC83D" />
       <ellipse cy="1.6" rx="5" ry="5.6" fill="#3FC1CF" />
-      <path d="M0 -2.6 V6.6" stroke="#1F9CB3" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M0 -4 A5 5.6 0 0 1 0 7.2 Z" fill="#1F9CB3" />
       <ellipse cx="-2" cy="0" rx="1" ry="1.8" fill="#8FE3EA" />
     </g>
   ) : (
@@ -82,54 +82,66 @@ export function Door({ locks, got, open }: { locks: number; got: number; open: b
   )
 }
 
-/** A little bat asleep upside down under a wooden beam. Each time `poke` goes up she swings, flaps and peeks with one
- *  eye, then dozes off again. 100 x 130 (the beam is the top 18). `across`: the beam spans a tunnel seen from above,
- *  its ends set into the rock on both sides. */
+/** A little bat asleep upside down under a wooden beam, in flat tones with no outline. Each time `poke` goes up she
+ *  swings, flaps and peeks with one eye, then dozes off again. 100 x 130 (the beam is the top 18). `across`: the beam
+ *  spans a tunnel seen from above, its ends set into the rock on both sides. */
 export function Bat({ poke, across = false }: { poke: number; across?: boolean }) {
   const body = '#8B78E6'
+  const shade = '#7461D2'
+  const light = '#B3A5F2'
   const wing = '#6A57C7'
+  const wingShade = '#5746AE'
+  const flap = {
+    animate: poke ? { scaleX: [1, 1.7, 1.2, 1.6, 1] } : undefined,
+    transition: { duration: 1, delay: 0.1 },
+    style: { originX: '50px', originY: '56px', transformBox: 'view-box' },
+  } as const
+  const beam = across ? { x: -12, w: 124 } : { x: 0, w: 100 }
   return (
     <svg viewBox="0 0 100 130" style={fill}>
       {across && <path d="M-16 2 H4 V18 H-16 Z M96 2 H116 V18 H96 Z" fill="#7A4E3A" opacity="0.55" />}
-      <rect x={across ? -12 : 0} y="4" width={across ? 124 : 100} height="12" rx="3" fill="#A46E4B" {...ink(2.4)} />
-      <path d={across ? 'M-4 10 H104' : 'M8 10 H92'} stroke="#C99266" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x={beam.x} y="3" width={beam.w} height="14" rx="4" fill="#7F5138" />
+      <rect x={beam.x} y="3" width={beam.w} height="10.5" rx="4" fill="#A46E4B" />
+      <path d={across ? 'M-6 6.5 H70 M80 6.5 H90' : 'M6 6.5 H66 M76 6.5 H86'} stroke="#C99266" strokeWidth="2.4" strokeLinecap="round" />
       <motion.g key={poke} animate={poke ? { rotate: [0, 16, -12, 8, -4, 0] } : undefined} transition={{ duration: 1.4, ease: 'easeInOut' }} style={{ originX: '50px', originY: '16px', transformBox: 'view-box' }}>
-        {/* feet holding on */}
-        <path d="M43 16 V24 M57 16 V24" {...ink(3.4)} />
         {/* wings, wrapped round her like a blanket; they open for a flap when she wakes */}
-        <motion.path
-          d="M50 26 C32 24 22 40 24 60 C26 74 36 84 50 86 Z"
-          fill={wing}
-          {...ink(2.6)}
-          animate={poke ? { scaleX: [1, 1.7, 1.2, 1.6, 1] } : undefined}
-          transition={{ duration: 1, delay: 0.1 }}
-          style={{ originX: '50px', originY: '56px', transformBox: 'view-box' }}
-        />
-        <motion.path
-          d="M50 26 C68 24 78 40 76 60 C74 74 64 84 50 86 Z"
-          fill={wing}
-          {...ink(2.6)}
-          animate={poke ? { scaleX: [1, 1.7, 1.2, 1.6, 1] } : undefined}
-          transition={{ duration: 1, delay: 0.1 }}
-          style={{ originX: '50px', originY: '56px', transformBox: 'view-box' }}
-        />
-        <ellipse cx="50" cy="56" rx="17" ry="25" fill={body} {...ink(2.6)} />
-        <path d="M42 40 C40 50 41 62 44 70" stroke="#B3A5F2" strokeWidth="3" strokeLinecap="round" fill="none" />
-        {/* her head, upside down: ears point down, a pink bow on one */}
-        <path d="M36 96 L30 122 L46 104 Z M64 96 L70 122 L54 104 Z" fill={body} {...ink(2.6)} />
-        <path d="M37 102 L34 115 L42 105 Z M63 102 L66 115 L58 105 Z" fill="#FFC4DA" />
-        <circle cx="50" cy="90" r="18" fill={body} {...ink(2.6)} />
-        <path d="M60 112 l6 -6 l2 8 Z M60 112 l-4 -8 l8 0 Z" fill="#FF6FA8" {...ink(1.6)} />
-        <ellipse cx="38" cy="86" rx="5" ry="3" fill="#FF9DB0" opacity="0.7" />
-        <ellipse cx="62" cy="86" rx="5" ry="3" fill="#FF9DB0" opacity="0.7" />
-        {/* asleep: closed eyes (upside down); for a moment one peeks open */}
-        <path d="M37 94 Q42 98 47 94" fill="none" {...ink(2.4)} />
-        <motion.path d="M53 94 Q58 98 63 94" fill="none" {...ink(2.4)} animate={poke ? { opacity: [1, 0, 0, 1] } : undefined} transition={{ duration: 1.3, times: [0, 0.1, 0.8, 1] }} />
-        <motion.g animate={poke ? { opacity: [0, 1, 1, 0] } : { opacity: 0 }} initial={{ opacity: 0 }} transition={{ duration: 1.3, times: [0, 0.1, 0.8, 1] }}>
-          <circle cx="58" cy="95" r="3.6" fill={INK} />
-          <circle cx="59.2" cy="96.4" r="1.2" fill="#fff" />
+        <motion.g {...flap}>
+          <path d="M50 24 C31 21 19 39 21 59 C22 68 25 74 30 78 C33 76 36 77 38 82 C42 81 46 83 50 87 Z" fill={wing} />
+          <path d="M43 30 C32 38 28 58 30 78 M44 36 C37 50 36 68 38 82" stroke={wingShade} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          <path d="M36 29 C29 34 25.5 43 25 53" stroke={body} strokeWidth="2.6" strokeLinecap="round" fill="none" />
         </motion.g>
-        <path d="M47 84 Q50 81 53 84" fill="none" {...ink(2)} />
+        <motion.g {...flap}>
+          <path d="M50 24 C69 21 81 39 79 59 C78 68 75 74 70 78 C67 76 64 77 62 82 C58 81 54 83 50 87 Z" fill={wingShade} />
+          <path d="M57 30 C68 38 72 58 70 78 M56 36 C63 50 64 68 62 82" stroke="#483896" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        </motion.g>
+        {/* feet holding on: her toes curl over the beam */}
+        <path d="M43 14 V34 M57 14 V34" stroke={shade} strokeWidth="5" strokeLinecap="round" />
+        <path d="M39.5 9.5 V14 M43 8.5 V14 M46.5 9.5 V14 M53.5 9.5 V14 M57 8.5 V14 M60.5 9.5 V14" stroke={body} strokeWidth="3.4" strokeLinecap="round" />
+        <ellipse cx="50" cy="55" rx="18" ry="27" fill={body} />
+        <path d="M57 30.2 C64.5 34.5 68 44 68 55 C68 70 60 82 50 82 C42 82 35.5 75 33 65 C46 72 60 60 57 30.2 Z" fill={shade} />
+        <path d="M40 40 C37.5 46 37 52 38 58" stroke={light} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+        {/* her head, upside down: ears point down, a pink bow on one */}
+        <path d="M33 93 C28 104 26 115 28.5 122 C29 124 31 124 32.5 122.5 C39 117 45 111 49 104 Z" fill={body} />
+        <path d="M67 93 C72 104 74 115 71.5 122 C71 124 69 124 67.5 122.5 C61 117 55 111 51 104 Z" fill={shade} />
+        <path d="M35.5 103 C33 109 32 114 32.2 117.5 C36.5 114 40 110 42.5 106.5 Z" fill="#FFC4DA" />
+        <path d="M64.5 103 C67 109 68 114 67.8 117.5 C63.5 114 60 110 57.5 106.5 Z" fill="#FF9DBF" />
+        <circle cx="50" cy="90" r="20" fill={body} />
+        <path d="M61 73.3 A20 20 0 1 1 33.5 101.3 C52 106 66 94 61 73.3 Z" fill={shade} />
+        <path d="M34 85 C35.5 80 39 76.5 43.5 75" stroke={light} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+        <ellipse cx="37" cy="86.5" rx="4.6" ry="3" fill="#FF9DB0" opacity="0.8" />
+        <ellipse cx="63" cy="86.5" rx="4.6" ry="3" fill="#FF9DB0" opacity="0.8" />
+        {/* the bow */}
+        <path d="M62 107 C57 101 53.5 101.5 53.5 105 C53.5 110 56 113 62 109 Z M64 107 C68 100 72.5 99.5 73 103 C73.6 108 71 112 64 109 Z" fill="#FF6FA8" />
+        <path d="M62 109 C58 109.5 55 108.5 53.6 106.5 C54 111 57 112.5 62 109 Z M64 109 C68 108.5 71 107 73 104.5 C73 109 70 112 64 109 Z" fill="#DB4888" />
+        <circle cx="63" cy="107.5" r="3" fill="#FF8FB8" />
+        {/* asleep: closed eyes (upside down); for a moment one peeks open */}
+        <path d="M37 94 Q42 98.5 47 94" fill="none" {...ink(2.4)} />
+        <motion.path d="M53 94 Q58 98.5 63 94" fill="none" {...ink(2.4)} animate={poke ? { opacity: [1, 0, 0, 1] } : undefined} transition={{ duration: 1.3, times: [0, 0.1, 0.8, 1] }} />
+        <motion.g animate={poke ? { opacity: [0, 1, 1, 0] } : { opacity: 0 }} initial={{ opacity: 0 }} transition={{ duration: 1.3, times: [0, 0.1, 0.8, 1] }}>
+          <circle cx="58" cy="94.5" r="4.2" fill={INK} />
+          <circle cx="56.7" cy="93" r="1.5" fill="#fff" />
+        </motion.g>
+        <path d="M46.5 85 Q50 81 53.5 85" fill="none" {...ink(2.2)} />
       </motion.g>
     </svg>
   )

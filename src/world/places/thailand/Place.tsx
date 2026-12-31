@@ -26,9 +26,10 @@ import { isCove } from './activities/hub/cove/list'
 import { MallTrip } from './activities/mall-trip/MallTrip'
 import { NanTrip } from './activities/nan-trip/NanTrip'
 import { PartySoon } from './PartySoon'
+import { SeaHouse } from './activities/sea-house/SeaHouse'
 import { SametTrip } from './activities/samet-trip/SametTrip'
 import { saidYes } from './trip/legs/Ask'
-import { MALL_FACTS, NAN_FACTS, SAMET_FACTS, TRIP_FACTS } from './trip/facts'
+import { MALL_FACTS, NAN_FACTS, SAMET_FACTS, SEA_HOUSE_FACTS, TRIP_FACTS } from './trip/facts'
 
 const Cove = lazy(() => import('./activities/hub/cove/Cove'))
 
@@ -46,7 +47,7 @@ export default function Place(props: PlaceProps) {
     closeIcon: '🏠 ▶',
     closeLabel: (info) => (info.id === 'mall-trip' ? "Back to Agong's house" : 'Back to the map'),
     layer: true,
-    facts: (info) => (info.id === 'boat-trip' ? TRIP_FACTS : info.id === 'nan-trip' ? NAN_FACTS : info.id === 'samet-trip' ? SAMET_FACTS : MALL_FACTS),
+    facts: (info) => (info.id === 'boat-trip' ? TRIP_FACTS : info.id === 'nan-trip' ? NAN_FACTS : info.id === 'samet-trip' ? SAMET_FACTS : info.id === 'sea-house' ? SEA_HOUSE_FACTS : MALL_FACTS),
     after: (info) => {
       // Opened from the home screen: back there, to the next pick (PlaceFrame).
       if (props.home) return backToMap()
@@ -88,6 +89,15 @@ export default function Place(props: PlaceProps) {
     return (
       <>
         <SametTrip onDone={finish} onExit={backToMap} />
+        {stamp}
+      </>
+    )
+  }
+  // The sea house on stilts: hers to fix, decorate and live in (in the works: no pin on the map yet).
+  if (activity === 'sea-house' && info) {
+    return (
+      <>
+        <SeaHouse onDone={finish} />
         {stamp}
       </>
     )

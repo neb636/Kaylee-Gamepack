@@ -112,7 +112,7 @@ export class RaceSlide extends Stage {
   private diveSaid = -99
 
   constructor(renderer: WebGLRenderer, private rev: RaceEvents, start: { round: number }) {
-    super(renderer, rev)
+    super(renderer, rev, 'mall')
     const { scene, bag } = this
     scene.background = new Color('#4A4166')
     this.rig.fov = 34

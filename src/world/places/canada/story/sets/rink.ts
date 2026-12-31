@@ -23,7 +23,7 @@ export interface RinkSet {
 /** The canal on a bright winter afternoon. */
 export const RINK_SET: FilmSet<RinkSet> = {
   id: 'rink',
-  look: { sky: ['#9CCBF5', '#CFE6FA', '#F4E9F4'], fog: ['#E6EFFA', 50, 190] },
+  look: { sky: ['#9CCBF5', '#CFE6FA', '#F4E9F4'], fog: ['#E6EFFA', 50, 190], air: 'snowday' },
   build(s, root) {
     const canal = buildCanal(s.bag)
     root.add(canal.root)
@@ -52,7 +52,7 @@ export const RINK_SET: FilmSet<RinkSet> = {
 export const RINK_EVENING: FilmSet<RinkSet> = {
   ...RINK_SET,
   id: 'rink-evening',
-  look: { sky: ['#6F6AB8', '#E7A6C8', '#FFD9B8'], fog: ['#F2D8E4', 50, 190], light: [0.92, 0.85], tint: '#FFE9E0', clouds: true },
+  look: { sky: ['#6F6AB8', '#E7A6C8', '#FFD9B8'], fog: ['#F2D8E4', 50, 190], light: [0.92, 0.85], tint: '#FFE9E0', clouds: true, air: 'rinkdusk' },
   build(s, root) {
     const set = RINK_SET.build(s, root)
     set.cup.visible = false

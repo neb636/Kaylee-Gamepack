@@ -1,10 +1,20 @@
-// The pink lotus, Egypt's flower, drawn by hand: floating on the Nile on its lily pad, strung on the felucca's garland,
-// and worn by the hippo as a crown.
+// The pink lotus, Egypt's flower, drawn by hand in flat tones with no outline: floating on the Nile on its lily pad,
+// strung on the felucca's garland, and worn by the hippo as a crown.
 import type { CSSProperties } from 'react'
-import { INK } from '../../kit/ink'
 
-const PETAL = 'M0 0 C-13 -12 -11 -34 0 -46 C11 -34 13 -12 0 0Z'
-const line = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
+const PETAL = 'M0 1 C-14 -12 -12 -35 0 -48 C12 -35 14 -12 0 1Z'
+/** The half of a petal that turns away from the light. */
+const PETAL_SHADE = 'M0 1 C14 -12 12 -35 0 -48 C5 -34 6 -14 0 1Z'
+
+/** One petal, leaning `turn` degrees. Its lower side is in the shade (the right side when it stands up). */
+function Petal({ turn = 0, size = 1, fill, shade }: { turn?: number; size?: number; fill: string; shade: string }) {
+  return (
+    <g transform={`rotate(${turn}) scale(${turn < 0 ? -size : size} ${size})`}>
+      <path d={PETAL} fill={fill} />
+      <path d={PETAL_SHADE} fill={shade} />
+    </g>
+  )
+}
 
 /** The drawing itself, in a 100 x 84 box (the flower's base is at 50, 64), for use inside another SVG. */
 export function LotusArt({ pad = true }: { pad?: boolean }) {
@@ -12,25 +22,26 @@ export function LotusArt({ pad = true }: { pad?: boolean }) {
     <>
       {pad && (
         <>
-          <path d="M50 51 C78 51 96 57 96 66 C96 75 78 81 50 81 C22 81 4 75 4 66 C4 57 22 51 50 51Z" fill="#8FE3C8" {...line} />
-          <path d="M50 66 L84 78" {...line} strokeWidth="2.4" fill="none" />
-          <path d="M14 64 C22 58 34 56 46 56" stroke="#C7F3E4" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M50 53 C79 53 97 59 97 68 C97 77 79 83 50 83 C21 83 3 77 3 68 C3 59 21 53 50 53Z" fill="#5CC6A6" />
+          <path d="M50 50 C79 50 97 56 97 65 C97 69 93 72.5 86 75 L64 67.5 L74 78 C67 79.3 59 80 50 80 C21 80 3 74 3 65 C3 56 21 50 50 50Z" fill="#8FE3C8" />
+          <path d="M11 63.5 C17 58.5 25 56 35 54.8" stroke="#C7F3E4" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M50 58 C66 58 78 61 78 65 C78 69 66 72 50 72 C34 72 22 69 22 65 C22 61 34 58 50 58Z" fill="#5CC6A6" />
         </>
       )}
-      <g transform="translate(50 64)" {...line}>
-        <path d={PETAL} fill="#F2609C" transform="rotate(-74) scale(0.9)" />
-        <path d={PETAL} fill="#F2609C" transform="rotate(74) scale(0.9)" />
-        <path d={PETAL} fill="#FF6FA8" transform="rotate(-42)" />
-        <path d={PETAL} fill="#FF6FA8" transform="rotate(42)" />
-        <path d={PETAL} fill="#FF8FB8" transform="scale(1.06)" />
-        <g fill="#FFD766" stroke="none">
-          <circle cx="-7" cy="-33" r="3" />
-          <circle cx="0" cy="-36" r="3" />
-          <circle cx="7" cy="-33" r="3" />
+      <g transform="translate(50 64)">
+        <Petal turn={-74} size={0.92} fill="#F2609C" shade="#DB4888" />
+        <Petal turn={74} size={0.92} fill="#F2609C" shade="#DB4888" />
+        <Petal turn={-44} fill="#FF7BB0" shade="#F2609C" />
+        <Petal turn={44} fill="#FF7BB0" shade="#F2609C" />
+        <Petal size={1.06} fill="#FF8FB8" shade="#FF6FA8" />
+        <g fill="#FFD766">
+          <circle cx="-8" cy="-34" r="3.2" />
+          <circle cx="8" cy="-34" r="3.2" />
+          <circle cx="0" cy="-37.5" r="3.2" />
         </g>
-        <path d={PETAL} fill="#FF8FB8" transform="rotate(-24) scale(0.82)" />
-        <path d={PETAL} fill="#FF8FB8" transform="rotate(24) scale(0.82)" />
-        <path d={PETAL} fill="#FFC4DA" transform="scale(0.72)" />
+        <Petal turn={-25} size={0.84} fill="#FFA9CA" shade="#FF8FB8" />
+        <Petal turn={25} size={0.84} fill="#FFA9CA" shade="#FF8FB8" />
+        <Petal size={0.72} fill="#FFDCE9" shade="#FFC4DA" />
       </g>
     </>
   )

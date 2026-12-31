@@ -1,64 +1,56 @@
-// What Pip wears in the hot sun, drawn by hand in her own coordinates (her 400 x 480 box) and with her ink line, so
-// the same drawing is the thing in the tray and the thing on her. No generated pictures (docs/art.md).
+// What Pip wears in the hot sun, drawn by hand in her own coordinates (her 400 x 480 box) and in her flat look (no
+// outlines: a base, a shade and a light tone), so the same drawing is the thing in the tray and the thing on her. No
+// generated pictures (docs/art.md).
 import type { ReactNode } from 'react'
-import { inkPass, line } from '../../../kit/ink'
+import { line } from '../../../kit/ink'
 
-/** One outline round a pile of shapes: the shapes with an ink stroke, then again as fills (kit/ink.ts). */
-export function inked(shapes: (pass: boolean) => ReactNode) {
-  return (
-    <>
-      <g {...inkPass()}>{shapes(true)}</g>
-      {shapes(false)}
-    </>
-  )
-}
-
-const STRAW = '#FBE08A'
-const STRAW_SHADE = '#EFC45C'
-const STRAW_LIGHT = '#FFF3BE'
+const STRAW = '#FBDD80'
+const STRAW_SHADE = '#EDBB52'
+const STRAW_LIGHT = '#FFF0B0'
+const STRAW_LINE = '#D9A03A'
 const PINK = '#FF5C9A'
 const PINK_SHADE = '#DE3F82'
 const PINK_LIGHT = '#FF9CC4'
+const BLUE = '#8CCFFF'
+const BLUE_SHADE = '#5FB0EA'
+const RED = '#FF6B6B'
+const RED_SHADE = '#DB4A60'
+
+/** Pip's pink bow, its knot at 0,0: the one on her head and the one on her hat. */
+export function Bow() {
+  return (
+    <>
+      <path d="M0 0 C-9 -12 -24 -25 -33 -21 C-43 -10 -41 13 -31 22 C-22 25 -9 11 0 0Z M0 0 C9 -14 22 -28 32 -24 C43 -12 40 12 30 21 C21 24 9 11 0 0Z" fill={PINK} />
+      <path d="M0 0 C-9 11 -22 25 -31 22 C-34 20 -36 16 -37 11 C-28 16 -12 10 0 0Z M0 0 C9 11 21 24 30 21 C33 19 35 14 37 9 C28 15 12 10 0 0Z" fill={PINK_SHADE} />
+      <path d="M0 0 C-7 -8 -14 -11 -20 -10 C-17 -3 -17 2 -20 8 C-13 8 -6 5 0 0Z M0 0 C7 -9 14 -13 20 -12 C17 -4 17 1 20 7 C13 8 6 5 0 0Z" fill={PINK_SHADE} />
+      <path d="M-32 -13 C-35 -8 -35 -3 -34 1 M31 -16 C34 -11 35 -6 34 -2" {...line(3.5, PINK_LIGHT)} />
+      <circle r="10" fill={PINK} />
+      <path d="M8.5 -5 A10 10 0 1 1 -8.5 5 C-1 8 7 4 8.5 -5Z" fill={PINK_SHADE} />
+      <circle cx="-2.5" cy="-3.5" r="3" fill={PINK_LIGHT} />
+    </>
+  )
+}
 
 /** A straw sun hat with a pink ribbon and bow. It sits on her head: the brim over her brow, her ears either side. */
 export function SunHat() {
   return (
     <g transform="rotate(-5 200 110)">
-      {inked((pass) => (
-        <>
-          {/* the brim, then the crown standing on it */}
-          <ellipse cx="200" cy="112" rx="108" ry="27" fill={STRAW} />
-          {!pass && (
-            <>
-              <path d="M92 112 C92 127 140 139 200 139 C226 139 250 137 268 133 C240 128 160 126 108 100 C98 104 92 108 92 112Z" fill={STRAW_SHADE} opacity="0.7" />
-              <path {...line(2.2, '#D9A93F')} d="M112 122 C150 134 250 134 288 122 M130 100 C120 103 112 107 108 111 M270 100 C280 103 288 107 292 111" opacity="0.8" />
-            </>
-          )}
-          <path d="M146 110 C144 66 170 42 200 42 C230 42 256 66 254 110 C236 121 164 121 146 110Z" fill={STRAW} />
-          {!pass && (
-            <>
-              <path d="M146 110 C144 66 170 42 200 42 C176 52 164 78 168 117 C158 115 150 113 146 110Z" fill={STRAW_SHADE} opacity="0.75" />
-              <path d="M212 52 C230 58 240 72 243 88" {...line(5, STRAW_LIGHT)} />
-              <path {...line(2, '#D9A93F')} d="M158 76 C180 84 220 84 242 76 M170 58 C186 64 214 64 230 58" opacity="0.6" />
-              {/* the ribbon round the crown */}
-              <path d="M145.5 92 C164 104 236 104 254.5 92 L254 110 C236 121 164 121 146 110Z" fill={PINK} />
-              <path d="M145.5 92 C152 96 160 99 170 101 L170 118 C160 116 152 113 146 110Z" fill={PINK_SHADE} />
-              <path {...line()} d="M145.5 92 C164 104 236 104 254.5 92" />
-            </>
-          )}
-        </>
-      ))}
+      {/* the brim, then the crown standing on it */}
+      <ellipse cx="200" cy="112" rx="108" ry="27" fill={STRAW} />
+      <path d="M92 112 C92 127 140 139 200 139 C260 139 308 127 308 112 C308 104 296 97 276 92 C290 104 282 116 256 122 C200 134 130 130 92 112Z" fill={STRAW_SHADE} />
+      <path d="M102 107 C108 101 122 96 138 92" {...line(5, STRAW_LIGHT)} />
+      <path d="M118 116 C150 125 182 128 212 127" {...line(2.2, STRAW_LINE)} opacity="0.6" />
+      <path d="M146 110 C144 66 170 42 200 42 C230 42 256 66 254 110 C236 121 164 121 146 110Z" fill={STRAW} />
+      <path d="M254 110 C256 66 230 42 200 42 C226 54 236 80 231 117 C240 115 249 113 254 110Z" fill={STRAW_SHADE} />
+      <path d="M158 86 C159 72 168 60 180 54" {...line(6, STRAW_LIGHT)} />
+      <path {...line(2, STRAW_LINE)} d="M170 77 C190 83 222 83 243 76 M188 61 C202 64 218 63 230 59" opacity="0.6" />
+      {/* the ribbon round the crown */}
+      <path d="M145.5 92 C164 104 236 104 254.5 92 L254 110 C236 121 164 121 146 110Z" fill={PINK} />
+      <path d="M254.5 92 C248 96 241 98.5 233 99.7 L231 117 C240 115 249 113 254 110Z" fill={PINK_SHADE} />
       {/* the bow, on the sunny side */}
       <g transform="translate(248 104) rotate(8)">
-        {inked((pass) => (
-          <>
-            <path d="M-2 4 L-16 38 L-3 34 L4 6Z M4 4 L22 34 L10 37 L-1 8Z" fill={PINK_SHADE} />
-            <path d="M0 0 L-32 -20 C-42 -4 -38 14 -28 22Z M0 0 L30 -24 C42 -8 38 12 28 20Z" fill={PINK} />
-            {!pass && <path d="M-27 -12 C-32 -4 -32 6 -27 14 M26 -15 C32 -6 32 4 27 12" {...line(3.5, PINK_LIGHT)} />}
-            <circle r="10" fill={PINK} />
-            {!pass && <circle cx="2.5" cy="-3" r="3.5" fill={PINK_LIGHT} />}
-          </>
-        ))}
+        <path d="M-2 4 L-17 37 Q-9 38 -3 33 L5 6Z M4 4 L-1 8 L10 37 Q17 38 22 33Z" fill={PINK_SHADE} />
+        <Bow />
       </g>
     </g>
   )
@@ -66,20 +58,19 @@ export function SunHat() {
 
 const HEART = 'M0 22 C-34 4 -32 -24 -14 -24 C-5 -24 0 -17 0 -12 C0 -17 5 -24 14 -24 C32 -24 34 4 0 22Z'
 
-/** Pink heart sunglasses. The lenses are see-through, so her eyes still blink and look about behind them. */
+/** Pink heart sunglasses: a darker rim peeks out underneath and on the right, a pale glint on each lens. */
 export function Sunglasses() {
   return (
     <g>
-      <path d="M190 156 Q200 148 210 156" stroke="#3F2A26" strokeWidth={10} fill="none" strokeLinecap="round" />
-      <path d="M190 156 Q200 148 210 156" stroke={PINK} strokeWidth={5.5} fill="none" strokeLinecap="round" />
+      <path d="M188 158 Q200 149 212 158" {...line(8, PINK_SHADE)} />
       {[166, 234].map((x) => (
         <g key={x} transform={`translate(${x} 162) scale(1.08)`}>
-          <path d={HEART} fill="#3F2A26" stroke="#3F2A26" strokeWidth={13} strokeLinejoin="round" />
-          <path d={HEART} fill={PINK} stroke={PINK} strokeWidth={8} strokeLinejoin="round" />
-          <path d={HEART} fill="#FFE1EE" />
-          <path d={HEART} fill="#6A57C7" opacity="0.62" />
-          <path d="M-17 -14 C-12 -18 -8 -17 -5 -13" stroke="#fff" strokeWidth={4} strokeLinecap="round" fill="none" opacity="0.85" />
-          <circle cx="15" cy="-8" r="2.2" fill="#fff" opacity="0.8" />
+          <path d={HEART} transform="translate(1.5 2.5)" fill={PINK_SHADE} stroke={PINK_SHADE} strokeWidth={9} strokeLinejoin="round" />
+          <path d={HEART} fill={PINK} stroke={PINK} strokeWidth={9} strokeLinejoin="round" />
+          <path d={HEART} fill="#A492D8" />
+          <path d="M14 -24 C32 -24 34 4 0 22 C-8 18 -14 13 -18 8 C8 12 24 -4 14 -24Z" fill="#8672C6" />
+          <path d="M-17 -13 C-13 -18 -8 -18 -5 -14" {...line(4, '#fff')} opacity="0.9" />
+          <circle cx="11" cy="-13" r="2.4" fill="#fff" opacity="0.85" />
         </g>
       ))}
     </g>
@@ -92,30 +83,25 @@ export function WaterBottle({ strap = true }: { strap?: boolean }) {
     <g>
       {strap && (
         <>
-          <path d="M246 244 C210 300 170 350 138 372" stroke="#3F2A26" strokeWidth={13} fill="none" strokeLinecap="round" />
-          <path d="M246 244 C210 300 170 350 138 372" stroke={PINK} strokeWidth={8} fill="none" strokeLinecap="round" />
+          <path d="M253 230 C212 298 170 350 138 372" {...line(10, PINK)} />
+          {/* in the shade under her chin */}
+          <path d="M253 230 C246 242 239 253 232 264" {...line(10, PINK_SHADE)} strokeLinecap="butt" />
         </>
       )}
       <g transform="translate(124 400) rotate(-6)">
-        {inked((pass) => (
-          <>
-            {/* the carry loop, the lid, the neck, the bottle */}
-            <path d="M-12 -52 C-14 -72 14 -72 12 -52 L5 -52 C6 -63 -6 -63 -5 -52Z" fill={PINK} fillRule="evenodd" />
-            <rect x="-17" y="-54" width="34" height="16" rx="5" fill={PINK} />
-            <rect x="-11" y="-40" width="22" height="10" fill="#C9E9FF" />
-            <path d="M-26 -18 C-26 -28 -18 -32 -11 -32 L11 -32 C18 -32 26 -28 26 -18 L26 40 C26 50 18 56 8 56 L-8 56 C-18 56 -26 50 -26 40Z" fill="#C9E9FF" />
-            {!pass && (
-              <>
-                {/* the water inside, a shine down the sunny side, the heart */}
-                <path d="M-26 -8 C-14 -12 -6 -4 4 -7 C12 -10 20 -6 26 -8 L26 40 C26 50 18 56 8 56 L-8 56 C-18 56 -26 50 -26 40Z" fill="#7CC8F7" />
-                <path d="M-26 -8 L-26 40 C-26 50 -18 56 -8 56 L-2 56 C-12 52 -16 44 -16 34 L-16 -9Z" fill="#5FB0EA" opacity="0.7" />
-                <path d="M16 -20 L16 36" {...line(5, '#fff')} opacity="0.75" />
-                <path d="M-17 -54 h12 v16 h-7 a5 5 0 0 1 -5 -5Z" fill={PINK_SHADE} opacity="0.7" />
-                <path {...line(2.2)} fill="#FF7FB0" d="M-1 34 C-22 22 -20 4 -9 4 C-4 4 -1 8 -1 11 C-1 8 2 4 7 4 C18 4 20 22 -1 34Z" />
-              </>
-            )}
-          </>
-        ))}
+        {/* the carry loop, the neck, the lid, the bottle */}
+        <path d="M-9 -52 C-10 -68 10 -68 9 -52" {...line(7, PINK_SHADE)} />
+        <rect x="-11" y="-42" width="22" height="14" fill="#9CCFF2" />
+        <rect x="-17" y="-55" width="34" height="17" rx="6" fill={PINK} />
+        <path d="M6 -55 H11 A6 6 0 0 1 17 -49 V-44 A6 6 0 0 1 11 -38 H4 Q8 -46 6 -55Z" fill={PINK_SHADE} />
+        <path d="M-26 -18 C-26 -28 -18 -33 -11 -33 L11 -33 C18 -33 26 -28 26 -18 L26 40 C26 50 18 56 8 56 L-8 56 C-18 56 -26 50 -26 40Z" fill="#C9E9FF" />
+        <path d="M11 -33 C18 -33 26 -28 26 -18 V0 H13 V-18 C13 -25 11 -30 6 -33Z" fill="#A9D8F7" />
+        {/* the water inside, its shade side, a shine down the sunny side, the heart */}
+        <path d="M-26 -8 C-14 -12 -6 -4 4 -7 C12 -10 20 -6 26 -8 L26 40 C26 50 18 56 8 56 L-8 56 C-18 56 -26 50 -26 40Z" fill="#7CC8F7" />
+        <path d="M26 -8 L26 40 C26 50 18 56 8 56 L-8 56 C-14 56 -20 53 -23 49 C-2 52 13 46 13 26 V-8.5 C18 -8.5 22 -7 26 -8Z" fill={BLUE_SHADE} />
+        <path d="M-18 -20 V32" {...line(5, '#fff')} opacity="0.75" />
+        <path fill={PINK} d="M1 35 C-21 23 -19 4 -8 4 C-3 4 0 8 1 11 C2 8 5 4 10 4 C21 4 23 23 1 35Z" />
+        <path fill={PINK_SHADE} d="M10 4 C21 4 23 23 1 35 C-5 32 -9 28 -11 24 C6 27 14 16 10 4Z" />
       </g>
     </g>
   )
@@ -123,25 +109,22 @@ export function WaterBottle({ strap = true }: { strap?: boolean }) {
 
 /** Woolly mittens on a string: for snow, not for the outback. */
 export function Mittens() {
-  const one = (pass: boolean) => (
+  // The second one is mirrored, so its shade is drawn on the other side.
+  const one = (mirrored: boolean) => (
     <>
-      <ellipse cx="-21" cy="2" rx="9" ry="14" transform="rotate(-28 -21 2)" fill="#8CCFFF" />
-      <path d="M-18 24 L-18 -10 C-18 -34 18 -34 18 -10 L18 24Z" fill="#8CCFFF" />
-      {!pass && (
-        <>
-          <path d="M-18 24 L-18 -10 C-18 -22 -10 -28 -2 -28 C-8 -20 -9 -6 -9 24Z" fill="#5FB0EA" opacity="0.65" />
-          <path d="M3 -16 V8 M-7 -10 L13 2 M13 -10 L-7 2" {...line(3, '#fff')} />
-        </>
-      )}
-      <rect x="-21" y="20" width="42" height="17" rx="7" fill="#fff" />
-      {!pass && <path d="M-10 23 V34 M0 23 V34 M10 23 V34" {...line(2.2, '#C9BDEB')} />}
+      <ellipse cx="-21" cy="2" rx="9" ry="14" transform="rotate(-28 -21 2)" fill={mirrored ? BLUE_SHADE : BLUE} />
+      <path d="M-18 24 L-18 -10 C-18 -34 18 -34 18 -10 L18 24Z" fill={BLUE} />
+      <path d={mirrored ? 'M-18 24 L-18 -10 C-18 -22 -10 -28 -2 -28 C-9 -20 -10 -6 -10 24Z' : 'M18 24 L18 -10 C18 -22 10 -28 2 -28 C9 -20 10 -6 10 24Z'} fill={BLUE_SHADE} />
+      <path d="M0 -16 V8 M-10 -10 L10 2 M10 -10 L-10 2" {...line(3, '#fff')} />
+      <rect x="-21" y="20" width="42" height="17" rx="7" fill={mirrored ? '#E0D7F8' : '#F1ECFF'} />
+      <path d="M-10 25 V32 M0 25 V32 M10 25 V32" {...line(2.2, '#C9BDEB')} />
     </>
   )
   return (
     <g>
       <path d="M40 99 C48 122 76 122 86 99" {...line(3.5, PINK)} />
-      <g transform="translate(38 62) rotate(-14)">{inked(one)}</g>
-      <g transform="translate(86 62) rotate(14) scale(-1 1)">{inked(one)}</g>
+      <g transform="translate(38 62) rotate(-14)">{one(false)}</g>
+      <g transform="translate(86 62) rotate(14) scale(-1 1)">{one(true)}</g>
     </g>
   )
 }
@@ -150,28 +133,15 @@ export function Mittens() {
 export function Scarf() {
   return (
     <g>
-      {inked((pass) => (
-        <>
-          {/* the two tails, then the loop that goes round a neck */}
-          <path d="M42 46 L26 100 L48 106 L60 52Z" fill="#FF6B6B" />
-          <path d="M64 52 L74 108 L96 102 L82 46Z" fill="#FF6B6B" />
-          {!pass && (
-            <>
-              <path d="M36.5 64 L56.5 69.5 L53.5 82 L32.5 77Z M67 68 L87 63 L90 76 L69.5 81Z" fill="#fff" />
-              <path d="M42 46 L26 100 L34 102 L49 48Z M64 52 L74 108 L81 106 L71 50Z" fill="#D9485E" opacity="0.55" />
-              <path d="M28 104 L26 114 M36 106 L35 116 M44 108 L44 118 M78 110 L79 120 M86 108 L88 118 M93 105 L96 115" {...line(3, '#D9485E')} />
-            </>
-          )}
-          <path d="M22 36 A38 21 0 1 0 98 36 A38 21 0 1 0 22 36Z M44 34 A16 6 0 1 1 76 34 A16 6 0 1 1 44 34Z" fill="#FF6B6B" fillRule="evenodd" />
-          {!pass && (
-            <>
-              <path d="M22 36 A38 21 0 0 0 60 57 C44 54 34 46 33 34 C33 28 38 23 46 20 C32 22 22 28 22 36Z" fill="#D9485E" opacity="0.55" />
-              <path d="M70 42.5 L78 55 L90 50.5 L80 39Z M30 39 L38 51 L49 55.5 L43 41.500Z" fill="#fff" />
-              <path d="M52 19 C64 16 80 19 88 25" {...line(4, '#FFA3A3')} />
-            </>
-          )}
-        </>
-      ))}
+      {/* the two tails (in shade under the loop), then the loop that goes round a neck */}
+      <path d="M28 104 L26 114 M36 106 L35 116 M44 108 L44 118 M78 110 L79 120 M86 108 L88 118 M93 105 L96 115" {...line(3.5, RED_SHADE)} />
+      <path d="M42 46 L26 104 L48 110 L60 52Z M64 52 L74 112 L96 106 L82 46Z" fill={RED} />
+      <path d="M36.5 66 L55.5 71.5 L52 84 L33 79Z M66.5 70 L87 65 L90 78 L69 83Z" fill="#fff" />
+      <path d="M42 46 L38.5 59 Q48 66 56.5 66.5 L60 52Z M64 52 L66.2 66 Q78 65 85.5 59 L82 46Z" fill={RED_SHADE} />
+      <path d="M22 36 A38 21 0 1 0 98 36 A38 21 0 1 0 22 36Z M44 34 A16 6 0 1 1 76 34 A16 6 0 1 1 44 34Z" fill={RED} fillRule="evenodd" />
+      <path d="M98 36 A38 21 0 0 1 24 43 C44 56 84 52 86 24 C94 27 98 31 98 36Z" fill={RED_SHADE} />
+      <path d="M66 42 L70 56 L83 52.5 L76 39.5Z M30 39 L36 52 L47 55.8 L44 41.5Z" fill="#fff" />
+      <path d="M34 25 C42 19 54 17 66 18" {...line(4, '#FFA3A3')} />
     </g>
   )
 }

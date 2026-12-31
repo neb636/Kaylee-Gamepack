@@ -211,7 +211,7 @@ export class CarnivalSnowballs implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'snowday', 1, 6)
   private park: Park
   private trail: Trail
   private anchorEls = new Map<string, HTMLElement>()

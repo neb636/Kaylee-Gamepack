@@ -31,7 +31,7 @@ const c2 = new Color()
 
 export const LAKE: FilmSet<LakeSet> = {
   id: 'canoe',
-  look: { sky: ['#8CC8F7', '#C4E8FA', '#E6F5F2'], fog: [SKY, 160, 820], clouds: true },
+  look: { sky: ['#8CC8F7', '#C4E8FA', '#E6F5F2'], fog: [SKY, 160, 820], clouds: true, air: 'glacier' },
   build(s, root) {
     const shore = buildShore(s.bag)
     root.add(shore.land, shore.shallows, shore.flour, shore.logs, mirror(shore.land, s.bag))

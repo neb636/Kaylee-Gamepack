@@ -1,5 +1,5 @@
 // The things she plays with in the Gum Tree Forest, drawn by hand: the gum leaf, the silly foods Koko won't eat, the
-// butterfly, the hearts and the lullaby notes. They wear Koko's ink line (scenery has none: ForestScene.tsx).
+// butterfly, the hearts and the lullaby notes. The leaf and the foods wear an ink line; the butterfly is flat, like Koko.
 import type { CSSProperties } from 'react'
 
 const INK = '#3A2A33'
@@ -76,18 +76,27 @@ function Donut({ style }: PicProps) {
 export const FOODS = { pizza: PizzaSlice, icecream: IceCream, donut: Donut }
 export type FoodName = keyof typeof FOODS
 
-/** A pink butterfly seen from above. Flap it by squeezing the whole picture sideways (`scaleX`). */
+/** A pink butterfly seen from above, no outline. Flap it by squeezing the whole picture sideways (`scaleX`). */
 export function Butterfly({ style }: PicProps) {
   return (
     <svg viewBox="0 0 60 50" aria-hidden style={{ ...fit, ...style }}>
-      <path d="M30 24C24 6 6 2 4 14C2 24 16 28 30 24Z" fill="#FF8FB8" {...ink} strokeWidth="2.4" />
-      <path d="M30 24C36 6 54 2 56 14C58 24 44 28 30 24Z" fill="#FF8FB8" {...ink} strokeWidth="2.4" />
-      <path d="M30 25C22 26 10 30 13 39C16 47 28 40 30 25Z" fill="#B9A6F5" {...ink} strokeWidth="2.4" />
-      <path d="M30 25C38 26 50 30 47 39C44 47 32 40 30 25Z" fill="#B9A6F5" {...ink} strokeWidth="2.4" />
-      <circle cx="14" cy="14" r="3.4" fill="#FFF6CC" />
-      <circle cx="46" cy="14" r="3.4" fill="#FFF6CC" />
-      <ellipse cx="30" cy="26" rx="2.8" ry="11" fill={INK} />
-      <path d="M29 16C27 10 24 8 22 8M31 16C33 10 36 8 38 8" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+      {/* the lower wings sit behind; the right side is a tone darker */}
+      <path d="M30 23C20 23 8 29 11 39C15 49 29 41 31 27Z" fill="#B9A6F5" />
+      <path d="M30 23C40 23 52 29 49 39C45 49 31 41 29 27Z" fill="#9C86E2" />
+      <path d="M27 30C21 30 15 33 16 38C18 42 25 37 27 30Z" fill="#D8CCFF" />
+      <path d="M33 30C39 30 45 33 44 38C42 42 35 37 33 30Z" fill="#B9A6F5" />
+      <path d="M31 26C25 5 5 -1 2.5 13C1 25 17 30 31 26Z" fill="#FF8FB8" />
+      <path d="M29 26C35 5 55 -1 57.5 13C59 25 43 30 29 26Z" fill="#F0709F" />
+      <path d="M27 21C23 11 12 5 8 12C5.5 19 17 24 27 21Z" fill="#FFB8D2" />
+      <path d="M33 21C37 11 48 5 52 12C54.5 19 43 24 33 21Z" fill="#FF8FB8" />
+      <circle cx="13" cy="13.5" r="3.4" fill="#FFF6CC" />
+      <circle cx="47" cy="13.5" r="3.4" fill="#FFE9A6" />
+      <path d="M29 15C27 10 24.5 7.5 21.5 7M31 15C33 10 35.5 7.5 38.5 7" fill="none" stroke="#7A5596" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="21.5" cy="7" r="1.7" fill="#7A5596" />
+      <circle cx="38.5" cy="7" r="1.7" fill="#7A5596" />
+      <path d="M30 18C34 18 34 30 30 39C26 30 26 18 30 18Z" fill="#7A5596" />
+      <circle cx="30" cy="17" r="3.6" fill="#7A5596" />
+      <path d="M28.8 21C28 26 28.5 30 29.5 33" fill="none" stroke="#A681C4" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

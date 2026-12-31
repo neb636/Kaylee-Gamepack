@@ -1,8 +1,9 @@
-// Mama kangaroo: a layered SVG puppet with a real pouch. Whatever is passed as `pouch` (e.g. an embedded <Pip />)
-// is drawn between her belly and the front of the pouch, so it peeks out and moves with her.
+// Mama kangaroo: a layered SVG puppet with a real pouch, in the flat look like Pip: no outlines, form from a base, a
+// shade (right and underneath) and a light tone. Whatever is passed as `pouch` (e.g. an embedded <Pip />) is drawn
+// between her belly and the front of the pouch, so it peeks out and moves with her.
 import { forwardRef, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { setA, setT, show, usePuppet, type PuppetHandle } from '../../../../sdk'
-import { inkPass, line, useInk } from '../../../kit/ink'
+import { line } from '../../../kit/ink'
 import { ROO_ACTIONS, rooMotion } from './roo'
 
 export interface MamaProps {
@@ -19,16 +20,41 @@ export const MAMA_POUCH = { x: 116, y: 340, scale: 0.42 }
 
 type Part = 'root' | 'head' | 'earL' | 'earR' | 'tail' | 'armL' | 'foreL' | 'armR' | 'foreR' | 'footL' | 'footR' | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'pupilL' | 'pupilR' | 'browL' | 'browR' | 'mouth' | 'tongue' | 'smile' | 'shadow'
 
+// Pip's fur a step deeper, so the joey stands out in front of her.
 const FUR = '#D99158'
-const FUR_DARK = '#C47C45'
-const CREAM = '#F8E4C4'
+const FUR_DARK = '#C0764A'
+const FUR_DEEP = '#99552F'
+const FUR_LIGHT = '#E9B07E'
+const CREAM = '#FBE8CB'
+const CREAM_DARK = '#EFCDA5'
+const CREAM_LIGHT = '#FFF6E6'
 const INNER = '#F6A0AE'
+const INNER_DARK = '#E28195'
+const PETAL = '#FF8FB8'
+const PETAL_DARK = '#EC5F96'
+
+// Shapes that are both a fill and the clip for their own shade.
+const TAIL = 'M16 -28 C-30 -8 -84 4 -124 -34 C-132 -44 -150 -40 -146 -24 C-122 22 -62 36 16 28 Z'
+const FOOT = 'M-66 6 C-68 -15 -34 -28 8 -26 C48 -25 79 -11 76 7 C73 21 -61 22 -66 6 Z'
+// The neck reaches well up under the head, so the head stays on her shoulders through hops and talking.
+const BODY = 'M200 192 C222 192 238 204 244 228 C252 262 264 300 272 350 C283 419 300 490 294 530 C288 562 244 568 200 568 C156 568 112 562 106 530 C100 490 117 419 128 350 C136 300 148 262 156 228 C162 204 178 192 200 192Z'
+// Narrow between the shoulders (so a raised arm never sits on it), wide over the belly, ending behind the pouch.
+const BELLY = 'M200 212 C212 212 215 262 217 308 C221 344 244 352 248 402 C250 450 232 520 200 524 C168 520 150 450 152 402 C156 352 179 344 183 308 C185 262 188 212 200 212Z'
+const THIGH_L = 'M148 430 C104 428 86 492 91 530 C96 562 132 572 168 564 C184 538 182 462 148 430Z'
+const THIGH_R = 'M252 430 C296 428 314 492 309 530 C304 562 268 572 232 564 C216 538 218 462 252 430Z'
+const POUCH = 'M141 442 Q200 472 259 442 C264 504 239 541 200 541 C161 541 136 504 141 442Z'
+const EAR_L = 'M-22 8 C-38 -44 -28 -112 -2 -132 C24 -114 34 -46 20 8 Z'
+const EAR_R = 'M-20 8 C-34 -46 -24 -114 2 -132 C28 -112 38 -44 22 8 Z'
+const SKULL = 'M200 86 C250 86 276 118 276 156 C276 200 246 234 200 234 C154 234 124 200 124 156 C124 118 150 86 200 86Z'
+// Where the joey shows: anywhere above the rim, and below it only behind the pouch's front.
+const PEEK = 'M40 0 H360 V443 H254 C257 500 235 535 200 535 C165 535 143 500 146 443 H40 Z'
+const CLIPS = { tail: TAIL, foot: FOOT, body: BODY, belly: BELLY, thighL: THIGH_L, thighR: THIGH_R, pouch: POUCH, earL: EAR_L, earR: EAR_R, skull: SKULL, peek: PEEK }
 
 /** Mama kangaroo. Actions: hop, cheer, wave, dance, wiggle, shake, fan, hug. Voice: mama. */
 export const Mama = forwardRef<PuppetHandle, MamaProps>(function Mama({ height, style, pouch, flip, onTap }, ref) {
   const [motion] = useState(() => rooMotion(110))
-  const ink = useInk<Part>()
-  const clip = `pouch-${useId().replace(/:/g, '')}`
+  const id = useId().replace(/:/g, '')
+  const clip = (name: keyof typeof CLIPS) => `url(#${id}-${name})`
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'mama',
     actions: ROO_ACTIONS,
@@ -68,126 +94,155 @@ export const Mama = forwardRef<PuppetHandle, MamaProps>(function Mama({ height, 
         setA(p.tongue, 'd', '')
       }
       show(p.smile, m <= 0.05)
-      ink.sync(p)
     },
   })
 
-  // Each group is drawn twice: an ink copy (one outline around the whole group), then the fills and details on top.
-  const r = (name: Part, pass: boolean) => (pass ? ink.twin(name) : part(name))
-  const lower = (pass: boolean) => (
+  const foot = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'footL' : 'footR')}>
+      <path fill={FUR} d={FOOT} />
+      <g clipPath={clip('foot')}>
+        <path fill={FUR_DARK} d="M-74 7 C-36 14 38 14 62 -17 L86 -12 V28 H-74 Z" />
+      </g>
+      <path {...line(2.8, FUR_DEEP)} d="M52 -4 L56 8 M36 -6 L38 9" />
+    </g>
+  )
+  const lower = (
     <>
-      <g ref={r('tail', pass)}>
+      <g ref={part('tail')}>
         {/* Thick at the base (hidden behind the haunch), resting out along the ground and curling up at the tip. */}
-        <path fill={FUR} d="M16 -28 C-30 -8 -84 4 -124 -34 C-132 -44 -150 -40 -146 -24 C-122 22 -62 36 16 28 Z" />
-        {!pass && <path fill={CREAM} d="M16 28 C-62 36 -122 22 -146 -24 C-122 4 -66 18 14 14 Z" />}
+        <path fill={FUR} d={TAIL} />
+        <g clipPath={clip('tail')}>
+          <path fill={FUR_LIGHT} d="M16 34 C-62 42 -126 26 -152 -26 C-122 6 -66 19 14 14 Z" />
+          <path fill={FUR_DARK} d="M-46 -20 C-54 -4 -52 18 -44 36 H20 V-32 Z" />
+        </g>
       </g>
-      <g ref={r('footL', pass)}>
-        <path fill={FUR} d="M-66 8 C-70 -16 -34 -28 8 -26 C48 -24 78 -10 76 8 C74 22 -62 24 -66 8 Z" />
-        {!pass && <path {...line()} d="M52 -2 L56 10 M36 -4 L38 11" />}
+      {foot('L')}
+      {foot('R')}
+      {/* A pear-shaped body: shade under her chin, behind her arms and down her right side. */}
+      <path fill={FUR} d={BODY} />
+      <g clipPath={clip('body')}>
+        <path fill={FUR_DARK} d="M140 180 H310 V580 H238 V340 C246 324 251 314 251 300 C251 284 247 268 240 254 C214 274 176 272 150 246 C148 290 150 340 162 372 L160 500 H240 V580 H90 V262 Z" />
       </g>
-      <g ref={r('footR', pass)}>
-        <path fill={FUR} d="M-66 8 C-68 -14 -34 -28 8 -26 C48 -26 80 -12 76 8 C72 22 -62 22 -66 8 Z" />
-        {!pass && <path {...line()} d="M52 -2 L56 10 M36 -4 L38 11" />}
+      <path fill={CREAM} d={BELLY} />
+      <g clipPath={clip('belly')}>
+        <path fill={CREAM_DARK} d="M140 200 H260 V256 C230 274 180 272 140 246 Z M246 372 C236 392 234 420 236 450 H262 V372 Z" />
       </g>
-      {/* A pear-shaped body; the thighs sit over the belly with just a crease on their inner edge. */}
-      {/* The neck reaches well up under the head, so the head stays on her shoulders through hops and talking. */}
-      <path fill={FUR} d="M200 192 C222 192 238 204 244 228 C252 262 264 300 272 350 C280 420 300 490 294 530 C288 562 244 568 200 568 C156 568 112 562 106 530 C100 490 120 420 128 350 C136 300 148 262 156 228 C162 204 178 192 200 192Z" />
-      {/* Cream chest: narrow between the shoulders (so a raised arm never sits on it), wide over the belly. */}
-      {!pass && <path fill={CREAM} d="M200 212 C212 212 215 262 217 308 C221 344 244 352 248 402 C252 470 236 548 200 552 C164 548 148 470 152 402 C156 352 179 344 183 308 C185 262 188 212 200 212Z" />}
-      <path fill={FUR} d="M146 436 C104 436 88 494 92 530 C96 562 132 572 168 564 C182 540 180 468 146 436Z" />
-      <path fill={FUR} d="M254 436 C296 436 312 494 308 530 C304 562 268 572 232 564 C218 540 220 468 254 436Z" />
-      {!pass && (
-        <>
-          <path {...line()} d="M150 440 C174 466 182 530 168 564 M250 440 C226 466 218 530 232 564 M96 544 C110 566 140 572 166 565 M304 544 C290 566 260 572 234 565" />
-          {/* Inside of the pouch, the joey, then the pouch front */}
-          <path fill="#E9C9A0" d="M146 440 Q200 418 254 440 Q252 462 200 470 Q148 462 146 440Z" />
-          <clipPath id={clip}>
-            <rect x="60" y="0" width="280" height="452" />
-            <rect x="146" y="0" width="108" height="532" />
-          </clipPath>
-          <g clipPath={`url(#${clip})`}>{pouch}</g>
-          <path {...line()} fill={CREAM} d="M142 444 Q200 472 258 444 C262 504 238 540 200 540 C162 540 138 504 142 444Z" />
-          <path fill="none" stroke="#E2C49A" strokeWidth={4} strokeLinecap="round" d="M160 470 Q200 488 240 470" />
-        </>
-      )}
+      {/* The thighs sit over the belly. */}
+      {([['thighL', THIGH_L], ['thighR', THIGH_R]] as const).map(([name, d]) => (
+        <g key={name}>
+          <path fill={FUR} d={d} />
+          <g clipPath={clip(name)}>
+            <path fill={FUR_DARK} d={name === 'thighL' ? 'M148 424 C164 470 168 520 146 538 C126 550 104 546 86 530 V576 H190 V424 Z' : 'M280 424 C300 470 302 516 282 536 C264 550 240 550 216 542 V576 H320 V424 Z'} />
+          </g>
+        </g>
+      ))}
     </>
   )
-  // Arms: upper arm → forearm → paw, outlined as one limb.
-  const arm = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
-      {/* The upper arm's outline is open at the top (just its two sides, ending in round caps), so the arm grows out of
-          the shoulder instead of ending in an outlined cap. */}
-      {pass ? <path fill="none" d="M-16 0 L-14 46 C-14 54 14 54 14 46 L16 0" /> : <path fill={FUR} d="M-16 0 C-16 -6 16 -6 16 0 L14 46 C14 54 -14 54 -14 46 Z" />}
-      <g ref={r(s === 'L' ? 'foreL' : 'foreR', pass)}>
-        <path fill={FUR} d="M-13 0 C-13 -10 13 -10 13 0 L14 26 C23 30 21 52 0 52 C-21 52 -23 30 -14 26 Z" />
-        {!pass && <path {...line(2.4)} d="M-5 44 L-5 50 M5 44 L5 50" />}
+  // Inside of the pouch, the joey, then the pouch front with its soft turned-over rim.
+  const pocket = (
+    <>
+      <path fill="#C98468" d="M145 444 Q200 416 255 444 Q252 468 200 474 Q148 468 145 444Z" />
+      <g clipPath={clip('peek')}>{pouch}</g>
+      <path fill={CREAM} d={POUCH} />
+      <g clipPath={clip('pouch')}>
+        <path fill={CREAM_DARK} d="M241 440 C246 492 222 520 184 524 C166 525 152 518 142 506 L150 550 H270 V440 Z" />
+        <path fill={CREAM_DARK} d="M136 451 Q200 485 264 451 V458 Q200 494 136 458 Z" />
+        <path fill={CREAM_LIGHT} d="M136 436 V451 Q200 485 264 451 V436 Q200 472 136 436 Z" />
+      </g>
+    </>
+  )
+  // Arms: upper arm → forearm → paw. Both ends of the upper arm are round, so the shoulder and elbow turn without a seam.
+  const arm = (s: 'L' | 'R') => (
+    <g ref={part(s === 'L' ? 'armL' : 'armR')}>
+      <path fill={FUR} d="M-16 0 C-16 -21 16 -21 16 0 C16 16 14 30 14 44 C14 62 -14 62 -14 44 C-14 30 -16 16 -16 0 Z" />
+      <path fill={FUR_DARK} d="M16 2 C16 16 14 30 14 44 C14 52 9 57 3 57 C7 38 7 20 16 2 Z" />
+      <g ref={part(s === 'L' ? 'foreL' : 'foreR')}>
+        <path fill={FUR} d="M-14 0 C-14 -18 14 -18 14 0 C14 11 13 18 14 26 C23 32 21 53 0 53 C-21 53 -23 32 -14 26 C-13 18 -14 11 -14 0 Z" />
+        <path fill={FUR_DARK} d="M-14 2 C-14 11 -13 18 -14 26 C-23 32 -21 53 0 53 C7 53 12 51 15 47 C2 48 -9 43 -9 32 C-7 21 -10 12 -14 2 Z" />
+        <path {...line(2.6, FUR_DEEP)} d="M-5 42 L-5 49 M5 42 L5 49" />
       </g>
     </g>
   )
-  const head = (pass: boolean) => (
-    <g ref={r('head', pass)}>
-      <g ref={r('earL', pass)}>
-        <path fill={FUR} d="M-22 8 C-38 -44 -28 -112 -2 -132 C24 -114 34 -46 20 8 Z" />
-        {!pass && <path fill={INNER} d="M-11 -6 C-22 -48 -15 -96 -2 -112 C11 -96 18 -48 9 -6 Z" />}
+  const head = (
+    <g ref={part('head')}>
+      <g ref={part('earL')}>
+        <path fill={FUR} d={EAR_L} />
+        <g clipPath={clip('earL')}>
+          <path fill={FUR_DARK} d="M-2 -136 C15 -108 22 -48 5 -20 C-6 -14 -20 -16 -40 -20 V20 H40 V-136 Z" />
+        </g>
+        <path fill={INNER} d="M-11 -6 C-22 -48 -15 -96 -2 -112 C11 -96 18 -48 9 -6 Z" />
+        <path fill={INNER_DARK} d="M-2 -112 C11 -96 18 -48 9 -6 H-11 L-13 -18 C9 -24 7 -84 -2 -112 Z" />
       </g>
-      <g ref={r('earR', pass)}>
-        <path fill={FUR} d="M-20 8 C-34 -46 -24 -114 2 -132 C28 -112 38 -44 22 8 Z" />
-        {!pass && <path fill={INNER} d="M-9 -6 C-18 -48 -11 -96 2 -112 C15 -96 22 -48 11 -6 Z" />}
+      <g ref={part('earR')}>
+        <path fill={FUR} d={EAR_R} />
+        <g clipPath={clip('earR')}>
+          <path fill={FUR_DARK} d="M2 -136 C19 -108 26 -48 11 -20 C0 -14 -20 -16 -40 -20 V20 H44 V-136 Z" />
+        </g>
+        <path fill={INNER} d="M-9 -6 C-18 -48 -11 -96 2 -112 C15 -96 22 -48 11 -6 Z" />
+        <path fill={INNER_DARK} d="M2 -112 C15 -96 22 -48 11 -6 H-9 L-11 -18 C13 -24 11 -84 2 -112 Z" />
       </g>
-      <path fill={FUR} d="M200 86 C250 86 276 118 276 156 C276 200 246 234 200 234 C154 234 124 200 124 156 C124 118 150 86 200 86Z" />
-      <path fill={FUR} d="M185 94 C182 78 195 74 199 86 C203 70 218 76 215 94 Z" />
-      {!pass && (
-        <>
-          <path fill={FUR_DARK} opacity="0.35" d="M132 176 C138 204 160 224 190 230 C156 230 130 212 126 176Z" />
-          <ellipse fill="#FF9DB0" opacity="0.7" cx="152" cy="184" rx="14" ry="8" />
-          <ellipse fill="#FF9DB0" opacity="0.7" cx="248" cy="184" rx="14" ry="8" />
-          <ellipse fill={CREAM} cx="200" cy="192" rx="40" ry="30" />
-          {(['L', 'R'] as const).map((s) => (
-            <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
-              <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                <ellipse fill="#2E1C1A" rx="10.5" ry="13" />
-                <g ref={part(s === 'L' ? 'pupilL' : 'pupilR')}>
-                  <circle fill="#fff" cx="-3" cy="-5" r="4.2" />
-                  <circle fill="#fff" cx="3.5" cy="4" r="1.8" />
-                </g>
-                <path {...line(2.6)} d={s === 'L' ? 'M-8 -10 L-15 -15 M-10 -4 L-17 -6' : 'M8 -10 L15 -15 M10 -4 L17 -6'} />
-              </g>
-              <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4)} d="M-11 3 Q0 -10 11 3" />
+      {/* A little tuft of hair between her ears */}
+      <path fill={FUR_DARK} d="M181 98 C176 77 190 71 198 83 C203 68 219 74 218 98 Z" />
+      <path fill={FUR} d={SKULL} />
+      <g clipPath={clip('skull')}>
+        <path fill={FUR_DARK} d="M250 80 C268 112 272 156 256 186 C242 212 210 222 180 219 C154 215 138 204 126 184 L110 240 H290 V80 Z" />
+        <ellipse fill={FUR_LIGHT} cx="143" cy="130" rx="19" ry="8" transform="rotate(-58 143 130)" />
+      </g>
+      <ellipse fill="#FF8FA8" opacity="0.8" cx="152" cy="186" rx="14" ry="8.5" />
+      <ellipse fill="#FF8FA8" opacity="0.8" cx="248" cy="186" rx="14" ry="8.5" />
+      <ellipse fill={CREAM_DARK} cx="200" cy="192" rx="40" ry="30" />
+      <path fill={CREAM} d="M160 192 C160 175 177 162 200 162 C221 162 235 172 236 187 C236 204 219 215 196 215 C176 215 160 206 160 192 Z" />
+      {(['L', 'R'] as const).map((s) => (
+        <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
+          <g ref={part(s === 'L' ? 'openL' : 'openR')}>
+            <ellipse fill="#2E1C1A" rx="10.5" ry="13" />
+            <g ref={part(s === 'L' ? 'pupilL' : 'pupilR')}>
+              <circle fill="#fff" cx="-3" cy="-5" r="4.2" />
+              <circle fill="#fff" cx="3.5" cy="4" r="1.8" />
             </g>
-          ))}
-          <path ref={part('browL')} {...line(3)} d="M164 128 Q173 123 184 126" />
-          <path ref={part('browR')} {...line(3)} d="M216 126 Q227 123 236 128" />
-          <path ref={part('mouth')} {...line(3)} fill="#B8323F" d="" />
-          <path ref={part('tongue')} fill="#FF7F98" d="" />
-          <path ref={part('smile')} {...line(3.2)} d="M185 197 Q192 205 200 197 Q208 205 215 197" />
-          <path fill="#2E1C1A" d="M188 180 C188 171 212 171 212 180 C212 188 204 192 200 192 C196 192 188 188 188 180Z" />
-          <ellipse fill="#fff" opacity="0.55" cx="195" cy="178" rx="3.5" ry="2.2" />
-          {/* A pink flower behind her ear */}
-          <g transform="translate(240 100)">
-            {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} {...line(2.4)} fill="#FF8FB8" rx="9" ry="13" transform={`rotate(${a}) translate(0 -11)`} />
-            ))}
-            <circle {...line(2.4)} fill="#FFC83D" r="7" />
+            <path {...line(2.6)} d={s === 'L' ? 'M-8 -10 L-15 -15 M-10 -4 L-17 -6' : 'M8 -10 L15 -15 M10 -4 L17 -6'} />
           </g>
-        </>
-      )}
+          <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(4)} d="M-11 3 Q0 -10 11 3" />
+        </g>
+      ))}
+      <path ref={part('browL')} {...line(3)} d="M164 128 Q173 123 184 126" />
+      <path ref={part('browR')} {...line(3)} d="M216 126 Q227 123 236 128" />
+      <path ref={part('mouth')} fill="#B8323F" d="" />
+      <path ref={part('tongue')} fill="#FF7F98" d="" />
+      <path ref={part('smile')} {...line(3.2)} d="M185 197 Q192 205 200 197 Q208 205 215 197" />
+      <path fill="#2E1C1A" d="M188 180 C188 171 212 171 212 180 C212 188 204 192 200 192 C196 192 188 188 188 180Z" />
+      <ellipse fill="#fff" opacity="0.55" cx="195" cy="178" rx="3.5" ry="2.2" />
+      {/* A pink flower behind her ear */}
+      <g transform="translate(240 100)">
+        {[0, 72, 144, 216, 288].map((a) => (
+          <g key={a} transform={`rotate(${a})`}>
+            <ellipse fill={PETAL} cy="-12" rx="9.5" ry="13" />
+            <path fill={PETAL_DARK} d="M0 -1 C5 -1 9.5 -5 9.5 -12 C9.5 -16 8 -20 6 -22 C7 -14 4 -7 0 -1Z" />
+          </g>
+        ))}
+        <circle fill="#FFC83D" r="7" />
+        <path fill="#EFA02C" d="M6.2 -3.2 A7 7 0 1 1 -5 4.9 C1 6 6 2 6.2 -3.2Z" />
+      </g>
     </g>
   )
 
   return (
     <svg ref={svg} viewBox="0 0 400 600" onClick={onTap} role={onTap ? 'button' : undefined} aria-label="Mama kangaroo" style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+      <defs>
+        {Object.entries(CLIPS).map(([name, d]) => (
+          <clipPath key={name} id={`${id}-${name}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
       <ellipse ref={part('shadow')} rx="110" ry="12" fill="#6B3A2A" opacity="0.18" />
       <g ref={part('root')}>
-        <g {...inkPass()}>{lower(true)}</g>
-        {lower(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{arm(s, true)}</g>
-            {arm(s, false)}
-          </g>
-        ))}
-        <g {...inkPass()}>{head(true)}</g>
-        {head(false)}
+        {lower}
+        {/* Her arms go behind the joey, so her paws hold Pip instead of covering her face. */}
+        {arm('L')}
+        {arm('R')}
+        {pocket}
+        {head}
       </g>
     </svg>
   )

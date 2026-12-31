@@ -1,5 +1,5 @@
-// One outline around a whole group of overlapping shapes, like the art: a body, haunches, feet and tail read as one
-// animal instead of a pile of separately outlined circles.
+// One outline around a whole group of overlapping shapes, for props: a pot, its lid and its handles read as one thing
+// instead of a pile of separately outlined shapes. Characters have no outline (docs/art.md).
 //
 // Draw the group twice. First inside <g {...inkPass()}>: every shape inherits a thick ink stroke. Then again normally,
 // with fills and no strokes: the fills cover the inner half of the ink (and every seam where shapes overlap), leaving a
