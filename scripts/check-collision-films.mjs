@@ -92,6 +92,15 @@ try {
           for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
           go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
           go('the hammock', q => q.pose === 'sit', 'hammock')
+          // All of the island: round the front of the garden to the beach, and in under the arch, from the porch and back.
+          const { ARCH, BALL, GARDEN_AT, ISLET, isletOut, ISLET_FLOORS, SANDCASTLE, STOOLS } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
+          for (const [what, to] of Object.entries({ arch: [ARCH.x, ARCH.z], bed: GARDEN_AT, front: [ISLET.x, ISLET.z + ISLET.rz * 0.84], ball: [BALL[0] + 0.7, BALL[1]], castle: [SANDCASTLE[0], SANDCASTLE[1] - 0.9], stools: [STOOLS[0][0] + 0.7, STOOLS[0][1]], palms: [ISLET.x, 0.9] })) {
+            const way = world.nav.path([0, 4], to)
+            if (!way?.length || Math.hypot(way.at(-1)[0] - to[0], way.at(-1)[1] - to[1]) > 0.3) throw Error('Sea house: no way to the ' + what)
+          }
+          for (const [a, b, c, d] of ISLET_FLOORS) for (const [x, z] of [[a, c], [a, d], [b, c], [b, d]]) if (isletOut(x, z) > 0.98) throw Error(`Sea house: she would walk off the sand at ${x}, ${z}`)
+          const { bedAt } = await import('/src/world/places/thailand/activities/sea-house/scenery.ts')
+          for (const [x, z] of [GARDEN_AT, BALL, SANDCASTLE, ...STOOLS, ...ISLET_FLOORS.flatMap(([a, b, c, d]) => [[a, c], [a, d], [b, c], [b, d]])]) if (Math.abs(bedAt(x, z)) > 0.1) throw Error(`Sea house: the sand isn't level with her feet at ${x}, ${z}: ${bedAt(x, z).toFixed(2)}`)
           // The garden: in under the arch to the back of the bed, seeds in every hole, water till they're all in bloom (she
           // walks along behind the bed after the can), something pulled out, and off again.
           go('to the garden', q => q.mode === 'garden', 'garden')
@@ -156,6 +165,14 @@ try {
             if (Math.abs(x - 3) > 0.3 || y < 1.5) throw Error('Sea house: wandered off the scaffold ' + JSON.stringify(world.qa().at))
           }
           world.go('roam')
+          // Off to garden or fish with a coffee in her hand: it goes back to the machine first.
+          for (const m of ['garden', 'fishing']) {
+            world.carry = world.kitchen.mug
+            world.k.rig.armR.attach(world.carry)
+            world.go(m, true)
+            if (world.qa().carrying || world.kitchen.mug.parent !== world.kitchen.machine) throw Error('Sea house: still holding the coffee at the ' + m)
+            world.go('roam')
+          }
           go('home once more', q => q.inside && q.at.z < 1.2, 'door')
           // From the fridge to the coffee machine, but out again on the way: it doesn't open after all.
           for (const [from, to] of [['fridge', 'coffee'], ['coffee', 'fridge']]) {

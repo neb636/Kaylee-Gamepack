@@ -37,7 +37,7 @@ import { Fishing, NEW_FISHING, type FishingSave } from './fishing'
 import { Garden, NEW_GARDEN, type GardenSave } from './garden'
 import { buildKitchen, COFFEE_C, FOODS, GLASS_H, LAYERS, MILK_C, type Food, type Kitchen } from './kitchen'
 import { K, PAINTS, RAINBOW } from './kit'
-import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FISH_AT, FISH_BOARD, FISH_DECK, FISH_POSTS, FISH_SEAT, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ARCH, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, GARDEN_AT, HELPERS, ISLET_FLOORS, PACKETS, PALMS, PARASOL, PLOTS, SEA_PETS, SEEDS, SNACKS, STOOLS, TUB, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
+import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FISH_AT, FISH_BOARD, FISH_DECK, FISH_POSTS, FISH_SEAT, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ARCH, BALL, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, GARDEN_AT, HELPERS, ISLET, ISLET_FLOORS, LANTERN, PACKETS, PALMS, PARASOL, PLOTS, SANDCASTLE, SEA_PETS, SEEDS, SNACKS, STOOLS, TUB, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
 import { canvas, drawShow, SHOWS, texture } from './paint'
 import { bigBulb, hammer, paintRoller, sponge } from './tools'
 import { bedAt, buildScenery, type Scenery } from './scenery'
@@ -51,6 +51,7 @@ const plane = new Plane()
 const FILE = 'src/world/places/thailand/activities/sea-house/home.ts'
 /** How living there feels (?feel=1). */
 export const LIFE = knobs('seaHouseLife', 'At the sea house', FILE, {
+  walk: { value: 1.5, min: 1, max: 2.2, step: 0.05, label: 'Walk outside', note: 'times her usual walk, on the porch, the jetty and the island', main: true },
   swim: { value: 1.15, min: 0.5, max: 2, step: 0.05, label: 'Swim speed', note: 'times her walk', main: true },
   pour: { value: 0.2, min: 0.05, max: 0.6, step: 0.01, label: 'Pour speed', unit: 'glass/s', note: 'how fast the glass fills while she holds', main: true },
   zoom: { value: 2.3, min: 1.2, max: 3, step: 0.1, label: 'Coffee zoomies', note: 'times her walk, after a coffee', main: true },
@@ -366,7 +367,7 @@ export class SeaHome extends Stage {
     this.root.add(this.fish.root, d, tur.root)
 
     // ---------------------------------------------------------------- where she can go
-    const g = new NavGrid(-25.4, ROOM[2] - 0.8, PORCH[1] + 0.4, 9.6, 0.2, 0.22)
+    const g = new NavGrid(ISLET.x - ISLET.rx, ROOM[2] - 0.8, PORCH[1] + 0.4, ISLET.z + ISLET.rz, 0.2, 0.22)
     g.carve(ROOM[0], ROOM[1], ROOM[2], ROOM[3])
     g.carve(DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, 1.0, 3)
     g.carve(PORCH[0], PORCH[1], PORCH[2] + 0.18, PORCH[3])
@@ -393,15 +394,15 @@ export class SeaHome extends Stage {
     g.block(TINS.x - 0.25, TINS.x + TINS.dx * (TINS.cols - 1) + 0.25, TINS.z - 0.25, TINS.z + TINS.dz * (Math.ceil(PAINTS.length / TINS.cols) - 1) + 0.25)
     g.block(HAMMOCK.x - HAMMOCK.len / 2 - 0.2, HAMMOCK.x + HAMMOCK.len / 2 + 0.2, HAMMOCK.z - 0.4, HAMMOCK.z + 0.4)
     for (const [px, pz] of [...PALMS, PARASOL]) g.blockCircle(px, pz, 0.24)
+    g.block(SANDCASTLE[0] - 0.72, SANDCASTLE[0] + 0.72, SANDCASTLE[1] - 0.56, SANDCASTLE[1] + 0.56)
+    g.blockCircle(BALL[0], BALL[1], 0.34)
     // The garden: its bed, the shelf in front of it, the fence (open at the arch and along the front), what stands by it.
     g.block(GARDEN.x - GARDEN.w / 2 - 0.1, GARDEN.x + GARDEN.w / 2 + 0.1, GARDEN.z - GARDEN.d / 2 - 0.1, GARDEN.z + GARDEN.d / 2 + 0.1)
     g.block(GARDEN.x - (PACKETS.step * SEEDS.length) / 2 - 0.05, GARDEN.x + (PACKETS.step * SEEDS.length) / 2 + 0.05, PACKETS.z - 0.25, PACKETS.z + 0.25)
     const e = 0.06
-    g.block(FENCE.x0, FENCE.x1, FENCE.z0 - e, FENCE.z0 + e)
-    g.block(FENCE.x0 - e, FENCE.x0 + e, FENCE.z0, FENCE.z1)
-    g.block(FENCE.x1 - e, FENCE.x1 + e, FENCE.z0, ARCH.z - ARCH.w / 2)
-    g.block(FENCE.x1 - e, FENCE.x1 + e, ARCH.z + ARCH.w / 2, FENCE.z1)
-    g.blockCircle(ARCH.x + 0.5, ARCH.z + 1.05, 0.14)
+    for (const [[ax, az], [bx, bz]] of FENCE) g.block(Math.min(ax, bx) - e, Math.max(ax, bx) + e, Math.min(az, bz) - e, Math.max(az, bz) + e)
+    for (const [px, pz] of ARCH.posts) g.blockCircle(px, pz, 0.14)
+    g.blockCircle(LANTERN[0], LANTERN[1], 0.14)
     g.blockCircle(CAN_AT[0], CAN_AT[1], 0.3)
     g.blockCircle(BURROW[0], BURROW[1], 0.36)
     g.blockCircle(BASKET_AT[0], BASKET_AT[1], 0.36)
@@ -446,7 +447,7 @@ export class SeaHome extends Stage {
     })
 
     // ---------------------------------------------------------------- where it opens
-    const spots: Record<HomeStart['at'], [string, number, number, number]> = { jetty: ['deck', START[0], START[1], 90], porch: ['deck', 0.4, 4.2, 0], home: ['deck', -0.3, 0.6, 10], sea: ['sea', 4.2, 8.7, 0], islet: ['deck', -14.7, 4.3, 0] }
+    const spots: Record<HomeStart['at'], [string, number, number, number]> = { jetty: ['deck', START[0], START[1], 90], porch: ['deck', 0.4, 4.2, 0], home: ['deck', -0.3, 0.6, 10], sea: ['sea', 4.2, 8.7, 0], islet: ['deck', JETTY[0] - 0.9, 5.0, 0] }
     const [f, x, z, face] = spots[start.at]
     this.walker.place(f, x, z, face)
     if (this.s.party) for (let i = 0; i < BULBS; i++) lightBulb(this.house, i, bag)
@@ -607,7 +608,7 @@ export class SeaHome extends Stage {
   /** Up the jetty: the whole old house, then over to Mom and Dad on their bench. */
   private intro() {
     this.introT = 0
-    for (const g of [this.mom, this.dad]) g.m.lookAt(-7, 0.8, 3.4)
+    for (const g of [this.mom, this.dad]) g.m.lookAt(START[0], 0.8, START[1])
     this.later(0.7, () => this.walker.goTo('deck', BENCH_AT, () => {
       this.k.faceToward(BENCH.x, BENCH.z)
       this.k.setPose('wai')
@@ -667,6 +668,12 @@ export class SeaHome extends Stage {
     }
     // Something to do with her hands: the coffee wears off, and Dad is back on the bench, off the porch.
     this.zoom = 0
+    this.wash = 0
+    // (Her hands are needed: she drinks up the coffee she was carrying, and the glass goes back to the machine.)
+    if (this.carry && m !== 'fridge' && m !== 'decorate') {
+      if (m !== 'coffee') sfx.slurp()
+      this.dropGlass()
+    }
     if (this.dadZoom >= 0 && m !== 'fridge' && m !== 'coffee' && m !== 'decorate') {
       this.dadZoom = -1
       this.sitDown(this.dad, DAD_SEAT)
@@ -836,8 +843,8 @@ export class SeaHome extends Stage {
       this.root.add(tuk.root, kae.root)
     }
     const [tuk, kae] = this.guests
-    tuk.place(-7.8, 0, 4.2, 90)
-    kae.place(-8.6, 0, 4.5, 90)
+    tuk.place(PORCH[0], 0, 4.2, 90)
+    kae.place(PORCH[0] - 0.8, 0, 4.5, 90)
     tuk.walkTo(-1.7, 4.5, 2.2, 20)
     kae.walkTo(2.0, 4.6, 2.8, -20)
     // Mom and Dad dance right behind her.
@@ -1135,7 +1142,7 @@ export class SeaHome extends Stage {
     drawShow(this.tvArt, this.show, 0)
     this.tv.needsUpdate = true
   }
-  /** Tired out: she flops down, it goes dark, she snores, and it's morning. */
+  /** Tired out: she flops down, it goes dark, she snores, and it's morning (after the party too, when it was night). */
   private nap() {
     const k = this.k
     this.asleep = true
@@ -1143,7 +1150,10 @@ export class SeaHome extends Stage {
     k.setPose('lie')
     sfx.snore()
     this.later(0.5, () => this.hev.sleep(true))
-    this.later(1.6, () => sfx.snore())
+    this.later(1.6, () => {
+      sfx.snore()
+      this.duskK = this.duskGoal = 0
+    })
     this.later(3.2, () => {
       this.hev.sleep(false)
       sfx.tada()
@@ -1541,14 +1551,14 @@ export class SeaHome extends Stage {
       case 'family:ji':
         this.mom.m.react('wave')
         this.mom.pull('happy')
-        this.talk('mom', L.seaHouse.mom[this.turn.mom++ % L.seaHouse.mom.length])
+        this.talk('mom', this.chat('mom'))
         return
       case 'family:nick':
         if (this.dadZoom >= 0) return
         if (this.carry) return this.share()
         this.dad.m.react('wave')
         this.dad.pull('happy')
-        this.talk('dad', L.seaHouse.dad[this.turn.dad++ % L.seaHouse.dad.length])
+        this.talk('dad', this.chat('dad'))
         return
       case 'door':
         this.rise(() => this.walker.goTo('deck', this.inside() ? [0, 3.1] : [0, 0.9]))
@@ -1633,6 +1643,16 @@ export class SeaHome extends Stage {
   /** Who that is at the party (never Kaylee). */
   private guest(id: string | null) {
     return id === 'family:ji' ? this.mom : id === 'family:nick' ? this.dad : id === 'tuk' ? this.guests[0] : id === 'kae' ? this.guests[1] : null
+  }
+  /** What Mom or Dad says from the bench, one thing after another: never a wish for something she has already done. */
+  private chat(who: 'mom' | 'dad'): Line {
+    const { mom, dad, garden, fishing } = L.seaHouse
+    const [hello, treasures, needs] = mom
+    const [coffee, board, hungry] = dad
+    const list = who === 'mom'
+      ? [hello, ...(this.s.shells.length < SHELLS.length ? [treasures] : []), ...(!this.garden.started ? [needs] : this.garden.bloomed ? [garden.full] : [])]
+      : [coffee, board, this.s.fishing.found.length < SEA_PETS.length ? hungry : fishing.all]
+    return list[this.turn[who]++ % list.length]
   }
   private tapParty(id: string | null, x: number, y: number) {
     const g = this.guest(id)
@@ -1730,7 +1750,7 @@ export class SeaHome extends Stage {
     }
     if (this.disposed) return
     if (this.introT >= 0) this.introT += dt
-    k.pace = this.zoom > 0 ? LIFE.zoom : this.walker.floor.id === 'sea' ? LIFE.swim : 1.25
+    k.pace = this.zoom > 0 ? LIFE.zoom : this.walker.floor.id === 'sea' ? LIFE.swim : this.inside() ? 1.25 : LIFE.walk
     const inWork = !!this.work
     if (!this.under && !inWork && !this.onItem && !this.inHammock && k.pose === 'stand' && !k.busy) this.walker.update()
     else if (this.walker.floor.id === 'sea' && !this.under && !this.walker.riding) this.walker.update()
@@ -1761,7 +1781,7 @@ export class SeaHome extends Stage {
     this.sea.water.opacity = this.clear
     const p = this.rig.shot?.center ?? k.position
     this.lights.follow(p.x, 0, p.z)
-    ;(this.scene.userData.sunReach.at as Vector3).set(clamp(p.x, -20, 8), 0, clamp(p.z, 0, 9.5))
+    ;(this.scene.userData.sunReach.at as Vector3).set(clamp(p.x, ISLET.x - 5, 8), 0, clamp(p.z, 0, 9.5))
 
     // ---- the roof and the walls
     const m = this.mode
@@ -2076,15 +2096,18 @@ export class SeaHome extends Stage {
       case 'decorate':
         return tall ? { center: V(this.panX, 0.7, -1.38), half: V(3.0, 1.2, 3.3), yaw: 0, pitch: 46, minDist: 7 } : { center: V(0, 0.62, -1.43), half: V(5.6, 0.9, 3.2), yaw: 0, pitch: short ? 42 : 47, minDist: 7 }
     }
-    if (this.introT >= 0 && this.introT < 4.2) return { center: V(tall ? -3 : -1.8, 1.3, 2), half: tall ? V(7, 3.4, 2.8) : V(8.9, 3.0, 2.8), yaw: -14, pitch: 13, minDist: 9 }
+    if (this.introT >= 0 && this.introT < 4.2) return { center: V(tall ? -3.6 : -2.3, 1.3, 2), half: tall ? V(7, 3.4, 2.8) : V(9.2, 3.0, 2.8), yaw: -14, pitch: 13, minDist: 9 }
     // Dad's zoomies: the whole porch, to watch him go round.
-    if (this.dadZoom >= 0) return { center: V(0.6, 1.4, 3.6), half: tall ? V(5.8, 3, 2.4) : V(8.2, 2.4, 2.4), yaw: 0, pitch: 20, minDist: 9 }
+    if (this.dadZoom >= 0) return { center: V(0.2, 1.4, 3.6), half: tall ? V(5.8, 3, 2.4) : V(8.7, 2.4, 2.4), yaw: 0, pitch: 20, minDist: 9 }
     if (this.under) return { center: V(p.x, -2.0, p.z), half: tall ? V(1.9, 1.7, 1.4) : V(2.9, 1.5, 1.4), yaw: 0, pitch: 38, minDist: 5 }
     if (this.walker.floor.id === 'sea' || this.walker.riding) return { center: V(clamp(p.x, -5, 11), SEA_Y + 0.5, p.z - 0.3), half: tall ? V(2.6, 2.4, 2.4) : V(4.0, 1.8, 2.4), yaw: 0, pitch: 34, minDist: 7, roam: roam(50, -14, 25) }
     if (this.inside()) return { center: V(clamp(p.x, tall ? -4 : -2.4, tall ? 4 : 2.4), 0.75, -0.93), half: tall ? V(2.4, 1.3, 3.3) : V(4.2, 1.15, 3.3), yaw: 0, pitch: 36, minDist: 6, roam: roam(40, -14, 24) }
+    // Round the side by the shower: from the corner, so the house is beside her and not in front.
+    if (p.x > ROOM[1] && p.z < 2) return { center: V(p.x - 1.1, 1.15, p.z + 0.5), half: tall ? V(2.3, 2.3, 2) : V(3.4, 1.9, 2), yaw: 26, pitch: 24, minDist: 7, roam: roam(40, -12, 30) }
+    if (p.x < JETTY[0]) return { center: V(p.x, 1.1, 2.9 + clamp(p.z - 3.4, 0, 6.5) * 0.8), half: tall ? V(2.6, 2.6, 2.4) : V(4.6, 2.1, 2.4), yaw: 14, pitch: short ? 20 : 23, minDist: 7, roam: roam(60, -14, 30) }
     if (p.x < PORCH[0] - 0.4) return { center: V(p.x, 1.2, 2.9 + clamp(p.z - 4.4, 0, 5) * 0.75), half: tall ? V(2.4, 2.6, 2.4) : V(4.4, 2.2, 2.4), yaw: 14, pitch: 18, minDist: 7, roam: roam(60, -14, 30) }
     // (From well above: looked at from the side, the deck is a thin strip that's hard to put a finger on.)
-    return { center: V(clamp(p.x * 0.85, -6, 6.4), 1.05, 3 + clamp(p.z - 3.4, 0, 2.6) * 0.4), half: tall ? V(2.8, 2.6, 2.8) : V(4.6, 2.0, 2.8), yaw: 0, pitch: short ? 22 : 24, minDist: 8, roam: roam(55, -12, 30) }
+    return { center: V(clamp(p.x * 0.85, -6.8, 6.8), 1.05, 3 + clamp(p.z - 3.4, 0, 2.6) * 0.4), half: tall ? V(2.8, 2.6, 2.8) : V(4.6, 2.0, 2.8), yaw: 0, pitch: short ? 22 : 24, minDist: 8, roam: roam(55, -12, 30) }
   }
 
   protected anchorAt(id: string): AnchorSpot | null {
