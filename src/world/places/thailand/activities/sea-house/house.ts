@@ -367,7 +367,9 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
         // (The ones at the ends tuck in under the white boards up the gables.)
         const x = Math.max(0.1 - halfW, Math.min(halfW - 0.1, at))
         if (sd > 0 && HOLES.some((h) => Math.hypot(h.x - x, h.d - d) < 0.5)) continue
-        const p = V(x, 0.05 - j * 0.0008, sd * d).applyQuaternion(lay)
+        // (They're wider than they're far apart, so every other one sits a little lower: level ones would z-fight where
+        // they overlap. Rows lie 3 cm over each other, well clear of this.)
+        const p = V(x, 0.05 - j * 0.0008 - (i % 2) * 0.01, sd * d).applyQuaternion(lay)
         spots.push({ m: new Matrix4().compose(p, lay.clone().multiply(new Quaternion().setFromAxisAngle(V(1, 0, 0), -sd * 0.09)), V(1, 1, 1)), c: colors[Math.floor(r() * 4)] })
       }
   }
