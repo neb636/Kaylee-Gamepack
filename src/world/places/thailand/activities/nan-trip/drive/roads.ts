@@ -167,6 +167,7 @@ function sky(): NanRoad {
       seed: 37,
       jungle: true,
       middle: 'solid',
+      cards: true,
       // (Green thickets at the foot, then at three level spots on the way up. None at the blind bends.)
       garden: [
         { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05 },

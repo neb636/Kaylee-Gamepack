@@ -12,8 +12,9 @@ import { disc } from '../../../../engine3d/collisions'
 import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
+import { CardPlants, type CardKind } from '../../../../engine3d/impostor'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
-import { nanKinds, smallTiles, type NanKinds } from './greens'
+import { cardKinds, nanKinds, smallTiles, type NanKinds } from './greens'
 import type { Road } from './road'
 
 /** Somewhere to keep clear of plants: `r` meters round (x, z), or (`across`) a strip `w` meters either side of a line
@@ -51,7 +52,7 @@ const TILE = 160
 /** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. `bunds`:
  *  where a palm may stand among the rice fields (paddies.ts). `inReach`: can a car on the road touch something `r` wide
  *  here? Only those plants are solid. */
-export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
+export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): { root: Group; cards?: CardPlants } {
   const rand = rng(look.seed * 97 + 13)
   const K: Record<KindId, PlantKind> = smallTiles(nanKinds({ rooted: look.rootedLeaves }), look.plantTile)
   const race = look.race !== undefined
@@ -207,7 +208,23 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       plant('far', x, z, size)
     }
 
+  const counts = Object.fromEntries([...placed].map(([id, l]) => [id, l.length]))
+  // (Each plant was fitted in by its ordinary shape, so it stands where it always has; only what's drawn there changes.)
+  let cards: CardPlants | undefined
+  if (look.cards) {
+    cards = new CardPlants(bag)
+    for (const [id, kind] of Object.entries(cardKinds()) as [KindId, CardKind][]) {
+      const list = placed.get(id)
+      if (!list?.length) {
+        kind.geo.dispose()
+        continue
+      }
+      cards.add(id, kind, list)
+      placed.delete(id)
+    }
+  }
   const root = instancePlants(placed, K, bag, TILE)
-  root.userData.counts = Object.fromEntries([...placed].map(([id, l]) => [id, l.length]))
-  return root
+  root.userData.counts = counts
+  if (cards) root.add(cards.root)
+  return { root, cards }
 }

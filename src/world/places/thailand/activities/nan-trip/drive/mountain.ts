@@ -307,6 +307,7 @@ export class NanDrive implements World3D {
     const clear = driveClearings(r)
     this.world = buildRoadScene(r.road, r.look, bag, clear)
     scene.add(this.world.root)
+    this.world.cards?.takePhotos(renderer)
     const field = this.world.field
     // The sky (deep overhead, the haze at the horizon) and the mist on the far ranges.
     this.sky = buildSky(bag, !!r.look.lane && this.weather !== 'sun')
@@ -1349,6 +1350,7 @@ export class NanDrive implements World3D {
 
   render() {
     const r = this.renderer
+    this.world.cards?.update(this.rig.camera)
     r.render(this.scene, this.rig.camera)
     this.stats.calls = r.info.render.calls
     this.stats.tris = r.info.render.triangles

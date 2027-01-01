@@ -17,6 +17,7 @@ import { bake, merge, P, solid, type V3 } from '../../../../engine3d/geo'
 import { fbm, rng } from '../../../../engine3d/noise'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { buildRidges } from './far'
+import type { CardPlants } from '../../../../engine3d/impostor'
 import { buildForest, type Clear, type Low } from './forest'
 import { buildGarden, type Bed } from './garden'
 import { LAND, landed, LandSheet, landToon } from './land'
@@ -73,6 +74,9 @@ export interface RoadLook {
   race?: number
   /** Every leaf grows out of its crown (foliage.ts, `rooted`): for a place whose trees stand against the sky. */
   rootedLeaves?: boolean
+  /** The leafy trees have finer leaves, and the far ones are drawn as photos of them (engine3d/impostor.ts): whoever builds
+   *  this road calls the scene's `cards.takePhotos` once and `cards.update` every frame. */
+  cards?: boolean
 }
 
 const ASPHALT = '#8E88A3'
@@ -323,6 +327,8 @@ export interface RoadScene {
    *  drive's plus `s0`. */
   drawn: Road
   s0: number
+  /** The trees that turn into cards further off (`look.cards`). */
+  cards?: CardPlants
 }
 
 /** What to keep clear of trees and houses (a stop, the market): `r` meters round `lat` meters left of the
@@ -341,6 +347,7 @@ const CAR_REACH = 8
 
 export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: ClearSpot[] = []): RoadScene {
   const root = new Group()
+  let cards: CardPlants | undefined
   // (The Nan look: the road runs on into the hills past both ends, drawn and planted round like the rest of it.)
   const { drawn, s0 } = look.jungle && !look.land ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
   const field = new HeightField(drawn, look, s0)
@@ -450,7 +457,9 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       root.add(lane.root)
       clears.push(...lane.clears)
     } else if (look.race === undefined) root.add(roadside(drawn, field, railed, s0, clears, bag, !look.oneLane))
-    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, inReach, lows))
+    const forest = buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, inReach, lows)
+    root.add(forest.root)
+    cards = forest.cards
     if (!look.land) root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----
@@ -520,7 +529,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
     root.add(solid(merge(bridge), bag))
   }
 
-  return { root, field, railed, drawn, s0 }
+  return { root, field, railed, drawn, s0, cards }
 }
 
 /** The road running on past both ends (the Nan look): a long way on from the start and the stop, bending gently away from
