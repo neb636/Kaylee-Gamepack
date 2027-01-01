@@ -29,5 +29,5 @@ export const TUNED: Record<string, '*' | string[]> = {
   'thailand/mall-trip': ['boxing'],
   'thailand/nan-trip': ['drive', 'map', 'race'],
   'thailand/samet-trip': ['deck', 'fireshow', 'hideseek', 'island', 'jetski', 'sandcastle', 'snorkel', 'speedboat', 'sunset'],
-  'thailand/sea-house': ['arrive', 'coffee', 'deck', 'garden', 'home', 'paint', 'roof', 'swim', 'windows'],
+  'thailand/sea-house': ['arrive', 'coffee', 'deck', 'fishing', 'garden', 'home', 'paint', 'roof', 'swim', 'windows'],
 }

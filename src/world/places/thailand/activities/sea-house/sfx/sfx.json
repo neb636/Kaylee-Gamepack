@@ -20,5 +20,21 @@
  { "id": "garden-bloom", "label": "A flower opens", "prompt": "A flower springing open with a soft airy pop and a tiny sparkle. Clean, magical, no music, no voices.", "seconds": 0.9 },
  { "id": "garden-pluck", "label": "Pulled out of the soil", "prompt": "A carrot pulled out of soft soil with a satisfying cartoon pop. Clean close recording, no music, no voices.", "seconds": 0.7 },
  { "id": "garden-bunny", "label": "Bunny", "prompt": "A tiny happy bunny squeak with a soft little nose snuffle, cute. Clean close recording, no music, no voices.", "seconds": 0.8 },
- { "id": "garden-rainbow", "label": "The rainbow", "prompt": "A soft magical shimmer rising gently as a rainbow appears, airy chimes. Clean, no voices.", "seconds": 2 }
+ { "id": "garden-rainbow", "label": "The rainbow", "prompt": "A soft magical shimmer rising gently as a rainbow appears, airy chimes. Clean, no voices.", "seconds": 2 },
+ { "id": "fish-cast", "label": "Casting the line", "prompt": "A light fishing rod swishing through the air as it casts, airy and playful, short. Clean close recording, no music, no voices.", "seconds": 0.7 },
+ { "id": "fish-plop", "label": "Plop into the water", "prompt": "A small round float plopping into calm water, one cute plop with a tiny ring. Clean close recording, no music, no voices.", "seconds": 0.7 },
+ { "id": "fish-nibble", "label": "A nibble", "prompt": "A small fish nibbling at a line, one tiny quick watery tug and bubble, cute cartoon. Clean close recording, no music, no voices.", "seconds": 0.5 },
+ { "id": "fish-gulp", "label": "Gulp", "prompt": "One happy round cartoon gulp under water, bubbly. Clean close recording, no music, no voices.", "seconds": 0.7 },
+ { "id": "fish-reel", "label": "The reel", "prompt": "A small toy fishing reel whirring, soft ratchet clicks, steady and cheerful. Seamless loop, clean close recording, no music, no voices.", "seconds": 3, "loop": true },
+ { "id": "fish-thrash", "label": "A fish splashes", "prompt": "A playful fish splashing about at the surface of the water, quick and light. Clean close recording, no music, no voices.", "seconds": 0.9 },
+ { "id": "fish-landed", "label": "Out of the water", "prompt": "A fish popping out of the water with a bright splash and a happy swoosh up. Clean, playful, no music, no voices.", "seconds": 1.2 },
+ { "id": "fish-puff", "label": "Pufferfish puffs up", "prompt": "A cartoon pufferfish blowing itself up like a rubber balloon, squeaky and funny, rising. Clean close recording, no music, no voices.", "seconds": 1 },
+ { "id": "fish-pfft", "label": "Pufferfish lets go", "prompt": "A balloon let go and flying round the room with a funny raspberry pfffft, getting weaker. Clean close recording, no music, no voices.", "seconds": 1.4 },
+ { "id": "fish-sand", "label": "Sparkly sand", "prompt": "A little stream of fine sand trickling down with a tiny sparkle. Clean close recording, no music, no voices.", "seconds": 1 },
+ { "id": "fish-snip", "label": "Crab claws", "prompt": "Two quick small crab claw snips, clickety and cute. Clean close recording, no music, no voices.", "seconds": 0.5 },
+ { "id": "fish-deep", "label": "Something big below", "prompt": "A huge friendly sea animal humming deep under water, warm, low and curious, not scary. Clean, no music, no voices.", "seconds": 3 },
+ { "id": "fish-heave", "label": "Heave", "prompt": "A bamboo fishing rod bending and creaking under a big pull, wood and rope straining, playful. Clean close recording, no music, no voices.", "seconds": 0.9 },
+ { "id": "fish-breach", "label": "The big one leaps", "prompt": "A gigantic gentle whale shark leaping out of the sea, a rush of water rising, big and joyful. Clean, no music, no voices.", "seconds": 2 },
+ { "id": "fish-mega", "label": "The biggest splash", "prompt": "One gigantic happy splash as something huge lands in the sea, then water raining down. Clean, no music, no voices.", "seconds": 3 },
+ { "id": "fish-squirt", "label": "A squirt of water", "prompt": "A big funny jet of water squirting out of a mouth, cartoon, wet landing. Clean close recording, no music, no voices.", "seconds": 1.2 }
 ]

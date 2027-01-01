@@ -5,6 +5,7 @@
 //   party     friends, music and her fireworks; then the stamp
 //   home      living there, inside (fridge, coffee: their close-ups; decorate: the paintbrush)
 //   garden    the garden on the island: sow, water, pull (`garden`: how it is when the link opens)
+//   fishing   on the edge of the jetty with a rod (`fish`: who she's met, or the big one at once)
 //   swim      in the lagoon: treasures, the diving board, dolphins
 // `fixed` says what's already mended (a bare link has what that section needs). The house is saved on the iPad as she
 // plays; a link whose `fixed` isn't her own house opens a pretend one and leaves hers alone. A job's own link always has
@@ -13,7 +14,7 @@ import { defineSections } from '../../../../kit/sections'
 import { JOBS } from './layout'
 import { PAINT_NAMES } from './names'
 
-export const STARTS = ['arrive', 'home', ...JOBS, 'lights', 'party', 'fridge', 'coffee', 'decorate', 'garden', 'swim'] as const
+export const STARTS = ['arrive', 'home', ...JOBS, 'lights', 'party', 'fridge', 'coffee', 'decorate', 'garden', 'fishing', 'swim'] as const
 export type StartId = (typeof STARTS)[number]
 
 export default defineSections('thailand', 'sea-house', {
@@ -22,6 +23,7 @@ export default defineSections('thailand', 'sea-house', {
     color: { default: 'pink', values: PAINT_NAMES, doc: 'the color of the walls, once painted' },
     at: { default: '', values: ['', 'jetty', 'porch', 'home', 'sea', 'islet'], doc: 'where she stands (empty: where the section starts)' },
     garden: { default: '', values: ['', 'empty', 'sown', 'almost', 'bloom'], doc: 'what grows in the garden (empty: what she planted, or nothing in a pretend house)' },
+    fish: { default: '', values: ['', 'none', 'big', 'almost', 'all'], doc: "fishing: who she's met (empty: her own, or nobody in a pretend house; big: the whale shark is next; almost: all but the unicorn fish)" },
   },
   sections: [
     { id: 'arrive', name: 'Mom and Dad show you the house', group: 'Fix it', params: ['fixed'] },
@@ -36,6 +38,7 @@ export default defineSections('thailand', 'sea-house', {
     { id: 'coffee', name: 'Make coffee', group: 'Live there', params: ['fixed', 'color'] },
     { id: 'decorate', name: 'Decorate', group: 'Live there', params: ['fixed', 'color'] },
     { id: 'garden', name: 'The garden', group: 'Live there', params: ['fixed', 'color', 'garden'], links: [{ label: 'The garden', also: [{ label: 'feel lab', flags: { feel: '1' } }] }, { label: 'All sown', params: { garden: 'sown' } }, { label: 'One more to bloom', params: { garden: 'almost' } }, { label: 'In bloom', params: { garden: 'bloom' } }] },
+    { id: 'fishing', name: 'Go fishing', group: 'Live there', params: ['fixed', 'color', 'fish'], links: [{ label: 'Go fishing', also: [{ label: 'feel lab', flags: { feel: '1' } }] }, { label: 'The big one', params: { fish: 'big' } }, { label: 'One more to find', params: { fish: 'almost' } }, { label: 'Everyone found', params: { fish: 'all' } }] },
     { id: 'swim', name: 'Swim', group: 'Live there', params: ['fixed', 'color'] },
   ],
 })

@@ -102,6 +102,31 @@ try {
           for (let i = 0; i < 60; i++) world.update(0.05)
           world.go('roam')
           world.collisions.assertClear()
+          // Fishing: along the jetty to its edge, a snack at a time till five are in the pool, then the big one: Dad and Mom
+          // run over to hold on behind her, she hauls, and they go back to their bench.
+          go('to the fishing spot', q => q.mode === 'fishing' && q.pose === 'sit', 'fishing')
+          const folk = [world.mom, world.dad]
+          const fishing = (what, want) => {
+            for (let i = 0; i < 2400; i++) {
+              const { phase, bait } = world.qa().fishing
+              if ((phase === 'fish' || phase === 'shadow') && !bait) world.tap(0, 0, 'snack:' + ['strawberry', 'donut', 'shrimp', 'star'][i % 4])
+              if ((phase === 'line' || phase === 'heave') && i % 8 === 0) world.tap(0, 0, null)
+              world.update(0.05)
+              world.collisions.assertClear()
+              for (const g of folk) if (g.pos.y < 0.1 && g.walking && world.collisions.blocked(g.pos.x, g.pos.z, 0.02)) throw Error(`Sea house: ${g.m.root.name || 'a parent'} through something at ${g.pos.x}, ${g.pos.z}`)
+              if (want(world.qa().fishing)) return
+            }
+            throw Error('Sea house: fishing, ' + what + ' ' + JSON.stringify(world.qa().fishing))
+          }
+          fishing('five in the pool', q => q.phase === 'bye')
+          fishing('the big one on her line', q => q.phase === 'heave')
+          fishing('its leap', q => q.phase === 'leap')
+          if (folk.some(g => g.pos.z < 4.5)) throw Error('Sea house: Dad and Mom never got to her')
+          fishing('the golden fish', q => q.cup && q.phase === 'fish')
+          for (let i = 0; i < 160; i++) world.update(0.05)
+          if (folk.some(g => g.pos.z > 3.2)) throw Error('Sea house: Dad and Mom never got back to their bench')
+          world.go('roam')
+          world.collisions.assertClear()
           go('down the ladder', q => q.floor === 'sea', 'ladder')
           go('up the ladder', q => q.floor === 'deck', 'ladder')
           go('off the board', q => q.floor === 'sea', 'board')
