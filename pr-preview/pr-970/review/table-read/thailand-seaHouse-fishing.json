@@ -7,8 +7,8 @@
   "page": "thailand-seaHouse-fishing.html",
   "audio": null,
   "lines": 19,
-  "seconds": 40,
-  "missing": 0,
+  "seconds": 37,
+  "missing": 1,
   "names": 0,
   "flags": [
     {
@@ -90,9 +90,9 @@
     },
     {
       "key": "seaHouse.fishing.unicorn",
-      "text": "A unicorn fish! A real one!",
+      "text": "A real unicorn fish!",
       "flags": [
-        "long",
+        "not recorded",
         "new"
       ]
     },
@@ -331,14 +331,14 @@
         "fishing",
         "unicorn"
       ],
-      "text": "A unicorn fish! A real one!",
+      "text": "A real unicorn fish!",
       "voice": "ji",
       "key": "seaHouse.fishing.unicorn",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 3072,
+      "ms": 0,
       "flags": [
-        "long",
+        "not recorded",
         "new"
       ]
     },
