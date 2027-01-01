@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>The Great Wall</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6d6ff"/><stop offset="1" stop-color="#fff1df"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- a round sticker: everything sits inside the circle -->
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <circle cx="62" cy="44" r="52" fill="url(#glow)"/>
+    <!-- clouds -->
+    <g fill="#fff" opacity="0.95">
+      <circle cx="19" cy="27" r="5.5"/><circle cx="26.500" cy="23" r="7.500"/><circle cx="34.500" cy="27.500" r="5.500"/><rect x="13" y="26" width="28" height="7.500" rx="3.700"/>
+      <circle cx="94" cy="37" r="4.500"/><circle cx="100" cy="34" r="6"/><circle cx="106.500" cy="37.500" r="4.500"/><rect x="89" y="36.500" width="23" height="6" rx="3"/>
+    </g>
+    <!-- far hills in the haze, the wall running over them to a far tower -->
+    <path d="M-4 80Q16 52 38 64Q54 44 76 58Q96 48 124 68V124H-4Z" fill="#d3d6f3"/>
+    <path d="M76 58Q96 48 124 68V124H96Q98 84 76 58Z" fill="#c3c6ec"/>
+    <path d="M38 64Q54 44 76 58" fill="none" stroke="#eeeaf8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M84 55.500Q100 50 124 66" fill="none" stroke="#eeeaf8" stroke-width="3" stroke-linecap="round"/>
+    <rect x="76" y="47.500" width="8" height="11" fill="#eeeaf8"/>
+    <rect x="81" y="47.500" width="3" height="11" fill="#d6d0ec"/>
+    <path d="M75 48V44.500H77.500V46H79V44.500H81.500V46H83V44.500H85V48Z" fill="#eeeaf8"/>
+    <!-- the green hill the wall climbs -->
+    <path d="M-4 96Q28 66 62 74Q94 62 124 84V124H-4Z" fill="#8fd99a"/>
+    <path d="M62 74Q94 62 124 84V124H84Q88 92 62 74Z" fill="#73cf86"/>
+    <!-- the wall beyond the tower, going down the far side -->
+    <path d="M76 66L126 86V102L76 82Z" fill="#c9c2e4"/>
+    <path d="M76 62L126 82V86L76 66Z" fill="#dedaf0"/>
+    <path d="M84 65.200L89 67.200V63.200L84 61.200ZM94 69.200L99 71.200V67.200L94 65.200ZM104 73.200L109 75.200V71.200L104 69.200ZM114 77.200L119 79.200V75.200L114 73.200Z" fill="#dedaf0"/>
+    <!-- the wall this side, climbing to the tower: its face, the walk on top, the battlements -->
+    <path d="M-6 100L56 65V84L-6 126Z" fill="#cdc6e8"/>
+    <path d="M-6 95L56 60V65L-6 100Z" fill="#f4f1fb"/>
+    <path d="M0 91.500L6 88V83L0 86.500ZM10 86L16 82.500V77.500L10 81ZM20 80.300L26 77V72L20 75.300ZM30 74.600L36 71.300V66.300L30 69.600ZM40 69L46 65.600V60.600L40 64Z" fill="#f4f1fb"/>
+    <g stroke="#b9b2d8" stroke-width="1.300" stroke-linecap="round" opacity="0.8">
+      <path d="M4 100.500L14 95M22 97L32 91.500M8 110L18 104.500M30 102L40 96.500M40 86L50 80.500M-2 118L8 112.500M22 112.500L32 107M44 96L52 91.500"/>
+    </g>
+    <!-- the watchtower: lit on the left, shaded on the right, a red flag on top -->
+    <path d="M66 35V15" fill="none" stroke="#8a5b3d" stroke-width="2" stroke-linecap="round"/>
+    <path d="M67 15L82 20L67 25Z" fill="#ff6b6b"/>
+    <path d="M67 15L75 17.700L67 20.500Z" fill="#ffa3a3"/>
+    <rect x="52" y="46" width="28" height="42" fill="#f4f1fb"/>
+    <rect x="70" y="46" width="10" height="42" fill="#c2bae2"/>
+    <rect x="49" y="40" width="34" height="8" rx="1" fill="#f4f1fb"/>
+    <rect x="72" y="40" width="11" height="8" fill="#c2bae2"/>
+    <path d="M49 41V34H55V41ZM58.500 41V34H64.500V41ZM68 41V34H74V41Z" fill="#f4f1fb"/>
+    <path d="M77 41V34H83V41Z" fill="#c2bae2"/>
+    <path d="M56 66V58Q58.500 54 61 58V66ZM64 66V58Q66.500 54 69 58V66Z" fill="#8f87b8"/>
+    <rect x="49" y="47.500" width="34" height="2" fill="#b9b2d8" opacity="0.7"/>
+    <!-- the meadow in front: a tree in pink blossom, a bush, two flowers -->
+    <path d="M-4 112Q46 98 124 108V124H-4Z" fill="#73cf86"/>
+    <rect x="94.500" y="94" width="4" height="14" rx="2" fill="#b17d56"/>
+    <circle cx="96.500" cy="87" r="12.500" fill="#e7699c"/>
+    <circle cx="95" cy="85.500" r="11" fill="#ff8fb8"/>
+    <circle cx="91.500" cy="81.500" r="4" fill="#ffc4da"/>
+    <circle cx="100.500" cy="90" r="2" fill="#ffc4da"/>
+    <circle cx="20" cy="110" r="2.200" fill="#fff6cc"/><circle cx="64" cy="112.500" r="2.200" fill="#ff8fb8"/>
+  </g>
+</svg>

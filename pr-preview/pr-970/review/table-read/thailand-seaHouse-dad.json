@@ -7,15 +7,14 @@
   "page": "thailand-seaHouse-dad.html",
   "audio": null,
   "lines": 3,
-  "seconds": 4,
-  "missing": 1,
+  "seconds": 6,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "seaHouse.dad.2",
       "text": "The fish look hungry!",
       "flags": [
-        "not recorded",
         "new"
       ]
     }
@@ -60,9 +59,8 @@
       "key": "seaHouse.dad.2",
       "part": "seaHouse › dad",
       "when": "",
-      "ms": 0,
+      "ms": 2112,
       "flags": [
-        "not recorded",
         "new"
       ]
     }
