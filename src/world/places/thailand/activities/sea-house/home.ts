@@ -5,6 +5,7 @@
 //   fridge     its doors swing open: eat, and meet who lives in the freezer
 //   coffee     hold a button to pour, layer on layer; drink it (zoomies!) or take it to Dad (Dad zoomies!)
 //   decorate   tap a thing for its next look, slide it where she wants it, open the moving box
+//   garden     the bed on the island: sow, water, pull (garden.ts)
 //   party      the lights are on, friends come, and she sets off the fireworks
 // Everything she makes is saved by the screen (`save`).
 import { Color, Group, Mesh, MeshBasicMaterial, type MeshToonMaterial, PlaneGeometry, Plane, Raycaster, SphereGeometry, Vector3, type CanvasTexture, type Object3D, type WebGLRenderer } from 'three'
@@ -31,9 +32,10 @@ import { familyIslander, Islander, makeGeckos } from '../samet-trip/story/island
 import { makePiece, treasure, type Piece } from './furniture'
 import { buildHouse, glassShape, outline, type House } from './house'
 import { DeckWork, haloMat, lightBulb, LightsWork, PaintWork, parkPots, RoofWork, WindowWork, workLine, type Ctx, type Work } from './jobs'
+import { Garden, NEW_GARDEN, type GardenSave } from './garden'
 import { buildKitchen, COFFEE_C, FOODS, GLASS_H, LAYERS, MILK_C, type Food, type Kitchen } from './kitchen'
 import { K, PAINTS, RAINBOW } from './kit'
-import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ISLET, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
+import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ARCH, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, GARDEN_AT, ISLET_FLOORS, PACKETS, PALMS, PARASOL, PLOTS, SEEDS, STOOLS, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
 import { canvas, drawShow, SHOWS, texture } from './paint'
 import { bigBulb, hammer, paintRoller, sponge } from './tools'
 import { bedAt, buildScenery, type Scenery } from './scenery'
@@ -53,7 +55,7 @@ export const LIFE = knobs('seaHouseLife', 'At the sea house', FILE, {
   splash: { value: 1, min: 0.3, max: 2, step: 0.1, label: 'Cannonball', note: 'how big the splash is' },
 }, { sections: ['home', 'coffee', 'swim', 'arrive'] })
 
-export type Mode = 'roam' | Job | 'lights' | 'fridge' | 'coffee' | 'decorate' | 'party'
+export type Mode = 'roam' | Job | 'lights' | 'fridge' | 'coffee' | 'decorate' | 'garden' | 'party'
 /** Everything she's done to the house. */
 export interface HomeSave {
   fixed: Job[]
@@ -68,10 +70,12 @@ export interface HomeSave {
   out: number
   shells: string[]
   party: boolean
+  /** What grows in the garden on the island. */
+  garden: GardenSave
   /** The room its furniture stands in: 2 since it grew (without it: the old, smaller one; SeaHouse.tsx moves it out). */
   room?: 2
 }
-export const NEW_HOME: HomeSave = { fixed: [], paint: null, color: PAINTS[0], wall: 0, floor: 0, kitchen: 0, items: {}, out: 0, shells: [], party: false, room: 2 }
+export const NEW_HOME: HomeSave = { fixed: [], paint: null, color: PAINTS[0], wall: 0, floor: 0, kitchen: 0, items: {}, out: 0, shells: [], party: false, garden: NEW_GARDEN, room: 2 }
 
 export interface HomeEvents extends LegEvents {
   save(patch: Partial<HomeSave>): void
@@ -133,6 +137,9 @@ const IDS: [string, string][] = [
   ...ITEM_IDS.filter((i) => i !== 'rug').map((i): [string, string] => [`item:${i}`, i]),
   ...SHELLS.map((s, i): [string, string] => [`shell:${i}`, `Treasure: ${s.kind}`]),
   ['dolphin', 'Dolphin'], ['turtle', 'Sea turtle'],
+  ['garden', 'The garden'], ['can', 'Watering can'], ['basket', 'Flower basket'], ['bunny', 'Bunny'],
+  ...SEEDS.map((s): [string, string] => [`seed:${s}`, `${s} seeds`]),
+  ...PLOTS.map((_, i): [string, string] => [`plot:${i}`, 'Garden plant']),
   ['work:plank', 'New plank'], ['nail:0', 'Nail'], ['nail:1', 'Nail'],
   ...[0, 1, 2, 3, 4].map((i): [string, string] => [`glass:${i}`, 'Colored glass']),
   ...PAINTS.map((_, i): [string, string] => [`pot:${i}`, 'Paint pot']),
@@ -142,12 +149,12 @@ export const HOME_ANCHORS: AnchorInfo[] = IDS.map(([id, label]) => ({ id, label,
 
 /** Where the tool of each job floats. */
 const TOOL_AT: Record<Job | 'lights', [number, number, number]> = { deck: [2.2, 0.95, 4.0], roof: [0, 3.95, 2.2], paint: [-1.6, 1.3, 2.8], windows: [3.4, 1.55, 2.6], lights: [0.3, 2.05, 5.6] }
-const ISLET_FLOOR: [number, number, number, number] = [-20, -13, 0.4, 6]
 
 export class SeaHome extends Stage {
   private s: HomeSave
   private house: House
   private sea: Scenery
+  private garden: Garden
   private kitchen: Kitchen
   private kitchenBag: Bag
   private k: Avatar
@@ -279,6 +286,14 @@ export class SeaHome extends Stage {
     this.dad = familyIslander('nick', bag)
     this.seatFolks()
     this.root.add(this.k.root, this.mom.root, this.dad.root)
+    this.garden = new Garden({
+      bag, k: this.k, root: this.root, stars: this.stars, drops: this.drops, cam: this.rig.camera,
+      size: () => ({ w: this.w, h: this.h }),
+      say: (l) => this.hev.say(l),
+      later: (s, f) => this.later(s, f),
+      walk: (to) => void (this.mode === 'garden' && this.walker.goTo('deck', to, () => this.mode === 'garden' && this.k.face(0))),
+      save: (garden) => this.save({ garden }),
+    }, this.s.garden)
     this.ring = new Group()
     const donut = [P.torus(0.44, 0.15, '#FF9CC3', { rot: [Math.PI / 2, 0, 0] })]
     for (let i = 0; i < 22; i++) {
@@ -328,13 +343,13 @@ export class SeaHome extends Stage {
     this.root.add(this.fish.root, d, tur.root)
 
     // ---------------------------------------------------------------- where she can go
-    const g = new NavGrid(-21.4, ROOM[2] - 0.8, PORCH[1] + 0.4, PORCH[3] + 1.5, 0.2, 0.22)
+    const g = new NavGrid(-25.4, ROOM[2] - 0.8, PORCH[1] + 0.4, 9.6, 0.2, 0.22)
     g.carve(ROOM[0], ROOM[1], ROOM[2], ROOM[3])
     g.carve(DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, 1.0, 3)
     g.carve(PORCH[0], PORCH[1], PORCH[2] + 0.18, PORCH[3])
     g.carve(SIDE[0] + 0.18, SIDE[1], SIDE[2], 3)
     g.carve(JETTY[0] - 1.4, JETTY[1] + 1, JETTY[2], JETTY[3])
-    g.carve(ISLET_FLOOR[0], ISLET_FLOOR[1], ISLET_FLOOR[2], ISLET_FLOOR[3])
+    for (const r of ISLET_FLOORS) g.carve(...r)
     // The walls (the doorway stays open), the rails, and what's always there.
     const [x0, x1, z0, z1] = ROOM
     const t = 0.16
@@ -353,7 +368,20 @@ export class SeaHome extends Stage {
     for (const [x, z] of [MOM_SEAT, DAD_SEAT]) g.blockCircle(x, z, 0.42)
     g.block(TINS.x - 0.25, TINS.x + TINS.dx * (TINS.cols - 1) + 0.25, TINS.z - 0.25, TINS.z + TINS.dz * (Math.ceil(PAINTS.length / TINS.cols) - 1) + 0.25)
     g.block(HAMMOCK.x - HAMMOCK.len / 2 - 0.2, HAMMOCK.x + HAMMOCK.len / 2 + 0.2, HAMMOCK.z - 0.4, HAMMOCK.z + 0.4)
-    for (const [px, pz] of [[-1.7, -1.6], [0.6, -2.5], [-2.9, 0.8], [1.7, 0.9]]) g.blockCircle(ISLET.x + px, ISLET.z + pz, 0.24)
+    for (const [px, pz] of [...PALMS, PARASOL]) g.blockCircle(px, pz, 0.24)
+    // The garden: its bed, the shelf in front of it, the fence (open at the arch and along the front), what stands by it.
+    g.block(GARDEN.x - GARDEN.w / 2 - 0.1, GARDEN.x + GARDEN.w / 2 + 0.1, GARDEN.z - GARDEN.d / 2 - 0.1, GARDEN.z + GARDEN.d / 2 + 0.1)
+    g.block(GARDEN.x - (PACKETS.step * SEEDS.length) / 2 - 0.05, GARDEN.x + (PACKETS.step * SEEDS.length) / 2 + 0.05, PACKETS.z - 0.25, PACKETS.z + 0.25)
+    const e = 0.06
+    g.block(FENCE.x0, FENCE.x1, FENCE.z0 - e, FENCE.z0 + e)
+    g.block(FENCE.x0 - e, FENCE.x0 + e, FENCE.z0, FENCE.z1)
+    g.block(FENCE.x1 - e, FENCE.x1 + e, FENCE.z0, ARCH.z - ARCH.w / 2)
+    g.block(FENCE.x1 - e, FENCE.x1 + e, ARCH.z + ARCH.w / 2, FENCE.z1)
+    g.blockCircle(ARCH.x + 0.5, ARCH.z + 1.05, 0.14)
+    g.blockCircle(CAN_AT[0], CAN_AT[1], 0.3)
+    g.blockCircle(BURROW[0], BURROW[1], 0.36)
+    g.blockCircle(BASKET_AT[0], BASKET_AT[1], 0.36)
+    for (const [px, pz, s] of STOOLS) g.blockCircle(px, pz, 0.34 * s)
     this.nav = g
     this.furnish()
     bag.collisions = g.collisions
@@ -365,7 +393,7 @@ export class SeaHome extends Stage {
       { id: 'board', from: 'deck', at: BOARD_AT, to: 'sea', end: DIVE_AT, cost: 1, run: (_b, done) => this.dive(done) },
     ]
     this.walker = new Walker(this.k, [
-      { id: 'deck', y: 0, nav: g, rects: [ROOM, PORCH, SIDE, JETTY, ISLET_FLOOR].map((r) => [...r] as [number, number, number, number]) },
+      { id: 'deck', y: 0, nav: g, rects: [ROOM, PORCH, SIDE, JETTY, ...ISLET_FLOORS].map((r) => [...r] as [number, number, number, number]) },
       { id: 'sea', y: SWIM_Y, nav: sn, rects: [[...SWIM] as [number, number, number, number]], lift: (x, z) => Math.sin(this.time * 1.9 + x + z * 0.5) * 0.045 },
     ], links, 'deck')
 
@@ -589,7 +617,7 @@ export class SeaHome extends Stage {
       this.dadZoom = -1
       this.sitDown(this.dad, DAD_SEAT)
     }
-    if (m !== 'fridge' && m !== 'coffee') {
+    if (m !== 'fridge' && m !== 'coffee' && m !== 'garden') {
       this.onItem = null
       this.inHammock = false
       if (this.k.pose !== 'stand') this.k.setPose('stand')
@@ -633,6 +661,17 @@ export class SeaHome extends Stage {
       this.panX = this.isTall ? -2 : 0
       if (!this.said.has('decorate')) this.talk('decorate', L.seaHouse.decorate)
       sfx.whoosh()
+    } else if (m === 'garden') {
+      const at = () => {
+        this.k.face(0)
+        this.setMode('garden')
+        this.garden.enter()
+      }
+      if (now) {
+        this.walker.place('deck', GARDEN_AT[0], GARDEN_AT[1], 0)
+        at()
+      } else this.rise(() => this.walker.goTo('deck', GARDEN_AT, at))
+      return
     } else if (m === 'party') this.startParty()
     this.setMode(m)
   }
@@ -656,6 +695,7 @@ export class SeaHome extends Stage {
     this.pour.which = null
     if (this.mode === 'fridge' || this.mode === 'coffee') sfx.pop()
     if (this.mode === 'decorate') this.furnish()
+    if (this.mode === 'garden') this.garden.leave()
     // The dancing's over: Mom and Dad sit down again.
     if (this.mode === 'party') {
       this.seatFolks()
@@ -1302,7 +1342,8 @@ export class SeaHome extends Stage {
   protected pickRoots(): Object3D[] {
     if (this.mode === 'decorate') return [...[...this.pieces.values()].map((p) => p.root), this.box, this.kitchen.fridge, this.kitchen.root, this.house.floor, ...this.house.walls]
     if (this.mode === 'fridge' || this.mode === 'coffee') return [this.kitchen.root]
-    return [this.k.root, this.mom.root, this.dad.root, ...this.guests.map((g) => g.root), ...Object.values(this.tools).filter((t) => t.visible), ...[...this.pieces].filter(([id]) => id !== 'rug').map(([, p]) => p.root), this.box, this.kitchen.root, this.sea.radio, this.sea.shower, this.sea.hammock, this.sea.boat, this.sea.board, ...this.sea.pots, ...this.shells, this.dol.g, this.tur.t.root]
+    if (this.mode === 'garden') return [this.k.root, ...this.garden.picks()]
+    return [this.k.root, this.mom.root, this.dad.root, ...this.guests.map((g) => g.root), ...Object.values(this.tools).filter((t) => t.visible), ...[...this.pieces].filter(([id]) => id !== 'rug').map(([, p]) => p.root), this.box, this.kitchen.root, this.sea.radio, this.sea.shower, this.sea.hammock, this.sea.boat, this.sea.board, ...this.sea.pots, ...this.shells, this.dol.g, this.tur.t.root, ...this.garden.picks()]
   }
   protected roams() {
     return this.mode === 'roam' && this.introT < 0 && !this.asleep && !this.under
@@ -1324,6 +1365,7 @@ export class SeaHome extends Stage {
     super.pointerDown()
     if (x < 0) return
     if (this.work) this.work.down(x, y)
+    else if (this.mode === 'garden') this.garden.down(x, y)
     else if (this.mode === 'coffee') {
       const id = this.pick(x, y)
       const b = this.kitchen
@@ -1351,6 +1393,7 @@ export class SeaHome extends Stage {
     if (!held) return
     this.lastTouch = this.time
     if (this.work) return this.work.move(x, y)
+    if (this.mode === 'garden') return this.garden.move(x, y, dx, dy)
     const h = this.hold
     if (h) {
       if (!h.moved && Math.hypot(x - h.x, y - h.y) < 14) return
@@ -1369,12 +1412,11 @@ export class SeaHome extends Stage {
       return
     }
     if (this.pan && this.isTall) this.panX = clamp(this.pan.from - (x - this.pan.x) * 0.012, -2.7, 2.7)
-    void dx
-    void dy
   }
   pointerUp() {
     this.work?.up()
     if (this.mode === 'coffee') this.press(null)
+    if (this.mode === 'garden') this.garden.up()
     this.letGo()
     this.pan = null
   }
@@ -1387,11 +1429,14 @@ export class SeaHome extends Stage {
     if (this.mode === 'decorate') return this.tapDecorate(id)
     if (this.mode === 'fridge') return this.tapFridge(id)
     if (this.mode === 'coffee') return this.tapCoffee(id)
+    if (this.mode === 'garden') return this.garden.tap(id)
     if (this.under) return
     if (id?.startsWith('job:')) return this.go(id.slice(4) as Mode)
     if (id?.startsWith('item:')) return this.use(id.slice(5) as ItemId)
     if (id?.startsWith('shell:')) return this.fetch(Number(id.slice(6)))
     if (id?.startsWith('pot:')) return this.go('paint')
+    if (id?.startsWith('poke:')) return this.garden.pokeAt(id)
+    if (id === 'garden') return this.go('garden')
     const k = this.k
     switch (id) {
       case 'kaylee':
@@ -1613,6 +1658,7 @@ export class SeaHome extends Stage {
     this.swim(dt, t)
     this.creatures(dt, t)
     this.people(dt, t)
+    this.garden.step(dt, t, this.duskK, this.mode === 'garden')
     this.room(dt, t)
 
     // ---- the sky, and everything that lights up with it
@@ -1626,7 +1672,7 @@ export class SeaHome extends Stage {
     this.sea.water.opacity = this.clear
     const p = this.rig.shot?.center ?? k.position
     this.lights.follow(p.x, 0, p.z)
-    ;(this.scene.userData.sunReach.at as Vector3).set(clamp(p.x, -17, 8), 0, clamp(p.z, 0, 9.5))
+    ;(this.scene.userData.sunReach.at as Vector3).set(clamp(p.x, -20, 8), 0, clamp(p.z, 0, 9.5))
 
     // ---- the roof and the walls
     const m = this.mode
@@ -1927,6 +1973,8 @@ export class SeaHome extends Stage {
     const p = this.k.position
     if (this.work) return this.work.shot(tall)
     switch (this.mode) {
+      case 'garden':
+        return this.garden.shot(tall)
       case 'party':
         return { center: V(0, 3.0, 2), half: tall ? V(3.3, 4.2, 2) : V(5.4, 3.5, 2), yaw: 0, pitch: 3, minDist: 8 }
       case 'fridge':
@@ -1942,7 +1990,7 @@ export class SeaHome extends Stage {
     if (this.under) return { center: V(p.x, -2.0, p.z), half: tall ? V(1.9, 1.7, 1.4) : V(2.9, 1.5, 1.4), yaw: 0, pitch: 38, minDist: 5 }
     if (this.walker.floor.id === 'sea' || this.walker.riding) return { center: V(clamp(p.x, -5, 11), SEA_Y + 0.5, p.z - 0.3), half: tall ? V(2.6, 2.4, 2.4) : V(4.0, 1.8, 2.4), yaw: 0, pitch: 34, minDist: 7, roam: roam(50, -14, 25) }
     if (this.inside()) return { center: V(clamp(p.x, tall ? -4 : -2.4, tall ? 4 : 2.4), 0.75, -0.93), half: tall ? V(2.4, 1.3, 3.3) : V(4.2, 1.15, 3.3), yaw: 0, pitch: 36, minDist: 6, roam: roam(40, -14, 24) }
-    if (p.x < PORCH[0] - 0.4) return { center: V(p.x, 1.2, 2.9), half: tall ? V(2.4, 2.6, 2.4) : V(4.4, 2.2, 2.4), yaw: 14, pitch: 18, minDist: 7, roam: roam(60, -14, 30) }
+    if (p.x < PORCH[0] - 0.4) return { center: V(p.x, 1.2, 2.9 + clamp(p.z - 4.4, 0, 5) * 0.75), half: tall ? V(2.4, 2.6, 2.4) : V(4.4, 2.2, 2.4), yaw: 14, pitch: 18, minDist: 7, roam: roam(60, -14, 30) }
     // (From well above: looked at from the side, the deck is a thin strip that's hard to put a finger on.)
     return { center: V(clamp(p.x * 0.85, -6, 6.4), 1.05, 3 + clamp(p.z - 3.4, 0, 2.6) * 0.4), half: tall ? V(2.8, 2.6, 2.8) : V(4.6, 2.0, 2.8), yaw: 0, pitch: short ? 22 : 24, minDist: 8, roam: roam(55, -12, 30) }
   }
@@ -1977,6 +2025,7 @@ export class SeaHome extends Stage {
       if (id === 'glass') return this.level() > 0.12 ? { at: this.kitchen.mug.getWorldPosition(new Vector3()).add(V(0, 0.13, 0)), r: 0.15, max: 150, prio: 2, glow: this.level() >= 1 && !this.pour.which } : null
       return null
     }
+    if (m === 'garden') return this.garden.anchor(id)
     if (m === 'decorate') return id === 'box' && this.box.visible ? { at: V(MOVING_BOX.x, 0.4, MOVING_BOX.z), r: 0.4, max: 110 } : null
     if (this.introT >= 0) return null
     const open = this.openK > 0.6
@@ -2009,6 +2058,8 @@ export class SeaHome extends Stage {
         return open ? null : { at: V(SHOWER.x, 1.3, SHOWER.z), r: 0.5, max: 120 }
       case 'hammock':
         return { at: V(HAMMOCK.x, 0.8, HAMMOCK.z), r: 0.7, max: 140 }
+      case 'garden':
+        return open ? null : { at: V(GARDEN.x, 0.6, GARDEN.z), r: 1.1, max: 210, prio: 1, glow: !this.garden.started }
       case 'boat':
         return open ? null : { at: this.sea.boat.position.clone().setY(-0.2), r: 0.8, max: 140 }
       case 'fridge':
@@ -2030,7 +2081,10 @@ export class SeaHome extends Stage {
     if (this.work) return this.work.hint()
     if (this.mode === 'party') return this.party.done ? null : V(-2, 6.5, -4)
     if (this.mode === 'coffee') return this.level() < 0.05 ? this.kitchen.btnMilk.getWorldPosition(new Vector3()) : null
+    if (this.mode === 'garden') return this.garden.hint()
     if (this.mode !== 'roam' || this.introT >= 0) return null
+    // On the island, with nothing growing yet: the garden.
+    if (this.k.position.x < JETTY[0] && !this.garden.started) return V(GARDEN.x, 0.6, GARDEN.z)
     const j = ([...JOBS, 'lights'] as const).find((q) => this.toolUp(q))
     return j ? this.tools[j].position.clone() : null
   }
@@ -2040,7 +2094,7 @@ export class SeaHome extends Stage {
     return {
       mode: this.mode, fixed: this.s.fixed, at: { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2) }, floor: this.walker.floor.id, inside: this.inside(), open: +this.openK.toFixed(2),
       btnAt: this.mode === 'coffee' ? this.toScreen(this.kitchen.btnCoffee.getWorldPosition(new Vector3()), 0.16, 200) : null,
-      dad: { x: this.dad.pos.x, z: this.dad.pos.z }, work: this.work?.qa() ?? null, glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), dadZoom: this.dadZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
+      dad: { x: this.dad.pos.x, z: this.dad.pos.z }, work: this.work?.qa() ?? null, garden: this.garden.qa(), glass: +this.level().toFixed(2), layers: this.pour.layers.length, carrying: !!this.carry, zoom: +this.zoom.toFixed(1), dadZoom: this.dadZoom, shells: this.s.shells, eaten: [...this.eaten], out: this.s.out, items: this.s.items, wall: this.s.wall, floorLook: this.s.floor,
       shots: this.party.shots, dusk: +this.duskK.toFixed(2), show: this.show, splashes: this.splashes, plan: this.walker.plan, asleep: this.asleep, pose: this.k.pose, touches: this.touches, dolphin: this.dol.t < 1, bed: BED_Y, box: this.box.visible,
     }
   }

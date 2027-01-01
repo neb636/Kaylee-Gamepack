@@ -1729,8 +1729,18 @@ export const L = {
     zoom: nick('Wheeeee!'),
     after: nick('Whoa! Strong coffee!'),
     decorate: onDevice('Tap or slide anything.', 'Click or drag anything.'),
+    garden: {
+      // Sparkle, the first time she's at the empty garden.
+      sow: onDevice('Pick some seeds. Slide them over the soil.', 'Pick some seeds. Drag them over the soil.'),
+      // Sparkle, once: a few seeds are in.
+      water: onDevice('Now slide the watering can.', 'Now drag the watering can.'),
+      // Sparkle, once: three plants are grown and she hasn't pulled one yet.
+      pull: onDevice('Pull one up.', 'Click and drag one up.'),
+      // Mom, once: all twelve are in bloom and the rainbow comes out.
+      full: ji('Wow! Look at your garden!'),
+    },
     // Tapped on their bench.
-    mom: [ji('Sawasdee ka! I love it here!'), ji('Can you find the treasures?')],
+    mom: [ji('Sawasdee ka! I love it here!'), ji('Can you find the treasures?'), ji('Our island needs a garden!')],
     dad: [nick('Coffee, please!'), nick("Jump off the board! I'll watch!")],
     // The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).
     sticker: 'Sea house sticker. It stands on long legs.',

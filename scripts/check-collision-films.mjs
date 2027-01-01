@@ -92,6 +92,16 @@ try {
           for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
           go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
           go('the hammock', q => q.pose === 'sit', 'hammock')
+          // The garden: in under the arch to the back of the bed, seeds in every hole, water till they're all in bloom (she
+          // walks along behind the bed after the can), something pulled out, and off again.
+          go('to the garden', q => q.mode === 'garden', 'garden')
+          for (let i = 0; i < 12; i++) world.tap(0, 0, 'seed:' + ['tulip', 'carrot', 'melon', 'magic'][i % 4])
+          for (let i = 0; i < 12; i++) go('watering plant ' + i, q => q.garden.bloomed > i, 'plot:' + i)
+          if (!world.qa().garden.full) throw Error('Sea house: twelve in bloom and no rainbow')
+          for (const plot of [1, 2]) go('pulling plant ' + plot, q => !q.garden.plots[plot], 'plot:' + plot)
+          for (let i = 0; i < 60; i++) world.update(0.05)
+          world.go('roam')
+          world.collisions.assertClear()
           go('down the ladder', q => q.floor === 'sea', 'ladder')
           go('up the ladder', q => q.floor === 'deck', 'ladder')
           go('off the board', q => q.floor === 'sea', 'board')
