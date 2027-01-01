@@ -1,9 +1,0 @@
-{
-  "title": "The sea house: her wardrobe",
-  "checkIn": "Play it",
-  "kaylee": "Her wardrobe from Agong's house now stands in her bedroom at the sea house too: same clothes, same look, same pictures on the door.",
-  "questions": ["Is the wardrobe in the right place, between the low wall and her bed?"],
-  "reels": [{ "name": "sea-wardrobe", "moments": ["thailand-sea-house-wardrobe"] }],
-  "links": [{ "label": "Play it: her wardrobe", "hash": "#/world/thailand/sea-house/wardrobe" }, { "label": "Walk over to it", "hash": "#/world/thailand/sea-house/home" }],
-  "scenes": [{ "label": "At home in the sea house", "hash": "#/world/thailand/sea-house/home" }, { "label": "Agong's wardrobe (should look the same)", "hash": "#/world/thailand/hub/wardrobe?drawer=head" }]
-}
