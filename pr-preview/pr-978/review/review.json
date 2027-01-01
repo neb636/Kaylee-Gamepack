@@ -1,0 +1,14 @@
+{
+  "title": "Room to run at the sea house",
+  "checkIn": "fix",
+  "kaylee": "She can run straight from the jetty to the parasol. Pink flowers lead through the garden to the hammock. Blue stars loop around the sandcastle.",
+  "questions": [],
+  "reels": [{"name": "island-after", "moments": ["thailand-sea-house-beach-walk"]}],
+  "pictures": [{"title": "The new island", "after": "pics/island.jpg", "caption": "The view zoomed out. All three paths meet, and she can cross the sand between them."}],
+  "scenes": [{"label": "From the jetty", "hash": "#/world/thailand/sea-house/home?at=islet"}],
+  "links": [
+    {"label": "Walk from the landing", "hash": "#/world/thailand/sea-house/home?at=islet"},
+    {"label": "Visit the garden in bloom", "hash": "#/world/thailand/sea-house/garden?garden=bloom"},
+    {"label": "Walking controls", "hash": "?feel=1#/world/thailand/sea-house/home?at=islet"}
+  ]
+}

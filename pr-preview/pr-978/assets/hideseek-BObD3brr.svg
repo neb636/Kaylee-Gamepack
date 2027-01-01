@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Hide and seek</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9de"/><stop offset="1" stop-color="#ffc3a8"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fly" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e9ff9e" stop-opacity="0.95"/><stop offset="0.45" stop-color="#c8f76a" stop-opacity="0.5"/><stop offset="1" stop-color="#c8f76a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="60" cy="56" r="50" fill="url(#glow)"/>
+  <!-- the sea and the sand behind -->
+  <path d="M0 78H120V88H0Z" fill="#8fe3ea"/>
+  <path d="M0 80H120" stroke="#c9f3f5" stroke-width="2"/>
+  <path d="M0 88C30 85 90 85 120 88V120H0Z" fill="#fdeecc"/>
+  <ellipse cx="60" cy="101" rx="44" ry="5.5" fill="#4b3a8c" opacity="0.15"/>
+  <!-- the unicorn, peeking out from behind the bush: her neck down to the sand, the mane behind her head -->
+  <g transform="translate(-3 0)">
+  <path d="M78 68C80 80 80 90 78 99H101C99 90 97 80 98 66Z" fill="#c9baf8"/>
+  <path d="M93 72C94 82 95 90 97 99H101C99 90 97 80 98 66Z" fill="#b3a5f2"/>
+  <path d="M96 38C106 40 110 50 108 60C107 68 110 74 112 78C104 78 98 72 96 64Z" fill="#b3a5f2"/>
+  <path d="M97 42C104 46 106 54 104 62C103 68 105 72 107 76C101 74 97 68 96 62Z" fill="#8fe3c8"/>
+  <path d="M95 40C100 46 101 54 99 62C98 66 99 70 101 73C96 70 94 64 94 58Z" fill="#ff8fb8"/>
+  <!-- ears -->
+  <path d="M71 47L73 32L83 41Z" fill="#ddd2ff"/><path d="M73.5 44L74.5 35.5L80 41Z" fill="#ffc4da"/>
+  <path d="M90 41L100 31L101 46Z" fill="#c9baf8"/><path d="M92.5 41L98.5 35L99 44Z" fill="#ffc4da"/>
+  <!-- head -->
+  <ellipse cx="86" cy="58" rx="18" ry="16.5" fill="#ddd2ff"/>
+  <path d="M102 50C106 58 104 68 96 73C90 76 84 76 79 74C90 72 99 64 102 50Z" fill="#c9baf8"/>
+  <ellipse cx="77" cy="49" rx="4" ry="2.5" fill="#f3eeff" transform="rotate(-30 77 49)"/>
+  <!-- horn: gold with a twist -->
+  <path d="M81 43L86.5 19L92 43Z" fill="#ffc83d"/>
+  <path d="M86.5 19L92 43H88Z" fill="#eba123"/>
+  <path d="M83.5 36L90 34M84.5 30L89 28.5" stroke="#ffe189" stroke-width="2" stroke-linecap="round"/>
+  <!-- forelock: a rainbow swoosh -->
+  <path d="M80 44C82 38 92 37 96 42C92 42 88 45 87 50C85 46 82 45 80 44Z" fill="#ff8fb8"/>
+  <path d="M87 50C88 45 92 42 96 42C96 46 93 49 87 50Z" fill="#fbea9a"/>
+  <!-- muzzle -->
+  <ellipse cx="87" cy="67" rx="11.5" ry="7.5" fill="#ffe2ef"/>
+  <ellipse cx="83" cy="66" rx="1.6" ry="1.2" fill="#e7699c"/><ellipse cx="91" cy="66" rx="1.6" ry="1.2" fill="#e7699c"/>
+  <path d="M83.5 70.5C85.5 72.5 88.5 72.5 90.5 70.5" fill="none" stroke="#2b2330" stroke-width="2" stroke-linecap="round"/>
+  <!-- big happy eyes, looking at us -->
+  <ellipse cx="80" cy="55" rx="3.4" ry="4.4" fill="#2b2330"/><circle cx="81.3" cy="53.3" r="1.4" fill="#fff"/>
+  <ellipse cx="93" cy="55" rx="3.4" ry="4.4" fill="#2b2330"/><circle cx="94.3" cy="53.3" r="1.4" fill="#fff"/>
+  <ellipse cx="98.5" cy="62" rx="3.5" ry="2.2" fill="#ff8fb8" opacity="0.55"/>
+  </g>
+  <!-- the bush: shade, then leaves, then the light -->
+  <g fill="#48a96c">
+    <circle cx="46" cy="76" r="26"/><circle cx="25" cy="86" r="14"/><circle cx="55" cy="52" r="17"/>
+    <circle cx="35" cy="56" r="14"/><circle cx="67" cy="88" r="12"/><circle cx="66" cy="70" r="9"/>
+  </g>
+  <g fill="#73cf86">
+    <circle cx="44" cy="73" r="24"/><circle cx="23" cy="83.5" r="12"/><circle cx="53" cy="49.5" r="15"/>
+    <circle cx="33" cy="53.5" r="12"/><circle cx="64.5" cy="85" r="9.5"/><circle cx="64" cy="67.5" r="7"/>
+  </g>
+  <g fill="#aee8b7">
+    <ellipse cx="46" cy="43" rx="6" ry="3.5" transform="rotate(-25 46 43)"/>
+    <ellipse cx="28" cy="48" rx="4.5" ry="2.8" transform="rotate(-30 28 48)"/>
+    <ellipse cx="29" cy="69" rx="5" ry="3" transform="rotate(-35 29 69)"/>
+    <ellipse cx="62" cy="61" rx="3.5" ry="2.2" transform="rotate(-30 62 61)"/>
+  </g>
+  <g fill="none" stroke="#48a96c" stroke-width="2.5" stroke-linecap="round">
+    <path d="M40 64C44 62 47 63 49 66"/><path d="M52 82C56 80 59 81 61 84"/><path d="M28 86C31 84 34 85 36 87"/><path d="M50 56C53 54 56 55 58 57"/>
+  </g>
+  <!-- hibiscus flowers -->
+  <g transform="translate(37 84)">
+    <g fill="#ff4f9a"><circle cx="0" cy="-4" r="3.5"/><circle cx="3.8" cy="-1.2" r="3.5"/><circle cx="2.4" cy="3.2" r="3.5"/><circle cx="-2.4" cy="3.2" r="3.5"/><circle cx="-3.8" cy="-1.2" r="3.5"/></g>
+    <circle r="1.8" fill="#ffe189"/>
+  </g>
+  <g transform="translate(58 40)">
+    <g fill="#ff8fb8"><circle cx="0" cy="-3.2" r="2.8"/><circle cx="3" cy="-1" r="2.8"/><circle cx="1.9" cy="2.6" r="2.8"/><circle cx="-1.9" cy="2.6" r="2.8"/><circle cx="-3" cy="-1" r="2.8"/></g>
+    <circle r="1.4" fill="#ffe189"/>
+  </g>
+  <!-- her hoof, holding the leaves aside -->
+  <ellipse cx="72" cy="78" rx="6.5" ry="5.5" fill="#ddd2ff"/>
+  <path d="M66 75.5C64.5 78 65 81 67 83C68 80 68 77 66 75.5Z" fill="#937ee0"/>
+  <path d="M73 82C76 81.5 78 79.5 78.5 77" fill="none" stroke="#c9baf8" stroke-width="2" stroke-linecap="round"/>
+  <!-- Peekaboo, the green firefly, glowing over the bush (clear of the stamp badge in the top-left corner) -->
+  <g transform="translate(62 26)">
+    <circle r="13" fill="url(#fly)"/>
+    <ellipse cx="-3.5" cy="-4" rx="4" ry="2.6" fill="#fff" opacity="0.85" transform="rotate(-30 -3.5 -4)"/>
+    <ellipse cx="3.5" cy="-4" rx="4" ry="2.6" fill="#fff" opacity="0.85" transform="rotate(30 3.5 -4)"/>
+    <circle cy="1" r="4" fill="#b8f55a"/>
+    <circle cx="-1" r="1.6" fill="#f4ffd0"/>
+  </g>
+  <path d="M108 22v6M105 25h6M106 84v6M103 87h6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
