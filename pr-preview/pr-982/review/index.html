@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>63 missing sounds, recorded</title>
+<style>
+:root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding-block:16px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}h1{font-size:24px;line-height:1.2;margin:4px 0 6px}
+h2{font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);margin:28px 0 8px}h3{margin:0 0 4px;font-size:17px}
+.chip{display:inline-block;background:var(--lav);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+.kaylee{font-size:19px;margin:10px 0 0}
+figure{margin:0 0 14px}video{width:100%;border-radius:16px;background:#000;display:block}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card audio{width:100%;margin:8px 0 0}.meta{font-size:14px;color:var(--soft);margin:0}.warn{color:var(--warn)}
+#answers{display:none;margin-top:8px}
+.listen ol{margin-top:8px}.listen li::marker{font-variant-numeric:tabular-nums}
+.cue{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:10px;padding:5px 8px;margin:1px 0;color:var(--soft)}
+.cue:hover{background:var(--lav)}.cue:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.cue .t{font-variant-numeric:tabular-nums;font-size:13px;opacity:.8;margin-right:4px}
+.cue.on{background:var(--lav);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--pink)}
+ol{padding-left:22px}li p{margin:0 0 6px;font-weight:600}textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);color:inherit}
+button,.pill{font:inherit;font-weight:700;border:0;border-radius:99px;padding:10px 18px;background:var(--pink);color:var(--bg);text-decoration:none;display:inline-block;margin:4px 6px 4px 0;cursor:pointer}
+button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pill{background:var(--lav);color:var(--ink)}a{color:var(--pink)}
+.pitch{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:0 0 16px}
+.pitch img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--lav)}.pbody{padding:14px 16px}
+.pitch:has(.pick.on){outline:3px solid var(--pink)}.pick.on{background:var(--ink)}
+.pitch h3{font-size:20px}.finger{font-size:18px;font-weight:600;margin:6px 0}.pitch p{margin:6px 0}
+.grows{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;counter-reset:g}
+.grows li{background:var(--lav);border-radius:12px;padding:8px;font-size:14px;text-align:center}.grows span{display:block;font-size:28px}
+.also{font-size:15px;color:var(--soft)}.also span{font-size:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair>div{position:relative}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--lav)}
+.pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
+.two{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:8px}.two .pill{margin:0;padding:10px 6px;text-align:center;font-size:16px}h2+.meta:has(+.scene){margin-bottom:10px}.fps:not(:empty){margin-left:6px;white-space:nowrap;color:var(--pink);font-variant-numeric:tabular-nums}.say:not(:empty){margin-top:6px}
+.solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
+@media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
+</style></head><body><main>
+<span class="chip">Check-in fix</span>
+<h1>63 missing sounds, recorded</h1>
+<p class="kaylee">The sea house, Santa's Sleigh Ride, Hungry Unicorns and the hill storm have their own real sounds now.</p>
+
+
+
+
+<h2>Listen</h2><div class="card listen"><h3>The sea house</h3>
+<audio controls preload="metadata" src="sfx/house.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="0.6"><span class="t">0:00–0:00</span> Hammer on a nail</button></li><li><button class="cue" data-at="1.3" data-end="2.1"><span class="t">0:01–0:02</span> Plank drops in</button></li><li><button class="cue" data-at="2.8" data-end="6.8"><span class="t">0:02–0:06</span> Paint roller</button></li><li><button class="cue" data-at="7.5" data-end="11.5"><span class="t">0:07–0:11</span> Soapy sponge on glass</button></li><li><button class="cue" data-at="12.2" data-end="13.2"><span class="t">0:12–0:13</span> Glass shape clicks in</button></li><li><button class="cue" data-at="13.9" data-end="15.26"><span class="t">0:13–0:15</span> The roof lifts off</button></li><li><button class="cue" data-at="15.96" data-end="17.16"><span class="t">0:15–0:17</span> Fridge door</button></li><li><button class="cue" data-at="17.86" data-end="21.86"><span class="t">0:17–0:21</span> Coffee pouring</button></li><li><button class="cue" data-at="22.56" data-end="24.56"><span class="t">0:22–0:24</span> Coffee zoomies</button></li><li><button class="cue" data-at="25.26" data-end="27.26"><span class="t">0:25–0:27</span> Cannonball</button></li><li><button class="cue" data-at="27.96" data-end="28.96"><span class="t">0:27–0:28</span> Diving board</button></li><li><button class="cue" data-at="29.66" data-end="33.66"><span class="t">0:29–0:33</span> Shower</button></li><li><button class="cue" data-at="34.36" data-end="35.24"><span class="t">0:34–0:35</span> Moving box opens</button></li><li><button class="cue" data-at="35.94" data-end="37.94"><span class="t">0:35–0:37</span> Small firework</button></li><li><button class="cue" data-at="38.64" data-end="44.64"><span class="t">0:38–0:44</span> Lagoon all round</button></li></ol></div>
+<div class="card listen"><h3>The garden</h3>
+<audio controls preload="metadata" src="sfx/garden.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="0.6"><span class="t">0:00–0:00</span> Seeds drop in</button></li><li><button class="cue" data-at="1.3" data-end="5.3"><span class="t">0:01–0:05</span> Watering can</button></li><li><button class="cue" data-at="6" data-end="6.68"><span class="t">0:06–0:06</span> A sprout pops up</button></li><li><button class="cue" data-at="7.38" data-end="8.26"><span class="t">0:07–0:08</span> A flower opens</button></li><li><button class="cue" data-at="8.96" data-end="9.64"><span class="t">0:08–0:09</span> Pulled out of the soil</button></li><li><button class="cue" data-at="10.34" data-end="11.14"><span class="t">0:10–0:11</span> Bunny</button></li><li><button class="cue" data-at="11.84" data-end="13.84"><span class="t">0:11–0:13</span> The rainbow</button></li></ol></div>
+<div class="card listen"><h3>Fishing</h3>
+<audio controls preload="metadata" src="sfx/fishing.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="0.68"><span class="t">0:00–0:00</span> Casting the line</button></li><li><button class="cue" data-at="1.38" data-end="2.06"><span class="t">0:01–0:02</span> Plop into the water</button></li><li><button class="cue" data-at="2.76" data-end="3.24"><span class="t">0:02–0:03</span> A nibble</button></li><li><button class="cue" data-at="3.94" data-end="4.62"><span class="t">0:03–0:04</span> Gulp</button></li><li><button class="cue" data-at="5.32" data-end="8.32"><span class="t">0:05–0:08</span> The reel</button></li><li><button class="cue" data-at="9.02" data-end="9.9"><span class="t">0:09–0:09</span> A fish splashes</button></li><li><button class="cue" data-at="10.6" data-end="11.8"><span class="t">0:10–0:11</span> Out of the water</button></li><li><button class="cue" data-at="12.5" data-end="13.5"><span class="t">0:12–0:13</span> Pufferfish puffs up</button></li><li><button class="cue" data-at="14.2" data-end="15.56"><span class="t">0:14–0:15</span> Pufferfish lets go</button></li><li><button class="cue" data-at="16.26" data-end="17.26"><span class="t">0:16–0:17</span> Sparkly sand</button></li><li><button class="cue" data-at="17.96" data-end="18.44"><span class="t">0:17–0:18</span> Crab claws</button></li><li><button class="cue" data-at="19.14" data-end="22.14"><span class="t">0:19–0:22</span> Something big below</button></li><li><button class="cue" data-at="22.84" data-end="23.72"><span class="t">0:22–0:23</span> Heave</button></li><li><button class="cue" data-at="24.42" data-end="26.42"><span class="t">0:24–0:26</span> The big one leaps</button></li><li><button class="cue" data-at="27.12" data-end="30.12"><span class="t">0:27–0:30</span> The biggest splash</button></li><li><button class="cue" data-at="30.82" data-end="32.02"><span class="t">0:30–0:32</span> A squirt of water</button></li></ol></div>
+<div class="card listen"><h3>Santa's Sleigh Ride</h3>
+<audio controls preload="metadata" src="sfx/sleigh.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="1.48"><span class="t">0:00–0:01</span> Ten make a golden box</button></li><li><button class="cue" data-at="2.18" data-end="3.94"><span class="t">0:02–0:03</span> Through a magic arch</button></li><li><button class="cue" data-at="4.64" data-end="5.92"><span class="t">0:04–0:05</span> The snowman's head pops off</button></li><li><button class="cue" data-at="6.62" data-end="7.7"><span class="t">0:06–0:07</span> A snowball bursts</button></li><li><button class="cue" data-at="8.4" data-end="9.6"><span class="t">0:08–0:09</span> A giant cookie</button></li><li><button class="cue" data-at="10.3" data-end="11.5"><span class="t">0:10–0:11</span> She grows huge</button></li><li><button class="cue" data-at="12.2" data-end="13.08"><span class="t">0:12–0:13</span> Small again</button></li><li><button class="cue" data-at="13.78" data-end="16.78"><span class="t">0:13–0:16</span> The toy train</button></li><li><button class="cue" data-at="17.48" data-end="19.96"><span class="t">0:17–0:19</span> The sleigh takes off</button></li><li><button class="cue" data-at="20.66" data-end="21.54"><span class="t">0:20–0:21</span> A present falls down the chimney</button></li><li><button class="cue" data-at="22.24" data-end="25.72"><span class="t">0:22–0:25</span> The star lights the tree</button></li><li><button class="cue" data-at="26.42" data-end="28.18"><span class="t">0:26–0:28</span> A firework</button></li><li><button class="cue" data-at="28.88" data-end="30.13"><span class="t">0:28–0:30</span> A reindeer</button></li><li><button class="cue" data-at="30.83" data-end="31.71"><span class="t">0:30–0:31</span> Someone is home</button></li></ol></div>
+<div class="card listen"><h3>Hungry Unicorns</h3>
+<audio controls preload="metadata" src="sfx/hungry.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="0.48"><span class="t">0:00–0:00</span> A treat pops out of the cake</button></li><li><button class="cue" data-at="1.18" data-end="2.3"><span class="t">0:01–0:02</span> A new course</button></li><li><button class="cue" data-at="3" data-end="3.48"><span class="t">0:03–0:03</span> The neck stretches</button></li><li><button class="cue" data-at="4.18" data-end="4.66"><span class="t">0:04–0:04</span> Her unicorn takes a bite</button></li><li><button class="cue" data-at="5.36" data-end="5.84"><span class="t">0:05–0:05</span> A cousin's unicorn nibbles</button></li><li><button class="cue" data-at="6.54" data-end="7.22"><span class="t">0:06–0:07</span> Too far, or the cake is poked</button></li><li><button class="cue" data-at="7.92" data-end="8.52"><span class="t">0:07–0:08</span> A bubble gives hiccups</button></li><li><button class="cue" data-at="9.22" data-end="9.9"><span class="t">0:09–0:09</span> The plate is empty</button></li><li><button class="cue" data-at="10.6" data-end="11.48"><span class="t">0:10–0:11</span> Poke a unicorn</button></li></ol></div>
+<div class="card listen"><h3>Khaothong Hill storm</h3>
+<audio controls preload="metadata" src="sfx/storm.mp3"></audio>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="2.47"><span class="t">0:00–0:02</span> the storm rolls in</button></li><li><button class="cue" data-at="3.17" data-end="7.17"><span class="t">0:03–0:07</span> the shower (loop)</button></li></ol></div>
+<h2>Your call</h2><ol><li><p>Which sounds should I redo? Name them by track and number, like &quot;fishing 4&quot;.</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/982">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/sea-house/home">The sea house</a> <a class="pill" href="../#/world/thailand/sea-house/fishing">Fishing</a> <a class="pill" href="../#/world/christmas/ride/lane">Santa's Sleigh Ride</a></p>
+</main>
+<script>
+const qs=["Which sounds should I redo? Name them by track and number, like \"fishing 4\"."],titles=[]
+let picked=''
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
+  document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
+  try{await navigator.clipboard.writeText(t);document.getElementById('picked').textContent='Copied “'+t+'”. Paste it on the PR, or just say it in chat.'}catch{document.getElementById('picked').textContent=t+': say it on the PR or in chat.'}}))
+document.querySelectorAll('.listen').forEach(card=>{const a=card.querySelector('audio'),cues=[...card.querySelectorAll('.cue')]
+  if(!a||!cues.length)return
+  const mark=()=>{const t=a.currentTime,on=t>0||!a.paused?cues.filter(c=>+c.dataset.at<=t+0.05).pop():null;cues.forEach(c=>c.classList.toggle('on',c===on))}
+  const seek=(t)=>{a.currentTime=t;mark()}
+  cues.forEach(c=>c.addEventListener('click',()=>{const t=+c.dataset.at;a.play().catch(()=>{});if(a.readyState>=1)seek(t);else a.addEventListener('loadedmetadata',()=>seek(t),{once:true})}))
+  a.addEventListener('play',()=>document.querySelectorAll('.listen audio').forEach(o=>o!==a&&o.pause()))
+  let raf=0;const loop=()=>{mark();if(!a.paused)raf=requestAnimationFrame(loop)}
+  a.addEventListener('play',()=>{cancelAnimationFrame(raf);loop()});a.addEventListener('seeked',mark);a.addEventListener('pause',mark)})
+document.getElementById('copy')?.addEventListener('click',async()=>{
+  const a=(picked?picked+'\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\n   '+(t.value.trim()||'(no answer)')).join('\n')
+  try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
+  catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
+
+</script></body></html>
