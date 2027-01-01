@@ -13,7 +13,7 @@
  { "id": "sea-shower", "label": "Shower", "prompt": "A gentle outdoor shower raining on wooden boards. Seamless loop, clean, no music, no voices.", "seconds": 4, "loop": true },
  { "id": "sea-box", "label": "Moving box opens", "prompt": "A cardboard box popping open with a happy little cartoon pop. Clean close recording, no music, no voices.", "seconds": 0.9 },
  { "id": "sea-firework", "label": "Small firework", "prompt": "One small soft pastel firework, a light whistle up and a gentle sparkling pop far away. Not loud, no music, no voices.", "seconds": 2 },
- { "id": "sea-lagoon", "label": "Lagoon all round", "prompt": "Calm lagoon water lapping at wooden stilts, a light breeze, far off birds. Seamless ambience loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "sea-lagoon", "label": "Lagoon all round", "prompt": "Calm lagoon water lapping at wooden stilts, a light breeze, far off birds. Seamless ambience loop, no music, no voices.", "seconds": 15, "loop": true, "lowcut": 120 },
  { "id": "garden-seed", "label": "Seeds drop in", "prompt": "A tiny handful of seeds dropping into soft soil, light and playful. Clean close recording, no music, no voices.", "seconds": 0.6 },
  { "id": "garden-water", "label": "Watering can", "prompt": "A gentle watering can showering leaves and soft soil, light and steady. Seamless loop, clean close recording, no music, no voices.", "seconds": 4, "loop": true },
  { "id": "garden-sprout", "label": "A sprout pops up", "prompt": "A small cute cartoon sprout popping up out of the soil with a tiny leafy rustle. Clean close recording, no music, no voices.", "seconds": 0.7 },

@@ -8,7 +8,7 @@
 //
 // Each clip is saved as <folder>/<id>.mp3: mono, 64 kbps, normalized to just under full scale (the game sets each
 // clip's level in code), leading silence trimmed off one-shots. The raw take is kept in art/source/sfx/ (gitignored).
-// Existing clips are skipped, so re-running only makes what's new.
+// A loop with a low rumble in it takes "lowcut": <Hz>. Existing clips are skipped, so re-running only makes what's new.
 //
 //   node scripts/generate-sfx.mjs src/world/places/thailand/activities/nan-trip/sfx
 //   node scripts/generate-sfx.mjs <folder> --only drive-moo,rice-croak --force    (re-make some; also --only=a,b)
@@ -93,7 +93,9 @@ function processTake(s) {
   const enc = ['-ac', '1', '-b:a', '64k', '-ar', '44100', out]
   // Music: a little more bitrate (it's heard as a whole, not as a blip), levelled like a bed.
   if (s.music) return ffmpeg('-i', take, '-af', 'loudnorm=I=-20:TP=-1.5:LRA=11', '-ac', '1', '-b:a', '96k', '-ar', '44100', out)
-  if (s.loop) return ffmpeg('-i', take, '-af', 'loudnorm=I=-20:TP=-1.5:LRA=11', ...enc)
+  // "lowcut": 120 takes out a rumble under that many Hz first (it eats the loudness, and the iPad can't play it).
+  const cut = s.lowcut ? `highpass=f=${s.lowcut},highpass=f=${s.lowcut},` : ''
+  if (s.loop) return ffmpeg('-i', take, '-af', cut + 'loudnorm=I=-20:TP=-1.5:LRA=11', ...enc)
   const tmp = join(raw, `${s.id}.tmp.wav`)
   ffmpeg('-i', take, '-ac', '1', '-af', 'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.01', tmp)
   if (duration(tmp) < 0.15) ffmpeg('-i', take, '-ac', '1', tmp)
