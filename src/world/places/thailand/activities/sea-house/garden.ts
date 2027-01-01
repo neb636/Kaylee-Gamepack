@@ -123,6 +123,7 @@ export class Garden {
       this.art.root.add(root)
       return { at: root.position.clone(), root, leaves, plant: null, has: null, wob: 1, lift: 0, lean: 0 }
     })
+    for (const o of this.gardenPicks()) o.userData.pick = 'garden'
     saved?.plots.slice(0, PLOTS.length).forEach((p, i) => {
       if (p && SEEDS.includes(p[0])) this.plant(i, [p[0], p[1] % LOOKS[p[0]], clamp(p[2], 0, BIG)])
     })
@@ -420,7 +421,7 @@ export class Garden {
       }
     }
     const at = this.onPlane(x, y, o.what === 'can' ? HAND.can : HAND.sack)
-    if (at) o.grab.set(clamp(at.x, GARDEN.x - 3.2, GARDEN.x + 3.4), at.y, clamp(at.z, GARDEN.z - 2.6, 8.6))
+    if (at) o.grab.set(clamp(at.x, GARDEN.x - 3.2, GARDEN.x + 3.4), at.y, clamp(at.z, GARDEN.z - 2.6, GARDEN.z + 3.6))
     if (this.sack) {
       const on = this.onPlane(x, y, GARDEN.h)
       if (!on) return
@@ -715,8 +716,8 @@ export class Garden {
   }
   shot(tall: boolean): Shot {
     // All in bloom: the camera leans back to take in the rainbow.
-    if (this.full) return { center: V(GARDEN.x, 1.15, 5.2), half: tall ? V(2.9, 2.3, 2.9) : V(4.2, 2.2, 2.9), yaw: 0, pitch: 30, minDist: 7 }
-    return { center: V(GARDEN.x, 0.35, 5.65), half: tall ? V(2.65, 0.8, 2.9) : V(3.3, 0.75, 2.9), yaw: 0, pitch: tall ? 48 : 44, minDist: 6 }
+    if (this.full) return { center: V(GARDEN.x, 1.15, GARDEN.z + 0.2), half: tall ? V(2.9, 2.3, 2.9) : V(4.2, 2.2, 2.9), yaw: 0, pitch: 30, minDist: 7 }
+    return { center: V(GARDEN.x, 0.35, GARDEN.z + 0.65), half: tall ? V(2.65, 0.8, 2.9) : V(3.3, 0.75, 2.9), yaw: 0, pitch: tall ? 48 : 44, minDist: 6 }
   }
   anchor(id: string): AnchorSpot | null {
     if (this.hand?.moved) return null
@@ -738,8 +739,13 @@ export class Garden {
     if (this.thirsty >= 0) return this.art.can.position.clone()
     return this.plots.some((p) => !p.has) ? this.packetSpot(3) : null
   }
-  picks(): Object3D[] {
-    return Object.values(this.art.pokes)
+  private gardenPicks() {
+    const { bed, can, basket, packets } = this.art
+    return [bed, can, basket, ...Object.values(packets), ...this.plots.map(p => p.root)]
+  }
+  picks(roaming = false): Object3D[] {
+    const pokes = Object.values(this.art.pokes)
+    return roaming ? [...pokes, ...this.gardenPicks()] : pokes
   }
   qa() {
     return { plots: this.plots.map((p) => (p.has ? [p.has[0], +p.has[2].toFixed(2)] : null)), bloomed: this.bloomed, full: this.full, basket: this.inBasket.length, bunny: this.bun.up > 0.6, pouring: this.pouring, pulled: this.pulled }

@@ -1,5 +1,5 @@
 // The sea house: the QA scenarios of its verbs (each section already gets a screenshot by itself). Screens: her empty
-// old house from the porch, a coffee part-filled, the little island. Filmed: hammering the first plank down, a stripe of
+// old house from the porch, a coffee part-filled, the island. Filmed: walking to the hammock, a stripe of
 // paint, a cannonball off the board, coffee, the garden
 // (seeds over the soil, then the watering can), and fishing: a snack to a fish, and pulling it in; the whale shark.
 // Not part of the app: Node runs it, Vite never sees it.
@@ -27,6 +27,38 @@ export const screens = [
 
 /** Filmed moments (scripts/qa-motion.mjs). */
 export const motion = [
+  {
+    name: 'thailand-sea-house-beach-walk',
+    seconds: 13,
+    setup: async (page, base) => {
+      await page.goto(`${base}${LINK}/home?at=islet`)
+      await ready(page, 'roam')
+      await page.locator('canvas[data-engine]').first().waitFor({ state: 'visible' })
+      await page.waitForTimeout(800)
+    },
+    act: async (page) => {
+      // Walk on the sand with real screen taps, then climb into the hammock.
+      const { width, height } = page.viewportSize()
+      const steps = width < height ? [-23.5, -27, -30.5] : [-23.5, -29.5]
+      for (const x of steps) {
+        const spot = [x, 3.85]
+        const [sx, sy] = await page.evaluate(([x, z]) => {
+          const { camera, renderer } = window.__kaylee3d
+          const rect = renderer.domElement.getBoundingClientRect()
+          const p = camera.position.clone().set(x, 0, z).project(camera)
+          return [rect.left + (1 + p.x) * rect.width / 2, rect.top + (1 - p.y) * rect.height / 2]
+        }, spot)
+        await page.mouse.click(sx, sy)
+        await page.waitForFunction(([x, z]) => {
+          const at = window.__thaiSeaHouseQA().at
+          return Math.hypot(at.x - x, at.z - z) < 0.25
+        }, spot, { timeout: 30000 })
+        await page.waitForTimeout(650)
+      }
+      await tap(page, 'hammock')
+      await page.waitForFunction(() => window.__thaiSeaHouseQA().pose === 'sit', null, { timeout: 30000 })
+    },
+  },
   {
     name: 'thailand-sea-house-paint',
     seconds: 8,
