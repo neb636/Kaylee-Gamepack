@@ -25,7 +25,7 @@ import { outline } from './house'
 import { K } from './kit'
 import { FISH_BOARD, FISH_SEAT, LIKES, POND, RAFT, SEA_PETS, SEA_Y, SNACKS, snackAt, TUB, type SeaPet, type Snack } from './layout'
 import { seaPet, whaleShark, type PetModel } from './sea-pets'
-import { sfx } from './sounds'
+import { PFFT_LEAD, sfx } from './sounds'
 
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const ease = (u: number) => u * u * (3 - 2 * u)
@@ -592,7 +592,7 @@ export class Fishing {
     if (p.kind === 'clown') beats(3, 0.5, () => sfx.honk())
     else if (p.kind === 'puffer') {
       sfx.puffUp()
-      beats(1, 0, () => sfx.pfft(), 1)
+      beats(1, 0, () => sfx.pfft(), 1 - PFFT_LEAD)
     } else if (p.kind === 'parrot') beats(4, 0.4, () => sfx.sand(), 0.1)
     else if (p.kind === 'octopus') beats(3, 0.5, () => sfx.squeak(), 0.1)
     else if (p.kind === 'ray') beats(6, 0.3, () => sfx.flap())

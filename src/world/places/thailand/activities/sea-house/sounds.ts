@@ -17,6 +17,8 @@ import catchFish from '../../../egypt/activities/nile/sfx/nile-catch.mp3'
 import leap from '../../../canada/sfx/salmon-leap.mp3'
 import duck from '../../../canada/sfx/bath-duck.mp3'
 import puffUp from '../../../australia/activities/reef/sfx/puff.mp3'
+import whirr from '../../../canada/sfx/hub-move-spin.mp3'
+import sputter from '../mall-trip/sfx/boxing-bonk.mp3'
 import blow from '../../../canada/sfx/whales-blow.mp3'
 import breach from '../../../canada/sfx/whales-breach.mp3'
 import bigSplash from '../../../canada/sfx/whales-splash.mp3'
@@ -37,6 +39,8 @@ import { houseClip } from './sfx'
 
 /** Its own clip if it's been made, else the stand-in. */
 const own = (id: string, standIn = '') => houseClip(id) || standIn
+/** How long `pfft` is quiet before it sputters (the stand-in has a pause first): ask for it this much early. */
+export const PFFT_LEAD = houseClip('fish-pfft') ? 0 : 0.5
 const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093]
 const hiss = (vol = 0.05) => noise(0.12, vol, 'bandpass', 900, 1400)
 
@@ -83,13 +87,13 @@ export const sfx = {
   nibble: clip(own('fish-nibble', nibble), () => tone(700, 500, 0.07, 0.1), { vol: 0.9, jitter: 0.1 }),
   gulp: clip(own('fish-gulp', sametClip('samet-pop')), () => tone(300, 90, 0.2, 0.2), { vol: 0.9 }),
   /** The line running through the rod: higher, the harder it pulls (0..1). */
-  reel: held(own('fish-reel'), (_v: number) => tone(900, 880, 0.03, 0.03, 'square'), (v: number) => ({ rate: 0.9 + v * 0.35, vol: 0.4 })),
+  reel: held(own('fish-reel', whirr), (_v: number) => tone(900, 880, 0.03, 0.03, 'square'), (v: number) => ({ rate: 0.9 + v * 0.35, vol: houseClip('fish-reel') ? 0.4 : 0.25 })),
   thrash: clip(own('fish-thrash', sametClip('samet-splash')), sametSfx.splash, { vol: 0.5, jitter: 0.15 }),
   leap: clip(leap, sametSfx.splash, { vol: 0.7, jitter: 0.06 }),
   landed: clip(own('fish-landed', catchFish), sametSfx.splash, { vol: 0.9 }),
   honk: clip(duck, () => tone(420, 360, 0.16, 0.12, 'sawtooth'), { vol: 0.8 }),
   puffUp: clip(own('fish-puff', puffUp), () => tone(200, 620, 0.5, 0.12, 'triangle'), { vol: 0.8 }),
-  pfft: clip(own('fish-pfft'), () => noise(0.9, 0.16, 'bandpass', 1900, 300), { vol: 0.8 }),
+  pfft: clip(own('fish-pfft', sputter), () => noise(0.9, 0.16, 'bandpass', 1900, 300, PFFT_LEAD), { vol: 0.8 }),
   sand: clip(own('fish-sand', sprinkle), () => noise(0.4, 0.06, 'highpass', 4000, 3000), { vol: 0.8 }),
   snip: clip(own('fish-snip', snip), () => tone(1600, 1200, 0.05, 0.1, 'square'), { vol: 0.8, jitter: 0.1 }),
   hoof: clip(hoof, () => tone(500, 300, 0.06, 0.12, 'triangle'), { vol: 0.7, jitter: 0.1 }),
