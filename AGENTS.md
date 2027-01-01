@@ -47,8 +47,8 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
   `verify`: late steering is the lag the user felt at a steady 60 fps (`docs/3d.md`, Steering limits).
 - **Don't look at closed PRs** (closed without merging: the PR, its branch or its code) unless the user asks. Closed
   usually means they didn't like the result and want to try again, so start fresh.
-- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship-pr` skill). End the PR
-  body with what's next, so the next session can pick it up.
+- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship-pr` skill). Small
+  non-gameplay PRs can skip the page. End the PR body with what's next, so the next session can pick it up.
 
 ## What Kaylee told us
 
@@ -117,7 +117,7 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 ## Before you finish
 
 1. `npm run verify` passes, and you looked at what you changed (a reel or a screenshot).
-2. The review page is published and the PR follows the `ship-pr` skill.
+2. The review page is published (if the PR needs one) and the PR follows the `ship-pr` skill.
 3. Re-read "What Kaylee told us" and the design rules: spoken, hands busy, wins most of the time, both orientations,
    both devices.
 
