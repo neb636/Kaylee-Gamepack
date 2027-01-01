@@ -227,6 +227,7 @@ export function buildFishing(bag: Bag): FishingArt {
 
   // ---------------------------------------------------------------- the board
   const board = new Group()
+  board.userData.pick = 'fishboard'
   const { x: bx, z: bz, w: bw } = FISH_BOARD
   const frame: G[] = [P.rbox(bw, BOARD_H, 0.05, 0.02, '#CDEFF6', { at: [bx, BOARD_Y, bz] })]
   // Waves painted along its foot.

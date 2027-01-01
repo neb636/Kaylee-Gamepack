@@ -1477,7 +1477,7 @@ export class SeaHome extends Stage {
     this.lastTouch = this.time
     if (this.work) return this.work.move(x, y)
     if (this.mode === 'garden') return this.garden.move(x, y, dx, dy)
-    if (this.mode === 'fishing') return this.fishing.move(x, y, dx, dy)
+    if (this.mode === 'fishing') return this.fishing.move(x, y)
     const h = this.hold
     if (h) {
       if (!h.moved && Math.hypot(x - h.x, y - h.y) < 14) return
@@ -1523,7 +1523,7 @@ export class SeaHome extends Stage {
     if (id?.startsWith('pot:')) return this.go('paint')
     if (id?.startsWith('poke:')) return this.garden.pokeAt(id)
     if (id === 'garden') return this.go('garden')
-    if (id === 'fishing' || id === 'tub' || id === 'cup' || id?.startsWith('medal:')) return this.go('fishing')
+    if (id === 'fishing' || id === 'tub' || id === 'cup' || id === 'fishboard' || id?.startsWith('medal:')) return this.go('fishing')
     const k = this.k
     switch (id) {
       case 'kaylee':

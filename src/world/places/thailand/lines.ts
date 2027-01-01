@@ -1756,6 +1756,8 @@ export const L = {
       // Five in the paddling pool: they all leap home, and something very big comes.
       bye: ji('Bye bye, fishies!'),
       big: nick("Whoa! That's a big one!"),
+      // (Sparkle, if nothing is on her line by then.)
+      hungry: 'It wants a snack.',
       help: ji("Hold on! We'll help you!"),
       shark: nick('A whale shark!'),
       cup: ji('You won the golden fish!'),
