@@ -1,12 +1,35 @@
 {
-  "title": "Nan sky road: finer leaves",
-  "checkIn": "fix",
-  "kaylee": "The trees on the drive up into the clouds have finer leaves. Far trees are now photos of the same tree, which pays for it. Watch the trees about 50 m ahead: does anything pop or flicker?",
-  "questions": ["Do you see trees change as you drive toward them?", "Are the leaves fine enough, or finer still?"],
-  "reels": [{ "name": "trees", "moments": [] }],
-  "scenes": [{ "label": "Nan: the sky road", "hash": "#/world/thailand/nan-trip/drive?road=sky&to=salt&weather=sun" }],
-  "pictures": [
-    { "title": "At the foot of the hill", "before": "pics/before-60.jpg", "after": "pics/after-60.jpg", "caption": "Same trees in the same places (the chickens come and go at random)" },
-    { "title": "Near the top", "before": "pics/before-480.jpg", "after": "pics/after-480.jpg", "caption": "The far hillside is photos of trees" }
-  ]
+ "title": "Nan sky road: a real forest",
+ "checkIn": "fix",
+ "kaylee": "The trees are rebuilt after your Nan photos: hanging fronds, layered crowns, deep shade, and growth down to the road. Play it on the iPad: does it stay smooth?",
+ "questions": [
+  "Does it run as smoothly as the live one?",
+  "Close enough to your photos, or what's still off?"
+ ],
+ "reels": [
+  {
+   "name": "trees",
+   "moments": []
+  }
+ ],
+ "scenes": [
+  {
+   "label": "Nan: the sky road",
+   "hash": "#/world/thailand/nan-trip/drive?road=sky&to=salt&weather=cloud"
+  }
+ ],
+ "pictures": [
+  {
+   "title": "Near the top",
+   "before": "pics/before-460.jpg",
+   "after": "pics/after-460.jpg",
+   "caption": "Feathery trees like the one in your first photo"
+  },
+  {
+   "title": "At the foot of the hill",
+   "before": "pics/before-60.jpg",
+   "after": "pics/after-60.jpg",
+   "caption": "Bushes and ferns fill the bare slopes"
+  }
+ ]
 }
