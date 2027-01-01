@@ -4,22 +4,15 @@
   "title": "Nan skip",
   "video": "nan-skip.mp4",
   "gif": "nan-skip.gif",
-  "seconds": 17,
+  "seconds": 11,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
       "name": "nan-skip",
       "where": "nan-skip",
-      "seconds": 7,
-      "fps": 44.6,
-      "status": "ok"
-    },
-    {
-      "name": "nan-skip-three",
-      "where": "nan-skip-three",
-      "seconds": 7,
-      "fps": 26.5,
+      "seconds": 9,
+      "fps": 40.8,
       "status": "ok"
     }
   ]
