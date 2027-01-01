@@ -7,6 +7,8 @@ her: no names, no pictures. This page is the whole of what we learn from her pla
 
 Only the main site sends play (`src/posthog.ts`: `VITE_POSTHOG_ENABLED=true` is set only by `deploy.yml`). PR previews
 send performance reports and nothing else (`=perf`, `preview.yml`); local builds send nothing. Read it with the PostHog MCP.
+Claude Code never asks before using it here: `.claude/settings.json` has an allow rule, plus a `PermissionRequest` hook
+because plan mode ignores the rule.
 
 ## Who is who
 
