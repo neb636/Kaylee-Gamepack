@@ -16,7 +16,7 @@
 //   goes on to its map (`events.done('map')`): the Krabi map (boat-trip/map/), where she picks the elephants or the
 //   boat. The Nan road trip lands in the mountains instead (`landing: 'nan'`): a green valley with rice fields and a
 //   ring of round mountains comes up under the plane, and after the claps it goes on to the Nan map.
-// Every part moves on by itself (about 35 s in all), whatever she does, and the ⏩ button skips ahead (`skip`).
+// Every part moves on by itself (about 35 s in all), whatever she does, and the ⏭ button skips ahead (`skip`).
 import { CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, ExtrudeGeometry, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Shape, ShapeGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, sounds, spendHint, wrapAngle } from '../../../../../sdk'
 import type { Avatar } from '../../characters/avatar'
@@ -1040,7 +1040,7 @@ export class PlaneRide extends Stage {
     if (s === 'fly') this.timers.later(() => this.sec === 'fly' && this.events.say(L.trip.plane.tray), 1500)
   }
 
-  /** The ⏩ button: from the takeoff or the cabin straight to the landing; from the landing on to the trip's map. */
+  /** The ⏭ button: from the takeoff or the cabin straight to the landing; from the landing on to the trip's map. */
   skip() {
     if (this.sec !== 'land') {
       if (!this.belt) this.setBelt(true)

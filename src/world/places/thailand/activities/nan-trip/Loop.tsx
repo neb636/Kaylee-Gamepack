@@ -13,11 +13,11 @@
 //
 // Sparkle sits in the corner (trip/legs/Guide.tsx). The trip around it
 // (the boarding pass between legs, resume and replays, the stops) is NanTrip.tsx.
-import { HudButton } from '../../../../kit/Hud'
+import { SkipButton } from '../../../../kit/SkipButton'
 import { AnimatePresence, motion } from 'motion/react'
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
-import { sounds, type Line, useTimers } from '../../../../../sdk'
+import { type Line, useTimers } from '../../../../../sdk'
 import { Anchors } from '../../../../engine3d/Anchors'
 import { View3D, type RenderMode, type World3D } from '../../../../engine3d/View3D'
 import { ANCHORS as HOUSE_ANCHORS, House } from '../hub/house'
@@ -198,7 +198,7 @@ export const NanLoop = forwardRef<NanLoopHandle, Props>(function NanLoop({ secti
       )}
       {/* On the plane: skip ahead (the cabin to the landing, the landing to Nan) if the ride gets long. */}
       {mount.world === 'plane' && !covered && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as PlaneRide | null)?.skip() }} style={{ zIndex: 33 }} />
+        <SkipButton onSkip={() => (worldRef.current as PlaneRide | null)?.skip()} />
       )}
       {mode === 'webgl' && (
         <PhotoFan

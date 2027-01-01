@@ -26,7 +26,7 @@ const filmOver = (id) => (page) =>
 const onIsland = (page) => page.waitForFunction(() => window.__thaiSametQA?.().section === 'island', null, { timeout: 30000 })
 /** Holds the ⏭ until it skips. */
 async function holdSkip(page) {
-  const b = await page.getByRole('button', { name: 'Hold to skip the story' }).boundingBox()
+  const b = await page.getByRole('button', { name: 'Hold to skip' }).boundingBox()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
   await page.mouse.down()
   await page.waitForTimeout(900)

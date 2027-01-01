@@ -43,7 +43,7 @@
 // keep going from there; after her first whole trip it offers 🧳 the whole trip again or 🚤 straight to the boat with what
 // she packed last time, and the flight is shorter (`replay=1` in a link plays it that way). A `home` link without
 // photos from the bay builds the bay behind the boarding pass first and takes a fresh Nail Island photo.
-import { HudButton } from '../../../../kit/Hud'
+import { SkipButton } from '../../../../kit/SkipButton'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -857,7 +857,6 @@ export function BoatTrip({ home, onExit, onDone }: { home?: boolean; onExit: () 
       {changVideo && (
         <VideoBreak
           video={CHANG_VIDEO}
-          next="🗺️"
           onDone={() => {
             setChangVideo(false)
             leaveChang()
@@ -866,11 +865,11 @@ export function BoatTrip({ home, onExit, onDone }: { home?: boolean; onExit: () 
       )}
       {/* On the plane: skip ahead (the cabin to the landing, the landing to Krabi) if the ride gets long. */}
       {mount.world === 'plane' && !pass && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as PlaneRide | null)?.skip() }} style={{ zIndex: 33 }} />
+        <SkipButton onSkip={() => (worldRef.current as PlaneRide | null)?.skip()} />
       )}
       {/* She has painted a sunset up there before: the truck ride can be skipped. */}
       {section === 'truck' && sunset && !film && !pass && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); (worldRef.current as TruckRide | null)?.skipRide() }} style={{ zIndex: 33 }} />
+        <SkipButton onSkip={() => (worldRef.current as TruckRide | null)?.skipRide()} />
       )}
       <PhotoFan
         photos={photos}

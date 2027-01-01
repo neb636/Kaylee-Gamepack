@@ -64,6 +64,7 @@ const FIGHT: Record<SeaPet, { dart: number; every: number; leaps: boolean }> = {
   seahorse: { dart: 1.3, every: 0.4, leaps: true },
   unicorn: { dart: 1.8, every: 0.55, leaps: true },
 }
+const SEAT = FISH_SEAT[0]
 /** Where she holds up what she caught, and where a fish on the line is close enough to lift out. */
 const HELD = V(FISH_SEAT[0], 1.62, FISH_SEAT[1] + 0.05)
 const EDGE = V(FISH_SEAT[0] + 0.1, SEA_Y, 7.35)
@@ -78,10 +79,10 @@ const HOOKED = 1.45
 /** How deep a snack hangs. */
 const DEEP = 0.2
 /** The big one on the line: its middle, heading for her from the left so its whole side shows. */
-const BIG_AT = V(-10.95, SEA_Y - 0.5, 8.6)
+const BIG_AT = V(SEAT - 1.25, SEA_Y - 0.5, 8.6)
 const BIG_YAW = 1.85
 /** Where the small ones wait while the big one is here. */
-const WINGS: [number, number, number, number] = [-6.2, -4.7, 7.9, 9.9]
+const WINGS: [number, number, number, number] = [SEAT + 3.5, SEAT + 5, 7.9, 9.9]
 
 export interface FishingCtx {
   bag: Bag
@@ -132,7 +133,7 @@ export class Fishing {
   readonly art: FishingArt
   private pets: Pet[]
   private big: PetModel
-  private bigAt = V(-16, -2.5, 9.4)
+  private bigAt = V(SEAT - 6.3, -2.5, 9.4)
   private bigYaw = Math.PI / 2
   private bigPitch = 0
   private bigGoal: { at: Vector3; yaw: number; k: number } | null = null
@@ -237,7 +238,7 @@ export class Fishing {
   }
   /** Where they swim, as far as this screen shows it. */
   private pond(): [number, number, number, number] {
-    return this.tall() ? [-11.1, -8.15, POND[2], POND[3]] : [...POND]
+    return this.tall() ? [SEAT - 1.4, SEAT + 1.55, POND[2], POND[3]] : [...POND]
   }
 
   // ================================================================ the snack on her line
@@ -757,7 +758,7 @@ export class Fishing {
       this.big.root.visible = true
       // (Not still on its way home from last time.)
       this.bigGoal = null
-      this.bigAt.set(this.tall() ? -14.5 : -15.5, SEA_Y - 1.35, 9.5)
+      this.bigAt.set(SEAT - (this.tall() ? 4.8 : 5.8), SEA_Y - 1.35, 9.5)
       this.bigYaw = Math.PI / 2
       sfx.deep()
       this.later(1.3, () => this.c.say(f.big))
@@ -824,14 +825,14 @@ export class Fishing {
     const g = this.bigAt
     if (this.t < 0.35) {
       // Down and back a bit first, for the run-up.
-      g.lerp(a.set(-12.6, SEA_Y - 1.5, 8.9), toward(dt, 9))
+      g.lerp(a.set(SEAT - 2.9, SEA_Y - 1.5, 8.9), toward(dt, 9))
       this.bigYaw = turnTo(this.bigYaw, Math.PI / 2, dt * 6)
       return
     }
     // (Slower at the top: it hangs there and looks at her.)
     const e = u + Math.sin(u * Math.PI * 2) * 0.07
     const was = g.y
-    g.set(-12.6 + e * 6.4, SEA_Y - 1.4 + Math.sin(e * Math.PI) * 3.9, 8.9)
+    g.set(SEAT - 2.9 + e * 6.4, SEA_Y - 1.4 + Math.sin(e * Math.PI) * 3.9, 8.9)
     this.bigYaw = Math.PI / 2 - Math.sin(u * Math.PI) * 0.35
     this.bigPitch = -Math.cos(e * Math.PI) * 0.85
     if (was < SEA_Y && g.y >= SEA_Y) {
@@ -865,9 +866,9 @@ export class Fishing {
     const { c } = this
     this.enterPhase('gift')
     this.bigPitch = 0
-    this.bigAt.set(-13.4, SEA_Y - 1.5, 8.9)
+    this.bigAt.set(SEAT - 3.7, SEA_Y - 1.5, 8.9)
     this.bigYaw = Math.PI / 2
-    this.bigGoal = { at: V(-11, SEA_Y - 0.28, 8.75), yaw: 1.5, k: 2.6 }
+    this.bigGoal = { at: V(SEAT - 1.3, SEA_Y - 0.28, 8.75), yaw: 1.5, k: 2.6 }
     const mouth = () => a.set(Math.sin(this.bigYaw), 0, Math.cos(this.bigYaw)).multiplyScalar(1.75).add(this.bigAt).setY(SEA_Y + 0.15)
     this.later(1.3, () => (this.gape = 1))
     this.later(1.6, () => {
@@ -908,7 +909,7 @@ export class Fishing {
     this.later(2.3, () => (this.gape = 0))
     this.later(this.cup ? 4 : 5.9, () => {
       // Off it goes, and Dad and Mom too.
-      this.bigGoal = { at: V(-17, SEA_Y - 1.9, 11), yaw: 0.9 - Math.PI, k: 0.8 }
+      this.bigGoal = { at: V(SEAT - 7.3, SEA_Y - 1.9, 11), yaw: 0.9 - Math.PI, k: 0.8 }
       sfx.deep()
       c.help(false)
       this.prize = false
@@ -937,7 +938,7 @@ export class Fishing {
         if ((Math.abs(d - 1.95) < 0.25 && Math.cos(this.bigYaw - yaw) > 0.9) || this.stalk > 4) this.gulpBig()
       } else {
         // (Well this side of the raft, so all of it shows.)
-        a.set(-9.6 + Math.cos(q) * (this.tall() ? 0.9 : 2.1), SEA_Y - 0.95, 8 - Math.sin(q) * 0.4)
+        a.set(SEAT + 0.1 + Math.cos(q) * (this.tall() ? 0.9 : 2.1), SEA_Y - 0.95, 8 - Math.sin(q) * 0.4)
         b.subVectors(a, at)
         const far = b.length()
         at.addScaledVector(b.normalize(), Math.min(far, dt * 1.9))
@@ -1424,7 +1425,7 @@ export class Fishing {
     this.save()
   }
   shot(tall: boolean): Shot {
-    const x = -9.6
+    const x = SEAT + 0.1
     if (this.phase === 'show' || this.prize) return { center: V(x - 0.25, 0.55, 6.5), half: tall ? V(1.95, 1.5, 0.9) : V(2.4, 1.15, 0.9), yaw: 0, pitch: 26, minDist: 4 }
     if (this.phase === 'leap') return { center: V(x, 0.35, 7.8), half: tall ? V(2.3, 2.5, 1.8) : V(3.7, 2.0, 1.8), yaw: 0, pitch: 15, minDist: 6 }
     if (this.phase === 'gift') return { center: V(x - 0.1, 0.0, 7.4), half: tall ? V(2.0, 1.9, 2.3) : V(3.0, 1.8, 2.3), yaw: 0, pitch: 28, minDist: 5 }

@@ -19,6 +19,9 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
 
 ## 2. The review page
 
+**Non-gameplay PRs (docs, instructions, settings, tooling): your call.** Skip the page, and its link, when the PR body
+says it all. Make one when a big change or refactor is easier to review with better formatting.
+
 For changes affecting audio, complete the listening pass in `docs/qa.md` before publishing. Repeat it after the voices job supplies new clips.
 
 1. Write `review/review.json` (fields at the top of `scripts/review.mjs`):
@@ -35,7 +38,6 @@ For changes affecting audio, complete the listening pass in `docs/qa.md` before 
      - It stays off, or the tests said it isn't worth keeping: `"scenes": false` (no card), and say so in `kaylee`.
      - It's on but should look and feel the same (a refactor): one or two scenes, and `kaylee` says "Nothing should look
        or feel different" and what to watch for.
-   - A guidance or tooling change needs only a short page: no reel or table read unless play or lines changed.
 2. `npm run build && node scripts/review.mjs --reels` (`--chromium` where WebKit isn't installed; film 3D on the Mac,
    `reel` skill). Open `review/index.html` at phone width: does it make sense in ten seconds? With a New vs live card,
    open a Play new link on the preview once it's up and confirm the change is running (what you see, or the QA state).

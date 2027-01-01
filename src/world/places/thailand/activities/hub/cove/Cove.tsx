@@ -6,6 +6,7 @@ import { Anchors } from '../../../../../engine3d/Anchors'
 import { View3D, type RenderMode } from '../../../../../engine3d/View3D'
 import { useTopLeft } from '../../../../../kit/topLeft'
 import { HudButton } from '../../../../../kit/Hud'
+import { SkipButton } from '../../../../../kit/SkipButton'
 import cover from '../../../../../shelf/covers/thailand/cove.webp'
 import { updateStickyParam, useSections } from '../../../../../kit/sections'
 import { TripGuide, type TripGuideHandle } from '../../../trip/legs/Guide'
@@ -104,7 +105,7 @@ export default function Cove({ start }: { start: CovePage }) {
         <PictureMap riding={view.riding} here={view.near} pin={view.pin} choose={stop => world.current?.choose(stop)}
           bicycle={() => world.current?.findBike()} go={ride => world.current?.travel(ride)} />
       ) : taxi ? (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ride" onClick={() => world.current?.skip()} />
+        <SkipButton onSkip={() => world.current?.skip()} />
       ) : close ? (
         <HudButton role="done" icon="check" slot="bottom-right" label="Done" onClick={() => world.current?.back()} />
       ) : (

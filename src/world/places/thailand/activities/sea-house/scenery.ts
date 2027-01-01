@@ -13,7 +13,7 @@ import { foamRing, tower } from '../boat-trip/bay/scenery'
 import { parasol } from '../samet-trip/island/beach'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
 import { paintBrush, paintTin } from './tools'
-import { BED_Y, BENCH, BOARD, HAMMOCK, ISLET, PALMS, PARASOL, RADIO, SEA_Y, SHOWER } from './layout'
+import { BED_Y, BENCH, BOARD, BOAT, HAMMOCK, ISLET, isletOut, PALMS, PARASOL, RADIO, SEA_Y, SHOWER } from './layout'
 
 const { P, merge, solid } = K
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -21,11 +21,12 @@ const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 
 /** The sea bed's height: a sandy shelf, rising to the islet, falling away far out. */
 export function bedAt(x: number, z: number) {
-  const d = Math.hypot(x - ISLET.x, z - ISLET.z)
-  const isle = Math.max(0, 1 - Math.max(0, d - ISLET.r + 0.6) / 4.2)
-  const rise = isle * isle * (3 - 2 * isle) * (0.06 - BED_Y)
-  const off = Math.max(0, Math.hypot(x, z - 4) - 24) * 0.09
-  return BED_Y + rise - off + Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.1
+  const past = (isletOut(x, z) - 1) * ((ISLET.rx + ISLET.rz) / 2)
+  const isle = Math.max(0, 1 - Math.max(0, past + 0.35) / 4.2)
+  const up = isle * isle * (3 - 2 * isle)
+  const off = Math.max(0, Math.hypot(x, z - 4) - 24) * 0.09 * (1 - up)
+  // (The top of the island is flat, just under the height of the decks: nothing on it sinks in or floats.)
+  return BED_Y + up * (-0.015 - BED_Y) - off + Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.1 * (1 - up)
 }
 
 export interface Scenery {
@@ -53,8 +54,9 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   root.add(water.mesh, sky.root)
 
   // ---------------------------------------------------------------- the bed
-  const bed = new PlaneGeometry(130, 130, 110, 110)
+  const bed = new PlaneGeometry(124, 116, 124, 104)
   bed.rotateX(-Math.PI / 2)
+  bed.translate(-9, 0, 2)
   const pos = bed.attributes.position
   const col = new Float32Array(pos.count * 3)
   for (let i = 0; i < pos.count; i++) {
@@ -80,7 +82,7 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
     const d = 6 + R() * 16
     const x = 3 + Math.sin(a) * d * 1.2
     const z = 9.5 + Math.cos(a) * d * 0.8
-    if (x > -13 && x < 9.4 && z < 6.7 && z > -5) continue
+    if (x > -16 && x < 9.4 && z < 6.7 && z > -5) continue
     const y = bedAt(x, z)
     if (y > SEA_Y - 1.2) continue // (never up on the islet's sand)
     const c = corals[i % corals.length]
@@ -121,20 +123,26 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
 
   // ---------------------------------------------------------------- foam where the sea meets sand and stilts
   const foam = bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false }))
-  const ring = (x: number, z: number, r: number, w: number) => {
-    const m = new Mesh(bag.add(new RingGeometry(r, r + w, 40).rotateX(-Math.PI / 2)), foam)
-    m.position.set(x, SEA_Y + 0.02, z)
-    m.renderOrder = 2
-    root.add(m)
+  // Right along the island's shore: out from its middle till the sand goes under.
+  const shore = new RingGeometry(0, 1, 72)
+  const edge = shore.attributes.position
+  const N = edge.count / 2
+  for (let i = 0; i < N; i++) {
+    const a = -(i / (N - 1)) * Math.PI * 2
+    let r = 5
+    while (r < 14 && bedAt(ISLET.x + Math.cos(a) * r, ISLET.z + Math.sin(a) * r) > SEA_Y) r += 0.05
+    for (const [k, out] of [[i, -0.12], [i + N, 0.16]]) edge.setXYZ(k, ISLET.x + Math.cos(a) * (r + out), SEA_Y + 0.02, ISLET.z + Math.sin(a) * (r + out))
   }
-  ring(ISLET.x, ISLET.z, ISLET.r + 1.1, 0.22)
+  const wash = new Mesh(bag.add(shore), foam)
+  wash.renderOrder = 2
+  root.add(wash)
 
   // ---------------------------------------------------------------- the islet: palms, bushes, a parasol (its garden: garden-art.ts)
   const isle: ReturnType<typeof P.box>[] = PALMS.flatMap(([x, z], i) => palmGeo(R, V(x, 0, z), [5.2, 6.3, 4.2, 5.7][i], [V(-0.4, 0, -0.2), V(0.55, 0, -0.2), V(-0.6, 0, 0.3), V(0.3, 0, -0.5)][i], [1.05, 1.1, 0.95, 1.05][i]))
   root.add(solid(merge(isle), bag))
   const bush = crown([{ at: [0, 0.35, 0], r: 0.5 }, { at: [0.45, 0.25, 0.1], r: 0.36 }, { at: [-0.42, 0.24, 0.05], r: 0.34 }], 'bush', { seed: 5 })
-  root.add(planted(bush, [[-23.6, -0.9, 1.1], [-20.9, -2.1, 1.2], [-17.6, -1.9, 1], [-14.2, -0.7, 0.8], [-25.4, 2.4, 0.8]].map(([x, z, s], i) => ({ at: [x, 0, z] as [number, number, number], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
-  root.add(planted(tuft(3), Array.from({ length: 22 }, (_, i) => ({ at: [ISLET.x + Math.cos(i * 2.4) * (2.2 + (i % 4) * 0.9), 0.03, ISLET.z - 2.4 - Math.abs(Math.sin(i * 2.4)) * (1.4 + (i % 3) * 0.7)] as [number, number, number], s: 0.9, turn: i, c: '#86CF7C' })), bag, { shade: false }))
+  root.add(planted(bush, [[-27.9, -1.5, 1.1], [-24.3, -2.2, 1.2], [-20.3, -1.9, 1], [-16.9, 0.2, 0.8], [-30.9, 1.5, 0.9], [-30.3, 6.2, 0.7]].map(([x, z, s], i) => ({ at: [x, 0, z] as [number, number, number], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
+  root.add(planted(tuft(3), Array.from({ length: 26 }, (_, i) => ({ at: [ISLET.x + 0.4 + (i / 25 - 0.5) * 11.5, 0.03, ISLET.z - 4.3 - Math.abs(Math.sin(i * 2.4)) * 1.1] as [number, number, number], s: 0.9, turn: i, c: '#86CF7C' })), bag, { shade: false }))
   const [ux, uz] = PARASOL
   root.add(
     solid(
@@ -164,8 +172,8 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   // ---------------------------------------------------------------- the longtail at its mooring
   const boat = new Group()
   boat.add(solid(merge(restingLongtail({ bottom: '#5FB9A8', line: '#FFFFFF', side: '#FF8FB8', rail: WOOD.white, inside: WOOD.pale, floor: WOOD.deck }, '#FFC2D9', 5.6)), bag))
-  boat.position.set(-9.8, SEA_Y, 0.4)
-  boat.rotation.y = Math.PI / 2 + 0.12
+  boat.position.set(BOAT[0], SEA_Y, BOAT[1])
+  boat.rotation.y = -Math.PI / 2 + 0.1
   boat.userData.pick = 'boat'
   root.add(boat)
 
@@ -196,7 +204,7 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
     const y = -0.72 * (1 - u * u * 0.8)
     const w = 0.92 * (1 - Math.abs(u) ** 3 * 0.75)
     const c = RAINBOW[i % 6]
-    for (let k = -3; k <= 3; k++) sling.push(P.rbox(HAMMOCK.len / 12 + 0.015, 0.035, w / 7 + 0.02, 0.012, c, { at: [x, y + (k / 3) ** 2 * 0.16, (k * w) / 7], rot: [(-k / 3) * 0.32, 0, -Math.atan(((0.72 * 0.8 * 2 * u) / HAMMOCK.len) * -2)] }))
+    for (let k = -3; k <= 3; k++) sling.push(P.box(HAMMOCK.len / 12 + 0.015, 0.035, w / 7 + 0.02, c, { at: [x, y + (k / 3) ** 2 * 0.16, (k * w) / 7], rot: [(-k / 3) * 0.32, 0, -Math.atan(((0.72 * 0.8 * 2 * u) / HAMMOCK.len) * -2)] }))
   }
   hammock.add(solid(merge(sling), bag))
   hammock.userData.pick = 'hammock'

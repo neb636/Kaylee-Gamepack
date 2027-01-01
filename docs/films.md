@@ -96,7 +96,7 @@ pair, a wiggle, a boing and a tight camera, after a build-up. It is a kit now:
 
 - The words go low in the frame with the speaker's chip (`WHO` in `trip/legs/Guide.tsx`). Every line is spoken; the
   words are for grown-ups.
-- **⏭ is held to skip** (a pink ring fills round it in 0.7 s; Escape skips too). A plain tap would let a stray finger
+- **⏭ is held to skip** (`kit/SkipButton`, `docs/hud.md`; a pink ring fills round it in 0.7 s; Escape skips too). A plain tap would let a stray finger
   throw the story away. Sparkle's corner is hidden during a film.
 - A tap anywhere else gets a sparkle where her finger was, so the screen never ignores her.
 

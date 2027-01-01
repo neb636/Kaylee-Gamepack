@@ -11,7 +11,7 @@
 //      game's camera again).
 // Things still poke while it plays (every tap gets a reaction): Kaylee (hooves up, whee), Mom (her sun hat flies
 // up, she catches it), Dad (his cap blows off and he catches it), the captain (the horn, and the boat wiggles), the
-// pink flag at the stern, the life ring, the ferry (it toots, they wave), the flying fish (they flip). ⏩ skips on to
+// pink flag at the stern, the life ring, the ferry (it toots, they wave), the flying fish (they flip). ⏭ skips on to
 // the pier.
 //
 // Talk (lines.ts L.samet.trip.boat): the captain (the pelican from cast.ts, her mouth with her own voice) says hello,
@@ -411,7 +411,7 @@ export class SametSpeedboat implements World3D {
   get canSkip() {
     return (this.phase === 'pier' || this.phase === 'ride') && this.time > BOAT.skip && this.beat < SCENES.length - 1
   }
-  /** ⏩: on to the last shot, slowing in to Na Dan pier. */
+  /** ⏭: on to the last shot, slowing in to Na Dan pier. */
   skip() {
     if (!this.canSkip) return
     this.counts.skips++

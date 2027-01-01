@@ -1,9 +1,9 @@
 // The speedboat to Koh Samet, on screen (speedboat.ts is the world): the ride as a cutscene, the boat and everyone on
-// it still tap targets, and ⏩ to skip on to Na Dan pier. Sparkle sits in the corner (trip/legs/Guide.tsx) and everyone talks through her bubble.
-import { HudButton } from '../../../../../kit/Hud'
+// it still tap targets, and ⏭ to skip on to Na Dan pier. Sparkle sits in the corner (trip/legs/Guide.tsx) and everyone talks through her bubble.
+import { SkipButton } from '../../../../../kit/SkipButton'
 import { useEffect, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
-import { sounds, useTimers } from '../../../../../../sdk'
+import { useTimers } from '../../../../../../sdk'
 import { Anchors } from '../../../../../engine3d/Anchors'
 import { View3D, type RenderMode } from '../../../../../engine3d/View3D'
 import type { TimeOfDay } from '../island/scenery'
@@ -27,7 +27,7 @@ export function SpeedboatScreen({ time, packed, onIsland }: Props) {
   const cb = useRef(onIsland)
   cb.current = onIsland
   const make = (renderer: WebGLRenderer) => new World(renderer, { time, packed }, { done: () => cb.current(), say: (l, mute) => guideRef.current?.speak(l, mute) })
-  // ⏩ once the motors have started (and not once it's slowing in to the pier).
+  // ⏭ once the motors have started (and not once it's slowing in to the pier).
   useEffect(() => {
     const id = timers.every(() => setSkip(!!worldRef.current?.canSkip), 500)
     return () => clearInterval(id)
@@ -45,7 +45,7 @@ export function SpeedboatScreen({ time, packed, onIsland }: Props) {
         anchors={(input, els) => <Anchors list={BOAT_ANCHORS} els={els} {...input} />}
       />
       {skip && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); worldRef.current?.skip(); setSkip(false) }} style={{ zIndex: 33 }} />
+        <SkipButton onSkip={() => { worldRef.current?.skip(); setSkip(false) }} />
       )}
       {mode === 'webgl' && <TripGuide ref={guideRef} />}
       {mode === 'lost' && (

@@ -178,10 +178,12 @@ export async function openApp(page, base) {
   await page.getByRole('button', { name: 'Sparkle', exact: true }).click({ timeout: 5000 }).catch(() => {})
 }
 
-/** Tap the full-screen story overlay (StoryBeat) away if it is showing. */
+/** Tap the full-screen story overlay (StoryBeat) away if it is showing, or hold a ride's ⏭ (kit/SkipButton; not a film's). */
 export async function skip(page) {
-  const b = page.getByRole('button', { name: 'Skip' })
+  const b = page.getByRole('button', { name: 'Skip', exact: true })
+  const ride = page.locator('button[aria-label="Hold to skip"]:not([data-film] *)')
   if (await b.isVisible().catch(() => false)) await b.click({ force: true }).catch(() => {})
+  else if (await ride.isVisible().catch(() => false)) await ride.click({ force: true, delay: 900 }).catch(() => {})
   await page.waitForTimeout(700)
 }
 

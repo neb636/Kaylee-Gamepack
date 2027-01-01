@@ -57,7 +57,7 @@ for (const trip of trips) {
     await next.click({ force: true })
     // The activity keeps the address bar on its current section (#/world/<place>/<activity>/<section>?<state>).
     await expect(page).toHaveURL(new RegExp(`#/world/${trip.country}/${trip.nextId}(/[^/]*)?$`))
-    await expect(page.getByRole('button', { name: 'Skip the video', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Hold to skip', exact: true })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Play the video', exact: true })).toHaveCount(0)
     await expect(page.locator('[data-test-video]')).toHaveCount(0)
     expect(await page.evaluate(() => (window as unknown as { __destroyedVideos: number }).__destroyedVideos)).toBe(1)
@@ -67,6 +67,6 @@ for (const trip of trips) {
     await expect(page.getByRole('button', { name: 'Back to the games', exact: true })).toBeVisible()
     await page.evaluate((activity) => { location.hash += `/${activity}` }, trip.activity)
     await expect(page.getByRole('button', { name: 'Back to the map', exact: true })).toHaveCount(1)
-    await expect(page.getByRole('button', { name: 'Skip the video', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Hold to skip', exact: true })).toHaveCount(0)
   })
 }

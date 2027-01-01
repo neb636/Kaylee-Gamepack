@@ -17,6 +17,8 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import posthog, { timesLag } from '/src/posthog.ts'
 window.timesLag = timesLag
+import { switchTo } from '/src/playing.ts'
+window.switchTo = switchTo
 import { outbox } from '/src/analytics-outbox.ts'
 import { flagOn } from '/src/flags.ts'
 import { FrameStats, PerfReport } from '/src/world/engine3d/perfReport.ts'
@@ -224,6 +226,89 @@ try {
   assert.notEqual(await target.page.evaluate(() => window.posthog.get_distinct_id()), 'target-audience', '?target_audience=0: her identity is reset')
   console.log('PASS ?target_audience=0 clears the tag and her identity')
   await target.context.close()
+
+  // 4a. Who is playing (src/playing.ts): she plays on a tester's device, and a tester on hers.
+  /** Hands the device over, and waits for the page it restarts. */
+  const handTo = async (page, who, owner) => {
+    await page.evaluate(() => (window.qaReady = false))
+    await page.evaluate(([who, owner]) => void setTimeout(() => window.switchTo(who, owner), 0), [who, owner])
+    await page.waitForFunction(() => window.qaReady && window.posthog?.exceptionObserver?.isEnabled)
+  }
+  /** One section, one error and one speed report: what was sent, by event. */
+  const playOn = async (page) => {
+    await page.evaluate(() => {
+      window.posthog.capture('world_section_entered', { place: 'qa', activity: 'turn', section: 'a' })
+      window.posthog.capture('perf_report', { fps: 60 })
+      window.crash(false)
+    })
+    await page.waitForFunction(() => window.events.some(e => e.event === '$exception'))
+    return page.evaluate(() => ({ id: window.posthog.get_distinct_id(), lag: window.timesLag, events: window.events.map(e => ({ event: e.event, id: e.properties.distinct_id, hers: e.properties.target_audience, borrowed: e.properties.borrowed_device, tester: e.properties.tester })) }))
+  }
+  const played = (r) => r.events.filter(e => e.event === 'world_section_entered').length
+  const all = (r, want) => r.events.every(e => Object.entries(want).every(([k, v]) => e[k] === v))
+  const saveSwitch = (page, who, minutesAgo) => page.evaluate(([who, m]) => localStorage.setItem('gamepack.playing', JSON.stringify({ who, touched: Date.now() - m * 60_000 })), [who, minutesAgo])
+  const theSwitch = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('gamepack.playing'))?.who ?? null)
+
+  const lent = await open('?tester=1')
+  const ownId = await lent.page.evaluate(() => window.posthog.get_distinct_id())
+  await handTo(lent.page, 'her', 'tester')
+  const herTurn = await playOn(lent.page)
+  assert.equal(played(herTurn), 1, 'her turn on a tester\'s device: her play is sent')
+  assert.ok(all(herTurn, { id: ownId, hers: true, borrowed: true, tester: undefined }), `her turn: marked hers, under the device's own id: ${JSON.stringify(herTurn)}`)
+  assert.equal(herTurn.lag, false, 'her turn: the GPU is not timed')
+  console.log('PASS her turn on a tester\'s device counts as hers, and keeps the device\'s id')
+  // Her play from an offline moment is still waiting when the device goes back.
+  await lent.page.evaluate(() => localStorage.setItem('gamepack.outbox', JSON.stringify([
+    { uuid: 'qa-her-offline', event: 'world_section_left', properties: { distinct_id: 'qa', token: 'phc_local_qa_only', target_audience: true }, timestamp: new Date().toISOString() },
+    { uuid: 'qa-not-hers', event: 'world_section_left', properties: { distinct_id: 'qa', token: 'phc_local_qa_only' }, timestamp: new Date().toISOString() },
+  ])))
+  const before4a = batches.length
+  await handTo(lent.page, 'tester', 'tester')
+  await lent.page.waitForFunction(() => window.outbox().length === 0)
+  const late = batches.slice(before4a).flatMap(b => b.body.batch)
+  assert.deepEqual(late.map(e => [e.uuid, e.properties.target_audience, e.properties.tester]), [['qa-her-offline', true, undefined]], 'her offline play goes, a tester\'s is dropped')
+  const backToTesting = await playOn(lent.page)
+  assert.equal(played(backToTesting), 0, 'back to testing: no play')
+  assert.ok(all(backToTesting, { id: ownId, hers: undefined, borrowed: undefined, tester: true }), 'back to testing: a tester\'s errors')
+  assert.equal(await theSwitch(lent.page), null)
+  console.log('PASS back to testing: play stops, and her offline play still goes')
+  // A switch nobody touched for half an hour is over: at launch, and at the next touch of a page left open.
+  await saveSwitch(lent.page, 'her', 31)
+  await lent.page.goto(qaUrl)
+  await lent.page.waitForFunction(() => window.qaReady)
+  assert.equal(played(await playOn(lent.page)), 0, 'an old switch is ignored at launch')
+  await handTo(lent.page, 'her', 'tester')
+  await saveSwitch(lent.page, 'her', 31)
+  await Promise.all([lent.page.waitForEvent('load'), lent.page.locator('#rage').click()])
+  await lent.page.waitForFunction(() => window.qaReady)
+  assert.equal(await theSwitch(lent.page), null)
+  assert.equal(played(await playOn(lent.page)), 0, 'an old switch ends at the next touch')
+  // Another open tab follows.
+  const other = await lent.context.newPage()
+  await other.goto(new URL('/favicon.ico', qaUrl).href)
+  await Promise.all([lent.page.waitForEvent('load'), saveSwitch(other, 'her', 0)])
+  await lent.page.waitForFunction(() => window.qaReady)
+  assert.equal(played(await playOn(lent.page)), 1, 'a switch in another tab reaches this one')
+  // A tab judging a PR stays a tester's.
+  await lent.page.goto(qaUrl + '?review=767')
+  await lent.page.waitForFunction(() => window.qaReady)
+  const judging = await playOn(lent.page)
+  assert.ok(played(judging) === 0 && all(judging, { hers: undefined, tester: true }), 'a review tab is never her turn')
+  console.log('PASS the switch ends by itself, reaches other tabs, and leaves review tabs alone')
+  await lent.context.close()
+
+  const ipad = await open('?target_audience=1')
+  await handTo(ipad.page, 'tester', 'her')
+  const testing = await playOn(ipad.page)
+  assert.equal(played(testing), 0, 'testing on her device: no play')
+  assert.deepEqual([...new Set(testing.events.map(e => e.event))].sort(), ['$exception', 'perf_report'])
+  assert.ok(all(testing, { hers: undefined, borrowed: undefined, tester: true }), `testing on her device: never marked hers: ${JSON.stringify(testing)}`)
+  await handTo(ipad.page, 'her', 'her')
+  const hersAgain = await playOn(ipad.page)
+  assert.equal(played(hersAgain), 1)
+  assert.ok(all(hersAgain, { id: 'target-audience', hers: true, borrowed: undefined, tester: undefined }), `her device is hers again: ${JSON.stringify(hersAgain)}`)
+  console.log('PASS testing on her device is not hers, and then it is hers again')
+  await ipad.context.close()
 
   // 4b. The GPU and the touch are timed only where a build is being judged, never while she plays.
   const lag = {}

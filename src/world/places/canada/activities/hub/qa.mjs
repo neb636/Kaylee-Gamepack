@@ -70,7 +70,7 @@ export const motion = [
       await page.waitForFunction(() => window.__canadaStoryQA?.()?.film?.beat === 'last', null, { timeout: 60000 })
     },
     act: async (page) => {
-      const b = await page.getByRole('button', { name: 'Hold to skip the story' }).boundingBox()
+      const b = await page.getByRole('button', { name: 'Hold to skip' }).boundingBox()
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
       await page.mouse.down()
       await page.waitForTimeout(1100)

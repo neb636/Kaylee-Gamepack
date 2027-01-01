@@ -6,7 +6,8 @@ import { P as PLAIN, merge as mergePlain, type V3 } from '../../../../engine3d/g
 import { toon } from '../../../../engine3d/toon'
 import { outline } from './house'
 import { K, RAINBOW, SOIL, WOOD } from './kit'
-import { ARCH, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, PACKETS, packetAt, PLOTS, SEEDS, STOOLS, type Seed } from './layout'
+import { beachBall } from '../samet-trip/sandcastle/props'
+import { ARCH, BALL, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, LANTERN, PACKETS, packetAt, PLOTS, SANDCASTLE, SEEDS, STOOLS, type Seed, type XZ } from './layout'
 import { gloss } from './tools'
 
 const { P, merge, solid } = K
@@ -231,8 +232,9 @@ export interface GardenArt {
   bunny: { g: Group; ears: Group[] }
   butterflies: { g: Group; wings: [Mesh, Mesh] }[]
   rainbow: Mesh
-  /** The mushroom stools, the lantern by the arch and the snail on the edge of the bed: they answer a tap. */
-  pokes: Record<'stool0' | 'stool1' | 'lantern' | 'snail', Group>
+  /** The mushroom stools, the lantern by the arch, the snail on the edge of the bed, the sandcastle and the beach ball:
+   *  they answer a tap. */
+  pokes: Record<'stool0' | 'stool1' | 'lantern' | 'snail' | 'castle' | 'ball', Group>
   /** The fairy lights (0 = off, 1 = glowing). */
   glow(k: number): void
 }
@@ -255,8 +257,7 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
   parts.push(P.rbox(sw, 0.07, 0.5, 0.03, WOOD.pale, { at: [gx, PACKETS.y - 0.035, PACKETS.z] }), P.rbox(sw - 0.1, 0.16, 0.05, 0.02, '#8FE3C8', { at: [gx, PACKETS.y - 0.14, PACKETS.z + 0.2] }))
   for (const x of [-1, 0, 1]) parts.push(P.rbox(0.09, PACKETS.y - 0.05, 0.42, 0.02, WOOD.post, { at: [gx + (x * (sw - 0.2)) / 2, (PACKETS.y - 0.05) / 2, PACKETS.z] }))
   // ---------------------------------------------------------------- the picket fence
-  const { x0, x1, z0, z1 } = FENCE
-  const pickets = (ax: number, az: number, bx: number, bz: number) => {
+  for (const [[ax, az], [bx, bz]] of FENCE) {
     const L = Math.hypot(bx - ax, bz - az)
     const n = Math.round(L / 0.27)
     const turn = Math.abs(bx - ax) > Math.abs(bz - az) ? 0 : Math.PI / 2
@@ -266,35 +267,41 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
       parts.push(P.prism([[-0.075, 0], [0.075, 0], [0.075, 0.6], [0, 0.72], [-0.075, 0.6]], 0.05, i % 2 ? '#FFFFFF' : '#FFE3EE', { at, rot: [0, turn, 0] }))
     }
   }
-  pickets(x0, z0, x1, z0)
-  pickets(x0, z0, x0, z1)
-  pickets(x1, z0, x1, ARCH.z - ARCH.w / 2)
-  pickets(x1, ARCH.z + ARCH.w / 2, x1, z1)
   // ---------------------------------------------------------------- the arch, with roses climbing over it
+  // (Built across z, its outside toward +x, then turned to face the jetty.)
+  const arch: G[] = []
   const R = ARCH.w / 2
   const up = ARCH.h - R
   for (const dx of [-0.16, 0.16]) {
-    for (const s of [-1, 1]) parts.push(P.cyl(0.05, 0.05, up, WOOD.white, { at: [ARCH.x + dx, up / 2, ARCH.z + s * R] }, 8))
-    parts.push(P.torus(R, 0.05, WOOD.white, { at: [ARCH.x + dx, up, ARCH.z], rot: [0, Math.PI / 2, 0] }, Math.PI))
+    for (const s of [-1, 1]) arch.push(P.cyl(0.05, 0.05, up, WOOD.white, { at: [dx, up / 2, s * R] }, 8))
+    arch.push(P.torus(R, 0.05, WOOD.white, { at: [dx, up, 0], rot: [0, Math.PI / 2, 0] }, Math.PI))
   }
   for (let i = 0; i <= 56; i++) {
     const s = (i / 56) * (2 * up + Math.PI * R)
     const [z, y] = s < up ? [-R, s] : s > up + Math.PI * R ? [R, 2 * up + Math.PI * R - s] : [-Math.cos((s - up) / R) * R, up + Math.sin((s - up) / R) * R]
     const dx = Math.sin(i * 2.3) * 0.17
-    parts.push(P.sphere(0.2, GREEN[i % 3], { at: [ARCH.x + dx, y + 0.05, ARCH.z + z], scale: [1.05, 0.85, 0.95] }, 9))
+    arch.push(P.sphere(0.2, GREEN[i % 3], { at: [dx, y + 0.05, z], scale: [1.05, 0.85, 0.95] }, 9))
     if (i % 3 || y < 0.25) continue
-    // A rose toward her side (the camera's), its five petals round a yellow heart.
+    // A rose on the outside, its five petals round a yellow heart.
     const c = ['#FF7FB3', '#FFFFFF', '#FFC2DA', '#C39BFF'][(i / 3) % 4]
-    const [fx, fy, fz] = [ARCH.x + dx * 0.7, y + 0.14, ARCH.z + z + 0.17]
-    for (let p = 0; p < 5; p++) parts.push(P.sphere(0.068, c, { at: [fx + Math.cos(p * 1.257) * 0.075, fy + Math.sin(p * 1.257) * 0.07, fz - Math.sin(p * 1.257) * 0.03], scale: [1, 1, 0.6] }, 8))
-    parts.push(P.sphere(0.05, '#FFD84D', { at: [fx, fy + 0.01, fz + 0.04] }, 8))
+    for (let p = 0; p < 5; p++) arch.push(P.sphere(0.075, c, { at: [0.34, y + 0.06 + Math.sin(p * 1.257) * 0.078, z + Math.cos(p * 1.257) * 0.082], scale: [0.6, 1, 1] }, 8))
+    arch.push(P.sphere(0.054, '#FFD84D', { at: [0.385, y + 0.06, z] }, 8))
   }
+  const turned = (x: number, z: number): XZ => {
+    const f = (ARCH.face * Math.PI) / 180
+    return [ARCH.x + x * Math.cos(f) - z * Math.sin(f), ARCH.z + x * Math.sin(f) + z * Math.cos(f)]
+  }
+  for (const g of arch) parts.push(g.rotateY((-ARCH.face * Math.PI) / 180).translate(ARCH.x, 0, ARCH.z))
   // ---------------------------------------------------------------- stepping stones from the jetty, flowers along the fence
-  for (const [i, [x, z]] of ([[-14.3, 3.9], [-15.1, 4.15], [-15.9, 4.0], [-16.7, 4.3], [-17.5, 4.3], [-18.2, 4.0]] as const).entries()) parts.push(P.cyl(0.3, 0.33, 0.06, ['#E9DDF6', '#FFE3EE', '#DDF3EC'][i % 3], { at: [x, 0.045, z], scale: [1, 1, 0.84], rot: [0, i, 0] }, 14))
+  // Through the arch to the back of the bed, and along the front to the beach.
+  const stones: XZ[] = [[-16.25, 3.95], turned(0.75, 0.1), turned(-0.1, -0.05), [-18.5, 3.2], [-19.3, 2.85], [-16.5, 5.0], [-16.95, 6.15], [-17.6, 7.3], [-18.6, 8.3], [-19.9, 9.0], [-21.3, 9.3], [-22.7, 9.15], [-24.0, 8.6]]
+  for (const [i, [x, z]] of stones.entries()) parts.push(P.cyl(0.3, 0.33, 0.06, ['#E9DDF6', '#FFE3EE', '#DDF3EC'][i % 3], { at: [x, 0.045, z], scale: [1, 1, 0.84], rot: [0, i, 0] }, 14))
   const daisies: V3[] = []
-  for (let i = 0; i < 9; i++) daisies.push([x0 + 0.5 + i * 0.75, 0, z0 - 0.3 - (i % 2) * 0.16])
+  const [[x0, z1], [, z0]] = FENCE[0]
+  for (let i = 0; i < 10; i++) daisies.push([x0 + 0.5 + i * 0.75, 0, z0 - 0.3 - (i % 2) * 0.16])
   for (let i = 0; i < 5; i++) daisies.push([x0 - 0.3, 0, z0 + 0.6 + i * 0.85])
-  daisies.push([x1 + 0.35, 0, 2.3], [x1 + 0.3, 0, 2.95], [x1 + 0.35, 0, 5.7], [x1 + 0.3, 0, 6.3])
+  const [[bx, bz], [cx, cz]] = [FENCE[2][0], FENCE[3][1]]
+  daisies.push([bx + 0.3, 0, bz + 0.15], [bx + 0.35, 0, bz + 0.7], [cx + 0.3, 0, cz - 0.95], [cx + 0.35, 0, cz - 0.25])
   daisies.forEach(([x, , z], i) => {
     const c = ['#FFFFFF', '#FFB8D8', '#FFE08A', '#C7B5FF'][i % 4]
     const y = 0.3 + (i % 3) * 0.07
@@ -305,7 +312,7 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
   // ---------------------------------------------------------------- the burrow
   parts.push(P.sphere(0.4, '#EBD0A0', { at: [BURROW[0], 0.0, BURROW[1]], scale: [1.1, 0.35, 0.85] }, 18), P.cyl(0.25, 0.25, 0.02, '#6B4632', { at: [BURROW[0], 0.145, BURROW[1] + 0.02], scale: [1.05, 1, 0.8] }, 20))
   // ---------------------------------------------------------------- the posts of the fairy lights
-  const ends = [V(x0, 2.35, z1), V(x0, 2.5, z0), V(x1, 2.5, z0)]
+  const ends = [V(x0, 2.35, z1), V(x0, 2.5, z0), V(bx, 2.5, bz)]
   for (const p of ends) parts.push(P.cyl(0.05, 0.065, p.y, WOOD.white, { at: [p.x, p.y / 2, p.z] }, 8), P.sphere(0.09, '#FF8FB8', { at: [p.x, p.y + 0.05, p.z] }, 10))
   const bulbs: G[] = []
   for (let k = 0; k < 2; k++) {
@@ -381,13 +388,35 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
     g.userData.pick = `poke:stool${k}`
     return g
   }
-  const lantern = poke([ARCH.x + 0.5, 0.03, ARCH.z + 1.05], [P.cyl(0.05, 0.07, 0.9, WOOD.post, { at: [0, 0.45, 0] }, 8), P.rbox(0.26, 0.32, 0.26, 0.04, '#FFE08A', { at: [0, 1.06, 0] }), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => P.cyl(0.018, 0.018, 0.34, WOOD.dark, { at: [a * 0.13, 1.06, b * 0.13] }, 6))), P.cone(0.25, 0.18, '#FF8FB8', { at: [0, 1.31, 0], rot: [0, 0.785, 0] }, 4), P.sphere(0.04, '#FFC83D', { at: [0, 1.42, 0] }, 8)])
+  const lantern = poke([LANTERN[0], 0.03, LANTERN[1]], [P.cyl(0.05, 0.07, 0.9, WOOD.post, { at: [0, 0.45, 0] }, 8), P.rbox(0.26, 0.32, 0.26, 0.04, '#FFE08A', { at: [0, 1.06, 0] }), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => P.cyl(0.018, 0.018, 0.34, WOOD.dark, { at: [a * 0.13, 1.06, b * 0.13] }, 6))), P.cone(0.25, 0.18, '#FF8FB8', { at: [0, 1.31, 0], rot: [0, 0.785, 0] }, 4), P.sphere(0.04, '#FFC83D', { at: [0, 1.42, 0] }, 8)])
   lantern.userData.pick = 'poke:lantern'
   const snail = poke([gx - w / 2, h + 0.11, gz - 0.35], [P.capsule(0.05, 0.2, '#FFE0B8', { at: [0, 0.04, 0.03], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.115, '#C39BFF', { at: [0, 0.13, -0.02], scale: [0.75, 1, 1] }, 16), P.torus(0.06, 0.02, '#FF8FB8', { at: [0.075, 0.13, -0.02], rot: [0, Math.PI / 2, 0] }), P.torus(0.06, 0.02, '#FF8FB8', { at: [-0.075, 0.13, -0.02], rot: [0, Math.PI / 2, 0] }), P.sphere(0.058, '#FFE0B8', { at: [0, 0.1, 0.17] }, 10), ...[-1, 1].flatMap((s) => [stick([s * 0.02, 0.13, 0.18], [s * 0.045, 0.22, 0.2], 0.009, '#FFE0B8'), P.sphere(0.021, '#2B2330', { at: [s * 0.045, 0.225, 0.202] }, 7)])])
   snail.userData.pick = 'poke:snail'
 
+  // ---------------------------------------------------------------- down by the water: a sandcastle, a beach ball
+  const [SAND, WET] = ['#F0D49C', '#DDB878']
+  const keep: G[] = [P.cyl(0.72, 0.84, 0.16, WET, { at: [0, 0.06, 0], scale: [1, 1, 0.8] }, 28), P.rbox(0.86, 0.34, 0.5, 0.05, SAND, { at: [0, 0.3, 0] }), P.cyl(0.24, 0.3, 0.62, SAND, { at: [0, 0.72, -0.05] }, 18), P.cone(0.3, 0.34, '#FF9CC3', { at: [0, 1.2, -0.05] }, 18), P.cyl(0.012, 0.012, 0.36, WOOD.white, { at: [0, 1.5, -0.05] }, 6), P.prism([[0, 0.09], [0.24, 0], [0, -0.09]], 0.02, '#8FD0FF', { at: [0.01, 1.58, -0.05] }), P.sphere(0.13, WET, { at: [0, 0.2, 0.25], scale: [1, 1.3, 0.2] }, 14)]
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const [x, z] = [sx * 0.46, sz * 0.27]
+    keep.push(P.cyl(0.16, 0.2, 0.52, SAND, { at: [x, 0.38, z] }, 16))
+    for (let i = 0; i < 5; i++) keep.push(P.box(0.07, 0.09, 0.07, SAND, { at: [x + Math.sin(i * 1.257) * 0.12, 0.68, z + Math.cos(i * 1.257) * 0.12], rot: [0, i * 1.257, 0] }))
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 - 2.7
+    keep.push(P.sphere(0.07, ['#FFB8D0', '#FFFFFF', '#C7B5FF'][i % 3], { at: [Math.sin(a) * 0.74, 0.15, Math.cos(a) * 0.6], scale: [1, 0.55, 0.9] }, 9))
+  }
+  const castle = poke([SANDCASTLE[0], 0.03, SANDCASTLE[1]], keep)
+  castle.userData.pick = 'poke:castle'
+  const ball = new Group()
+  const toy = beachBall(bag).root
+  toy.scale.setScalar(1.25)
+  ball.add(toy)
+  ball.position.set(BALL[0], 0.03, BALL[1])
+  ball.userData.pick = 'poke:ball'
+  root.add(ball)
+
   return {
-    root, can, packets, basket: bk, bunny: bun, butterflies, rainbow: bow, pokes: { stool0: stool(0), stool1: stool(1), lantern, snail },
+    root, can, packets, basket: bk, bunny: bun, butterflies, rainbow: bow, pokes: { stool0: stool(0), stool1: stool(1), lantern, snail, castle, ball },
     glow: (k) => bulbMat.color.setScalar(0.86 + k * 0.5),
   }
 }

@@ -1,12 +1,13 @@
 // What the screen shows over a 3D film (engine3d/film.ts, docs/films.md): the words being said under the picture
 // (with who says them, for the grown-ups: every line is spoken), the storybook look while a memory is told (warm,
 // soft at the edges, a page-coloured frame, opened and closed by a round wipe like a page turning), and the ⏭ to skip
-// it. The ⏭ skips when it's held for a moment (a ring fills round it), so a stray tap from a five-year-old doesn't
-// throw the story away; a grown-up holds it, or presses Escape. A tap anywhere else gets a little sparkle where the
-// finger was (nothing in the world reacts during a film, but the screen never ignores her).
+// it (kit/SkipButton.tsx: held for a moment, so a stray tap from a five-year-old doesn't throw the story away; Escape
+// skips too). A tap anywhere else gets a little sparkle where the finger was (nothing in the world reacts during a film,
+// but the screen never ignores her).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { lineText, lineVoice, sounds, type Line, useTimers } from '../../sdk'
+import { SkipButton } from '../kit/SkipButton'
 import type { FilmState } from './film'
 import { TURN_S } from './filmTurn'
 
@@ -23,9 +24,6 @@ interface Props {
   speaker?: (voice: string) => Speaker | undefined
   onSkip: () => void
 }
-
-/** Seconds the ⏭ has to be held. */
-const HOLD_S = 0.7
 
 export function FilmOverlay({ state, line, speaker, onSkip }: Props) {
   const timers = useTimers()
@@ -101,48 +99,6 @@ export function FilmOverlay({ state, line, speaker, onSkip }: Props) {
       ))}
       <SkipButton onSkip={onSkip} />
     </div>
-  )
-}
-
-/** ⏭, held for a moment: a ring fills round it, then the film is skipped. */
-function SkipButton({ onSkip }: { onSkip: () => void }) {
-  const timers = useTimers()
-  const [held, setHeld] = useState(false)
-  const timer = useRef<number>(undefined)
-  const up = () => {
-    clearTimeout(timer.current)
-    setHeld(false)
-  }
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const R = 40
-  const C = 2 * Math.PI * R
-  return (
-    <button
-      aria-label="Hold to skip the story"
-      title="Hold to skip"
-      onPointerDown={(e) => {
-        e.stopPropagation()
-        e.currentTarget.setPointerCapture?.(e.pointerId)
-        setHeld(true)
-        clearTimeout(timer.current)
-        timer.current = timers.later(() => {
-          setHeld(false)
-          sounds.pop()
-          onSkip()
-        }, HOLD_S * 1000)
-      }}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onLostPointerCapture={up}
-      onClick={(e) => e.stopPropagation()}
-      onContextMenu={(e) => e.preventDefault()}
-      style={{ position: 'absolute', right: 'calc(var(--safe-right, 0px) + 12px)', bottom: 'calc(var(--safe-bottom) + 12px)', width: 'clamp(64px, 11vmin, 92px)', height: 'clamp(64px, 11vmin, 92px)', borderRadius: '50%', border: 'none', padding: 0, background: 'rgba(255,255,255,.88)', boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center', touchAction: 'none', WebkitTouchCallout: 'none', opacity: held ? 1 : 0.8, transform: held ? 'scale(1.08)' : 'scale(1)', transition: 'transform .15s, opacity .15s' }}
-    >
-      <svg viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-        <circle cx="50" cy="50" r={R} fill="none" stroke="#FF4F9A" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={held ? 0 : C} style={{ transition: held ? `stroke-dashoffset ${HOLD_S}s linear` : 'stroke-dashoffset .2s' }} />
-      </svg>
-      <span aria-hidden style={{ fontSize: 'clamp(26px, 4.6vmin, 38px)', lineHeight: 1 }}>⏭</span>
-    </button>
   )
 }
 
