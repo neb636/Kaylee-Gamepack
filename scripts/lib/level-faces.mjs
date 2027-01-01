@@ -1,0 +1,331 @@
+// Finds z-fighting in a three.js scene: two differently colored faces lying in the same plane, over each other, where
+// they can be seen. The GPU can't tell which is in front, so the winner flips as the camera moves (they "flicker").
+// Everything is inside one function because qa-flicker.mjs runs it in the page; it needs no three.js and no GPU, so
+// level-faces.test.mjs runs it in Node.
+
+/**
+ * @param scene a three.js Scene with its world matrices up to date
+ * @param camera the game's camera, to tell what is on screen now (optional)
+ * @returns {{ triangles: number, findings: object[] }} the biggest first. Each finding is one pair of colors on one pair
+ *   of meshes: { a, b: { name, color, mesh }, area (m²), places, at, normal, span, onScreen }
+ */
+export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minColor = 10, reach = 1 } = {}) {
+  const shown = (o) => {
+    for (let p = o; p; p = p.parent) if (!p.visible) return false
+    return true
+  }
+  // Left out: what doesn't write depth or is already pulled forward (decals), and what its own shader may move.
+  const solid = (m) =>
+    m && m.visible && !m.transparent && m.depthWrite && m.depthTest && m.colorWrite && !m.polygonOffset && !m.isShaderMaterial && !(m.alphaTest > 0) && !m.clippingPlanes?.length && m.depthFunc === 3
+  const srgb = (c) => Math.round(255 * (c <= 0.0031308 ? 12.92 * Math.max(0, c) : 1.055 * Math.min(1, c) ** (1 / 2.4) - 0.055))
+
+  // ---- Every solid triangle, in world space ----
+  const jobs = []
+  let count = 0
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || o.geometry?.isInstancedBufferGeometry || !o.geometry?.attributes?.position || !shown(o)) return
+    if (o.morphTargetInfluences?.some((v) => v)) return
+    if (camera && !camera.layers.test(o.layers)) return
+    const geo = o.geometry
+    const n = geo.index ? geo.index.count : geo.attributes.position.count
+    const from = Math.max(0, geo.drawRange.start)
+    const to = Math.min(n, geo.drawRange.start + geo.drawRange.count)
+    const parts = Array.isArray(o.material) ? geo.groups.map((g) => ({ mat: o.material[g.materialIndex], from: Math.max(from, g.start), to: Math.min(to, g.start + g.count) })) : [{ mat: o.material, from, to }]
+    for (const p of parts) {
+      if (!solid(p.mat) || p.to - p.from < 3) continue
+      const copies = o.isInstancedMesh ? o.count : 1
+      jobs.push({ o, ...p, copies })
+      count += Math.floor((p.to - p.from) / 3) * copies
+    }
+  })
+  const P = new Float64Array(count * 9)
+  const N = new Float64Array(count * 3)
+  const C = new Uint8Array(count * 3)
+  const J = new Uint16Array(count)
+  let T = 0
+  const mul = (a, b) => {
+    const r = new Array(16)
+    for (let c = 0; c < 4; c++) for (let i = 0; i < 4; i++) r[c * 4 + i] = a[i] * b[c * 4] + a[4 + i] * b[c * 4 + 1] + a[8 + i] * b[c * 4 + 2] + a[12 + i] * b[c * 4 + 3]
+    return r
+  }
+  for (const [j, { o, mat, from, to, copies }] of jobs.entries()) {
+    const geo = o.geometry
+    const pos = geo.attributes.position
+    const col = mat.vertexColors ? geo.attributes.color : undefined
+    const base = mat.color ?? { r: 1, g: 1, b: 1 }
+    const w = o.matrixWorld.elements
+    const det = w[0] * (w[5] * w[10] - w[9] * w[6]) - w[4] * (w[1] * w[10] - w[9] * w[2]) + w[8] * (w[1] * w[6] - w[5] * w[2])
+    const flip = (det < 0 ? -1 : 1) * (mat.side === 1 ? -1 : 1)
+    for (let k = 0; k < copies; k++) {
+      const m = o.isInstancedMesh ? mul(w, o.instanceMatrix.array.subarray(k * 16, k * 16 + 16)) : w
+      const tint = o.isInstancedMesh && o.instanceColor ? o.instanceColor.array.subarray(k * 3, k * 3 + 3) : [1, 1, 1]
+      for (let i = from; i + 2 < to; i += 3) {
+        const q = T * 9
+        let r = 0, g = 0, b = 0
+        for (let v = 0; v < 3; v++) {
+          const at = geo.index ? geo.index.getX(i + v) : i + v
+          const x = pos.getX(at), y = pos.getY(at), z = pos.getZ(at)
+          for (let c = 0; c < 3; c++) P[q + v * 3 + c] = m[c] * x + m[4 + c] * y + m[8 + c] * z + m[12 + c]
+          r += col ? col.getX(at) / 3 : 1 / 3
+          g += col ? col.getY(at) / 3 : 1 / 3
+          b += col ? col.getZ(at) / 3 : 1 / 3
+        }
+        const ux = P[q + 3] - P[q], uy = P[q + 4] - P[q + 1], uz = P[q + 5] - P[q + 2]
+        const vx = P[q + 6] - P[q], vy = P[q + 7] - P[q + 1], vz = P[q + 8] - P[q + 2]
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
+        const len = Math.hypot(nx, ny, nz)
+        if (!(len > 1e-7)) continue // a sliver, or folded away to nothing
+        N[T * 3] = (nx / len) * flip
+        N[T * 3 + 1] = (ny / len) * flip
+        N[T * 3 + 2] = (nz / len) * flip
+        C[T * 3] = srgb(r * base.r * tint[0])
+        C[T * 3 + 1] = srgb(g * base.g * tint[1])
+        C[T * 3 + 2] = srgb(b * base.b * tint[2])
+        J[T] = j
+        T++
+      }
+    }
+  }
+
+  // ---- Bucket by the way they face, then walk each plane ----
+  const STEP = 250
+  const SLACK = 0.0005
+  const keyOf = (x, y, z) => ((Math.round(x * STEP) + 300) * 601 + Math.round(y * STEP) + 300) * 601 + Math.round(z * STEP) + 300
+  const buckets = new Map()
+  const put = (t, s) => {
+    const x = N[t * 3] * s, y = N[t * 3 + 1] * s, z = N[t * 3 + 2] * s
+    const one = keyOf(x - SLACK, y - SLACK, z - SLACK)
+    const keys = new Set([one])
+    // (Nearly every face sits well inside one bucket; only one near an edge goes in its neighbors too.)
+    if (Math.round((x - SLACK) * STEP) !== Math.round((x + SLACK) * STEP) || Math.round((y - SLACK) * STEP) !== Math.round((y + SLACK) * STEP) || Math.round((z - SLACK) * STEP) !== Math.round((z + SLACK) * STEP)) for (const i of [-SLACK, SLACK]) for (const j of [-SLACK, SLACK]) for (const k of [-SLACK, SLACK]) keys.add(keyOf(x + i, y + j, z + k))
+    for (const k of keys) {
+      const l = buckets.get(k)
+      if (l) l.push(s * (t + 1))
+      else buckets.set(k, [s * (t + 1)])
+    }
+  }
+  for (let t = 0; t < T; t++) {
+    put(t, 1)
+    if (jobs[J[t]].mat.side === 2) put(t, -1)
+  }
+  const differs = (a, b) => {
+    const A = jobs[J[a]].mat, B = jobs[J[b]].mat
+    if ((A.map ?? null) !== (B.map ?? null) || A.type !== B.type) return true
+    for (let c = 0; c < 3; c++) if (Math.abs(C[a * 3 + c] - C[b * 3 + c]) >= minColor) return true
+    return false
+  }
+  const pairs = new Map()
+  const hex = (t) => '#' + [0, 1, 2].map((c) => C[t * 3 + c].toString(16).padStart(2, '0')).join('')
+  const overlap = (a, b, n, s, t) => {
+    // Clip b by a's three sides, flat in the plane (axes s and t).
+    const flat = (k) => [0, 3, 6].map((v) => [P[k * 9 + v] * s[0] + P[k * 9 + v + 1] * s[1] + P[k * 9 + v + 2] * s[2], P[k * 9 + v] * t[0] + P[k * 9 + v + 1] * t[1] + P[k * 9 + v + 2] * t[2]])
+    const A = flat(a)
+    let poly = flat(b)
+    const turn = Math.sign((A[1][0] - A[0][0]) * (A[2][1] - A[0][1]) - (A[1][1] - A[0][1]) * (A[2][0] - A[0][0]))
+    for (let i = 0; i < 3 && poly.length; i++) {
+      const [p, q] = [A[i], A[(i + 1) % 3]]
+      const side = (v) => turn * ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]))
+      const next = []
+      for (let j = 0; j < poly.length; j++) {
+        const u = poly[j], v = poly[(j + 1) % poly.length]
+        const du = side(u), dv = side(v)
+        if (du >= 0) next.push(u)
+        if (du >= 0 !== dv >= 0) next.push([u[0] + ((v[0] - u[0]) * du) / (du - dv), u[1] + ((v[1] - u[1]) * du) / (du - dv)])
+      }
+      poly = next
+    }
+    if (poly.length < 3) return
+    let area = 0, cx = 0, cy = 0
+    for (let j = 1; j + 1 < poly.length; j++) {
+      const k = Math.abs((poly[j][0] - poly[0][0]) * (poly[j + 1][1] - poly[0][1]) - (poly[j][1] - poly[0][1]) * (poly[j + 1][0] - poly[0][0])) / 2
+      area += k
+      cx += (k * (poly[0][0] + poly[j][0] + poly[j + 1][0])) / 3
+      cy += (k * (poly[0][1] + poly[j][1] + poly[j + 1][1])) / 3
+    }
+    if (area < 1e-6) return
+    // How far apart the two planes are, at every corner of the overlap.
+    const lift = (k, [x, y]) => {
+      const m = [N[k * 3], N[k * 3 + 1], N[k * 3 + 2]]
+      const dot = (v) => m[0] * v[0] + m[1] * v[1] + m[2] * v[2]
+      return (m[0] * P[k * 9] + m[1] * P[k * 9 + 1] + m[2] * P[k * 9 + 2] - x * dot(s) - y * dot(t)) / dot(n)
+    }
+    for (const c of poly) if (Math.abs(lift(a, c) - lift(b, c)) > gap) return
+    const c = [cx / area, cy / area]
+    const h = lift(a, c)
+    return { area, at: [0, 1, 2].map((i) => s[i] * c[0] + t[i] * c[1] + n[i] * h) }
+  }
+  for (const [key, list] of buckets) {
+    if (list.length < 2) continue
+    // (Its plane axes come from the first triangle: the others face the same way to within a quarter of a degree.)
+    const f = Math.abs(list[0]) - 1, fs = Math.sign(list[0])
+    const n = [N[f * 3] * fs, N[f * 3 + 1] * fs, N[f * 3 + 2] * fs]
+    const up = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
+    let s = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]]
+    const sl = Math.hypot(...s)
+    s = s.map((v) => v / sl)
+    const t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]]
+    const items = list.map((id) => {
+      const k = Math.abs(id) - 1
+      const it = { k, id, d0: Infinity, d1: -Infinity, s0: Infinity, s1: -Infinity, t0: Infinity, t1: -Infinity }
+      for (let v = 0; v < 9; v += 3) {
+        const x = P[k * 9 + v], y = P[k * 9 + v + 1], z = P[k * 9 + v + 2]
+        const d = x * n[0] + y * n[1] + z * n[2], a = x * s[0] + y * s[1] + z * s[2], b = x * t[0] + y * t[1] + z * t[2]
+        it.d0 = Math.min(it.d0, d), it.d1 = Math.max(it.d1, d)
+        it.s0 = Math.min(it.s0, a), it.s1 = Math.max(it.s1, a)
+        it.t0 = Math.min(it.t0, b), it.t1 = Math.max(it.t1, b)
+      }
+      return it
+    })
+    items.sort((a, b) => a.d0 - b.d0)
+    for (let i = 0; i < items.length; ) {
+      let end = items[i].d1 + gap
+      let j = i + 1
+      while (j < items.length && items[j].d0 <= end) end = Math.max(end, items[j++].d1 + gap)
+      const layer = items.slice(i, j).sort((a, b) => a.s0 - b.s0)
+      i = j
+      if (!layer.some((a) => differs(a.k, layer[0].k))) continue // all one color
+      // A big plane (a lawn, a tiled floor) is walked in strips, so each piece meets only its neighbors.
+      let t0 = Infinity, t1 = -Infinity
+      for (const a of layer) (t0 = Math.min(t0, a.t0)), (t1 = Math.max(t1, a.t1))
+      const strips = Array.from({ length: Math.min(400, Math.ceil(layer.length / 100)) }, () => [])
+      const stripOf = (v) => Math.min(strips.length - 1, Math.floor(((v - t0) / (t1 - t0 || 1)) * strips.length))
+      for (const a of layer) for (let k = stripOf(a.t0); k <= stripOf(a.t1); k++) strips[k].push(a)
+      for (const [strip, inStrip] of strips.entries()) {
+        let open = []
+        for (const b of inStrip) {
+          open = open.filter((a) => a.s1 > b.s0 + 1e-4)
+          for (const a of open) {
+            if (stripOf(Math.max(a.t0, b.t0)) !== strip) continue // counted in another strip
+            if (a.t1 < b.t0 + 1e-4 || b.t1 < a.t0 + 1e-4 || a.d1 + gap < b.d0 || b.d1 + gap < a.d0 || a.k === b.k || !differs(a.k, b.k)) continue
+            const low = a.k < b.k ? a : b
+            const z = Math.sign(low.id)
+            if (keyOf(N[low.k * 3] * z, N[low.k * 3 + 1] * z, N[low.k * 3 + 2] * z) !== key) continue // counted in another bucket
+            const hit = overlap(a.k, b.k, n, s, t)
+            if (!hit) continue
+            const [x, y] = J[a.k] < J[b.k] || (J[a.k] === J[b.k] && hex(a.k) < hex(b.k)) ? [a.k, b.k] : [b.k, a.k]
+            const id = `${J[x]}|${hex(x)}|${J[y]}|${hex(y)}`
+            let p = pairs.get(id)
+            if (!p) pairs.set(id, (p = { x, y, spots: new Map() }))
+            // One spot per half meter of each plane.
+            const cell = [...hit.at.map((v) => Math.floor(v * 2)), ...n.map((v) => Math.round(v * 4))].join()
+            const spot = p.spots.get(cell)
+            if (!spot) p.spots.set(cell, { area: hit.area, best: hit.area, at: hit.at, n })
+            else {
+              spot.area += hit.area
+              if (hit.area > spot.best) Object.assign(spot, { best: hit.area, at: hit.at })
+            }
+          }
+          open.push(b)
+        }
+      }
+    }
+  }
+
+  // ---- Can it be seen? Not when it's buried in something, or faces the floor it stands on ----
+  const ray = (k, o, d, far) => {
+    const q = k * 9
+    const ax = P[q + 3] - P[q], ay = P[q + 4] - P[q + 1], az = P[q + 5] - P[q + 2]
+    const bx = P[q + 6] - P[q], by = P[q + 7] - P[q + 1], bz = P[q + 8] - P[q + 2]
+    const hx = d[1] * bz - d[2] * by, hy = d[2] * bx - d[0] * bz, hz = d[0] * by - d[1] * bx
+    const det = ax * hx + ay * hy + az * hz
+    if (Math.abs(det) < 1e-12) return false
+    const sx = o[0] - P[q], sy = o[1] - P[q + 1], sz = o[2] - P[q + 2]
+    const u = (sx * hx + sy * hy + sz * hz) / det
+    if (u < 0 || u > 1) return false
+    const qx = sy * az - sz * ay, qy = sz * ax - sx * az, qz = sx * ay - sy * ax
+    const v = (d[0] * qx + d[1] * qy + d[2] * qz) / det
+    if (v < 0 || u + v > 1) return false
+    const t = (bx * qx + by * qy + bz * qz) / det
+    return t > 0 && t < far
+  }
+  const found = []
+  const tests = []
+  for (const p of pairs.values()) {
+    const spots = [...p.spots.values()].filter((s) => s.area >= minArea).sort((a, b) => b.area - a.area)
+    if (!spots.length) continue
+    const f = { p, spots }
+    found.push(f)
+    for (const s of spots.slice(0, 16)) {
+      s.from = s.at.map((v, i) => v + s.n[i] * 0.002)
+      s.near = []
+      tests.push(s)
+    }
+  }
+  const cells = new Map()
+  for (const s of tests) {
+    const c = s.at.map((v) => Math.floor(v / reach))
+    const id = c.join()
+    if (!cells.has(id)) cells.set(id, { c, tests: [] })
+    cells.get(id).tests.push(s)
+  }
+  const places = [...cells.values()]
+  const columns = new Map()
+  for (const p of places) columns.set(p.c[0], [...(columns.get(p.c[0]) ?? []), p])
+  for (let k = 0; k < T && places.length; k++) {
+    const lo = [0, 0, 0], hi = [0, 0, 0]
+    for (let c = 0; c < 3; c++) {
+      lo[c] = Math.floor(Math.min(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) - 1
+      hi[c] = Math.floor(Math.max(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) + 1
+    }
+    const visit = (row) => {
+      for (const { c, tests } of row) if (c[0] >= lo[0] && c[0] <= hi[0] && c[1] >= lo[1] && c[1] <= hi[1] && c[2] >= lo[2] && c[2] <= hi[2]) for (const s of tests) s.near.push(k)
+    }
+    // A small triangle looks up only the places level with it; a big one is held against them all.
+    if (hi[0] - lo[0] < columns.size) for (let x = lo[0]; x <= hi[0]; x++) columns.has(x) && visit(columns.get(x))
+    else visit(places)
+  }
+  const open = (s) => {
+    const n = s.n
+    const up = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
+    let a = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]]
+    const l = Math.hypot(...a)
+    a = a.map((v) => v / l)
+    const b = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]]
+    for (const tilt of [0, 0.8, 1.2])
+      for (let i = 0; i < (tilt ? 6 : 1); i++) {
+        const [x, y, z] = [Math.cos(tilt), Math.sin(tilt) * Math.cos(i * 1.047), Math.sin(tilt) * Math.sin(i * 1.047)]
+        const d = n.map((v, c) => v * x + a[c] * y + b[c] * z)
+        if (!s.near.some((k) => ray(k, s.from, d, reach))) return true
+      }
+    return false
+  }
+  const eye = camera ? [12, 13, 14].map((i) => camera.matrixWorld.elements[i]) : null
+  const inView = (s) => {
+    if (!eye) return false
+    const d = eye.map((v, i) => v - s.from[i])
+    const far = Math.hypot(...d)
+    if (d[0] * s.n[0] + d[1] * s.n[1] + d[2] * s.n[2] < far * 0.03) return false // edge on, or from behind
+    const m = mul(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements)
+    const q = [0, 1, 3].map((i) => m[i] * s.at[0] + m[4 + i] * s.at[1] + m[8 + i] * s.at[2] + m[12 + i])
+    if (q[2] <= 0 || Math.abs(q[0]) > q[2] || Math.abs(q[1]) > q[2]) return false
+    for (let k = 0; k < T; k++) if (ray(k, s.from, d, 1)) return false
+    return true
+  }
+  const name = (o) => {
+    const names = []
+    for (let p = o; p && p !== scene; p = p.parent) if (p.name) names.unshift(p.name)
+    return names.join(' > ')
+  }
+  const findings = []
+  for (const { p, spots } of found) {
+    const seen = spots.slice(0, 16).filter(open)
+    if (!seen.length) continue
+    const on = seen.find(inView)
+    const best = on ?? seen[0]
+    // Undersides: the camera looks down on nearly everything, so only when it sees one now.
+    if (camera && !on && seen.every((s) => s.n[1] < -0.7)) continue
+    const side = (k) => ({ name: name(jobs[J[k]].o), color: hex(k), mesh: jobs[J[k]].o.id, textured: !!jobs[J[k]].mat.map })
+    findings.push({
+      a: side(p.x),
+      b: side(p.y),
+      area: seen.reduce((sum, s) => sum + s.area, 0),
+      places: spots.length > 16 ? spots.length : seen.length,
+      at: best.at.map((v) => +v.toFixed(3)),
+      normal: best.n.map((v) => +v.toFixed(3)),
+      span: +Math.sqrt(best.area).toFixed(3),
+      onScreen: !!on,
+    })
+  }
+  findings.sort((a, b) => b.onScreen - a.onScreen || b.area - a.area)
+  return { triangles: T, findings }
+}

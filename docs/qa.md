@@ -11,6 +11,12 @@ on something a script could have caught. **Passing QA means it works, not that i
 2. Look at what you changed: open its section link, or screenshot it
    (`node scripts/qa-screens.mjs --only=ipad-portrait,ipad-landscape --routes=<activity id>`). Shared code
    (`src/world/kit`, `src/sdk`, `src/shell`): also two or three screens that use it.
+   **Changed anything 3D?** After the build, run `node scripts/qa-flicker.mjs`: it opens the 3D activities the branch
+   changes and lists faces that will flicker when the camera moves (`docs/3d.md`, Nothing level with anything else),
+   with a close-up of each (`qa-output/flicker/`). Fix the ones on screen and any she can walk to. Shared 3D code:
+   name two or three places that use it (`--routes=thailand/hub,sea-house`). It can't see moving water or leaves
+   (shaders), see-through things, or modelled characters with bones. A clash it lists that doesn't show in play (a
+   sliver, a far backdrop) can stay: say so in the PR.
 3. **Don't run `npm run test` or `npm run check` locally.** CI runs the Playwright specs on the PR. If CI is red, read
    `gh run view --log-failed`, check whether the same spec fails on `main`, then fix only that spec.
    `npm run test:changed` runs just what your branch affects (opt-in).
