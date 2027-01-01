@@ -4,11 +4,10 @@
 // The near plants are what she drives past; there are only ever a few dozen on screen, in small tiles. Everything past
 // the first rows is a handful of triangles, thousands of times. The near plants have few, big leaves: every tile of them is
 // drawn in full however far off it is (swapping shapes with distance showed as leaves popping in).
-// A road with `look.cards` has finer ones instead, and photos of them far off (`cardKinds`).
+// A road with `look.cards` has the trees and undergrowth of wild.ts in their place.
 import { Color, SphereGeometry, Vector3, MeshToonMaterial, type BufferGeometry } from 'three'
-import { blade, crown, LEAF_STYLES, leafToon, limb, plant, Sheet, tuft, woody, type LeafLook, type Lobe } from '../../../../engine3d/foliage'
+import { blade, crown, leafToon, limb, plant, Sheet, tuft, woody, type Lobe } from '../../../../engine3d/foliage'
 import type { PlantKind } from '../../../../engine3d/forest'
-import { fadeOut, type CardKind, type CardLook } from '../../../../engine3d/impostor'
 import { rng } from '../../../../engine3d/noise'
 import { joinParts, leafBlob, type V3 } from '../../../../engine3d/plants'
 import { noiseTexture } from '../../../../engine3d/surface'
@@ -21,8 +20,8 @@ const PALE_BARK = '#A8978A'
 const LEAVES = ['#528B48', '#437B46', '#5F954B', '#3B7152', '#6F9F52', '#4D8654', '#7CA657', '#467B41', '#629458']
 
 /** Clumps of leaves, light on top with dark gaps between, read from the shared noise texture in the plant's own space (so
- *  no two match; `alike`: they do, as photos of them must). Added to a plant's material: a ball of few triangles then reads as a tree. */
-function dapple(sh: Parameters<MeshToonMaterial['onBeforeCompile']>[0], scale: number, gap: string, alike = false) {
+ *  no two match). Added to a plant's material: a ball of few triangles then reads as a tree. */
+function dapple(sh: Parameters<MeshToonMaterial['onBeforeCompile']>[0], scale: number, gap: string) {
   sh.uniforms.tNoise = { value: noiseTexture() }
   sh.uniforms.uLandHaze = LAND_HAZE
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeafAt;\nvarying vec3 vLeafN;').replace(
@@ -30,9 +29,9 @@ function dapple(sh: Parameters<MeshToonMaterial['onBeforeCompile']>[0], scale: n
     `#include <begin_vertex>
     vLeafAt = position * ${scale.toFixed(3)};
     vLeafN = abs( normal ) + 0.01;
-    ${alike ? '' : `#ifdef USE_INSTANCING
+    #ifdef USE_INSTANCING
       vLeafAt += instanceMatrix[ 3 ].xyz * 0.11;
-    #endif`}`,
+    #endif`,
   )
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <fog_fragment>', FAR_FOG)
@@ -62,25 +61,8 @@ function leafyToon() {
   return (leafy = m)
 }
 
-/** The clumps on the trees that turn into cards further off (`cardKinds`). */
-const CLUMPS: CardLook['clumps'] = { scale: 0.17, gap: [0.6, 0.7, 0.66] }
-const cardToons = new Map<string, MeshToonMaterial>()
-/** `leafyToon` for a tree with a card: every one dappled alike, as in its photos. `fade`: how it fades into its card. */
-function cardToon(fade?: Pick<CardLook, 'from' | 'to'>) {
-  const key = `nan-leafy-card|${fade ? `${fade.from}-${fade.to}` : ''}`
-  const had = cardToons.get(key)
-  if (had) return had
-  const m = new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient(), side: 2 })
-  m.onBeforeCompile = (sh, renderer) => {
-    leafToon().onBeforeCompile(sh, renderer)
-    dapple(sh, CLUMPS.scale, `vec3( ${CLUMPS.gap.join(', ')} )`, true)
-    if (fade) fadeOut(sh, fade)
-  }
-  m.customProgramCacheKey = () => key
-  cardToons.set(key, m)
-  return m
-}
-const landHaze: CardLook['haze'] = (sh) => {
+/** The forest's own haze, for the plants wild.ts makes. */
+export const landHaze: MeshToonMaterial['onBeforeCompile'] = (sh) => {
   sh.uniforms.uLandHaze = LAND_HAZE
   sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', FAR_FOG).replace('#include <common>', '#include <common>\nuniform float uLandHaze;')
 }
@@ -183,7 +165,7 @@ function frond(len: number, lift: number, droop: number, seed: number, N: number
 const turned = (g: BufferGeometry, a: number, at: V3) => g.rotateY(a).translate(...at)
 
 /** A big broadleaf tree: a forked trunk under a wide heap of leafy lobes. */
-function broadleaf(seed: number, lobes: Lobe[], lean: number, style: 'tree' | 'far' | LeafLook = 'tree', rooted = false) {
+function broadleaf(seed: number, lobes: Lobe[], lean: number, style: 'tree' | 'far' = 'tree', rooted = false) {
   return plant([
     ...trunk([[0, -0.4, 0], [lean * 0.4, 1.5, 0.05], [lean, 3.2, 0]], 0.36, 0.2, BARK),
     ...lobes.slice(1, 4).map((l) => limb([lean * 0.8, 2.6, 0], [l.at[0] * 0.75, l.at[1] - l.r * 0.35, l.at[2] * 0.75], 0.16, 0.08, BARK, 5)),
@@ -208,14 +190,6 @@ const TALL: Lobe[] = [
   { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] },
   { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] },
 ]
-
-/** A tall tree standing out of the canopy: a long bare trunk, a few limbs, a wide flat crown. */
-const tallTree = (style: 'far' | LeafLook, rooted = false) =>
-  plant([
-    ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
-    ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-    crown(TALL, style, { seed: 5, sway: 0.09, rooted }),
-  ])
 
 /** A clump of bamboo: arching canes with sprays of narrow leaves along their upper half. */
 function bamboo() {
@@ -295,8 +269,8 @@ export function blossoms() {
 }
 
 const BUSH: Lobe[] = [{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }]
-export const bush = (seed: number, rooted = false, style: 'bush' | LeafLook = 'bush') =>
-  crown(BUSH, style, { seed, sway: 0.03, rooted })
+export const bush = (seed: number, rooted = false) =>
+  crown(BUSH, 'bush', { seed, sway: 0.03, rooted })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
  *  A clump is five wide triangles. */
@@ -343,7 +317,11 @@ export function nanKinds({ rooted = false } = {}) {
     tall: {
       ...tree,
       tile: 100,
-      geo: tallTree('far', rooted),
+      geo: plant([
+        ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
+        ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
+        crown(TALL, 'far', { seed: 5, sway: 0.09, rooted }),
+      ]),
       h: 14.5,
       shade: false,
       colors: ['#54914A', '#64A04E', '#468650', '#74AC55'],
@@ -359,26 +337,6 @@ export function nanKinds({ rooted = false } = {}) {
   } satisfies Record<string, PlantKind>
 }
 export type NanKinds = ReturnType<typeof nanKinds>
-
-/** The leafy trees and bushes with finer leaves than `nanKinds`' (finer than before they were cut back for speed),
- *  because only the near ones are drawn whole: the rest are photos of them (engine3d/impostor.ts). Each stands for the
- *  kind of the same name, same size and same colors. */
-export function cardKinds(): Partial<Record<keyof NanKinds, CardKind>> {
-  const kind = (geo: BufferGeometry, o: { px: number; from: number; to: number; barkTo: number; bark?: string; shade?: boolean }): CardKind => {
-    const look: CardLook = { px: o.px, from: o.from, to: o.to, bark: o.bark ?? BARK, barkTo: o.barkTo, clumps: CLUMPS, haze: landHaze }
-    return { geo, look, mat: () => cardToon(), fading: () => cardToon(look), shade: o.shade }
-  }
-  const tree = { px: 192, from: 42, to: 58 }
-  const fine: LeafLook = { ...LEAF_STYLES.tree, size: 0.28, cover: 0.9, core: [6, 9] }
-  const behind: LeafLook = { ...fine, size: 0.36 }
-  return {
-    near: kind(broadleaf(1, ROUND, 0.2, fine), { ...tree, barkTo: 3.3 }),
-    near2: kind(broadleaf(2, TALLER, -0.3, fine), { ...tree, barkTo: 3.3 }),
-    mid: kind(broadleaf(3, ROUND.slice(0, 3), 0.1, behind), { ...tree, barkTo: 3.4, shade: false }),
-    tall: kind(tallTree(behind), { ...tree, barkTo: 9.9, bark: PALE_BARK, shade: false }),
-    shrub: kind(bush(30, false, { ...LEAF_STYLES.bush, size: 0.42, cover: 1 }), { px: 96, from: 30, to: 42, barkTo: -9, shade: false }),
-  }
-}
 
 /** The same plants, drawn by smaller squares of ground: at most `size` meters for the ones that cast a shadow, twice that
  *  for the rest. Far fewer are drawn out of view and into the sun's shadow, for a few more draws. */

@@ -1,7 +1,7 @@
-// Octahedral impostors: a plant is drawn with every leaf near the camera, and as a picture of itself further off. So the
+// Octahedral impostors for plants of painted sprays (sprays.ts): a plant is drawn with every leaf near the camera, and as a picture of itself further off. So the
 // near ones can have fine leaves without the far ones, which are most of a forest, costing the same.
 //
-// When the world is built, each kind is photographed from 8 x 8 directions over the top half of a ball (a hemi-octahedral
+// When the world is built, each kind is photographed from 6 x 6 directions over the top half of a ball (a hemi-octahedral
 // map: straight down in the middle of the sheet, level with the ground round its edge). A far plant is then one flat card
 // turned to the camera, showing the three photos nearest to the way it's seen, mixed. The photos hold no light, only how
 // light or dark each leaf is and which way it faces, so the card takes the world's own sun, haze and weather, and each
@@ -15,26 +15,22 @@ import {
 } from 'three'
 import type { Bag } from './dispose'
 import type { Placed } from './forest'
-import { noiseTexture } from './surface'
+import { LEAF_RAMP, SPRAY_CUT, sprayPicture } from './sprays'
 import { toonGradient } from './toon'
 
 /** Directions along each side of the sheet. */
-const N = 8
+const N = 6
 /** The share of its square a plant fills (the rest keeps its neighbours' edges out when the sheet is shrunk). */
 const FILL = 0.94
 
 export interface CardLook {
-  /** A photo's size in pixels: the sheet is 8 x 8 of them, at 4 bytes a pixel and a third more for its smaller copies. */
+  /** A photo's size in pixels: the sheet is 6 x 6 of them, at 4 bytes a pixel and a third more for its smaller copies. */
   px: number
   /** Meters from the camera: the whole plant up to `from`, only its card past `to`. */
   from: number
   to: number
-  /** What isn't tinted: the trunk's color, and the height it's seen up to (m, at the plant's own
-   *  size). Only round the plant's middle: leaves hang as low further out. */
+  /** What isn't tinted: the trunk's color. */
   bark: string
-  barkTo: number
-  /** The clumps of leaves drawn on the plant by its own material (greens.ts `dapple`), for the photos. */
-  clumps: { scale: number; gap: [number, number, number] }
   /** More for the card's shader, so it meets the place's own haze as the plant does. */
   haze?: MeshToonMaterial['onBeforeCompile']
 }
@@ -81,35 +77,34 @@ export function photoDirection(i: number, j: number, out = new Vector3()) {
 
 const photo = new ShaderMaterial({
   side: DoubleSide,
-  uniforms: { tNoise: { value: null }, uScale: { value: 0 }, uGap: { value: 1 } },
+  uniforms: { tSpray: { value: null } },
   vertexShader: /* glsl */ `
     attribute vec3 color;
     attribute float tint;
-    uniform float uScale;
-    varying vec3 vAt;
-    varying vec3 vN;
+    varying vec2 vSpray;
+    varying float vLeafy;
     varying vec3 vFacing;
     varying float vShade;
     void main() {
-      vAt = position * uScale;
-      vN = abs( normal ) + 0.01;
       vFacing = mat3( instanceMatrix ) * normal;
       vShade = color.g;
+      vSpray = uv;
+      vLeafy = tint;
       gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 );
     }`,
-  // (Red and green: which way the leaf faces, seen from the photo's own camera. Blue: how light it is, halved to fit.)
+  // (Red and green: which way the leaf faces, seen from the photo's own camera. Blue: how light it is, wood in the bottom fifth and leaves from a third up.)
   fragmentShader: /* glsl */ `
-    uniform sampler2D tNoise;
-    uniform float uGap;
-    varying vec3 vAt;
-    varying vec3 vN;
+    uniform sampler2D tSpray;
+    varying vec2 vSpray;
+    varying float vLeafy;
+    ${SPRAY_CUT}
     varying vec3 vFacing;
     varying float vShade;
     void main() {
-      vec3 w = vN / ( vN.x + vN.y + vN.z );
-      vec4 clump = texture2D( tNoise, vAt.zy ) * w.x + texture2D( tNoise, vAt.xz ) * w.y + texture2D( tNoise, vAt.xy ) * w.z;
-      float shade = vShade * mix( uGap, 1.08, smoothstep( 0.02, 0.42, clump.b ) ) * mix( 0.8, 1.2, clump.g );
-      gl_FragColor = vec4( normalize( vFacing ).xy * 0.5 + 0.5, shade * 0.5, 1.0 );
+      vec4 spray = texture2D( tSpray, vSpray );
+      if ( sprayCut( spray.a, vSpray ) < 0.42 ) discard;
+      float shade = vShade * ( vLeafy > 0.5 ? spray.r * 2.0 : 1.0 );
+      gl_FragColor = vec4( normalize( vFacing ).xy * 0.5 + 0.5, vLeafy > 0.5 ? min( 1.0, 0.3 + shade * 0.45 ) : min( 0.2, shade * 0.4 ), 1.0 );
     }`,
 })
 
@@ -123,7 +118,7 @@ const print = new ShaderMaterial({
 
 /** Photographs `geo` from every direction, in one draw, and prints the photos on `sheet`. (`film` has the smooth edges and
  *  the depth a drawing needs, several times a sheet's memory: one is shared by every kind and thrown away after.) */
-function takePhotos(renderer: WebGLRenderer, geo: BufferGeometry, look: CardLook, ball: Sphere, film: WebGLRenderTarget, sheet: WebGLRenderTarget) {
+function takePhotos(renderer: WebGLRenderer, geo: BufferGeometry, ball: Sphere, film: WebGLRenderTarget, sheet: WebGLRenderTarget) {
   const scene = new Scene()
   const shots = new InstancedMesh(geo, photo, N * N)
   shots.frustumCulled = false
@@ -147,9 +142,7 @@ function takePhotos(renderer: WebGLRenderer, geo: BufferGeometry, look: CardLook
   scene.add(shots)
   const cam = new OrthographicCamera(0, N * 2, N * 2, 0, 0.1, 6)
   cam.position.z = 3
-  photo.uniforms.tNoise.value = noiseTexture()
-  photo.uniforms.uScale.value = look.clumps.scale
-  photo.uniforms.uGap.value = look.clumps.gap[1]
+  photo.uniforms.tSpray.value = sprayPicture()
   const target = renderer.getRenderTarget()
   const clear = renderer.getClearColor(new Color())
   const alpha = renderer.getClearAlpha()
@@ -177,7 +170,7 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
     look.haze?.(sh, renderer)
     Object.assign(sh.uniforms, {
       uEye: EYE, tCard: { value: sheet.texture }, uBall: { value: [ball.center.x, ball.center.y, ball.center.z, ball.radius] },
-      uRange: { value: [look.from, look.to] }, uBark: { value: [bark.r / bark.g, bark.b / bark.g, look.barkTo, bark.g * 1.5] },
+      uRange: { value: [look.from, look.to] }, uBark: { value: [bark.r / bark.g, bark.b / bark.g, bark.g] },
     })
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', /* glsl */ `#include <common>
@@ -193,7 +186,6 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
         varying vec2 vAt0;
         varying vec2 vAt1;
         varying vec2 vAt2;
-        varying vec2 vUp;
         vec3 cardDir( vec2 g ) {
           vec2 e = g / ${(N - 1).toFixed(1)} * 2.0 - 1.0;
           vec2 p = vec2( e.x + e.y, e.x - e.y ) * 0.5;
@@ -221,7 +213,6 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
           // (A card still to come is folded up to nothing.)
           vec3 corner = ( right * position.x + cross( dir, right ) * position.y ) * uBall.w * step( 0.001, vCard );
           transformed += corner;
-          vUp = vec2( dot( transformed, right ), transformed.y );
           // The three photos round this direction, and how much of each. (From below, the ones level with the ground.)
           vec3 o = normalize( vec3( dir.x, max( dir.y, 0.0 ), dir.z ) );
           o /= abs( o.x ) + o.y + abs( o.z );
@@ -246,7 +237,7 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', /* glsl */ `#include <common>
         uniform sampler2D tCard;
-        uniform vec4 uBark;
+        uniform vec3 uBark;
         varying vec3 vShot0;
         varying vec3 vShot1;
         varying vec3 vShot2;
@@ -256,14 +247,14 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
         varying vec2 vAt0;
         varying vec2 vAt1;
         varying vec2 vAt2;
-        varying vec2 vUp;
         ${DOOR}
+        ${LEAF_RAMP}
         vec3 cardFacing = vec3( 0.0 );
         vec2 cardShade = vec2( 0.0 );
         void look( vec2 g, vec2 at, float k ) {
           g = floor( g + 0.5 );
           // (Read before anything is skipped: a texture's level of detail breaks inside a branch.)
-          vec4 t = texture2D( tCard, ( g + clamp( at, 0.0, 1.0 ) ) / ${N.toFixed(1)} );
+          vec4 t = texture2D( tCard, ( g + clamp( at, 0.0, 1.0 ) ) / ${N.toFixed(1)}, -0.6 );
           if ( t.a < 0.004 ) return;
           vec2 e = g / ${(N - 1).toFixed(1)} * 2.0 - 1.0;
           vec2 p = vec2( e.x + e.y, e.x - e.y ) * 0.5;
@@ -271,7 +262,7 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
           vec3 right = normalize( vec3( d.z, 0.0, - d.x ) );
           vec2 n = t.rg / t.a * 2.0 - 1.0;
           cardFacing += ( right * n.x + cross( d, right ) * n.y + d * sqrt( max( 0.0, 1.0 - dot( n, n ) ) ) ) * t.a * k;
-          cardShade += vec2( t.b * 2.0, t.a ) * k;
+          cardShade += t.ba * k;
         }`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( door() >= vCard ) discard;')
       .replace('#include <color_fragment>', /* glsl */ `
@@ -280,13 +271,12 @@ function cardMaterial(look: CardLook, ball: Sphere, sheet: WebGLRenderTarget) {
         look( vShot2.xy, vAt2, vMix.z );
         diffuseColor.a = cardShade.y;
         {
-          // (Foliage.ts's shades from dark to light: cooler and bluer underneath, even on top.)
           float s = cardShade.x / max( cardShade.y, 0.004 );
-          // (Low leaves hang in front of a trunk too: they're always lighter than it.)
-          bool wood = vUp.y < uBark.z && abs( vUp.x ) < 0.75 && s < uBark.w;
+          bool wood = s < 0.25;
+          s = wood ? min( s / 0.4, uBark.z ) : ( s - 0.3 ) / 0.45;
           // (Shrinking a photo evens it out: some of its contrast back.)
-          s = max( 0.05, mix( 0.72, s, 1.15 ) );
-          vec3 leaf = s * vec3( mix( 0.68, 1.0, smoothstep( 0.25, 1.1, s ) ), 1.0, 0.88 );
+          if ( ! wood ) s = max( 0.05, mix( 0.6, s, 1.25 ) );
+          vec3 leaf = leafRamp( s );
           diffuseColor.rgb = wood ? s * vec3( uBark.x, 1.0, uBark.y ) : leaf * vColor.rgb;
         }`)
       .replace('#include <normal_fragment_begin>', /* glsl */ `
@@ -318,7 +308,7 @@ const ROUND_HER = 40
 export class CardPlants {
   readonly root = new Group()
   private kinds: Kept[] = []
-  private sheets: { geo: BufferGeometry; look: CardLook; ball: Sphere; sheet: WebGLRenderTarget }[] = []
+  private sheets: { geo: BufferGeometry; ball: Sphere; sheet: WebGLRenderTarget }[] = []
   private view = new Matrix4()
   private frustum = new Frustum()
 
@@ -338,7 +328,7 @@ export class CardPlants {
     const size = kind.look.px * N
     const sheet = bag.add(new WebGLRenderTarget(size, size, { minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, generateMipmaps: true, depthBuffer: false }))
     sheet.texture.anisotropy = 2
-    this.sheets.push({ geo, look: kind.look, ball, sheet })
+    this.sheets.push({ geo, ball, sheet })
 
     const all = new Sphere()
     const balls = list.map((pl) => ball.clone().applyMatrix4(pl.m))
@@ -377,7 +367,7 @@ export class CardPlants {
 
   takePhotos(renderer: WebGLRenderer) {
     const film = new WebGLRenderTarget(1, 1, { samples: 4 })
-    for (const s of this.sheets) takePhotos(renderer, s.geo, s.look, s.ball, film, s.sheet)
+    for (const s of this.sheets) takePhotos(renderer, s.geo, s.ball, film, s.sheet)
     film.dispose()
   }
 

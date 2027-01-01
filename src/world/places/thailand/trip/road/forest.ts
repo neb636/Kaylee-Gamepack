@@ -12,10 +12,11 @@ import { disc } from '../../../../engine3d/collisions'
 import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
-import { CardPlants, type CardKind } from '../../../../engine3d/impostor'
+import { CardPlants } from '../../../../engine3d/impostor'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
-import { cardKinds, nanKinds, smallTiles, type NanKinds } from './greens'
+import { nanKinds, smallTiles, type NanKinds } from './greens'
 import type { Road } from './road'
+import { WILD_GREENS, wildKinds, type WildId } from './wild'
 
 /** Somewhere to keep clear of plants: `r` meters round (x, z), or (`across`) a strip `w` meters either side of a line
  *  through (x, z) running across `t` (a river). */
@@ -212,16 +213,59 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
   // (Each plant was fitted in by its ordinary shape, so it stands where it always has; only what's drawn there changes.)
   let cards: CardPlants | undefined
   if (look.cards) {
-    cards = new CardPlants(bag)
-    for (const [id, kind] of Object.entries(cardKinds()) as [KindId, CardKind][]) {
-      const list = placed.get(id)
-      if (!list?.length) {
-        kind.geo.dispose()
-        continue
-      }
-      cards.add(id, kind, list)
-      placed.delete(id)
+    const wild = new Map<WildId, Placed[]>()
+    const pick = rng(look.seed * 31 + 3)
+    const grow = (id: WildId, p: Placed) => {
+      const list = wild.get(id)
+      if (list) list.push(p)
+      else wild.set(id, [p])
     }
+    const into = (from: KindId, kinds: WildId[], k = 1) => {
+      for (const p of placed.get(from) ?? []) {
+        const c = new Color(WILD_GREENS[Math.floor(pick() * WILD_GREENS.length)]).offsetHSL((pick() - 0.5) * 0.03, 0, (pick() - 0.5) * 0.06)
+        grow(kinds[Math.floor(pick() * kinds.length)], { m: p.m.clone().scale(new Vector3(k, k, k)), c })
+      }
+      placed.delete(from)
+    }
+    into('near', ['feathery', 'dome', 'spreading'])
+    into('near2', ['feathery', 'dome', 'teak'])
+    into('mid', ['feathery', 'teak', 'teak', 'spreading', 'dome'])
+    into('canopy', ['feathery', 'dome', 'teak', 'spreading', 'spreading'])
+    into('far', ['dome', 'feathery', 'spreading', 'spreading'], 1.15)
+    into('tall', ['emergent'])
+    into('fern', ['brush'], 1.2)
+    /** Calls `at` on a jittered grid, thicker in drifts. */
+    const scatter = (G: number, share: number, seed: number, at: (x: number, z: number) => void) => {
+      for (let gz = field.z0; gz < z1; gz += G)
+        for (let gx = field.x0; gx < x1; gx += G) {
+          const x = gx + pick() * G
+          const z = gz + pick() * G
+          const s = field.roadS(x, z)
+          if (pick() < share + fbm(x / 14, z / 14, look.seed + seed) * 0.7 && s > span[0] - 30 && s < span[1] + 50 && !blocked(x, z, 1.5)) at(x, z)
+        }
+    }
+    // (What covers the ground is soft: the car brushes through it.)
+    scatter(1.6, 0.8, 77, (x, z) => {
+      const d = field.dist(x, z)
+      if (d < half + 1.9 || d > 32) return
+      const k = (0.7 + pick() * 0.7) * (d < half + 3.5 ? 0.55 : d < half + 6 ? 0.85 : 1.2)
+      const c = new Color(WILD_GREENS[Math.floor(pick() * WILD_GREENS.length)]).offsetHSL((pick() - 0.5) * 0.04, 0, (pick() - 0.5) * 0.08)
+      grow('brush', { m: new Matrix4().compose(new Vector3(x, field.at(x, z) - 0.05, z), q.setFromAxisAngle(up, pick() * 6.28), new Vector3(k, k * (0.8 + pick() * 0.5), k)), c })
+    })
+    // (Thickets are as solid as the bushes, and `plant` keeps them clear of the road.)
+    scatter(3.2, 0.5, 78, (x, z) => {
+      const d = field.dist(x, z)
+      if (d > half + 6.5 && d < 52) plant('shrub', x, z, 0.9 + pick() * 1.1)
+    })
+    into('shrub', ['thicket'])
+    cards = new CardPlants(bag)
+    const kinds = wildKinds()
+    for (const id of Object.keys(kinds) as WildId[]) {
+      const list = wild.get(id)
+      if (list) cards.add(id, kinds[id], list)
+      else kinds[id].geo.dispose()
+    }
+    for (const [id, list] of wild) counts[id] = list.length
   }
   const root = instancePlants(placed, K, bag, TILE)
   root.userData.counts = counts
