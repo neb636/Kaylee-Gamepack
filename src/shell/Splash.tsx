@@ -4,7 +4,7 @@ import { pick, SparklePuppet, sounds, useLandscape, type PuppetHandle, type Spar
 import { unlockSpeech } from '../sdk/speech'
 import { unlockSounds } from '../sdk/sounds'
 import { Balloon, Cloud, HiKaylee, Pill, Rainbow, Sky, Wave } from './Sky'
-import { deviceOwner } from '../posthog'
+import { showsPlaying } from '../posthog'
 import { PlayingPill } from './PlayingPill'
 
 import { useHalloween } from './seasonal/season'
@@ -28,7 +28,7 @@ export function Splash({ onStart }: { onStart: () => void }) {
   const h = landscape ? 'min(44vh, 380px, 34vw)' : 'min(39vh, 440px, 60vw)'
   return (
     <div className={`screen${halloween ? ' halloween' : ''}`} style={{ padding: 0, overflow: 'hidden', background: CREAM }}>
-      {deviceOwner === 'tester' && (
+      {showsPlaying && (
         <div style={{ position: 'absolute', zIndex: 5, top: 'calc(var(--safe-top) + 14px)', left: 'calc(env(safe-area-inset-left, 0px) + 14px)' }}>
           <PlayingPill />
         </div>

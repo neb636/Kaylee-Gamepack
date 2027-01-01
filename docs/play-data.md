@@ -19,7 +19,7 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | Anyone else on the public site | nothing | everything, untagged: leave it out |
 
 - **Who is playing right now** is the pill under the hello on the home screen (`src/shell/PlayingPill.tsx`, `src/playing.ts`;
-  on a tester's device it's on the "Let's play!" screen too). It's inside the page, so it works in a Home Screen app. Making
+  and on the "Let's play!" screen a game link opens, where a tap keeps the link). It's inside the page, so it works in a Home Screen app. Making
   her play count is one tap; making it stop takes a times table (she can't switch it off by herself). The switch ends
   after 30 minutes without a touch. Each tap restarts the page, and previews and review tabs have no pill.
   Her home screen's covers ignore a tester's play on her device; stamps earned there stay.
