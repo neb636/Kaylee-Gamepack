@@ -6,8 +6,8 @@
   "intro": "",
   "page": "thailand-seaHouse-fishing.html",
   "audio": null,
-  "lines": 18,
-  "seconds": 39,
+  "lines": 19,
+  "seconds": 40,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -106,6 +106,13 @@
     {
       "key": "seaHouse.fishing.big",
       "text": "Whoa! That's a big one!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "seaHouse.fishing.hungry",
+      "text": "It wants a snack.",
       "flags": [
         "new"
       ]
@@ -363,6 +370,22 @@
       "part": "seaHouse › fishing",
       "when": "",
       "ms": 2040,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "fishing",
+        "hungry"
+      ],
+      "text": "It wants a snack.",
+      "voice": "sparkle",
+      "key": "seaHouse.fishing.hungry",
+      "part": "seaHouse › fishing",
+      "when": "(Sparkle, if nothing is on her line by then.)",
+      "ms": 1152,
       "flags": [
         "new"
       ]
