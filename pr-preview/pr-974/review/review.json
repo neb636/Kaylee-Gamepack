@@ -3,11 +3,35 @@
   "checkIn": "fix",
   "kaylee": "Every skip button is now the same one: hold it until the pink ring fills, and a stray tap does nothing. The Nan drives she's finished have it too, but not the number 3 road.",
   "questions": [],
-  "reels": [{ "name": "nan-skip", "moments": ["nan-skip"] }],
-  "links": [
-    { "label": "Skip a drive she's done", "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&driven=1" },
-    { "label": "Skip a story film", "hash": "#/world/thailand/nan-trip/rice?round=story" },
-    { "label": "The number 3 road: no skip", "hash": "#/world/thailand/nan-trip/drive?road=three&to=lookout&driven=1" }
+  "reels": [
+    {
+      "name": "nan-skip",
+      "moments": [
+        "nan-skip"
+      ]
+    }
   ],
-  "scenes": false
+  "links": [
+    {
+      "label": "Skip a drive she's done",
+      "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&driven=1"
+    },
+    {
+      "label": "Skip a story film",
+      "hash": "#/world/thailand/nan-trip/rice?round=story"
+    },
+    {
+      "label": "The number 3 road: no skip",
+      "hash": "#/world/thailand/nan-trip/drive?road=three&to=lookout&driven=1"
+    }
+  ],
+  "scenes": false,
+  "pictures": [
+    {
+      "title": "The video's skip button",
+      "before": "pics/video-before.jpg",
+      "after": "pics/video-after.jpg",
+      "caption": "The little map showed where it goes next. Now it's the same held button as everywhere else."
+    }
+  ]
 }
