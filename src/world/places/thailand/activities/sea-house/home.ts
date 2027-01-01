@@ -148,7 +148,7 @@ const IDS: [string, string][] = [
   ['garden', 'The garden'], ['can', 'Watering can'], ['basket', 'Flower basket'], ['bunny', 'Bunny'],
   ...SEEDS.map((s): [string, string] => [`seed:${s}`, `${s} seeds`]),
   ...PLOTS.map((_, i): [string, string] => [`plot:${i}`, 'Garden plant']),
-  ['fishing', 'Go fishing'], ['tub', 'Paddling pool'], ['bigfish', 'Something very big'],
+  ['fishing', 'Go fishing'], ['tub', 'Paddling pool'], ['bigfish', 'Something very big'], ['fishboard', 'Board of fish'], ['cup', 'Golden fish'],
   ...SNACKS.map((s): [string, string] => [`snack:${s}`, `Snack: ${s}`]),
   ...SEA_PETS.map((s): [string, string] => [`fish:${s}`, { clown: 'Clownfish', puffer: 'Pufferfish', parrot: 'Parrotfish', octopus: 'Octopus', ray: 'Stingray', crab: 'Crab in a boot', seahorse: 'Seahorse', unicorn: 'Unicorn fish' }[s]]),
   ['work:plank', 'New plank'], ['nail:0', 'Nail'], ['nail:1', 'Nail'],

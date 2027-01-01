@@ -23,7 +23,7 @@ import type { Islander } from '../samet-trip/story/islander'
 import { buildFishing, CUP_AT, medalAt, SNACK_BIG, SNACK_Y, TUB_Y, type FishingArt } from './fishing-art'
 import { outline } from './house'
 import { K } from './kit'
-import { FISH_SEAT, LIKES, POND, RAFT, SEA_PETS, SEA_Y, SNACKS, snackAt, TUB, type SeaPet, type Snack } from './layout'
+import { FISH_BOARD, FISH_SEAT, LIKES, POND, RAFT, SEA_PETS, SEA_Y, SNACKS, snackAt, TUB, type SeaPet, type Snack } from './layout'
 import { seaPet, whaleShark, type PetModel } from './sea-pets'
 import { sfx } from './sounds'
 
@@ -176,6 +176,7 @@ export class Fishing {
   private wob = new Map<Object3D, number>()
   private regrow: Record<Snack, number> = { strawberry: 1, donut: 1, shrimp: 1, star: 1 }
   private ringT = 0
+  private turn = 0
   private sitting = false
   /** What was left for later belongs to this visit: once she gets up, none of it happens. */
   private visit = 0
@@ -212,7 +213,8 @@ export class Fishing {
     return SEA_Y - 0.55 - (i % 4) * 0.14
   }
   private save() {
-    this.c.save({ found: [...this.found], cup: this.cup })
+    // (Once the big one leaps the golden fish is hers, even if the app closes before it reaches her.)
+    this.c.save({ found: [...this.found], cup: this.cup || this.phase === 'leap' || this.phase === 'gift' })
   }
   private once(key: string, l: Line) {
     if (this.said.has(key)) return false
@@ -384,6 +386,8 @@ export class Fishing {
     }
     // (Anywhere on the board will do: the picture nearest her finger.)
     if (id === 'fishboard') {
+      // (From a keyboard or VoiceOver there's no finger: each in turn.)
+      if (!x && !y) return this.medal(this.turn++ % SEA_PETS.length)
       const far = (i: number) => {
         const s = this.screen(medalAt(i, a))
         return Math.hypot(s.x - x, s.y - y)
@@ -685,11 +689,13 @@ export class Fishing {
       sfx.plop()
       this.c.drops.burst(V(TUB.x, TUB_Y + 0.1, TUB.z), 18, 1.1, 1.6, 0.6, 0.08, 6)
     })
-    if (this.found.size === SEA_PETS.length && !this.said.has('all')) {
+    const all = this.found.size === SEA_PETS.length && !this.said.has('all')
+    if (all) {
       this.said.add('all')
       this.later(0.9, () => this.everyone())
     }
-    if (last) this.later(1.3, () => this.allHome())
+    // ("You found them all!" first, all of it.)
+    if (last) this.later(all ? 2.9 : 1.3, () => this.allHome())
     else this.enterPhase('fish')
   }
   /** All eight are on the board: everybody leaps for joy. */
@@ -804,6 +810,7 @@ export class Fishing {
   /** Out of the sea it comes, all of it, in one great slow arc. */
   private leap() {
     this.enterPhase('leap')
+    this.save()
     this.hand = null
     this.bigGoal = null
     this.later(0.15, () => this.c.say(L.seaHouse.fishing.shark))
@@ -1422,7 +1429,7 @@ export class Fishing {
     if (this.phase === 'heave') return { center: V(x - 0.1, -0.45, 7.6), half: tall ? V(2.0, 1.6, 2.4) : V(2.9, 1.5, 2.4), yaw: 0, pitch: 32, minDist: 5 }
     // (A phone on its side: only what she needs, as big as it goes.)
     if (!tall && this.c.size().h < 500) return { center: V(x, -0.5, 8.6), half: V(2.3, 0.5, 2.25), yaw: 0, pitch: 42, minDist: 4 }
-    return { center: V(x, -0.7, 8.0), half: tall ? V(1.95, 1.1, 2.7) : V(2.5, 0.95, 2.5), yaw: 0, pitch: tall ? 46 : 42, minDist: 5 }
+    return { center: V(x, -0.55, 7.8), half: tall ? V(1.95, 1.1, 2.7) : V(2.5, 1.05, 2.75), yaw: 0, pitch: tall ? 46 : 42, minDist: 5 }
   }
   anchor(id: string): AnchorSpot | null {
     if (id.startsWith('snack:')) {
@@ -1437,6 +1444,8 @@ export class Fishing {
     }
     if (id === 'bigfish') return this.phase === 'heave' && !this.hand ? { at: this.bigAt.clone().setY(SEA_Y), r: 0.9, max: 260, prio: 3, glow: true } : null
     if (id === 'tub') return this.phase === 'fish' && !this.hand?.moved ? { at: V(TUB.x, 0.25, TUB.z), r: 0.45, max: 130, prio: 2 } : null
+    if (id === 'fishboard') return this.phase === 'fish' && !this.hand?.moved ? { at: V(FISH_BOARD.x, medalAt(0, a).y - 0.17, FISH_BOARD.z), r: 0.5, max: 200, prio: 1 } : null
+    if (id === 'cup') return this.cup && this.phase === 'fish' && !this.hand?.moved ? { at: CUP_AT.clone().setY(CUP_AT.y + 0.2), r: 0.3, max: 110, prio: 2 } : null
     return null
   }
   hint(): Vector3 | null {

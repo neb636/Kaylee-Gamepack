@@ -24,6 +24,18 @@ const P = {
 }
 const sculpt = (c: ColorRepresentation, n: number, f: (p: Vector3) => void) => shape(c, seg(n), f)
 
+/** A right wing made into its left-handed twin (its triangles turned round too, or it would be inside out). */
+function twin(w: G) {
+  w.applyMatrix4(new Matrix4().makeScale(-1, 1, 1))
+  const idx = w.index!
+  for (let i = 0; i < idx.count; i += 3) {
+    const t = idx.getX(i)
+    idx.setX(i, idx.getX(i + 2))
+    idx.setX(i + 2, t)
+  }
+  return w
+}
+
 export interface PetModel {
   root: Group
   /** Swings from side to side as it swims (turned round y). */
@@ -231,18 +243,9 @@ function ray(bag: Bag): PetModel {
       p.set(out * 0.42, p.y * 0.055 * (1 - out * 0.7), p.z * 0.3 * (1 - out ** 1.8 * 0.72) - out * out * 0.1)
     })
     tint(w, (_x, y) => (y < -0.008 ? b : a))
-    if (s < 0) w.applyMatrix4(new Matrix4().makeRotationY(Math.PI)).scale(1, 1, 1)
     const dots = [[0.1, 0.05], [0.15, -0.13], [0.24, -0.03], [0.31, -0.13]].map(([x, z]) => P.sphere(0.029, blue, { at: [s * x, 0.046 * (1 - x * 1.6), z], scale: [1, 0.35, 1] }, 9))
     // (Turned half round, its back edge would be in front: its own left-handed twin instead.)
-    if (s < 0) {
-      w.applyMatrix4(new Matrix4().makeRotationY(Math.PI)).applyMatrix4(new Matrix4().makeScale(-1, 1, 1))
-      const idx = w.index!
-      for (let i = 0; i < idx.count; i += 3) {
-        const t = idx.getX(i)
-        idx.setX(i, idx.getX(i + 2))
-        idx.setX(i + 2, t)
-      }
-    }
+    if (s < 0) twin(w)
     return hang(root, [w, ...dots], [s * 0.15, 0, 0.02], bag)
   }) as [Group, Group]
   const tail = hang(root, [...limb([[0, 0, 0.04], [0, 0.01, -0.2], [0, 0.03, -0.42], [0, 0.06, -0.6]], 0.042, 0.014, sand), P.sphere(0.026, blue, { at: [0, 0.028, -0.2] }, 8), P.sphere(0.022, blue, { at: [0, 0.045, -0.36] }, 8), P.sphere(0.03, blue, { at: [0, 0.065, -0.62], scale: [0.7, 0.7, 1.6] }, 8)], [0, 0, -0.3], bag)
@@ -379,10 +382,13 @@ export function whaleShark(bag: Bag): PetModel {
     P.sphere(1, '#FF8FB0', { at: [0, -0.06, 0.03], scale: [0.3, 0.05, 0.09] }, 16),
     P.torus(0.47, 0.034, '#8FA9F0', { scale: [1, 0.29, 1] }, Math.PI * 2, 40, 8),
   ], [0, 0.005, 1.7], bag)
-  const wings = [1, -1].map((s) => hang(root, [sculpt(back, 26, (p) => {
-    const out = (p.x + 1) / 2
-    p.set(s * out * 0.85, p.y * 0.07 * (1 - out * 0.6), p.z * 0.25 * (1 - out * 0.6) - out * 0.42)
-  })], [s * 0.5, -0.22, 0.72], bag)) as [Group, Group]
+  const wings = [1, -1].map((s) => {
+    const w = sculpt(back, 26, (p) => {
+      const out = (p.x + 1) / 2
+      p.set(out * 0.85, p.y * 0.07 * (1 - out * 0.6), p.z * 0.25 * (1 - out * 0.6) - out * 0.42)
+    })
+    return hang(root, [s < 0 ? twin(w) : w], [s * 0.5, -0.22, 0.72], bag)
+  }) as [Group, Group]
   const tail = hang(root, [fin([[0.14, 0.05], [-0.28, 0.62], [-0.5, 0.74], [-0.38, 0.28], [-0.24, 0], [-0.36, -0.28], [-0.42, -0.46], [-0.2, -0.36], [0.14, -0.05]], 0.12, back)], [0, 0, -1.72], bag)
   root.traverse((o) => (o.userData.castShadow = false))
   return { root, tail, wings, puff, nose: 1.8 }
