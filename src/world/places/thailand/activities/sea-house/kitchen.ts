@@ -4,7 +4,7 @@ import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three
 import type { Bag } from '../../../../engine3d/dispose'
 import { toon } from '../../../../engine3d/toon'
 import { K, LOOKS5, WOOD } from './kit'
-import { COFFEE, COUNTER, FRIDGE } from './layout'
+import { COFFEE, COUNTER, FRIDGE, SINK } from './layout'
 import { outline } from './house'
 
 const { P, merge, solid } = K
@@ -128,17 +128,17 @@ export function buildKitchen(bag: Bag, look: number): Kitchen {
         P.rbox(w, C.h - 0.14, C.d - 0.08, 0.04, WOOD.white, { at: [cx, C.h / 2 - 0.0, C.z - 0.02] }),
         P.rbox(w + 0.06, 0.09, C.d + 0.04, 0.03, WOOD.pale, { at: [cx, C.h, C.z] }),
         ...doors.flatMap((x, i) => [P.rbox(w / 4 - 0.07, C.h - 0.28, 0.04, 0.03, i % 2 ? L.c : L.a, { at: [x, C.h / 2 - 0.02, C.z + C.d / 2 - 0.04] }), P.sphere(0.032, WOOD.post, { at: [x + (i % 2 ? -0.17 : 0.17), C.h * 0.66, C.z + C.d / 2] }, 8)]),
-        P.rbox(0.62, 0.04, 0.44, 0.02, '#D9E6F2', { at: [-1.75, C.h + 0.045, C.z + 0.02] }),
-        P.rbox(0.5, 0.045, 0.33, 0.02, '#9FB9CE', { at: [-1.75, C.h + 0.048, C.z + 0.03] }),
+        P.rbox(0.62, 0.04, 0.44, 0.02, '#D9E6F2', { at: [SINK.x, C.h + 0.045, C.z + 0.02] }),
+        P.rbox(0.5, 0.045, 0.33, 0.02, '#9FB9CE', { at: [SINK.x, C.h + 0.048, C.z + 0.03] }),
         // Plates and a jar by the wall.
-        P.cyl(0.1, 0.1, 0.24, '#FFE08A', { at: [-2.35, C.h + 0.16, C.z - 0.16] }, 16),
-        P.cyl(0.11, 0.11, 0.04, '#FF8FB8', { at: [-2.35, C.h + 0.3, C.z - 0.16] }, 16),
+        P.cyl(0.1, 0.1, 0.24, '#FFE08A', { at: [SINK.x - 0.6, C.h + 0.16, C.z - 0.16] }, 16),
+        P.cyl(0.11, 0.11, 0.04, '#FF8FB8', { at: [SINK.x - 0.6, C.h + 0.3, C.z - 0.16] }, 16),
       ]),
       bag,
     ),
   )
   const tap = new Group()
-  tap.position.set(-1.75, C.h + 0.06, C.z - 0.22)
+  tap.position.set(SINK.x, C.h + 0.06, C.z - 0.22)
   tap.add(solid(merge([P.cyl(0.03, 0.04, 0.26, '#C9D3E2', { at: [0, 0.13, 0] }, 10), P.torus(0.09, 0.028, '#C9D3E2', { at: [0, 0.26, 0.09], rot: [0, Math.PI / 2, 0] }, Math.PI), P.sphere(0.05, '#FF8FB8', { at: [0.09, 0.05, 0] }, 10), P.sphere(0.05, '#8FD0FF', { at: [-0.09, 0.05, 0] }, 10)]), bag))
   tap.userData.pick = 'sink'
   root.add(tap)

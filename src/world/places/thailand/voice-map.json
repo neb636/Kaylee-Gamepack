@@ -9702,6 +9702,55 @@
     "file": "d7e569513d8d.mp3"
   },
   {
+    "text": "Pick some seeds. Slide them over the soil.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3024,
+    "file": "77f935b8beb9.mp3"
+  },
+  {
+    "text": "Pick some seeds. Drag them over the soil.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3360,
+    "file": "2b9613206568.mp3"
+  },
+  {
+    "text": "Now slide the watering can.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2016,
+    "file": "35548331ab0b.mp3"
+  },
+  {
+    "text": "Now drag the watering can.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2520,
+    "file": "abec44297dd8.mp3"
+  },
+  {
+    "text": "Pull one up.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1680,
+    "file": "c228e4198cca.mp3"
+  },
+  {
+    "text": "Click and drag one up.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1872,
+    "file": "d54555f665d1.mp3"
+  },
+  {
+    "text": "Wow! Look at your garden!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2304,
+    "file": "a597b5cd4639.mp3"
+  },
+  {
     "text": "Sawasdee ka! I love it here!",
     "voice": "ji",
     "sig": "ba2e98c34e",
@@ -9714,6 +9763,13 @@
     "sig": "ba2e98c34e",
     "ms": 2016,
     "file": "d43e349c179f.mp3"
+  },
+  {
+    "text": "Our island needs a garden!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2328,
+    "file": "a2f9e6f1981c.mp3"
   },
   {
     "text": "Coffee, please!",

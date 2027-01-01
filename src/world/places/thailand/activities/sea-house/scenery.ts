@@ -10,8 +10,10 @@ import { palmGeo } from '../../trip/plants'
 import { restingLongtail } from '../../trip/vehicles/krabi-hull'
 import { Sky } from '../boat-trip/bay/sky'
 import { foamRing, tower } from '../boat-trip/bay/scenery'
+import { parasol } from '../samet-trip/island/beach'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
-import { BED_Y, BENCH, BOARD, HAMMOCK, ISLET, RADIO, SEA_Y, SHOWER } from './layout'
+import { paintBrush, paintTin } from './tools'
+import { BED_Y, BENCH, BOARD, HAMMOCK, ISLET, PALMS, PARASOL, RADIO, SEA_Y, SHOWER } from './layout'
 
 const { P, merge, solid } = K
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -77,8 +79,8 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
     const a = R() * Math.PI * 2
     const d = 6 + R() * 16
     const x = 3 + Math.sin(a) * d * 1.2
-    const z = 8 + Math.cos(a) * d * 0.8
-    if (x > -13 && x < 8 && z < 5.2 && z > -4) continue
+    const z = 9.5 + Math.cos(a) * d * 0.8
+    if (x > -13 && x < 9.4 && z < 6.7 && z > -5) continue
     const y = bedAt(x, z)
     if (y > SEA_Y - 1.2) continue // (never up on the islet's sand)
     const c = corals[i % corals.length]
@@ -97,7 +99,7 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   }
   for (let i = 0; i < 16; i++) {
     const x = -8 + R() * 26
-    const z = 5.5 + R() * 13
+    const z = 7 + R() * 13
     reef.push(P.sphere(0.16 + R() * 0.22, ['#C9BFC9', '#BDB2C4', '#D8CCCB'][i % 3], { at: [x, bedAt(x, z) + 0.04, z], scale: [1.3, 0.7, 1] }, 8))
   }
   const reefMesh = solid(merge(reef), bag)
@@ -106,7 +108,7 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   const kelp: Group[] = []
   for (let i = 0; i < 9; i++) {
     const x = [-7.5, -5, 11.8, 13.2, -8.4, 0.2, 7.2, 12.4, 2.4][i]
-    const z = [7, 11.6, 9, 6, 9.6, 12.8, 13, 12, 13.4][i]
+    const z = [8.5, 13.1, 10.5, 7.5, 11.1, 14.3, 14.5, 13.5, 14.9][i]
     const g = new Group()
     const parts = []
     for (let k = 0; k < 6; k++) parts.push(P.capsule(0.045, 0.7 + R() * 0.6, ['#4FB58A', '#6FCB92'][k % 2], { at: [(R() - 0.5) * 0.6, 0.5, (R() - 0.5) * 0.5], rot: [(R() - 0.5) * 0.35, 0, (R() - 0.5) * 0.35], scale: [1, 1, 0.5] }))
@@ -127,24 +129,21 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   }
   ring(ISLET.x, ISLET.z, ISLET.r + 1.1, 0.22)
 
-  // ---------------------------------------------------------------- the islet: palms, bushes, a sandcastle, a parasol
-  const isle: ReturnType<typeof P.box>[] = [
-    ...palmGeo(R, V(ISLET.x - 1.7, 0, ISLET.z - 1.6), 5.2, V(-0.4, 0, 0.3), 1.05),
-    ...palmGeo(R, V(ISLET.x + 0.6, 0, ISLET.z - 2.5), 6.3, V(0.55, 0, -0.1), 1.1),
-    ...palmGeo(R, V(ISLET.x - 2.9, 0, ISLET.z + 0.8), 4.2, V(-0.6, 0, 0.5), 0.95),
-  ]
+  // ---------------------------------------------------------------- the islet: palms, bushes, a parasol (its garden: garden-art.ts)
+  const isle: ReturnType<typeof P.box>[] = PALMS.flatMap(([x, z], i) => palmGeo(R, V(x, 0, z), [5.2, 6.3, 4.2, 5.7][i], [V(-0.4, 0, -0.2), V(0.55, 0, -0.2), V(-0.6, 0, 0.3), V(0.3, 0, -0.5)][i], [1.05, 1.1, 0.95, 1.05][i]))
   root.add(solid(merge(isle), bag))
   const bush = crown([{ at: [0, 0.35, 0], r: 0.5 }, { at: [0.45, 0.25, 0.1], r: 0.36 }, { at: [-0.42, 0.24, 0.05], r: 0.34 }], 'bush', { seed: 5 })
-  root.add(planted(bush, [[-1.2, -2.7, 1.2], [-3.1, -1.2, 1], [2.1, -2.5, 0.9], [-3.4, 2.1, 0.8]].map(([x, z, s], i) => ({ at: [ISLET.x + x, 0, ISLET.z + z] as [number, number, number], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
-  root.add(planted(tuft(3), Array.from({ length: 14 }, (_, i) => ({ at: [ISLET.x + Math.cos(i * 2.4) * (1.6 + (i % 4) * 0.6), 0.03, ISLET.z - 1.1 - Math.abs(Math.sin(i * 2.4)) * (1.2 + (i % 3) * 0.6)] as [number, number, number], s: 0.9, turn: i, c: '#86CF7C' })), bag, { shade: false }))
+  root.add(planted(bush, [[-23.6, -0.9, 1.1], [-20.9, -2.1, 1.2], [-17.6, -1.9, 1], [-14.2, -0.7, 0.8], [-25.4, 2.4, 0.8]].map(([x, z, s], i) => ({ at: [x, 0, z] as [number, number, number], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
+  root.add(planted(tuft(3), Array.from({ length: 22 }, (_, i) => ({ at: [ISLET.x + Math.cos(i * 2.4) * (2.2 + (i % 4) * 0.9), 0.03, ISLET.z - 2.4 - Math.abs(Math.sin(i * 2.4)) * (1.4 + (i % 3) * 0.7)] as [number, number, number], s: 0.9, turn: i, c: '#86CF7C' })), bag, { shade: false }))
+  const [ux, uz] = PARASOL
   root.add(
     solid(
       merge([
-        P.cyl(0.04, 0.04, 2.3, WOOD.white, { at: [ISLET.x + 1.7, 1.1, ISLET.z + 0.9], rot: [0, 0, 0.12] }, 8),
-        ...Array.from({ length: 8 }, (_, i) => P.prism([[0, 0.42], [-0.56, 0], [0.56, 0]], 0.03, i % 2 ? '#FFFFFF' : '#FF8FB8', { rot: [0, 0, 0] }).rotateX(-1.18).translate(0, 0, 0.0).translate(0, 0, 0.97).rotateY((i * Math.PI) / 4).translate(ISLET.x + 1.57, 2.05, ISLET.z + 0.9)),
-        P.sphere(0.08, '#FFC83D', { at: [ISLET.x + 1.56, 2.28, ISLET.z + 0.9] }, 8),
-        P.rbox(1.0, 0.03, 1.9, 0.015, '#8FD0FF', { at: [ISLET.x + 1.9, 0.09, ISLET.z + 1.1], rot: [0, 0.2, 0] }),
-        P.rbox(0.2, 0.034, 1.9, 0.015, '#FFFFFF', { at: [ISLET.x + 1.9, 0.092, ISLET.z + 1.1], rot: [0, 0.2, 0] }),
+        // The parasol: Koh Samet's, a size smaller, leaning with its pole.
+        P.cyl(0.04, 0.04, 2.3, WOOD.white, { at: [ux, 1.1, uz], rot: [0, 0, 0.12] }, 8),
+        parasol('#FF8FB8', '#FFFFFF').scale(0.74, 0.74, 0.74).rotateZ(0.12).translate(ux - 0.12, 2.02, uz),
+        P.rbox(1.0, 0.03, 1.9, 0.015, '#8FD0FF', { at: [ux + 0.2, 0.09, uz + 0.2], rot: [0, 0.2, 0] }),
+        P.rbox(0.2, 0.034, 1.9, 0.015, '#FFFFFF', { at: [ux + 0.2, 0.092, uz + 0.2], rot: [0, 0.2, 0] }),
       ]),
       bag,
     ),
@@ -220,11 +219,23 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   tb.add(solid(merge([P.rbox(BENCH.w, 0.09, 0.5, 0.03, WOOD.pale, { at: [0, 0.4, 0] }), ...[-0.66, 0.66].flatMap((x) => [P.rbox(0.09, 0.4, 0.42, 0.02, WOOD.post, { at: [x, 0.2, 0] })]), P.rbox(BENCH.w, 0.3, 0.07, 0.03, WOOD.pale, { at: [0, 0.74, -0.24], rot: [-0.12, 0, 0] }), P.rbox(0.66, 0.08, 0.44, 0.04, '#FFB8D0', { at: [-0.38, 0.47, 0.01] }), P.rbox(0.66, 0.08, 0.44, 0.04, '#8FE3C8', { at: [0.38, 0.47, 0.01] })]), bag))
   root.add(tb)
 
-  // The paint pots, lined up on a plank by the side of the porch; the colors in them are what the roller dips into.
+  // The paint pots, waiting by the side of the house; the colors in them are what the roller dips into.
   const pots: Group[] = []
-  PAINTS.forEach((c) => {
-    const g = new Group()
-    g.add(solid(merge([P.cyl(0.24, 0.21, 0.36, '#EDEAF5', { at: [0, 0.18, 0] }, 18), P.torus(0.24, 0.022, '#C9C4DA', { at: [0, 0.36, 0], rot: [Math.PI / 2, 0, 0] }), ...(c === 'rainbow' ? RAINBOW.map((q, i) => P.cyl(0.215, 0.215, 0.02, q, { at: [0, 0.35 + i * 0.0025, 0], scale: [1 - i * 0.16, 1, 1 - i * 0.16] }, 18)) : [P.cyl(0.215, 0.215, 0.02, c, { at: [0, 0.35, 0] }, 18)]), P.cyl(0.244, 0.232, 0.14, c === 'rainbow' ? '#FF8FB8' : c, { at: [0, 0.18, 0] }, 18)]), bag))
+  PAINTS.forEach((c, i) => {
+    const g = paintTin(bag, c, i)
+    // A brush across one tin and another standing in the next.
+    if (i === 1 || i === 4) {
+      const b = paintBrush(bag, i === 1 ? '#FF8FB8' : '#FFD27A', c, 3 + i)
+      if (i === 1) {
+        b.position.set(-0.33, 0.425, 0.05)
+        b.rotation.set(-Math.PI / 2, 0, -Math.PI / 2 + 0.2, 'YXZ')
+      } else {
+        b.position.set(0.05, 0.27, -0.06)
+        b.rotation.set(-0.12, 0.3, -0.3)
+      }
+      b.scale.setScalar(0.85)
+      g.add(b)
+    }
     root.add(g)
     pots.push(g)
   })

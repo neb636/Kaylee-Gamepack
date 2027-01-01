@@ -57,7 +57,7 @@ export class WallPaint {
   readonly c: HTMLCanvasElement
   readonly tex: CanvasTexture
   private g: CanvasRenderingContext2D
-  private cols = 40
+  private cols = 48
   private rows = 11
   private wet = new Set<number>()
   private wall = new Set<number>()

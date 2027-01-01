@@ -5,6 +5,11 @@ import squeak from '../../../canada/sfx/bath-squeak.mp3'
 import brush from '../../../canada/sfx/bath-paint.mp3'
 import clack from '../../../canada/sfx/hub-move-clack.mp3'
 import rain from '../../../canada/sfx/bath-rain.mp3'
+import sprinkle from '../../../china/activities/hotpot/sfx/sprinkle.mp3'
+import seedling from '../nan-trip/sfx/rice-seedling.mp3'
+import pluck from '../nan-trip/sfx/rice-pluck.mp3'
+import shroom from '../nan-trip/sfx/shroom-pop.mp3'
+import bunny from '../boat-trip/sfx/hill-bunny.mp3'
 import latch from '../../trip/sfx/house-latch.mp3'
 import toot from '../boat-trip/sfx/bay-toot.mp3'
 import pour from '../boat-trip/sfx/cafe-pour.mp3'
@@ -51,6 +56,14 @@ export const sfx = {
   boat: clip(toot, sametSfx.toot, { vol: 0.7 }),
   under: clip(sametClip('snorkel-bubbles'), () => [0, 0.1, 0.22].forEach((d) => tone(500, 900, 0.09, 0.05, 'sine', d)), { vol: 0.7 }),
   paddle: clip(sametClip('island-paddle'), () => noise(0.2, 0.05, 'lowpass', 900, 400), { vol: 0.5 }),
+  // ---- the garden
+  seed: clip(own('garden-seed', sprinkle), () => tone(700, 420, 0.08, 0.1, 'triangle'), { vol: 0.6, jitter: 0.1 }),
+  water: held(own('garden-water', rain), () => hiss(0.04), () => ({ vol: 0.55 })),
+  sprout: clip(own('garden-sprout', seedling), () => tone(420, 900, 0.14, 0.08, 'triangle'), { vol: 0.7, jitter: 0.1 }),
+  bloom: clip(own('garden-bloom', shroom), () => tone(600, 1300, 0.18, 0.08, 'sine'), { vol: 0.75, jitter: 0.08 }),
+  pluck: clip(own('garden-pluck', pluck), () => tone(260, 760, 0.12, 0.14, 'triangle'), { vol: 0.9, jitter: 0.08 }),
+  bunny: clip(own('garden-bunny', bunny), () => tone(1300, 1800, 0.12, 0.05), { vol: 0.6 }),
+  rainbow: clip(own('garden-rainbow'), () => SCALE.slice(0, 8).forEach((n, i) => tone(n, n, 0.5, 0.05, 'sine', i * 0.07)), { vol: 0.8 }),
   shell: clip(sametClip('snorkel-clam'), () => tone(900, 1500, 0.2, 0.07), { vol: 0.7 }),
   firework: () => {
     if (playClip(houseClip('sea-firework'), { rate: 0.9 + Math.random() * 0.25, vol: 0.8 })) return

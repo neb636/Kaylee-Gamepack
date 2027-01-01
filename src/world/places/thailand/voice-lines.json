@@ -3671,12 +3671,26 @@
   },
   "Tap or slide anything.",
   "Click or drag anything.",
+  "Pick some seeds. Slide them over the soil.",
+  "Pick some seeds. Drag them over the soil.",
+  "Now slide the watering can.",
+  "Now drag the watering can.",
+  "Pull one up.",
+  "Click and drag one up.",
+  {
+    "text": "Wow! Look at your garden!",
+    "voice": "ji"
+  },
   {
     "text": "Sawasdee ka! I love it here!",
     "voice": "ji"
   },
   {
     "text": "Can you find the treasures?",
+    "voice": "ji"
+  },
+  {
+    "text": "Our island needs a garden!",
     "voice": "ji"
   },
   {
