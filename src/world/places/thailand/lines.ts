@@ -1752,7 +1752,7 @@ export const L = {
       ray: ji('A stingray! It can fly!'),
       crab: nick('A crab in a boot! Ha ha!'),
       seahorse: ji('A seahorse! Giddy up!'),
-      unicorn: ji('A unicorn fish! A real one!'),
+      unicorn: ji('A real unicorn fish!'),
       // Five in the paddling pool: they all leap home, and something very big comes.
       bye: ji('Bye bye, fishies!'),
       big: nick("Whoa! That's a big one!"),
