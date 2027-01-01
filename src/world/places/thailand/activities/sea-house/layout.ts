@@ -1,14 +1,15 @@
 // Where everything is at the sea house (meters; +x right, +z toward the camera; the house floor and every deck are at
 // y = 0, all one floor to walk on). Pure data, no three.js: the builder, the walking grid and the camera read it.
 //
-//                 +-----------------------------------+--------+
-//                 | kitchen   sofa  |  shelf    bed   | shower |
-//                 | tv   table      |        fishtank |  pots  |      side deck
-//        jetty    +-------[ door ]--------------------+        |
-//   ~~~ ==========|  porch (paint, windows, planks)            |
-//                 +---------------------------ladder---board---+
-//                               the sea to swim in
-// The jetty goes to the sand island: the hammock, palms, and the garden inside its picket fence.
+//      palms  palms                     +-----------------------------------+
+//    hammock  +--------+     boat       | kitchen   sofa  |  shelf    bed   |--------+
+//             | garden  \               | tv   table      |        fishtank | shower |  side deck
+//    parasol  |  [bed]   arch   jetty   +-------[ door ]--------------------+  pots  |
+//    stools   | packets |   ~~==========| bench   porch (paint, windows, planks)     |
+//      castle   can, bunny    | fishing |                                            |
+//         ball                 ~~~~~~~~~+---------------------------ladder---board---+
+//           the island            the pond              the sea to swim in
+// Tall things stand at the back and low ones in front, so nothing hides her (the camera looks from the front).
 export type XZ = [number, number]
 /** [x0, x1, z0, z1] */
 export type Rect = [number, number, number, number]
@@ -30,20 +31,35 @@ export const WINDOWS = [
 ]
 
 /** Deep enough to run about on: 4.6 m from the wall to the rail, with everything that stands on it at its edges. */
-export const PORCH: Rect = [-7.8, 9.1, 1.8, 6.4]
-export const SIDE: Rect = [ROOM[1], PORCH[1], ROOM[2], 1.8]
-export const JETTY: Rect = [-13.2, PORCH[0], 2.7, 5.0]
-/** The sand island at the jetty's end (its flat top; the sand slopes into the sea round it). */
-export const ISLET = { x: -19.4, z: 3.6, r: 6.8 }
+export const PORCH: Rect = [-8.7, 9.1, 1.8, 6.4]
+/** Round the side by the shower. */
+export const SIDE: Rect = [ROOM[1], PORCH[1], -3.1, 1.8]
+export const JETTY: Rect = [-15.7, PORCH[0], 2.7, 5.0]
+/** The sand island at the jetty's end: an oval, `rx` by `rz` to the edge of its flat top (the sand slopes into the sea
+ *  round it): the garden by the jetty, and past it the beach with the hammock and the parasol. */
+export const ISLET = { x: -23.6, z: 3.7, rx: 8.2, rz: 6.9 }
+/** How far out of its middle a spot is: 1 on the edge of the dry sand. (A few soft bays and points: never inside 1.) */
+export function isletOut(x: number, z: number) {
+  const [u, v] = [(x - ISLET.x) / ISLET.rx, (z - ISLET.z) / ISLET.rz]
+  return Math.hypot(u, v) / (1.035 + 0.035 * Math.sin(3 * Math.atan2(v, u) + 0.6))
+}
 /** Where she walks on it: rectangles that together stay on the dry sand. */
-export const ISLET_FLOORS: Rect[] = [[-23.9, -14.6, -0.6, 7.9], [-25, -13, 1.2, 6], [-22.4, -16.4, -2, 9.2]]
+export const ISLET_FLOORS: Rect[] = [0.32, 0.5, 0.66, 0.8, 0.92].map((f): Rect => {
+  const [w, d] = [ISLET.rx * 0.94 * Math.sqrt(1 - f * f), ISLET.rz * 0.94 * f]
+  return [ISLET.x - w, ISLET.x + w, ISLET.z - d, ISLET.z + d]
+})
 /** Its palms (x, z), and the parasol's pole. */
-export const PALMS: XZ[] = [[-22.4, -0.1], [-16.2, -0.9], [-24.7, 0.9], [-19.2, -1.6]]
-export const PARASOL: XZ = [-15.3, 7.1]
+export const PALMS: XZ[] = [[-26.1, -1.9], [-18.5, -0.9], [-29.7, 0.1], [-22.2, -2.1]]
+export const PARASOL: XZ = [-29.3, 3.7]
 /** The mushroom stools by the parasol: x, z, how big. */
-export const STOOLS: [number, number, number][] = [[-16.3, 7.4, 1], [-15.5, 8.0, 0.8]]
-/** The fishing spot: a little deck of its own on the front of the jetty. */
-export const FISH_DECK: Rect = [-11.5, -8.1, JETTY[3], 6.7]
+export const STOOLS: [number, number, number][] = [[-27.7, 4.3, 1], [-27.3, 5.3, 0.8]]
+/** The sandcastle and the beach ball, down by the water. */
+export const SANDCASTLE: XZ = [-27.9, 7.3]
+export const BALL: XZ = [-25.4, 8.3]
+/** The longtail at its mooring behind the jetty (its middle), nose to the beach. */
+export const BOAT: XZ = [-12.0, -0.5]
+/** The fishing spot: a deck of its own on the front of the jetty. */
+export const FISH_DECK: Rect = [-14.2, -9.9, JETTY[3], 6.7]
 /** The posts that stand up at its two outer corners. */
 export const FISH_POSTS: XZ[] = [[FISH_DECK[0] + 0.2, FISH_DECK[3] - 0.15], [FISH_DECK[1] - 0.2, FISH_DECK[3] - 0.15]]
 export const DECKS: Rect[] = [PORCH, SIDE, JETTY, FISH_DECK]
@@ -67,11 +83,11 @@ export const DIVE_AT: XZ = [7.7, 9.8]
 /** Dad's coffee run, round and round the porch. */
 export const ZOOM_LOOP: XZ[] = [[-4.4, 3.0], [7.4, 3.4], [7.4, 4.4], [-4.4, 4.6], [-4.4, 5.6], [3.0, 5.6], [7.2, 3.2], [-2.4, 2.9], [-4.4, 5.2], [2.4, 3.6], [-4.4, 3.0]]
 /** Mom and Dad's bench: its middle, how far along it each of them sits, and where Kaylee stands to talk to them. */
-export const BENCH = { x: -6.85, z: 2.6, face: 30, w: 1.55, seat: 0.51 }
+export const BENCH = { x: -7.3, z: 2.85, face: 24, w: 1.55, seat: 0.51 }
 const along = (d: number): XZ => [BENCH.x + Math.cos((BENCH.face * Math.PI) / 180) * d, BENCH.z - Math.sin((BENCH.face * Math.PI) / 180) * d]
 export const MOM_SEAT = along(-0.38)
 export const DAD_SEAT = along(0.38)
-export const BENCH_AT: XZ = [-5.8, 3.7]
+export const BENCH_AT: XZ = [-6.1, 4.0]
 
 // ---------------------------------------------------------------- fixing the house
 
@@ -110,11 +126,11 @@ export const KITCHEN: Rect = [ROOM[0], COUNTER.x1 + 0.1, ROOM[2], -2.97]
 /** The half-height wall between the living room and the bedroom. */
 export const DIVIDER = { x: 1.85, z0: ROOM[2], z1: -1.67, h: 1.15, t: 0.12 }
 
-export const SHOWER = { x: 8.35, z: -3.7 }
-export const SHOWER_AT: XZ = [8.35, -3.45]
-/** The hammock hangs on the islet. */
-export const HAMMOCK = { x: -15.7, z: 0.6, len: 2.3 }
-export const HAMMOCK_AT: XZ = [-15.7, 1.6]
+export const SHOWER = { x: 8.2, z: -2.35 }
+export const SHOWER_AT: XZ = [8.2, -2.1]
+/** The hammock hangs on the island, between two palms. */
+export const HAMMOCK = { x: -27.8, z: 0.6, len: 2.3 }
+export const HAMMOCK_AT: XZ = [-27.8, 1.6]
 export const RADIO = { x: 8.5, z: 2.3 }
 /** The paint tins wait along the house's side wall (x, z of the first; a step along each way), out of her way. */
 export const TINS = { x: 6.2, z: -0.1, dx: 0.54, dz: 0.56, cols: 2 }
@@ -165,7 +181,7 @@ export const STYLES = 5
 export const SEEDS = ['tulip', 'sunflower', 'strawberry', 'carrot', 'melon', 'magic'] as const
 export type Seed = (typeof SEEDS)[number]
 /** The raised bed: its middle, its size, how high its soil is; its plants in rows (x, z of each, the back row first). */
-export const GARDEN = { x: -20.9, z: 5, w: 4.4, d: 2.9, h: 0.26 }
+export const GARDEN = { x: -21.4, z: 5, w: 4.4, d: 2.9, h: 0.26 }
 export const PLOTS: XZ[] = [-0.9, 0, 0.9].flatMap((dz) => [-1.56, -0.52, 0.52, 1.56].map((dx): XZ => [GARDEN.x + dx, GARDEN.z + dz]))
 /** The shelf with the seed packets in front of the bed, and in front of that the can, the bunny's burrow, the basket. */
 export const PACKETS = { z: 7.1, step: 0.84, y: 0.3 }
@@ -173,9 +189,13 @@ export const packetAt = (i: number): XZ => [GARDEN.x + (i - (SEEDS.length - 1) /
 export const CAN_AT: XZ = [GARDEN.x - 1.5, 8.1]
 export const BURROW: XZ = [GARDEN.x, 8.15]
 export const BASKET_AT: XZ = [GARDEN.x + 1.5, 8.1]
-/** The picket fence round it: its back, its two sides; the way in is the flower arch on the side of the jetty. */
-export const FENCE = { x0: -24.0, x1: -17.5, z0: 1.9, z1: 6.5 }
-export const ARCH = { x: FENCE.x1, z: 4.3, w: 1.5, h: 2.1 }
+/** The picket fence round it (open along the front): its left side, the back, and the two halves of its right side with
+ *  the flower arch across the corner between them, facing the end of the jetty (and the camera: it reads as an arch). */
+export const FENCE: [from: XZ, to: XZ][] = [[[-24.6, 6.5], [-24.6, 1.9]], [[-24.6, 1.9], [-17.0, 1.9]], [[-17.0, 1.9], [-17.0, 3.0]], [[-18.05, 4.05], [-18.05, 6.5]]]
+const [GATE_A, GATE_B] = [FENCE[2][1], FENCE[3][0]]
+export const ARCH = { x: (GATE_A[0] + GATE_B[0]) / 2, z: (GATE_A[1] + GATE_B[1]) / 2, w: Math.hypot(GATE_A[0] - GATE_B[0], GATE_A[1] - GATE_B[1]), h: 2.1, face: 45, posts: [GATE_A, GATE_B] }
+/** The lantern at the front end of the fence, where the path turns to the beach (clear of the way in under the arch). */
+export const LANTERN: XZ = [-18.05, 6.78]
 /** The path behind the bed where she stands while she gardens. */
 export const GARDEN_AT: XZ = [GARDEN.x, 2.85]
 
@@ -189,17 +209,17 @@ export const SEA_PETS = ['clown', 'puffer', 'parrot', 'octopus', 'ray', 'crab', 
 export type SeaPet = (typeof SEA_PETS)[number]
 export const LIKES: Record<SeaPet, Snack> = { clown: 'donut', puffer: 'donut', parrot: 'strawberry', crab: 'strawberry', octopus: 'shrimp', ray: 'shrimp', seahorse: 'star', unicorn: 'star' }
 /** Where she sits (her legs over the edge), and where she gets up to. */
-export const FISH_SEAT: XZ = [-9.7, 6.5]
-export const FISH_AT: XZ = [-9.7, 5.8]
+export const FISH_SEAT: XZ = [-12.1, 6.5]
+export const FISH_AT: XZ = [FISH_SEAT[0], 5.8]
 /** The board with everyone she has met (its middle and its width), and the paddling pool they wait in. */
-export const FISH_BOARD = { x: -10.75, z: 5.22, w: 1.46 }
-export const TUB = { x: -8.68, z: 5.78, r: 0.5 }
+export const FISH_BOARD = { x: FISH_SEAT[0] - 1.25, z: 5.3, w: 1.46 }
+export const TUB = { x: FISH_SEAT[0] + 1.15, z: 5.8, r: 0.5 }
 /** Where they swim (x0, x1, z0, z1), and the raft with the snacks, near the camera. */
-export const POND: Rect = [-12, -6.9, 7.3, 9.4]
-export const RAFT = { x: -9.5, z: 10.5, step: 0.78 }
+export const POND: Rect = [FISH_SEAT[0] - 2.3, FISH_SEAT[0] + 2.8, 7.3, 9.4]
+export const RAFT = { x: FISH_SEAT[0] + 0.2, z: 10.5, step: 0.78 }
 export const snackAt = (i: number): XZ => [RAFT.x + (i - (SNACKS.length - 1) / 2) * RAFT.step, RAFT.z]
 /** Where Dad and Mom hold on behind her when something very big bites. */
-export const HELPERS: XZ[] = [[-9.72, 5.45], [-9.38, 4.8]]
+export const HELPERS: XZ[] = [[FISH_SEAT[0] - 0.02, 5.45], [FISH_SEAT[0] + 0.32, 4.8]]
 
 // ---------------------------------------------------------------- the sea
 
@@ -214,4 +234,4 @@ export const SHELLS: { x: number; z: number; kind: 'conch' | 'scallop' | 'starfi
 ]
 
 /** The parts of the sea house that open from a link and where she stands. */
-export const START: XZ = [-9.4, 3.85]
+export const START: XZ = [-10.3, 3.85]

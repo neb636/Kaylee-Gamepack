@@ -19,7 +19,7 @@ import { L } from '../../lines'
 import type { AnchorSpot } from '../../trip/legs/stage'
 import { glassShape, plank, type House } from './house'
 import { K, PAINTS, WOOD } from './kit'
-import { BULBS, FRONT_Z, GAP, GAPS, HOLES, ROOM, TINS, WALL_H, WINDOWS, type Job, type XZ } from './layout'
+import { BULBS, FRONT_Z, GAP, GAPS, HOLES, PORCH, ROOM, TINS, WALL_H, WINDOWS, type Job, type XZ } from './layout'
 import type { Scenery } from './scenery'
 import { sfx } from './sounds'
 import { hammer, nail, paintRoller, sponge, type Roller } from './tools'
@@ -787,12 +787,15 @@ export class LightsWork implements Work {
   private half = 0
   constructor(private c: Ctx) {
     c.walk([-0.6, 4.6], () => c.k.face(0))
+    // (Back after a break: the ones she lit are still on, and it's as late as it was.)
+    const on = c.house.bulbs.flatMap((b, i) => (b.mesh.children.length ? [i] : []))
+    if (on.length < BULBS) for (const i of on) this.lit.add(i)
   }
   shot(tall: boolean): Shot {
     this.tall = tall
     const n = this.lit.size
-    if (tall) return { center: V(this.half ? 4.8 : -3.4, 1.75, 4.4), half: V(4.4, 2.1, 1.8), yaw: 0, pitch: 8, minDist: 6 }
-    return { center: V(0.65, 1.75, 4), half: V(8.5 - n * 0.02, 2.0, 1.8), yaw: 0, pitch: 8, minDist: 6 }
+    if (tall) return { center: V(this.half ? PORCH[1] - 4.3 : PORCH[0] + 4.4, 1.75, 4.4), half: V(4.5, 2.1, 1.8), yaw: 0, pitch: 8, minDist: 6 }
+    return { center: V((PORCH[0] + PORCH[1]) / 2, 1.75, 4), half: V(9 - n * 0.02, 2.0, 1.8), yaw: 0, pitch: 8, minDist: 6 }
   }
   private near(x: number, y: number) {
     const s = nearestSlot(this.c.house.bulbs.map((b, i) => ({ key: i, ...screen(this.c, b.at) })).filter((q) => !this.lit.has(q.key)), x, y, 58)

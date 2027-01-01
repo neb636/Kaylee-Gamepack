@@ -105,6 +105,8 @@ export class Garden {
   private col = -9
   private pulled = 0
   private idle = 0
+  /** The beach ball's hop (0..1, 1 = lying there). */
+  private ball = 1
 
   constructor(private c: GardenCtx, saved: GardenSave | undefined) {
     this.nursery = new Nursery(c.bag)
@@ -132,7 +134,7 @@ export class Garden {
   get started() {
     return this.plots.some((p) => p.has)
   }
-  private get bloomed() {
+  get bloomed() {
     return this.plots.filter((p) => p.has && p.has[2] >= 1).length
   }
   private save() {
@@ -527,6 +529,13 @@ export class Garden {
       sfx.latch()
       this.lit = this.lit ? 0 : 1
     } else if (id === 'poke:snail') sfx.squeak()
+    else if (id === 'poke:ball') {
+      this.ball = 0
+      sfx.boing()
+    } else if (id === 'poke:castle') {
+      sfx.pop()
+      sfx.note(this.notes++ % 8)
+    }
     else sfx.boing()
     this.c.stars.burst(g.position.clone().setY(g.position.y + 0.6), 6, 0.8, 1, 0.8, 0.1)
   }
@@ -591,6 +600,20 @@ export class Garden {
         this.pokeT.set(o, n)
         const w = wobble(n, 2) * 0.2
         o.scale.set(1 - w * 0.6, 1 + w, 1 - w * 0.6)
+      }
+    }
+    // ---- the beach ball: up, and two smaller bounces
+    if (this.ball < 1) {
+      const was = this.ball
+      this.ball = Math.min(1, was + dt / 1.5)
+      const u = this.ball
+      const [a, n, h] = u < 0.5 ? [0, 0.5, 1.7] : u < 0.8 ? [0.5, 0.3, 0.6] : [0.8, 0.2, 0.2]
+      const g = art.pokes.ball
+      g.position.y = 0.03 + Math.sin(((u - a) / n) * Math.PI) * h
+      g.rotation.y = u * 9
+      if ((was < 0.5 && u >= 0.5) || (was < 0.8 && u >= 0.8)) {
+        sfx.boing()
+        this.poke(g)
       }
     }
     this.bunnyStep(dt, t, on)

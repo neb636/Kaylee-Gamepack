@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Bag } from '../../../../engine3d/dispose'
 import { toon, toonGradient } from '../../../../engine3d/toon'
 import { K, LOOKS5, WOOD } from './kit'
-import { BED_Y, BULBS, DECKS, DIVIDER, BOARD, DOOR, EAVE, FISH_DECK, FISH_POSTS, FRONT_Z, GAP, GAPS, HOLES, JETTY, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
+import { BED_Y, BULBS, DECKS, DIVIDER, BOARD, DOOR, EAVE, FISH_DECK, FISH_POSTS, FRONT_Z, GAP, GAPS, HOLES, JETTY, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, SIDE, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
 import { bulbCap, bulbGlass, gloss } from './tools'
 import { canvas, flooring, Grime, texture, wallpaper, WALL_W, WallPaint, weathered } from './paint'
 
@@ -156,8 +156,8 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   const inner = [rx0 + 0.1, rx0 / 3, rx1 / 3, rx1 - 0.1]
   for (const x of inner) for (const z of [rz0 + 0.1, (rz0 + rz1) / 2, rz1 - 0.1]) post(x, z, -0.2)
   for (const x of [PORCH[0] + 0.2, -5.2, -1, 3.45, PORCH[1] - 0.2]) for (const z of [4.1, PORCH[3] - 0.15]) post(x, z, -0.12)
-  for (const z of [rz0 + 0.2, -1.4]) post(PORCH[1] - 0.2, z, -0.12)
-  for (const x of [-9, -11, -13]) for (const z of [JETTY[2] + 0.15, JETTY[3] - 0.15]) post(x, z, z > 4 && x > FISH_DECK[0] ? -0.12 : 0.35)
+  for (const z of [SIDE[2] + 0.2, -0.4]) post(PORCH[1] - 0.2, z, -0.12)
+  for (const x of [PORCH[0] - 0.6, (PORCH[0] + JETTY[0]) / 2, JETTY[0] + 0.2]) for (const z of [JETTY[2] + 0.15, JETTY[3] - 0.15]) post(x, z, z > 4 && x > FISH_DECK[0] && x < FISH_DECK[1] ? -0.12 : 0.35)
   for (const [x, z] of FISH_POSTS) post(x, z, 0.3)
   // Cross braces.
   for (const [a, b] of [[inner[0], inner[1]], [inner[2], inner[3]]]) for (const sd of [-1, 1]) under.push(P.box(Math.hypot(b - a, 0.9), 0.1, 0.07, WOOD.dark, { at: [(a + b) / 2, -0.62, 1.82], rot: [0, 0, (sd * 0.9) / (b - a)] }))
@@ -209,10 +209,11 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   rail(PORCH[0] + 0.1, fz, LADDER.x - 0.65, fz)
   rail(LADDER.x + 0.65, fz, BOARD.x - 0.75, fz)
   railTo = planks
-  const [ex, bz] = [PORCH[1] - 0.1, rz0 + 0.1]
+  const [ex, bz] = [PORCH[1] - 0.1, SIDE[2] + 0.1]
   rail(ex, fz, ex, bz)
   rail(ex, bz, rx1 + 0.2, bz)
   rail(PORCH[0] + 0.1, 1.95, PORCH[0] + 0.1, JETTY[2] - 0.15)
+  rail(PORCH[0] + 0.1, 1.95, rx0 - 0.3, 1.95)
   rail(PORCH[0] + 0.1, JETTY[3] + 0.1, PORCH[0] + 0.1, fz)
   // The ladder into the sea.
   for (const s of [-0.3, 0.3]) planks.push(P.cyl(0.05, 0.05, 2.7, WOOD.white, { at: [LADDER.x + s, -0.55, LADDER.z + 0.06] }, 8), P.torus(0.16, 0.05, WOOD.white, { at: [LADDER.x + s, 0.8, LADDER.z - 0.1], rot: [0, Math.PI / 2, 0] }, Math.PI))
@@ -360,9 +361,11 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
     const n = Math.round((halfW * 2) / 0.44)
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= n; i++) {
-        const x = -halfW + ((i + (j % 2) * 0.5) * (halfW * 2)) / n
+        const at = -halfW + ((i + (j % 2) * 0.5) * (halfW * 2)) / n
         const d = 0.12 + (j * (len - 0.2)) / rows
-        if (x > halfW) continue
+        if (at > halfW + 0.01) continue
+        // (The ones at the ends tuck in under the white boards up the gables.)
+        const x = Math.max(0.1 - halfW, Math.min(halfW - 0.1, at))
         if (sd > 0 && HOLES.some((h) => Math.hypot(h.x - x, h.d - d) < 0.5)) continue
         const p = V(x, 0.05 - j * 0.0008, sd * d).applyQuaternion(lay)
         spots.push({ m: new Matrix4().compose(p, lay.clone().multiply(new Quaternion().setFromAxisAngle(V(1, 0, 0), -sd * 0.09)), V(1, 1, 1)), c: colors[Math.floor(r() * 4)] })
@@ -376,11 +379,11 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   roof.add(tiles)
   const frame: BufferGeometry[] = []
   for (const sd of [1, -1]) frame.push(P.box(halfW * 2, 0.06, len, WOOD.oldB, { at: [0, -0.02 - (Math.sin(ROOF_ANGLE) * len) / 2, (sd * Math.cos(ROOF_ANGLE) * len) / 2], rot: [sd * ROOF_ANGLE, 0, 0] }))
-  frame.push(P.cyl(0.13, 0.13, halfW * 2 + 0.1, '#FFE3C2', { at: [0, 0.08, 0], rot: [0, 0, Math.PI / 2] }, 12))
+  frame.push(P.cyl(0.17, 0.17, halfW * 2 + 0.46, '#FFE3C2', { at: [0, 0.08, 0], rot: [0, 0, Math.PI / 2] }, 12))
   // White boards along the eaves and up the gables.
   for (const sd of [1, -1]) {
     frame.push(P.rbox(halfW * 2 + 0.08, 0.16, 0.07, 0.03, WOOD.white, { at: [0, -Math.sin(ROOF_ANGLE) * len - 0.02, sd * Math.cos(ROOF_ANGLE) * len] }))
-    for (const s of [1, -1]) frame.push(P.rbox(0.08, 0.2, len + 0.06, 0.03, WOOD.white, { at: [s * halfW, -(Math.sin(ROOF_ANGLE) * len) / 2 - 0.02, (sd * Math.cos(ROOF_ANGLE) * len) / 2], rot: [sd * ROOF_ANGLE, 0, 0] }))
+    for (const s of [1, -1]) frame.push(P.rbox(0.13, 0.36, len + 0.12, 0.05, WOOD.white, { at: [s * (halfW + 0.12), -(Math.sin(ROOF_ANGLE) * len) / 2 + 0.01, (sd * Math.cos(ROOF_ANGLE) * len) / 2], rot: [sd * ROOF_ANGLE, 0, 0] }))
   }
   // The gable ends, each with a little round window.
   const gz = (rz1 - rz0) / 2 + 0.16
@@ -427,9 +430,11 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   const line: BufferGeometry[] = []
   const lx0 = PORCH[0] + 0.1
   const lx1 = PORCH[1] - 0.1
-  for (const x of [lx0, lx1]) line.push(P.cyl(0.05, 0.06, 2.9, WOOD.white, { at: [x, 1.45, PORCH[3] - 0.1] }, 8), P.sphere(0.09, '#FF8FB8', { at: [x, 2.94, PORCH[3] - 0.1] }, 10))
+  /** How tall the posts are: the string hangs over Mom's and Dad's heads on their bench, not across their faces. */
+  const LIGHT_POST = 3.4
+  for (const x of [lx0, lx1]) line.push(P.cyl(0.05, 0.06, LIGHT_POST, WOOD.white, { at: [x, LIGHT_POST / 2, PORCH[3] - 0.1] }, 8), P.sphere(0.09, '#FF8FB8', { at: [x, LIGHT_POST + 0.04, PORCH[3] - 0.1] }, 10))
   // From a post at each corner of the porch to a hook over the door.
-  const ends = [V(lx0, 2.86, PORCH[3] - 0.1), V(DOOR.x, 2.5, FRONT_Z + EAVE + 0.08), V(lx1, 2.86, PORCH[3] - 0.1)]
+  const ends = [V(lx0, LIGHT_POST - 0.04, PORCH[3] - 0.1), V(DOOR.x, 2.5, FRONT_Z + EAVE + 0.08), V(lx1, LIGHT_POST - 0.04, PORCH[3] - 0.1)]
   line.push(P.torus(0.05, 0.018, '#FFD27A', { at: [DOOR.x, 2.5, FRONT_Z + EAVE + 0.08] }))
   const wire = (u: number) => {
     const k = u < 0.5 ? 0 : 1
@@ -486,6 +491,8 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
       roof.position.set(RIDGE.x, RIDGE.y + e * 7, RIDGE.z - e * 3)
       roof.rotation.x = -e * 0.35
       roof.visible = k < 0.97
+      // (Lying flat with the wall, it was a pink stick across the floor.)
+      door.visible = k < 0.6
       front.scale.y = 1 - e * (1 - low)
       const l = yaw < -20 ? e : 0
       const rr = yaw > 20 ? e : 0
