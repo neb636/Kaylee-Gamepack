@@ -91,16 +91,51 @@ try {
           go('in at the door', q => q.inside && q.at.z < 1.2, 'door')
           for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
           go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
+          // All of the island. One push left from the jetty must carry her right across to the beach.
+          const { ARCH, BALL, GARDEN_AT, ISLET, isletOut, ISLET_FLOORS, JETTY, LANDING, POND, SANDCASTLE, SEA_Y, START, STOOLS, TRAILS } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
+          const nav = world.nav
+          world.walker.goTo('deck', START)
+          go('to the jetty', q => Math.hypot(q.at.x - START[0], q.at.z - START[1]) < 0.05)
+          for (let i = 0; i < 30; i++) world.update(0.05)
+          world.roamStick(-1, 0)
+          go('straight across the island', q => q.at.x < STOOLS[0][0] && Math.abs(q.at.z - LANDING[1]) < 0.5)
+          world.roamStick(0, 0)
+          world.update(0.05)
           go('the hammock', q => q.pose === 'sit', 'hammock')
-          // All of the island: round the front of the garden to the beach, and in under the arch, from the porch and back.
-          const { ARCH, BALL, GARDEN_AT, ISLET, isletOut, ISLET_FLOORS, SANDCASTLE, STOOLS } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
+
+          // The arch posts must still block her, with a clear lane through the middle.
+          if (ARCH.posts.some(p => nav.free(...p))) throw Error('Sea house: walk through a flower arch post')
+          // Sweep the centre and both edges of the marked paths to catch tight spots.
+          for (const trail of TRAILS) for (let i = 1; i < trail.length; i++) {
+            const [a, b] = [trail[i - 1], trail[i]]
+            const angle = Math.atan2(b[1] - a[1], b[0] - a[0])
+            for (const d of [-0.4, 0, 0.4]) {
+              const offset = ([x, z]) => [x - Math.sin(angle) * d, z + Math.cos(angle) * d]
+              if (!nav.clear(offset(a), offset(b))) throw Error(`Sea house: narrow trail at ${a} to ${b}`)
+            }
+          }
+          // A disconnected pocket can capture a shoreline tap, even if every landmark has a route.
+          const seen = new Set()
+          const todo = [nav.cellOf(...LANDING)]
+          while (todo.length) {
+            const [c, r] = todo.pop()
+            const key = r * nav.cols + c
+            if (!nav.freeCell(c, r) || seen.has(key)) continue
+            seen.add(key)
+            todo.push([c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1])
+          }
+          for (let r = 0; r < nav.rows; r++) for (let c = 0; c < nav.cols; c++) {
+            const [x, z] = nav.center(c, r)
+            if (x < JETTY[0] && nav.freeCell(c, r) && !seen.has(r * nav.cols + c)) throw Error(`Sea house: unreachable sand at ${x}, ${z}`)
+          }
           for (const [what, to] of Object.entries({ arch: [ARCH.x, ARCH.z], bed: GARDEN_AT, front: [ISLET.x, ISLET.z + ISLET.rz * 0.84], ball: [BALL[0] + 0.7, BALL[1]], castle: [SANDCASTLE[0], SANDCASTLE[1] - 0.9], stools: [STOOLS[0][0] + 0.7, STOOLS[0][1]], palms: [ISLET.x, 0.9] })) {
             const way = world.nav.path([0, 4], to)
             if (!way?.length || Math.hypot(way.at(-1)[0] - to[0], way.at(-1)[1] - to[1]) > 0.3) throw Error('Sea house: no way to the ' + what)
           }
           for (const [a, b, c, d] of ISLET_FLOORS) for (const [x, z] of [[a, c], [a, d], [b, c], [b, d]]) if (isletOut(x, z) > 0.98) throw Error(`Sea house: she would walk off the sand at ${x}, ${z}`)
           const { bedAt } = await import('/src/world/places/thailand/activities/sea-house/scenery.ts')
-          for (const [x, z] of [GARDEN_AT, BALL, SANDCASTLE, ...STOOLS, ...ISLET_FLOORS.flatMap(([a, b, c, d]) => [[a, c], [a, d], [b, c], [b, d]])]) if (Math.abs(bedAt(x, z)) > 0.1) throw Error(`Sea house: the sand isn't level with her feet at ${x}, ${z}: ${bedAt(x, z).toFixed(2)}`)
+          if (bedAt(POND[0], POND[2]) > SEA_Y - 1) throw Error('Sea house: sand in the fishing pond')
+          for (const [x, z] of [LANDING, GARDEN_AT, BALL, SANDCASTLE, ...STOOLS, ...ISLET_FLOORS.flatMap(([a, b, c, d]) => [[a, c], [a, d], [b, c], [b, d]])]) if (Math.abs(bedAt(x, z)) > 0.1) throw Error(`Sea house: the sand isn't level with her feet at ${x}, ${z}: ${bedAt(x, z).toFixed(2)}`)
           // The garden: in under the arch to the back of the bed, seeds in every hole, water till they're all in bloom (she
           // walks along behind the bed after the can), something pulled out, and off again.
           go('to the garden', q => q.mode === 'garden', 'garden')

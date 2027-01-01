@@ -13,7 +13,7 @@ import { foamRing, tower } from '../boat-trip/bay/scenery'
 import { parasol } from '../samet-trip/island/beach'
 import { K, PAINTS, RAINBOW, WOOD } from './kit'
 import { paintBrush, paintTin } from './tools'
-import { BED_Y, BENCH, BOARD, BOAT, HAMMOCK, ISLET, isletOut, PALMS, PARASOL, RADIO, SEA_Y, SHOWER } from './layout'
+import { BED_Y, BENCH, BOARD, BOAT, GARDEN, HAMMOCK, ISLET, isletOut, PALMS, PARASOL, RADIO, SEA_Y, SHOWER } from './layout'
 
 const { P, merge, solid } = K
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -32,6 +32,7 @@ export function bedAt(x: number, z: number) {
 export interface Scenery {
   root: Group
   water: Water
+  sand: Mesh
   sky: Sky
   boat: Group
   hammock: Group
@@ -66,7 +67,13 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
     pos.setY(i, y)
     const n = 0.5 + 0.5 * Math.sin(x * 1.7 + Math.sin(z * 1.3)) * Math.sin(z * 1.9)
     const dry = y > SEA_Y - 0.15 ? 1 : 0.9
-    col.set([dry * (1 - n * 0.03), dry * (0.9 - n * 0.04), dry * (0.72 - n * 0.05)], i * 3)
+    // Grass at the back shades into warm, open sand on the beach.
+    const grove = Math.hypot((x + 32) / 9, (z + 5) / 4)
+    const lawn = Math.hypot((x - GARDEN.x) / 6.5, (z - GARDEN.z + 1.3) / 5.4)
+    const green = y < -0.1 ? 0 : Math.max(0, Math.min(1, (1.05 - Math.min(grove, lawn) + n * 0.12) * 3))
+    col.set(y > SEA_Y
+      ? [1 - n * 0.08 - green * 0.54, 0.85 - n * 0.09 - green * 0.09, 0.61 - n * 0.1 - green * 0.33]
+      : [dry * (1 - n * 0.03), dry * (0.9 - n * 0.04), dry * (0.72 - n * 0.05)], i * 3)
   }
   bed.setAttribute('color', new BufferAttribute(col, 3))
   bed.computeVertexNormals()
@@ -124,13 +131,18 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   // ---------------------------------------------------------------- foam where the sea meets sand and stilts
   const foam = bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false }))
   // Right along the island's shore: out from its middle till the sand goes under.
-  const shore = new RingGeometry(0, 1, 72)
+  const shore = new RingGeometry(0, 1, 128)
   const edge = shore.attributes.position
   const N = edge.count / 2
   for (let i = 0; i < N; i++) {
     const a = -(i / (N - 1)) * Math.PI * 2
-    let r = 5
-    while (r < 14 && bedAt(ISLET.x + Math.cos(a) * r, ISLET.z + Math.sin(a) * r) > SEA_Y) r += 0.05
+    let inner = 0
+    let r = Math.max(ISLET.rx, ISLET.rz) * 1.5
+    for (let j = 0; j < 10; j++) {
+      const mid = (inner + r) / 2
+      if (bedAt(ISLET.x + Math.cos(a) * mid, ISLET.z + Math.sin(a) * mid) > SEA_Y) inner = mid
+      else r = mid
+    }
     for (const [k, out] of [[i, -0.12], [i + N, 0.16]]) edge.setXYZ(k, ISLET.x + Math.cos(a) * (r + out), SEA_Y + 0.02, ISLET.z + Math.sin(a) * (r + out))
   }
   const wash = new Mesh(bag.add(shore), foam)
@@ -138,11 +150,22 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
   root.add(wash)
 
   // ---------------------------------------------------------------- the islet: palms, bushes, a parasol (its garden: garden-art.ts)
-  const isle: ReturnType<typeof P.box>[] = PALMS.flatMap(([x, z], i) => palmGeo(R, V(x, 0, z), [5.2, 6.3, 4.2, 5.7][i], [V(-0.4, 0, -0.2), V(0.55, 0, -0.2), V(-0.6, 0, 0.3), V(0.3, 0, -0.5)][i], [1.05, 1.1, 0.95, 1.05][i]))
+  const isle = PALMS.flatMap(([x, z, height], i) =>
+    palmGeo(R, V(x, 0, z), height, V((x - ISLET.x) * 0.08, 0, -0.45), 0.95 + (i % 3) * 0.08),
+  )
   root.add(solid(merge(isle), bag))
   const bush = crown([{ at: [0, 0.35, 0], r: 0.5 }, { at: [0.45, 0.25, 0.1], r: 0.36 }, { at: [-0.42, 0.24, 0.05], r: 0.34 }], 'bush', { seed: 5 })
-  root.add(planted(bush, [[-27.9, -1.5, 1.1], [-24.3, -2.2, 1.2], [-20.3, -1.9, 1], [-16.9, 0.2, 0.8], [-30.9, 1.5, 0.9], [-30.3, 6.2, 0.7]].map(([x, z, s], i) => ({ at: [x, 0, z] as [number, number, number], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
-  root.add(planted(tuft(3), Array.from({ length: 26 }, (_, i) => ({ at: [ISLET.x + 0.4 + (i / 25 - 0.5) * 11.5, 0.03, ISLET.z - 4.3 - Math.abs(Math.sin(i * 2.4)) * 1.1] as [number, number, number], s: 0.9, turn: i, c: '#86CF7C' })), bag, { shade: false }))
+  // Soft leaves around the outside only. The clear strip behind the bed connects the arch to the hammock.
+  const shrubs = [
+    [-39.6, -1.7, 0.9], [-38.5, -3.2, 1.2], [-37.3, -3.9, 1], [-35.5, -5.2, 1.2],
+    [-34.1, -5.8, 1], [-32.7, -5.9, 1.3], [-30.2, -7, 1], [-28.6, -7, 0.9],
+    [-26.8, -7.3, 1.2], [-25.3, -7, 1.1], [-23.7, -7, 1], [-21.7, -6.5, 0.9],
+    [-18.5, -3.2, 0.65], [-18.4, -2.2, 0.7], [-18.2, -1.3, 0.65],
+  ]
+  root.add(planted(bush, shrubs.map(([x, z, s], i) => ({ at: [x, 0, z], s, turn: i * 1.7, c: ['#6CC27A', '#83D08A', '#58B474'][i % 3] })), bag))
+  root.add(planted(tuft(3), shrubs.flatMap(([x, z], i) => [-1, 1].map(k => ({
+    at: [x + k * 0.53, 0, z + 0.35] as [number, number, number], s: 0.48 + (i % 4) * 0.12, turn: k * i, c: '#86CF7C',
+  }))), bag, { shade: false }))
   const [ux, uz] = PARASOL
   root.add(
     solid(
@@ -248,5 +271,5 @@ export function buildScenery(scene: Scene, bag: Bag, lights: ConstructorParamete
     pots.push(g)
   })
 
-  return { root, water, sky, boat, hammock, board, radio, shower, pots, kelp }
+  return { root, water, sand: bedMesh, sky, boat, hammock, board, radio, shower, pots, kelp }
 }

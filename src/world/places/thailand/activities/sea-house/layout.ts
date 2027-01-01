@@ -1,14 +1,13 @@
 // Where everything is at the sea house (meters; +x right, +z toward the camera; the house floor and every deck are at
 // y = 0, all one floor to walk on). Pure data, no three.js: the builder, the walking grid and the camera read it.
 //
-//      palms  palms                     +-----------------------------------+
-//    hammock  +--------+     boat       | kitchen   sofa  |  shelf    bed   |--------+
-//             | garden  \               | tv   table      |        fishtank | shower |  side deck
-//    parasol  |  [bed]   arch   jetty   +-------[ door ]--------------------+  pots  |
-//    stools   | packets |   ~~==========| bench   porch (paint, windows, planks)     |
-//      castle   can, bunny    | fishing |                                            |
-//         ball                 ~~~~~~~~~+---------------------------ladder---board---+
-//           the island            the pond              the sea to swim in
+//        palms    pickets & lights              +-----------------------------------+
+//       hammock    ← garden → arch    boat       | kitchen   sofa  |  shelf    bed   |--------+
+//   parasol    |   seeds & bunny  |              | tv   table      |        fishtank | shower |
+//   stools ----+------------------+====jetty=====+-------[ door ]--------------------+  pots  |
+//              |                  |    | fishing | bench   porch (paint, windows, planks)     |
+//               '-- castle  ball -'     ~~~~~~~~~+---------------------------ladder---board---+
+//                    the beach           the pond              the sea to swim in
 // Tall things stand at the back and low ones in front, so nothing hides her (the camera looks from the front).
 export type XZ = [number, number]
 /** [x0, x1, z0, z1] */
@@ -35,27 +34,41 @@ export const PORCH: Rect = [-8.7, 9.1, 1.8, 6.4]
 /** Round the side by the shower. */
 export const SIDE: Rect = [ROOM[1], PORCH[1], -3.1, 1.8]
 export const JETTY: Rect = [-15.7, PORCH[0], 2.7, 5.0]
-/** The sand island at the jetty's end: an oval, `rx` by `rz` to the edge of its flat top (the sand slopes into the sea
- *  round it): the garden by the jetty, and past it the beach with the hammock and the parasol. */
-export const ISLET = { x: -23.6, z: 3.7, rx: 8.2, rz: 6.9 }
-/** How far out of its middle a spot is: 1 on the edge of the dry sand. (A few soft bays and points: never inside 1.) */
+/** Extend inland and towards the palms. The east shore still meets the same jetty, clear of the fishing pond. */
+export const ISLET = { x: -28.8, z: 1.5, rx: 13.6, rz: 12 }
+export const LANDING: XZ = [JETTY[0] - 1.2, (JETTY[2] + JETTY[3]) / 2]
+/** A short sandy point meets the planks. The two coves either side keep deep water by the boat and the fish. */
+const COVE_X = JETTY[0] - 2
+function eastShore(z: number) {
+  const beyond = Math.max(0, Math.abs(z - LANDING[1]) - 0.9)
+  return COVE_X + 2.6 * Math.exp(-0.19 * beyond * beyond)
+}
+/** How far out of its middle a spot is: 1 on the edge of the dry sand. */
 export function isletOut(x: number, z: number) {
   const [u, v] = [(x - ISLET.x) / ISLET.rx, (z - ISLET.z) / ISLET.rz]
-  return Math.hypot(u, v) / (1.035 + 0.035 * Math.sin(3 * Math.atan2(v, u) + 0.6))
+  const oval = Math.hypot(u, v) / (1.035 + 0.035 * Math.sin(3 * Math.atan2(v, u) + 0.6))
+  return Math.max(oval, 1 + (x - eastShore(z)) / ISLET.rx)
 }
-/** Where she walks on it: rectangles that together stay on the dry sand. */
-export const ISLET_FLOORS: Rect[] = [0.32, 0.5, 0.66, 0.8, 0.92].map((f): Rect => {
-  const [w, d] = [ISLET.rx * 0.94 * Math.sqrt(1 - f * f), ISLET.rz * 0.94 * f]
-  return [ISLET.x - w, ISLET.x + w, ISLET.z - d, ISLET.z + d]
+/** Overlap the rectangles so carving each with her radius leaves a continuous floor. Close steps around
+ *  the oval keep the corners on level ground without losing big wedges of usable sand between them. */
+export const ISLET_FLOORS = Array.from({ length: 17 }, (_, i): Rect => {
+  const a = ((i + 1) * Math.PI) / 36
+  const [w, d] = [ISLET.rx * 0.97 * Math.cos(a), ISLET.rz * 0.97 * Math.sin(a)]
+  return [ISLET.x - w, Math.min(ISLET.x + w, COVE_X - 0.4), ISLET.z - d, ISLET.z + d]
 })
-/** Its palms (x, z), and the parasol's pole. */
-export const PALMS: XZ[] = [[-26.1, -1.9], [-18.5, -0.9], [-29.7, 0.1], [-22.2, -2.1]]
-export const PARASOL: XZ = [-29.3, 3.7]
-/** The mushroom stools by the parasol: x, z, how big. */
-export const STOOLS: [number, number, number][] = [[-27.7, 4.3, 1], [-27.3, 5.3, 0.8]]
-/** The sandcastle and the beach ball, down by the water. */
-export const SANDCASTLE: XZ = [-27.9, 7.3]
-export const BALL: XZ = [-25.4, 8.3]
+for (const d of [1.2, 1.8, 2.4, 3]) {
+  ISLET_FLOORS.push([COVE_X - 1, eastShore(LANDING[1] + d) - 0.4, LANDING[1] - d, LANDING[1] + d])
+}
+/** The trees frame the back shore in pairs, leaving both the beach and the view across it clear. */
+export const PALMS: [x: number, z: number, height: number][] = [
+  [-36.2, -4.6, 5.2], [-31.5, -6.9, 6.3], [-40, -0.9, 4.2],
+  [-27.9, -7.7, 5.7], [-23.6, -7.7, 4.9], [-18.35, -2.35, 5.8],
+]
+export const PARASOL: XZ = [-38.3, 1.7]
+export const STOOLS: [number, number, number][] = [[-36.5, 1.8, 1], [-38.5, 3.8, 0.8]]
+/** The two sand toys have their own stretch of water's edge. */
+export const SANDCASTLE: XZ = [-32.3, 8.8]
+export const BALL: XZ = [-27.2, 9.3]
 /** The longtail at its mooring behind the jetty (its middle), nose to the beach. */
 export const BOAT: XZ = [-12.0, -0.5]
 /** The fishing spot: a deck of its own on the front of the jetty. */
@@ -129,8 +142,8 @@ export const DIVIDER = { x: 1.85, z0: ROOM[2], z1: -1.67, h: 1.15, t: 0.12 }
 export const SHOWER = { x: 8.2, z: -2.35 }
 export const SHOWER_AT: XZ = [8.2, -2.1]
 /** The hammock hangs on the island, between two palms. */
-export const HAMMOCK = { x: -27.8, z: 0.6, len: 2.3 }
-export const HAMMOCK_AT: XZ = [-27.8, 1.6]
+export const HAMMOCK = { x: -33.4, z: -3.1, len: 2.3 }
+export const HAMMOCK_AT: XZ = [HAMMOCK.x, HAMMOCK.z + 1.2]
 export const RADIO = { x: 8.5, z: 2.3 }
 /** The paint tins wait along the house's side wall (x, z of the first; a step along each way), out of her way. */
 export const TINS = { x: 6.2, z: -0.1, dx: 0.54, dz: 0.56, cols: 2 }
@@ -181,23 +194,38 @@ export const STYLES = 5
 export const SEEDS = ['tulip', 'sunflower', 'strawberry', 'carrot', 'melon', 'magic'] as const
 export type Seed = (typeof SEEDS)[number]
 /** The raised bed: its middle, its size, how high its soil is; its plants in rows (x, z of each, the back row first). */
-export const GARDEN = { x: -21.4, z: 5, w: 4.4, d: 2.9, h: 0.26 }
+export const GARDEN = { x: -24.8, z: -1.7, w: 4.4, d: 2.9, h: 0.26 }
 export const PLOTS: XZ[] = [-0.9, 0, 0.9].flatMap((dz) => [-1.56, -0.52, 0.52, 1.56].map((dx): XZ => [GARDEN.x + dx, GARDEN.z + dz]))
 /** The shelf with the seed packets in front of the bed, and in front of that the can, the bunny's burrow, the basket. */
-export const PACKETS = { z: 7.1, step: 0.84, y: 0.3 }
+export const PACKETS = { z: GARDEN.z + 2.1, step: 0.84, y: 0.3 }
 export const packetAt = (i: number): XZ => [GARDEN.x + (i - (SEEDS.length - 1) / 2) * PACKETS.step, PACKETS.z]
-export const CAN_AT: XZ = [GARDEN.x - 1.5, 8.1]
-export const BURROW: XZ = [GARDEN.x, 8.15]
-export const BASKET_AT: XZ = [GARDEN.x + 1.5, 8.1]
-/** The picket fence round it (open along the front): its left side, the back, and the two halves of its right side with
- *  the flower arch across the corner between them, facing the end of the jetty (and the camera: it reads as an arch). */
-export const FENCE: [from: XZ, to: XZ][] = [[[-24.6, 6.5], [-24.6, 1.9]], [[-24.6, 1.9], [-17.0, 1.9]], [[-17.0, 1.9], [-17.0, 3.0]], [[-18.05, 4.05], [-18.05, 6.5]]]
+export const CAN_AT: XZ = [GARDEN.x - 1.5, GARDEN.z + 3.1]
+export const BURROW: XZ = [GARDEN.x, GARDEN.z + 3.15]
+export const BASKET_AT: XZ = [GARDEN.x + 1.5, GARDEN.z + 3.1]
+/** A short return at each end of the back fence. The left end opens onto the hammock path.
+ *  On the right the flower arch faces the landing, with room for two to walk abreast. */
+export const FENCE: [from: XZ, to: XZ][] = [
+  [[-29.3, -5.1], [-29.3, -6.1]],
+  [[-29.3, -6.1], [-19.5, -6.1]],
+  [[-19.5, -6.1], [-19.5, -3.9]],
+  [[-21.3, -2.1], [-21.3, 0.3]],
+]
 const [GATE_A, GATE_B] = [FENCE[2][1], FENCE[3][0]]
-export const ARCH = { x: (GATE_A[0] + GATE_B[0]) / 2, z: (GATE_A[1] + GATE_B[1]) / 2, w: Math.hypot(GATE_A[0] - GATE_B[0], GATE_A[1] - GATE_B[1]), h: 2.1, face: 45, posts: [GATE_A, GATE_B] }
-/** The lantern at the front end of the fence, where the path turns to the beach (clear of the way in under the arch). */
-export const LANTERN: XZ = [-18.05, 6.78]
-/** The path behind the bed where she stands while she gardens. */
-export const GARDEN_AT: XZ = [GARDEN.x, 2.85]
+export const ARCH = { x: (GATE_A[0] + GATE_B[0]) / 2, z: (GATE_A[1] + GATE_B[1]) / 2, w: Math.hypot(GATE_A[0] - GATE_B[0], GATE_A[1] - GATE_B[1]), h: 2.55, face: 45, posts: [GATE_A, GATE_B] }
+export const LANTERN: XZ = [FENCE[3][1][0], FENCE[3][1][1] + 0.3]
+export const GARDEN_AT: XZ = [GARDEN.x, GARDEN.z - 2.45]
+
+/** The stones are inlaid in the sand, never obstacles. The straight way continues the full width of the
+ *  jetty. Two loops come back to it, so neither a trip to the garden nor a trip to the sea ends in a dead end. */
+const fork: XZ = [-19.1, LANDING[1]]
+const beach: XZ = [-30.1, LANDING[1]]
+export const TRAILS: XZ[][] = [
+  [LANDING, fork, beach, [-34.5, LANDING[1]], [-36.7, 3.6]],
+  [fork, [-19, 1.3], [-19.6, -1.3], [ARCH.x, ARCH.z], [-22.4, GARDEN_AT[1]], GARDEN_AT,
+    [-28.8, GARDEN_AT[1]], [-30.7, -2.3], [-32.1, -1.6], HAMMOCK_AT, [-33.2, -0.3], [-32.2, 0.8], beach],
+  [[-21.3, LANDING[1]], [-22.5, 6.4], [-24.8, 9.4], [-27.5, 11.1], [-31.5, 10.9],
+    [-34.3, 9.9], [-35.1, 7.4], [-34.5, LANDING[1]]],
+]
 
 // ---------------------------------------------------------------- fishing off the jetty
 

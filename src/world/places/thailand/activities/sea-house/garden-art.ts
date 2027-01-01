@@ -7,7 +7,7 @@ import { toon } from '../../../../engine3d/toon'
 import { outline } from './house'
 import { K, RAINBOW, SOIL, WOOD } from './kit'
 import { beachBall } from '../samet-trip/sandcastle/props'
-import { ARCH, BALL, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, LANTERN, PACKETS, packetAt, PLOTS, SANDCASTLE, SEEDS, STOOLS, type Seed, type XZ } from './layout'
+import { ARCH, BALL, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, LANTERN, PACKETS, packetAt, PLOTS, SANDCASTLE, SEEDS, STOOLS, TRAILS, type Seed } from './layout'
 import { gloss } from './tools'
 
 const { P, merge, solid } = K
@@ -225,6 +225,7 @@ function bunny(bag: Bag) {
 }
 
 export interface GardenArt {
+  bed: Group
   root: Group
   can: Group
   packets: Record<Seed, Group>
@@ -256,6 +257,9 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
   const sw = PACKETS.step * SEEDS.length + 0.1
   parts.push(P.rbox(sw, 0.07, 0.5, 0.03, WOOD.pale, { at: [gx, PACKETS.y - 0.035, PACKETS.z] }), P.rbox(sw - 0.1, 0.16, 0.05, 0.02, '#8FE3C8', { at: [gx, PACKETS.y - 0.14, PACKETS.z + 0.2] }))
   for (const x of [-1, 0, 1]) parts.push(P.rbox(0.09, PACKETS.y - 0.05, 0.42, 0.02, WOOD.post, { at: [gx + (x * (sw - 0.2)) / 2, (PACKETS.y - 0.05) / 2, PACKETS.z] }))
+  // In free play the whole bed and shelf can bring her to the garden.
+  const bed = solid(merge(parts.splice(0)), bag)
+  root.add(bed)
   // ---------------------------------------------------------------- the picket fence
   for (const [[ax, az], [bx, bz]] of FENCE) {
     const L = Math.hypot(bx - ax, bz - az)
@@ -287,21 +291,52 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
     for (let p = 0; p < 5; p++) arch.push(P.sphere(0.075, c, { at: [0.34, y + 0.06 + Math.sin(p * 1.257) * 0.078, z + Math.cos(p * 1.257) * 0.082], scale: [0.6, 1, 1] }, 8))
     arch.push(P.sphere(0.054, '#FFD84D', { at: [0.385, y + 0.06, z] }, 8))
   }
-  const turned = (x: number, z: number): XZ => {
-    const f = (ARCH.face * Math.PI) / 180
-    return [ARCH.x + x * Math.cos(f) - z * Math.sin(f), ARCH.z + x * Math.sin(f) + z * Math.cos(f)]
-  }
   for (const g of arch) parts.push(g.rotateY((-ARCH.face * Math.PI) / 180).translate(ARCH.x, 0, ARCH.z))
-  // ---------------------------------------------------------------- stepping stones from the jetty, flowers along the fence
-  // Through the arch to the back of the bed, and along the front to the beach.
-  const stones: XZ[] = [[-16.25, 3.95], turned(0.75, 0.1), turned(-0.1, -0.05), [-18.5, 3.2], [-19.3, 2.85], [-16.5, 5.0], [-16.95, 6.15], [-17.6, 7.3], [-18.6, 8.3], [-19.9, 9.0], [-21.3, 9.3], [-22.7, 9.15], [-24.0, 8.6]]
-  for (const [i, [x, z]] of stones.entries()) parts.push(P.cyl(0.3, 0.33, 0.06, ['#E9DDF6', '#FFE3EE', '#DDF3EC'][i % 3], { at: [x, 0.045, z], scale: [1, 1, 0.84], rot: [0, i, 0] }, 14))
+  // Pastel stones lie flush enough to walk straight over. Keep the forks continuous with the main path.
+  const trails = [
+    ['#C8B6F6', '#FFB5CF', '#9EE5D5', '#FFDA9F'],
+    ['#FFA4C7', '#F6C3DF', '#D6B7FA'],
+    ['#84D7DA', '#B2E5FB', '#A3E6D1'],
+  ]
+  for (const [path, points] of TRAILS.entries()) {
+    const colors = trails[path]
+    let stone = 0
+    for (let j = 1; j < points.length; j++) {
+      const [ax, az] = points[j - 1]
+      const [dx, dz] = [points[j][0] - ax, points[j][1] - az]
+      const count = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.15))
+      // Each bend belongs to its outgoing leg. Only the main trail includes both endpoints.
+      const last = !path && j === points.length - 1 ? count : count - 1
+      for (let i = path && j === 1 ? 1 : 0; i <= last; i++) {
+        const x = ax + dx * i / count
+        const z = az + dz * i / count
+        const size = path ? 0.34 : 0.45
+        const turn = stone * 2.4
+        parts.push(P.cyl(size, size + 0.035, 0.05, colors[stone % colors.length], { at: [x, 0.01, z], scale: [1, 1, 0.81], rot: [0, turn, 0] }, 14))
+        // Flower and sea-star inlays let her recognize either loop coming back the other way.
+        if (path && stone % 3 === 0) {
+          const mark = path === 1 ? 'flower' : 'star'
+          parts.push(P.prism(outline(mark, 0.18), 0.01, '#FFFAE8', { at: [x, 0.036, z], rot: [-Math.PI / 2, 0, turn] }))
+        }
+        stone++
+      }
+    }
+  }
+  // Low flowers frame the fence without extending across either way in.
   const daisies: V3[] = []
+  for (const [x, z] of [[-28.1, 0.7], [-30.9, -0.2], [-35.4, -3.2], [-21.9, 0.9], [-28.8, -4.9]]) {
+    for (const side of [-1, 0, 1]) daisies.push([x + side * 0.28, 0, z + Math.abs(side) * 0.2])
+  }
   const [[x0, z1], [, z0]] = FENCE[0]
-  for (let i = 0; i < 10; i++) daisies.push([x0 + 0.5 + i * 0.75, 0, z0 - 0.3 - (i % 2) * 0.16])
-  for (let i = 0; i < 5; i++) daisies.push([x0 - 0.3, 0, z0 + 0.6 + i * 0.85])
-  const [[bx, bz], [cx, cz]] = [FENCE[2][0], FENCE[3][1]]
-  daisies.push([bx + 0.3, 0, bz + 0.15], [bx + 0.35, 0, bz + 0.7], [cx + 0.3, 0, cz - 0.95], [cx + 0.35, 0, cz - 0.25])
+  const [bx, bz] = FENCE[2][0]
+  for (const [[ax, az], [ex, ez]] of FENCE) {
+    const count = Math.round(Math.hypot(ex - ax, ez - az) / 0.8)
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const offset = 0.32 + (i % 2) * 0.1
+      daisies.push([ax + t * (ex - ax) + Math.sign(ez - az) * offset, 0, az + t * (ez - az) - Math.sign(ex - ax) * offset])
+    }
+  }
   daisies.forEach(([x, , z], i) => {
     const c = ['#FFFFFF', '#FFB8D8', '#FFE08A', '#C7B5FF'][i % 4]
     const y = 0.3 + (i % 3) * 0.07
@@ -317,7 +352,7 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
   const bulbs: G[] = []
   for (let k = 0; k < 2; k++) {
     const [a, b] = [ends[k], ends[k + 1]]
-    const n = k ? 14 : 10
+    const n = k ? 18 : 2
     let was: V3 | null = null
     for (let i = 0; i <= n; i++) {
       const p = a.clone().lerp(b, i / n)
@@ -416,7 +451,7 @@ export function buildGarden(bag: Bag, nursery: Nursery): GardenArt {
   root.add(ball)
 
   return {
-    root, can, packets, basket: bk, bunny: bun, butterflies, rainbow: bow, pokes: { stool0: stool(0), stool1: stool(1), lantern, snail, castle, ball },
+    root, bed, can, packets, basket: bk, bunny: bun, butterflies, rainbow: bow, pokes: { stool0: stool(0), stool1: stool(1), lantern, snail, castle, ball },
     glow: (k) => bulbMat.color.setScalar(0.86 + k * 0.5),
   }
 }
