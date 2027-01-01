@@ -1,0 +1,7 @@
+{
+  "title": "PostHog without the prompts",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. Claude Code stops asking you before it uses PostHog in this repo, plan mode included.",
+  "questions": [],
+  "scenes": false
+}
