@@ -3615,6 +3615,66 @@
     "text": "Wow! Look at your garden!",
     "voice": "ji"
   },
+  "Pick a snack. Slide it to a fish.",
+  "Pick a snack. Drag it to a fish.",
+  "A bite. Pull it in.",
+  "Pull, pull, pull.",
+  {
+    "text": "A clownfish! Boop!",
+    "voice": "nick"
+  },
+  {
+    "text": "A pufferfish! Poof!",
+    "voice": "nick"
+  },
+  {
+    "text": "A parrotfish! It poops sand!",
+    "voice": "nick"
+  },
+  {
+    "text": "An octopus! Nice hat!",
+    "voice": "ji"
+  },
+  {
+    "text": "A stingray! It can fly!",
+    "voice": "ji"
+  },
+  {
+    "text": "A crab in a boot! Ha ha!",
+    "voice": "nick"
+  },
+  {
+    "text": "A seahorse! Giddy up!",
+    "voice": "ji"
+  },
+  {
+    "text": "A unicorn fish! A real one!",
+    "voice": "ji"
+  },
+  {
+    "text": "Bye bye, fishies!",
+    "voice": "ji"
+  },
+  {
+    "text": "Whoa! That's a big one!",
+    "voice": "nick"
+  },
+  {
+    "text": "Hold on! We'll help you!",
+    "voice": "ji"
+  },
+  {
+    "text": "A whale shark!",
+    "voice": "nick"
+  },
+  {
+    "text": "You won the golden fish!",
+    "voice": "ji"
+  },
+  {
+    "text": "You found them all!",
+    "voice": "nick"
+  },
   {
     "text": "Sawasdee ka! I love it here!",
     "voice": "ji"
@@ -3633,6 +3693,10 @@
   },
   {
     "text": "Jump off the board! I'll watch!",
+    "voice": "nick"
+  },
+  {
+    "text": "The fish look hungry!",
     "voice": "nick"
   },
   "Sea house sticker. It stands on long legs.",

@@ -1,6 +1,7 @@
 // The sea house: the QA scenarios of its verbs (each section already gets a screenshot by itself). Screens: her empty
 // old house from the porch, a coffee part-filled, the little island. Filmed: hammering the first plank down, a stripe of
-// paint, a cannonball off the board, coffee, and the garden: seeds over the soil, then the watering can.
+// paint, a cannonball off the board, coffee, the garden
+// (seeds over the soil, then the watering can), and fishing: a snack to a fish, and pulling it in; the whale shark.
 // Not part of the app: Node runs it, Vite never sees it.
 
 const LINK = '#/world/thailand/sea-house'
@@ -20,6 +21,7 @@ async function stroke(page, y) {
 export const screens = [
   { name: 'thailand-sea-house-old', hash: `${LINK}/home?at=porch&fixed=none`, reset: true, wait: 2500 },
   { name: 'thailand-sea-house-garden-bloom', hash: `${LINK}/garden?garden=bloom`, reset: true, wait: 3500 },
+  { name: 'thailand-sea-house-fishing-all', hash: `${LINK}/fishing?fish=all`, reset: true, wait: 3500 },
   { name: 'thailand-sea-house-islet', hash: `${LINK}/home?at=islet`, reset: true, wait: 2500 },
 ]
 
@@ -86,6 +88,52 @@ export const motion = [
         await page.waitForTimeout(700)
       }
       await page.mouse.up()
+    },
+  },
+  {
+    name: 'thailand-sea-house-fishing',
+    seconds: 16,
+    setup: async (page, base) => {
+      await page.goto(`${base}${LINK}/fishing`)
+      await ready(page, 'fishing')
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      const q = () => page.evaluate(() => window.__thaiSeaHouseQA().fishing)
+      const box = await page.locator('canvas').first().boundingBox()
+      const to = async (p, steps) => page.mouse.move(box.x + p.x, box.y + p.y, { steps })
+      // A donut to the clownfish, and then the same finger pulls whoever bites over to her.
+      let f = await q()
+      await to(f.snacks.donut, 1)
+      await page.mouse.down()
+      await to(f.pets.clown, 20)
+      await page.waitForFunction(() => window.__thaiSeaHouseQA().fishing.phase === 'line', null, { timeout: 15000 })
+      f = await q()
+      for (let i = 0; i < 10 && (await q()).phase === 'line'; i++) await to({ x: f.edge.x + (i % 2 ? 12 : -12), y: f.edge.y }, 12)
+      await page.mouse.up()
+      await page.waitForTimeout(4000)
+    },
+  },
+  {
+    name: 'thailand-sea-house-big-one',
+    seconds: 24,
+    setup: async (page, base) => {
+      await page.goto(`${base}${LINK}/fishing?fish=big`)
+      await ready(page, 'fishing')
+    },
+    act: async (page) => {
+      const phase = (p) => page.waitForFunction((x) => window.__thaiSeaHouseQA().fishing.phase === x, p, { timeout: 20000 })
+      await phase('shadow')
+      await page.waitForTimeout(1200)
+      await tap(page, 'snack:star')
+      await phase('heave')
+      const vp = page.viewportSize()
+      await page.waitForTimeout(1500)
+      await page.mouse.move(vp.width / 2, vp.height * 0.7)
+      await page.mouse.down()
+      for (let i = 0; i < 12 && (await page.evaluate(() => window.__thaiSeaHouseQA().fishing.phase)) === 'heave'; i++) await page.mouse.move(vp.width / 2, vp.height * (i % 2 ? 0.7 : 0.4), { steps: 12 })
+      await page.mouse.up()
+      await page.waitForTimeout(8000)
     },
   },
   {
