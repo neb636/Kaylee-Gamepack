@@ -274,6 +274,8 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     if (hi[0] - lo[0] < columns.size) for (let x = lo[0]; x <= hi[0]; x++) columns.has(x) && visit(columns.get(x))
     else visit(places)
   }
+  // (Every face counts as solid here, seen from behind too: past it is usually the inside of something. What the camera
+  // really sees now is inView's to say, and that alone is enough to list a clash.)
   const open = (s) => {
     const n = s.n
     const up = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
@@ -298,7 +300,11 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     const m = mul(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements)
     const q = [0, 1, 3].map((i) => m[i] * s.at[0] + m[4 + i] * s.at[1] + m[8 + i] * s.at[2] + m[12 + i])
     if (q[2] <= 0 || Math.abs(q[0]) > q[2] || Math.abs(q[1]) > q[2]) return false
-    for (let k = 0; k < T; k++) if (ray(k, s.from, d, 1)) return false
+    for (let k = 0; k < T; k++) {
+      // A one-sided face seen from behind isn't drawn (a cutaway wall), so it hides nothing.
+      if (jobs[J[k]].mat.side !== 2 && d[0] * N[k * 3] + d[1] * N[k * 3 + 1] + d[2] * N[k * 3 + 2] <= 0) continue
+      if (ray(k, s.from, d, 1)) return false
+    }
     return true
   }
   const name = (o) => {
@@ -308,7 +314,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   }
   const findings = []
   for (const { p, spots } of found) {
-    const seen = spots.slice(0, 16).filter(open)
+    const seen = spots.slice(0, 16).filter((s) => open(s) || inView(s))
     if (!seen.length) continue
     const on = seen.find(inView)
     const best = on ?? seen[0]

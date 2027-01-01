@@ -84,6 +84,22 @@ test('two-sided panes back to back with a one-sided face', () => {
   assert.equal(check(pane('#ffffff'), back).length, 0) // each is only drawn from its own side
 })
 
+test('a one-sided wall seen from behind hides nothing; from its front it does', () => {
+  const cam = new PerspectiveCamera(40, 1, 0.3, 300)
+  cam.position.set(0, 1.5, 6)
+  const withWall = (turn) => {
+    const wall = new Mesh(new PlaneGeometry(30, 30), new MeshToonMaterial({ color: '#a8dcff' }))
+    wall.position.set(0, 1.5, 0.2)
+    wall.rotation.y = turn
+    const scene = new Scene().add(box(4, 3, 0.2, '#ffffff', 0, 1.5, 0), box(3, 0.2, 0.1, '#ff4f9a', 0, 1.5, 0.05), wall)
+    scene.updateMatrixWorld(true)
+    cam.updateMatrixWorld(true)
+    return levelFaces(scene, cam).findings
+  }
+  assert.equal(withWall(Math.PI)[0]?.onScreen, true)
+  assert.equal(withWall(0).length, 0)
+})
+
 test('says what is on screen now', () => {
   const scene = new Scene().add(box(4, 3, 0.2, '#ffffff', 0, 1.5, 0), box(3, 0.2, 0.1, '#ff4f9a', 0, 1.5, 0.05))
   const cam = new PerspectiveCamera(40, 1, 0.3, 300)
