@@ -5,134 +5,15 @@
   "title": "Thailand › Sea House › Fishing",
   "intro": "",
   "page": "thailand-seaHouse-fishing.html",
-  "audio": null,
-  "lines": 18,
-  "seconds": 0,
-  "missing": 18,
+  "audio": "thailand-seaHouse-fishing.mp3",
+  "lines": 19,
+  "seconds": 37,
+  "missing": 1,
   "names": 0,
   "flags": [
     {
-      "key": "seaHouse.fishing.start.touch",
-      "text": "Pick a snack. Slide it to a fish.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.start.mouse",
-      "text": "Pick a snack. Drag it to a fish.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.bite",
-      "text": "A bite. Pull it in.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.heave",
-      "text": "Pull, pull, pull.",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.clown",
-      "text": "A clownfish! Boop!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.puffer",
-      "text": "A pufferfish! Poof!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.parrot",
-      "text": "A parrotfish! It poops sand!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.octopus",
-      "text": "An octopus! Nice hat!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.ray",
-      "text": "A stingray! It can fly!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.crab",
-      "text": "A crab in a boot! Ha ha!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.seahorse",
-      "text": "A seahorse! Giddy up!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
       "key": "seaHouse.fishing.unicorn",
-      "text": "A unicorn fish! A real one!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.bye",
-      "text": "Bye bye, fishies!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.big",
-      "text": "Whoa! That's a big one!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.help",
-      "text": "Hold on! We'll help you!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.shark",
-      "text": "A whale shark!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.cup",
-      "text": "You won the golden fish!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "seaHouse.fishing.all",
-      "text": "You found them all!",
+      "text": "A real unicorn fish!",
       "flags": [
         "not recorded"
       ]
@@ -151,9 +32,11 @@
       "key": "seaHouse.fishing.start.touch",
       "part": "seaHouse › fishing › start",
       "when": "Sparkle, when she sits down with the rod; then once, when the first one bites; once, when the whole family pulls.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        0,
+        2.74
       ]
     },
     {
@@ -168,9 +51,11 @@
       "key": "seaHouse.fishing.start.mouse",
       "part": "seaHouse › fishing › start",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2520,
+      "flags": [],
+      "span": [
+        3.13,
+        5.53
       ]
     },
     {
@@ -184,9 +69,11 @@
       "key": "seaHouse.fishing.bite",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2088,
+      "flags": [],
+      "span": [
+        7.22,
+        9.21
       ]
     },
     {
@@ -200,9 +87,11 @@
       "key": "seaHouse.fishing.heave",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2328,
+      "flags": [],
+      "span": [
+        9.6,
+        11.82
       ]
     },
     {
@@ -216,9 +105,11 @@
       "key": "seaHouse.fishing.clown",
       "part": "seaHouse › fishing",
       "when": "Who she's caught, from the bench (the first time each, and when she picks them on the board).",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1920,
+      "flags": [],
+      "span": [
+        12.21,
+        14.04
       ]
     },
     {
@@ -232,9 +123,11 @@
       "key": "seaHouse.fishing.puffer",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2400,
+      "flags": [],
+      "span": [
+        14.42,
+        16.71
       ]
     },
     {
@@ -248,9 +141,11 @@
       "key": "seaHouse.fishing.parrot",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2904,
+      "flags": [],
+      "span": [
+        17.1,
+        19.87
       ]
     },
     {
@@ -264,9 +159,11 @@
       "key": "seaHouse.fishing.octopus",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        20.25,
+        22.27
       ]
     },
     {
@@ -280,9 +177,11 @@
       "key": "seaHouse.fishing.ray",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2520,
+      "flags": [],
+      "span": [
+        22.65,
+        25.05
       ]
     },
     {
@@ -296,9 +195,11 @@
       "key": "seaHouse.fishing.crab",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2352,
+      "flags": [],
+      "span": [
+        25.44,
+        27.68
       ]
     },
     {
@@ -312,9 +213,11 @@
       "key": "seaHouse.fishing.seahorse",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2136,
+      "flags": [],
+      "span": [
+        28.07,
+        30.11
       ]
     },
     {
@@ -323,7 +226,7 @@
         "fishing",
         "unicorn"
       ],
-      "text": "A unicorn fish! A real one!",
+      "text": "A real unicorn fish!",
       "voice": "ji",
       "key": "seaHouse.fishing.unicorn",
       "part": "seaHouse › fishing",
@@ -331,7 +234,8 @@
       "ms": 0,
       "flags": [
         "not recorded"
-      ]
+      ],
+      "span": null
     },
     {
       "path": [
@@ -344,9 +248,11 @@
       "key": "seaHouse.fishing.bye",
       "part": "seaHouse › fishing",
       "when": "Five in the paddling pool: they all leap home, and something very big comes.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1488,
+      "flags": [],
+      "span": [
+        30.5,
+        31.91
       ]
     },
     {
@@ -360,9 +266,29 @@
       "key": "seaHouse.fishing.big",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 2040,
+      "flags": [],
+      "span": [
+        32.3,
+        34.24
+      ]
+    },
+    {
+      "path": [
+        "seaHouse",
+        "fishing",
+        "hungry"
+      ],
+      "text": "It wants a snack.",
+      "voice": "sparkle",
+      "key": "seaHouse.fishing.hungry",
+      "part": "seaHouse › fishing",
+      "when": "(Sparkle, if nothing is on her line by then.)",
+      "ms": 1152,
+      "flags": [],
+      "span": [
+        34.63,
+        35.73
       ]
     },
     {
@@ -376,9 +302,11 @@
       "key": "seaHouse.fishing.help",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1824,
+      "flags": [],
+      "span": [
+        36.12,
+        37.85
       ]
     },
     {
@@ -392,9 +320,11 @@
       "key": "seaHouse.fishing.shark",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1248,
+      "flags": [],
+      "span": [
+        38.24,
+        39.43
       ]
     },
     {
@@ -408,9 +338,11 @@
       "key": "seaHouse.fishing.cup",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1800,
+      "flags": [],
+      "span": [
+        39.82,
+        41.54
       ]
     },
     {
@@ -424,9 +356,11 @@
       "key": "seaHouse.fishing.all",
       "part": "seaHouse › fishing",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
+      "ms": 1392,
+      "flags": [],
+      "span": [
+        41.93,
+        43.25
       ]
     }
   ]

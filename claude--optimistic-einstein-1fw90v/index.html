@@ -44,19 +44,19 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption>Two catches, four more fish showing off, then the whale shark · 47 s</figcaption></figure>
 
 <h2>Hear the script</h2><div class="card"><h3>Thailand › Sea House › Fishing</h3>
-<p class="meta">18 lines · 0 s of talk · her name 0× · <b class="warn">18 not recorded</b> · 18 flagged</p>
-
+<p class="meta">19 lines · 37 s of talk · her name 0× · <b class="warn">1 not recorded</b> · 1 flagged</p>
+<audio controls preload="metadata" src="table-read/thailand-seaHouse-fishing.mp3"></audio>
 <p><a href="table-read/thailand-seaHouse-fishing.html">Read along: who says what, and when</a></p></div>
 
 <h2>Your call</h2><ol><li><p>Is the pull too easy, too hard or just right for her?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Is the whale shark exciting or a bit scary?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Any fish you'd like to add or swap?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<li><p>Any fish you'd like to add or swap?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/970">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand/sea-house/fishing"><h3>Fishing</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/sea-house/fishing">Play new<b class="fps" data-side="pr"></b></a><span class="meta">Not in the live app yet</span></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/sea-house/home?at=porch"><h3>The sea house</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/sea-house/home?at=porch">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/sea-house/home?at=porch">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/sea-house/home?at=porch">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=970#/world/thailand/sea-house/home?at=porch">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/sea-house/fishing">Play fishing</a> <a class="pill" href="../#/world/thailand/sea-house/fishing?fish=big">Straight to the whale shark</a> <a class="pill" href="../#/world/thailand/sea-house/fishing?feel=1">Tune the pull</a></p>
 </main>
@@ -121,7 +121,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
 }
 let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-0",commit)
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-970",commit)
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
