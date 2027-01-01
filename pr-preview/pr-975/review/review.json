@@ -1,0 +1,9 @@
+{
+  "title": "Who's playing: her turn on your devices, testing on her iPad",
+  "checkIn": "fix",
+  "kaylee": "Her play on your laptop and phone now counts, and your testing on her iPad doesn't. A small pill under the hello switches it. Turning her counting off asks a times table. It switches itself back after 30 minutes without a touch. The pill shows only on the live site, so this preview doesn't have it: watch the reel.",
+  "questions": [],
+  "reels": [{ "name": "whos-playing", "moments": [] }],
+  "pictures": [{ "title": "Your phone", "before": "pics/before.png", "after": "pics/after.png", "caption": "The old badge faded after 3 seconds and did nothing. The pill stays, and is a button." }],
+  "scenes": false
+}
