@@ -1,0 +1,3 @@
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a2d2c3-9dbb-0000-bf2f-040da6eb4ed3";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="392cd7da-485f-508b-907c-f337c90f7c8d")}catch(e){}}();
+import{wr as e}from"./tune-BT23UtZa.js";var t=(e,t,n,r={})=>({eye:e,look:t,to:n,...r}),n=(e,t=.5,n=2.6,o=.12)=>({eye:()=>e.head(r).add(i.set(t,o,n)),look:()=>e.head(a),fov:34}),r=new e,i=new e,a=new e;export{n,a as r,t};
+//# chunkId=392cd7da-485f-508b-907c-f337c90f7c8d
