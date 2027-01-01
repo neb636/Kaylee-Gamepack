@@ -357,7 +357,7 @@ export class House implements World3D {
     }
   }
 
-  /** Skips the tuk-tuk arrival: she's on the sidewalk, the camera at the street. */
+  /** ⏭ held: skips the tuk-tuk arrival: she's on the sidewalk, the camera at the street. */
   skipArrival() {
     if (!this.arrival || this.arrival.done) return
     this.arrival.t = 99
@@ -450,10 +450,8 @@ export class House implements World3D {
 
   /** A tap: on an anchor (id given) or at a screen point (raycast). */
   tap(x: number, y: number, id?: string) {
-    if (this.arriving) {
-      this.skipArrival()
-      return
-    }
+    // (A tap only toots on the way in: ⏭ skips it, held.)
+    if (this.arriving) return sfx.toot()
     const target = id ?? this.pick(x, y)
     if (this.plugin?.tap?.(x, y, target ?? undefined)) return
     if (target === 'kaylee' || target === 'family:kaylee') {

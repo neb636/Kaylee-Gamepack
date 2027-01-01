@@ -128,7 +128,7 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Finding where something lives | `docs/code-map.md` (generated) |
 | Designing a toy | `docs/play-design.md` (the eight principles and the fun check) |
 | Building anything (layout, SDK, interactions, deep links, code rules, offline) | `docs/building.md` |
-| Adding a button | `docs/hud.md` |
+| Adding a button, or letting her skip something (always `kit/SkipButton`, held) | `docs/hud.md` |
 | Working in 3D (engine, maps, camera and feel labs) | `docs/3d.md` |
 | Telling a story or a cutscene | `docs/films.md` |
 | Making characters (2D puppets, 3D rig, Sparkle) | `docs/characters.md`; modelled ones `docs/3d-models.md` |

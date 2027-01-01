@@ -2,6 +2,7 @@
 //   1. Control pictures as system emoji (🔁 ↩️ ⏩ ⏭ 👋 ↻): Apple's art, not the game's, different on every device.
 //      Use a drawn one: <HudButton icon="again" /> (world/kit/Hud.tsx) or <HudGlyph icon="again" /> in a pill (the SDK).
 //   2. A round corner button styled by hand (its own size, ring and corner). Use <HudButton role slot />.
+//   3. A skip button of its own. Every ⏭ is <SkipButton onSkip /> (world/kit/SkipButton.tsx), held to skip.
 // A line that really needs one (a picture of the thing itself, not a control) may keep it with a `hud-ok: <why>`
 // comment on its line or the line above.
 //
@@ -13,7 +14,7 @@ import path from 'node:path'
 
 const UPGRADED = ['src/world/places/christmas', 'src/world/places/poles', 'src/world/places/peru', 'src/world/places/australia', 'src/world/places/egypt', 'src/world/places/italy', 'src/world/places/china', 'src/world/places/canada', 'src/world/places/thailand']
 /** The family itself. */
-const KIT = ['src/world/kit/Hud.tsx', 'src/sdk/components/HudIcons.tsx']
+const KIT = ['src/world/kit/Hud.tsx', 'src/world/kit/SkipButton.tsx', 'src/world/engine3d/FilmOverlay.tsx', 'src/sdk/components/HudIcons.tsx']
 const SKIP = /\/(lab|labs)\//
 const EMOJI = /🔁|↩️|⏩|⏭|👋|↻/u
 
@@ -51,10 +52,17 @@ for (const f of [...UPGRADED, ...KIT].flatMap(files)) {
   }
 }
 
+for (const f of files('src')) {
+  if (f === 'src/world/kit/SkipButton.tsx') continue
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (/(?:role|icon)=(?:"skip"|\{'skip'\})|HUD_ICONS\.skip|(?:aria-label|label)="(?:Hold to skip|Skip (?:ahead|the))/.test(line)) bad.push(`  ${f}:${i + 1}: a skip button of its own (use <SkipButton onSkip />): ${line.trim().slice(0, 90)}`)
+  })
+}
+
 if (bad.length) {
   console.error('Controls outside the one family (docs/hud.md):')
   for (const b of bad) console.error(b)
-  console.error('Use <HudButton role="go|done|again|open|skip|leave" icon slot /> (src/world/kit/Hud.tsx), or <HudGlyph icon /> inside a pill.')
+  console.error('Use <HudButton role="go|done|again|open|leave" icon slot /> (src/world/kit/Hud.tsx), <SkipButton onSkip /> for a skip, or <HudGlyph icon /> inside a pill.')
   console.error('A picture of the thing itself (not a control) may stay with a `hud-ok: <why>` comment.')
   process.exit(1)
 }

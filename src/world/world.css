@@ -169,7 +169,7 @@
     flex-direction: column;
     gap: 12px;
   }
-  .world .screening-side > :not(.skip-btn, .full-btn) {
+  .world .screening-side > :not(.hud-skip, .full-btn) {
     display: none !important; /* the title pill sets its own display inline */
   }
 }
@@ -197,31 +197,6 @@
     height: 100vw;
     translate: -50% -50%;
     rotate: 90deg;
-  }
-}
-
-.world .skip-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-width: 88px;
-  min-height: 88px;
-  padding: 20px 40px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  font-size: 32px;
-}
-@media (orientation: landscape) and (max-height: 560px) {
-  .world .skip-btn {
-    flex-direction: column;
-    gap: 2px;
-    width: var(--btn);
-    min-width: 0;
-    min-height: 0;
-    padding: 10px 0;
-    font-size: 26px;
   }
 }
 
@@ -911,7 +886,11 @@
 .hud-again { --hud-face: var(--lavender-dark); --hud-shade: #8f79d6; }
 /* Gold with a white picture, like the pink and lavender buttons (a near-black picture on pale butter looked muddy). */
 .hud-open { --hud-face: var(--gold); --hud-shade: #e0a520; }
-.hud-skip { --hud-size: var(--btn); --hud-face: rgba(255, 255, 255, 0.92); --hud-glyph: var(--ink-soft); }
+/* Held to skip (kit/SkipButton.tsx): big enough for the ring that fills round its picture, and no iPad callout. */
+.hud-skip { --hud-face: rgba(255, 255, 255, 0.92); --hud-glyph: var(--ink-soft); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hud-skip > svg:not(.hud-skip-ring) { width: 44%; height: 44%; }
+.hud-btn > .hud-skip-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.hud-skip-ring circle { fill: none; stroke: var(--hotpink); stroke-width: 8; stroke-linecap: round; }
 .hud-at { position: absolute; z-index: var(--z-hud); }
 .hud-top-right { top: calc(var(--safe-top) + 12px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
 .hud-top-center { top: calc(var(--bar-clear) + 4px); left: calc(50% - var(--hud-size) / 2); }

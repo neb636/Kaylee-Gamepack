@@ -1,5 +1,5 @@
 // Baan Huanam Mushroom Farm's screen: the 3D farm (farm3d.ts) with its tap targets, the 👆 after a while with nothing
-// touched, and at the end (every slice shared) the video of real mushrooms growing (skippable: ⏭ 🍄 to the end card; the
+// touched, and at the end (every slice shared) the video of real mushrooms growing (skippable: ⏭ to the end card; the
 // 3D world holds still under it), then the end card: 🔁 the farm again, or 🗺️ back to the Nan map (its stamp
 // lands there). Sparkle sits in the corner (trip/legs/Guide.tsx) and everyone talks out loud in their own voice.
 import { ends } from '../../../../../ends'
@@ -109,7 +109,6 @@ export function Mushrooms({ round, basket, onRound, onBasket, onMap }: Props) {
       {video && (
         <VideoBreak
           video={MUSHROOM_VIDEO}
-          next="🍄"
           onDone={() => {
             setVideo(false)
             setDone(true)

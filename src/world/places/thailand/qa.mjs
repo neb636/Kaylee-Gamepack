@@ -1903,6 +1903,31 @@ motion.push({
   },
 })
 
+// A drive she has done before: a tap on ⏭ only starts its ring, holding it skips to the end of the road (the mushroom
+// farm opens).
+motion.push({
+  name: 'nan-skip',
+  seconds: 9,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&driven=1`)
+    await page.waitForFunction(() => window.__thaiNanQA?.().mode, null, { timeout: 30000 })
+    await page.waitForTimeout(1000)
+  },
+  act: async (page) => {
+    await page.waitForTimeout(2000)
+    const b = await page.getByRole('button', { name: 'Hold to skip' }).boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(200)
+    await page.mouse.up()
+    await page.waitForTimeout(1300)
+    await page.mouse.down()
+    await page.waitForTimeout(900)
+    await page.mouse.up()
+    await page.waitForTimeout(5000)
+  },
+})
+
 // The Nan map's lookout on the 3 road's top bend, open from the start: on a fresh map (no stops yet) she taps it and the
 // little Pajero drives there, then the camera dives into the 3 road. (nan-airport-closed: before the lookout, the
 // airport was the only way to the 3 road, and with no stops it's closed: a tap just flies the tiny plane round.)
@@ -2253,7 +2278,7 @@ motion.push(
       await page.waitForFunction(() => window.__thaiNanQA?.().lastYear, null, { timeout: 90000 })
     },
     act: async (page) => {
-      const b = await page.getByRole('button', { name: 'Hold to skip the story' }).boundingBox()
+      const b = await page.getByRole('button', { name: 'Hold to skip' }).boundingBox()
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
       await page.mouse.down()
       await page.waitForTimeout(900)
@@ -2284,7 +2309,7 @@ motion.push(
       await page.waitForTimeout(1500)
     },
     act: async (page) => {
-      const b = await page.getByRole('button', { name: 'Hold to skip the story' }).boundingBox()
+      const b = await page.getByRole('button', { name: 'Hold to skip' }).boundingBox()
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
       await page.mouse.down()
       await page.waitForTimeout(900)
