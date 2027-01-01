@@ -244,7 +244,8 @@ export function buildStation(bag: Bag, solids: CollisionWorld, grow: (id: 'fern'
     P.box(0.16, TOP, D, WHITE, { at: [0.08, TOP / 2, -D / 2] }),
     P.box(IN.x, TOP, 0.16, WHITE, { at: [IN.x / 2, TOP / 2, -D + 0.08] }),
     P.box(0.16, TOP, D + IN.z, WHITE, { at: [IN.x, TOP / 2, (IN.z - D) / 2] }),
-    P.box(IN.x, 0.1, D, FLOOR[0], { at: [IN.x / 2, DECK - 0.05, -D / 2] }),
+    // (Its edges stop inside the walls: level with their faces, they flickered through the white.)
+    P.box(IN.x - 0.08, 0.1, D - 0.16, FLOOR[0], { at: [(IN.x + 0.08) / 2, DECK - 0.05, -D / 2] }),
   )
   const R = 1.4
   const pane = new Vector3(A / 2 + 0.1, 2.12, 0.02)
