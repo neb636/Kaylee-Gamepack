@@ -37,7 +37,7 @@ import { Fishing, NEW_FISHING, type FishingSave } from './fishing'
 import { Garden, NEW_GARDEN, type GardenSave } from './garden'
 import { buildKitchen, COFFEE_C, FOODS, GLASS_H, LAYERS, MILK_C, type Food, type Kitchen } from './kitchen'
 import { K, PAINTS, RAINBOW } from './kit'
-import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FISH_AT, FISH_BOARD, FISH_DECK, FISH_SEAT, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ARCH, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, GARDEN_AT, HELPERS, ISLET_FLOORS, PACKETS, PALMS, PARASOL, PLOTS, SEA_PETS, SEEDS, SNACKS, STOOLS, TUB, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
+import { BED_Y, BENCH, BENCH_AT, BOARD, BOARD_AT, BOXED, BULBS, COFFEE, COFFEE_AT, COUNTER, DAD_SEAT, DIVE_AT, DIVIDER, DOOR, FISH_AT, FISH_BOARD, FISH_DECK, FISH_POSTS, FISH_SEAT, FRIDGE, FRIDGE_AT, FRONT_Z, HAMMOCK, HAMMOCK_AT, ARCH, BASKET_AT, BURROW, CAN_AT, FENCE, GARDEN, GARDEN_AT, HELPERS, ISLET_FLOORS, PACKETS, PALMS, PARASOL, PLOTS, SEA_PETS, SEEDS, SNACKS, STOOLS, TUB, frontOf, ITEM_IDS, ITEMS, JETTY, JOBS, KITCHEN, LADDER, LADDER_DECK, LADDER_SEA, MOM_SEAT, MOVING_BOX, PORCH, RADIO, ROOM, SEA_Y, SHELLS, SHOWER, SHOWER_AT, SIDE, SINK, SLIDE_OUT, START, SWIM, SWIM_Y, TINS, WALL_H, ZOOM_LOOP, type ItemId, type Job, type XZ } from './layout'
 import { canvas, drawShow, SHOWS, texture } from './paint'
 import { bigBulb, hammer, paintRoller, sponge } from './tools'
 import { bedAt, buildScenery, type Scenery } from './scenery'
@@ -406,8 +406,9 @@ export class SeaHome extends Stage {
     g.blockCircle(BURROW[0], BURROW[1], 0.36)
     g.blockCircle(BASKET_AT[0], BASKET_AT[1], 0.36)
     for (const [px, pz, s] of STOOLS) g.blockCircle(px, pz, 0.34 * s)
-    // The fishing deck: its board, the paddling pool, her cushion on the edge.
+    // The fishing deck: the two posts at its corners, its board, the paddling pool, her cushion on the edge.
     g.block(FISH_BOARD.x - FISH_BOARD.w / 2 - 0.08, FISH_BOARD.x + FISH_BOARD.w / 2 + 0.08, FISH_BOARD.z - 0.12, FISH_BOARD.z + 0.12)
+    for (const [x, z] of FISH_POSTS) g.blockCircle(x, z, 0.14)
     g.blockCircle(TUB.x, TUB.z, TUB.r + 0.04)
     g.block(FISH_SEAT[0] - 0.31, FISH_SEAT[0] + 0.31, FISH_SEAT[1] - 0.37, FISH_SEAT[1] + 0.09)
     this.nav = g

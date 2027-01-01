@@ -44,6 +44,8 @@ export const PARASOL: XZ = [-15.3, 7.1]
 export const STOOLS: [number, number, number][] = [[-16.3, 7.4, 1], [-15.5, 8.0, 0.8]]
 /** The fishing spot: a little deck of its own on the front of the jetty. */
 export const FISH_DECK: Rect = [-11.5, -8.1, JETTY[3], 6.7]
+/** The posts that stand up at its two outer corners. */
+export const FISH_POSTS: XZ[] = [[FISH_DECK[0] + 0.2, FISH_DECK[3] - 0.15], [FISH_DECK[1] - 0.2, FISH_DECK[3] - 0.15]]
 export const DECKS: Rect[] = [PORCH, SIDE, JETTY, FISH_DECK]
 
 /** The sea's top, how deep she floats in it, and its sandy bed. */

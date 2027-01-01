@@ -83,7 +83,7 @@ export const sfx = {
   nibble: clip(own('fish-nibble', nibble), () => tone(700, 500, 0.07, 0.1), { vol: 0.9, jitter: 0.1 }),
   gulp: clip(own('fish-gulp', sametClip('samet-pop')), () => tone(300, 90, 0.2, 0.2), { vol: 0.9 }),
   /** The line running through the rod: higher, the harder it pulls (0..1). */
-  reel: held(own('fish-reel', whoop), (_v: number) => tone(900, 880, 0.03, 0.03, 'square'), (v: number) => ({ rate: 0.9 + v * 0.35, vol: houseClip('fish-reel') ? 0.4 : 0 })),
+  reel: held(own('fish-reel'), (_v: number) => tone(900, 880, 0.03, 0.03, 'square'), (v: number) => ({ rate: 0.9 + v * 0.35, vol: 0.4 })),
   thrash: clip(own('fish-thrash', sametClip('samet-splash')), sametSfx.splash, { vol: 0.5, jitter: 0.15 }),
   leap: clip(leap, sametSfx.splash, { vol: 0.7, jitter: 0.06 }),
   landed: clip(own('fish-landed', catchFish), sametSfx.splash, { vol: 0.9 }),
