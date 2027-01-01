@@ -3,7 +3,7 @@
 // (`meta.videos[].after`, skippable), then back to the country's map (or the home
 // screen, if she came from a card there). A country's Place.tsx uses it like this:
 //
-//   const stamp = useStampFlow(props)                       // options: closeIcon, layer, videoNext, facts, after
+//   const stamp = useStampFlow(props)                       // options: closeIcon, layer, facts, after
 //   const info = meta.activities.find((a) => a.id === activity)
 //   if (Activity && info)
 //     return <>
@@ -32,8 +32,6 @@ export interface StampFlowOptions {
   closeIcon?: string
   /** Where that button goes, for a screen reader (default "Back to the map"). Home always says "Back to the games". */
   closeLabel?: (info: ActivityInfo) => string
-  /** The video's way-on button (default 🗺️). */
-  videoNext?: string
   /** Put the stamp and the video on their own full-screen layer above a 3D scene (z-index 100). */
   layer?: boolean
   /** Facts for the stamp screen (default: the country's own). */
@@ -83,7 +81,6 @@ export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap
         layer(
           <VideoBreak
             video={video}
-            next={home ? '🏠' : opts.videoNext}
             onDone={() => {
               setVideo(null)
               backToMap()

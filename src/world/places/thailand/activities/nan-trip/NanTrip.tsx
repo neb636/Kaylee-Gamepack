@@ -93,9 +93,9 @@ function driveTo(place: PlaceId): At {
   return { section: 'drive', road: PLACES[place].road, to: place === 'airport' ? '' : place === 'town' ? 'cup' : place }
 }
 
-/** Which drive it is, for remembering the ones she has done: where it goes (the 3 road to the airport and a road from a
- *  bare link go by the road). */
-const driveId = (road: RoadId, to: string) => to || road
+/** Which drive it is, for remembering the ones she has done: where it goes (a road from a bare link goes by the road).
+ *  Empty on the 3 road: counting its bends is a game of its own, so it never gets a ⏭. */
+const driveId = (road: RoadId, to: string) => (road === 'three' ? '' : to || road)
 
 /** The legs punched on the boarding pass before `next`'s: the way there up to it, and the stops done. */
 function doneBefore(next: NanSection, stops: Stop[], punch: string | null) {
@@ -182,7 +182,7 @@ export function NanTrip({ home, onExit, onTrip, onDone }: Props = {}) {
   // done on this trip counts, and so does the link's `driven=1` for the drive it opens.
   const [drives, setDrives] = useSaved<string[]>('thailand-nan-drives', [])
   const [linkDriven] = useState(() => (at.section === 'drive' && param('driven') === '1' ? driveId(at.road, at.to) : ''))
-  const driven = (id: string) => drives.includes(id) || id === linkDriven || (stops as string[]).includes(id)
+  const driven = (id: string) => !!id && (drives.includes(id) || id === linkDriven || (stops as string[]).includes(id))
   // Away from the Nan map (on a road, at a stop, at the Cup, at the viewpoint): the browser's Back and the top-left map
   // button both go back to the Nan map, not off to the Thailand map. (Before the enter effect below: the map's entry
   // is kept behind the first away section's.)
@@ -433,7 +433,7 @@ export function NanTrip({ home, onExit, onTrip, onDone }: Props = {}) {
         road={three ? 'three' : at.section === 'drive' ? at.road : 'valley'}
         view={three}
         to={three || at.section !== 'drive' ? '' : at.to}
-        canSkip={!!drive && driven(drive)}
+        canSkip={driven(drive)}
         onArrive={() => drive && setDrives((d) => (d.includes(drive) ? d : [...d, drive]))}
         onRoad={(road) => setAt({ section: 'drive', road, to: road === 'three' && lookout ? 'lookout' : '' })}
         onStop={(road, stop) => {

@@ -1,5 +1,5 @@
 // Bo Kluea's salt hut's screen: the 3D hut and the village street (salt3d.ts) with its tap targets, the 👆 after a while
-// with nothing touched, and at the end (the bags on the shelf) the video of real salt being made (skippable: ⏭ 🧂
+// with nothing touched, and at the end (the bags on the shelf) the video of real salt being made (skippable: ⏭
 // back to the end card; the 3D world holds still under it), then the end card: 🔁 the salt hut again, or 🗺️ back to the
 // Nan map (its stamp lands there). Pa Kluea's story (story.ts) plays its films over it: FilmOverlay draws their words,
 // the memory's storybook look and the hold-to-skip ⏭. Sparkle sits in the corner (trip/legs/Guide.tsx, hidden under the end card) and
@@ -117,7 +117,6 @@ export function Salt({ round, onRound, onMap }: Props) {
       {video && (
         <VideoBreak
           video={SALT_VIDEO}
-          next="🧂"
           onDone={() => {
             setVideo(false)
             setDone(true)

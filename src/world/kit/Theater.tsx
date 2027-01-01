@@ -6,6 +6,7 @@ import { say, SparklePuppet, sounds, useOnline, useSayOnMount, type PuppetHandle
 import { WORLD_LINES } from '../lines'
 import type { PlaceMeta, PlaceVideo } from '../types'
 import { BarPill, TopBar } from './Chrome'
+import { SkipButton } from './SkipButton'
 import { Flag } from './Flag'
 import { FullButton, YouTubePlayer } from './YouTubePlayer'
 
@@ -224,9 +225,8 @@ function Screening({ video, onDone, full, onFull, children }: { video: PlaceVide
   )
 }
 
-/** After an activity's stamp: "Want to see real koalas?" with the video and a big Skip button. */
-/** A video offered between two things (after a stamp, at the end of a stop). `next` is where skip goes (default 🗺️). */
-export function VideoBreak({ video, onDone, next = '🗺️' }: { video: PlaceVideo; onDone: () => void; next?: string }) {
+/** A video offered between two things (after a stamp: "Want to see real koalas?", at the end of a stop), with ⏭. */
+export function VideoBreak({ video, onDone }: { video: PlaceVideo; onDone: () => void }) {
   const [full, setFull] = useFullMode()
   const online = useOnline()
   useEffect(() => void (online && say(video.say)), [video])
@@ -242,18 +242,7 @@ export function VideoBreak({ video, onDone, next = '🗺️' }: { video: PlaceVi
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'absolute', inset: 0, zIndex: 40, display: 'flex' }}>
       <Stage full={full}>
         <Screening video={video} onDone={done} full={full} onFull={setFull}>
-          <motion.button
-            aria-label="Skip the video"
-            className="skip-btn"
-            whileTap={{ scale: 0.9 }}
-            onClick={() => {
-              sounds.pop()
-              done()
-            }}
-          >
-            <span>⏭</span>
-            <span>{next}</span>
-          </motion.button>
+          <SkipButton slot={null} onSkip={done} />
         </Screening>
       </Stage>
     </motion.div>

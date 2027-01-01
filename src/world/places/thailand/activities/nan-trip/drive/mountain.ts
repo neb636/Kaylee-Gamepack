@@ -1075,11 +1075,11 @@ export class NanDrive implements World3D {
     }
   }
 
-  /** ⏭ (Drive.tsx: she has driven here before): parked at the end of the road, wherever it was (even mid-tumble). The 3
-   *  road's viewpoint still plays its one, two, three. */
+  /** ⏭ (Drive.tsx: she has driven here before): parked at the end of the road, wherever it was (even mid-tumble). Not
+   *  on the 3 road: counting its bends is the game. */
   skip() {
-    if (this.phase !== 'drive') return
-    const { road, cloud, count, id } = this.r
+    if (this.phase !== 'drive' || this.r.id === 'three') return
+    const { road, cloud } = this.r
     const c = this.car
     this.fall = null
     this.drop = 0
@@ -1100,12 +1100,10 @@ export class NanDrive implements World3D {
     c.tilt.rotation.set(0, 0, 0)
     c.body.rotation.set(0, 0, 0)
     this.poseCar(0)
-    // (Past the cloud and the bends without their moments.)
+    // (Past the cloud without its moment.)
     this.cloudK = 0
     this.wasAbove = !!cloud && this.carY() > cloud.y1 + 1
-    this.counted = count.length
-    this.setPhase(id === 'three' ? 'view' : 'end')
-    if (id === 'three') this.viewT = VIEW_POP - 0.6
+    this.setPhase('end')
     this.rig.setShot(this.shot(), true)
     this.emitHud()
   }

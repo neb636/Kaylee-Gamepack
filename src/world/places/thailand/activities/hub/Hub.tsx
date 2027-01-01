@@ -2,6 +2,7 @@
 // room upstairs (deep-linkable spots, sections.ts). The 3D house is HouseView.
 // Sparkle (Guide) says the few things there are to say; the family say hello themselves.
 import { HudButton } from '../../../../kit/Hud'
+import { SkipButton } from '../../../../kit/SkipButton'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { onDevice, say, sounds, useSaved, type Line } from '../../../../../sdk'
@@ -283,7 +284,7 @@ export function Hub({ meta, stamps, openActivity, home }: PlaceProps) {
         </button>
       )}
       {arriving && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip" onClick={() => houseRef.current?.skipArrival()} />
+        <SkipButton onSkip={() => houseRef.current?.skipArrival()} />
       )}
       {allStamps && !playing && !arriving && (
         <HudButton role="open" icon="party" slot="bottom-right" pulse label="Party" onClick={() => openActivity('party')} style={{ opacity: meta.activities.length ? 1 : 0.85 }} />

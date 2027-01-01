@@ -7,9 +7,10 @@
 // family's photo with the 3 behind them and the end card offers ✈️🏠 home (from the airport; from the lookout, 🔁 and 🗺️
 // back to the map). Every drive (and every 🔁) rolls its own
 // weather and traffic (roads.ts rollDrive); a link's `weather` holds for the drive it opens.
-// Once she has driven somewhere (NanTrip.tsx remembers), ⏭ skips that drive to the end of its road.
+// Once she has driven somewhere (NanTrip.tsx remembers), ⏭ skips that drive to the end of its road (never the 3 road).
 import { ends } from '../../../../../ends'
 import { EndCard as HudEnd, HudButton } from '../../../../../kit/Hud'
+import { SkipButton } from '../../../../../kit/SkipButton'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -22,7 +23,7 @@ import { TripGuide, type TripGuideHandle } from '../../../trip/legs/Guide'
 import { drawPhoto } from '../photo'
 import { Snapshot } from '../Snapshot'
 import { nanRoad, ROAD_IDS, rollDrive, WEATHERS, type RoadId, type Weather } from './roads'
-import { sounds, useTimers } from '../../../../../../sdk'
+import { useTimers } from '../../../../../../sdk'
 
 const hashParam = (k: string) => new URLSearchParams(location.hash.split('?')[1] ?? '').get(k) ?? ''
 /** The weather a link states (`?weather=rain`), read when the drive first opens. */
@@ -141,7 +142,7 @@ export function Drive({ road, view = false, to = '', canSkip = false, onArrive, 
       )}
       {mode === 'webgl' && <TripGuide ref={guideRef} hidden={hud.phase === 'end'} />}
       {canSkip && hud.phase === 'drive' && !view && mode === 'webgl' && (
-        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); worldRef.current?.skip() }} style={{ zIndex: 33 }} />
+        <SkipButton onSkip={() => worldRef.current?.skip()} />
       )}
       <CountPop count={hud.count} />
       <AnimatePresence>{photo && mode === 'webgl' && <Snapshot key="three" src={threePhoto} />}</AnimatePresence>
