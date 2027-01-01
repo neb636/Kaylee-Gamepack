@@ -783,8 +783,6 @@ export const LIT = ['#FF9CC3', '#FFE08A', '#8FE3C8', '#8FD0FF', '#C7B5FF']
 export class LightsWork implements Work {
   readonly id = 'lights'
   private lit = new Set<number>()
-  private tall = false
-  private half = 0
   constructor(private c: Ctx) {
     c.walk([-0.6, 4.6], () => c.k.face(0))
     // (Back after a break: the ones she lit are still on, and it's as late as it was.)
@@ -792,9 +790,10 @@ export class LightsWork implements Work {
     if (on.length < BULBS) for (const i of on) this.lit.add(i)
   }
   shot(tall: boolean): Shot {
-    this.tall = tall
     const n = this.lit.size
-    if (tall) return { center: V(this.half ? PORCH[1] - 4.3 : PORCH[0] + 4.4, 1.75, 4.4), half: V(4.5, 2.1, 1.8), yaw: 0, pitch: 8, minDist: 6 }
+    // (On a tall screen, half the string at a time: the left, then the right once the left is all lit.)
+    const right = [...Array(BULBS).keys()].every((q) => q >= BULBS / 2 || this.lit.has(q))
+    if (tall) return { center: V(right ? PORCH[1] - 4.3 : PORCH[0] + 4.4, 1.75, 4.4), half: V(4.5, 2.1, 1.8), yaw: 0, pitch: 8, minDist: 6 }
     return { center: V((PORCH[0] + PORCH[1]) / 2, 1.75, 4), half: V(9 - n * 0.02, 2.0, 1.8), yaw: 0, pitch: 8, minDist: 6 }
   }
   private near(x: number, y: number) {
@@ -810,7 +809,6 @@ export class LightsWork implements Work {
     sfx.note(n - 1)
     c.stars.burst(c.house.bulbs[i].at, 9, 1.4, 1, 0.8, 0.13)
     c.dusk(n / BULBS)
-    if (this.tall && !this.half && [...Array(BULBS).keys()].filter((q) => q < BULBS / 2).every((q) => this.lit.has(q))) this.half = 1
     if (n === BULBS) c.finish(0.8)
   }
   down(x: number, y: number) {

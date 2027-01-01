@@ -24,7 +24,7 @@ export function bedAt(x: number, z: number) {
   const past = (isletOut(x, z) - 1) * ((ISLET.rx + ISLET.rz) / 2)
   const isle = Math.max(0, 1 - Math.max(0, past + 0.35) / 4.2)
   const up = isle * isle * (3 - 2 * isle)
-  const off = Math.max(0, Math.hypot(x, z - 4) - 24) * 0.09
+  const off = Math.max(0, Math.hypot(x, z - 4) - 24) * 0.09 * (1 - up)
   // (The top of the island is flat, just under the height of the decks: nothing on it sinks in or floats.)
   return BED_Y + up * (-0.015 - BED_Y) - off + Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.1 * (1 - up)
 }

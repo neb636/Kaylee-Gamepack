@@ -99,6 +99,8 @@ try {
             if (!way?.length || Math.hypot(way.at(-1)[0] - to[0], way.at(-1)[1] - to[1]) > 0.3) throw Error('Sea house: no way to the ' + what)
           }
           for (const [a, b, c, d] of ISLET_FLOORS) for (const [x, z] of [[a, c], [a, d], [b, c], [b, d]]) if (isletOut(x, z) > 0.98) throw Error(`Sea house: she would walk off the sand at ${x}, ${z}`)
+          const { bedAt } = await import('/src/world/places/thailand/activities/sea-house/scenery.ts')
+          for (const [x, z] of [GARDEN_AT, BALL, SANDCASTLE, ...STOOLS, ...ISLET_FLOORS.flatMap(([a, b, c, d]) => [[a, c], [a, d], [b, c], [b, d]])]) if (Math.abs(bedAt(x, z)) > 0.1) throw Error(`Sea house: the sand isn't level with her feet at ${x}, ${z}: ${bedAt(x, z).toFixed(2)}`)
           // The garden: in under the arch to the back of the bed, seeds in every hole, water till they're all in bloom (she
           // walks along behind the bed after the can), something pulled out, and off again.
           go('to the garden', q => q.mode === 'garden', 'garden')
