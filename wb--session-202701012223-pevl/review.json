@@ -1,9 +1,0 @@
-{
-  "title": "Sea house: the roof stops flickering",
-  "checkIn": "fix",
-  "kaylee": "The roof tiles on the beach house have clean round edges and don't flicker when the camera moves.",
-  "questions": [],
-  "pictures": [{ "title": "The roof", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Same camera: ragged tile edges before, clean ones after" }],
-  "links": [{ "label": "See the roof", "hash": "#/world/thailand/sea-house/home?at=porch&fixed=all" }],
-  "scenes": [{ "label": "The sea house", "hash": "#/world/thailand/sea-house/home?at=porch&fixed=all" }]
-}
