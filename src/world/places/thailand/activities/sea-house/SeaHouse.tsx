@@ -9,9 +9,13 @@ import { onDevice } from '../../../../../sdk/device'
 import { Anchors } from '../../../../engine3d/Anchors'
 import { View3D, type RenderMode } from '../../../../engine3d/View3D'
 import { HudButton } from '../../../../kit/Hud'
-import { useSections } from '../../../../kit/sections'
+import { updateStickyParam, useSections } from '../../../../kit/sections'
 import { useTopLeft } from '../../../../kit/topLeft'
+import { BARE, formatLook, LOOK_KEY, type Style } from '../../characters/style'
+import { L } from '../../lines'
 import { TripGuide, type TripGuideHandle } from '../../trip/legs/Guide'
+import { cleanDoor, DOOR_KEY, type DoorPhoto } from '../hub/wardrobe/door'
+import type { DrawerId } from '../hub/wardrobe/furniture'
 import { pretendFishing } from './fishing'
 import { pretendGarden } from './garden'
 import { HOME_ANCHORS, NEW_HOME, SeaHome, type HomeSave, type HomeStart, type Mode } from './home'
@@ -54,6 +58,13 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   })
   const state = useRef<HomeSave>(open.from.save)
   const [mode, setMode] = useState<Mode>(open.from.mode)
+  // Her wardrobe: her look and the pictures on its door are the same ones as at Agong's house (hub/Hub.tsx).
+  const [, saveLook] = useSaved<Style>(LOOK_KEY, BARE)
+  const [savedDoor, saveDoor] = useSaved<DoorPhoto[]>(DOOR_KEY, [])
+  const door = useRef<DoorPhoto[] | null>(null)
+  door.current ??= cleanDoor(savedDoor)
+  const [drawer, setDrawer] = useState<DrawerId | null>(() => (start === 'wardrobe' && param('drawer') ? (param('drawer') as DrawerId) : null))
+  const pulled = useRef(drawer)
   const [gl, setGl] = useState<RenderMode>('webgl')
   const [key, setKey] = useState(0)
   const [dark, setDark] = useState(false)
@@ -64,14 +75,15 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
   const link = (m: Mode, first = false) => {
     const s = state.current
     const id: StartId = m === 'roam' ? (first && start === 'swim' ? 'swim' : s.fixed.length || s.party ? 'home' : 'arrive') : m
-    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))], ...(first && { at: open.from.at }), ...(first && id === 'garden' && { garden: param('garden') }), ...(first && id === 'fishing' && { fish: param('fish') }) })
+    enter(id, { fixed: s.fixed.length === 0 ? 'none' : s.fixed.length === JOBS.length ? 'all' : s.fixed.join(','), color: PAINT_NAMES[Math.max(0, (PAINTS as readonly string[]).indexOf(s.color))], ...(first && { at: open.from.at }), ...(id === 'wardrobe' && pulled.current && { drawer: pulled.current }), ...(first && id === 'garden' && { garden: param('garden') }), ...(first && id === 'fishing' && { fish: param('fish') }) })
   }
   useEffect(() => link(mode, true), [])
 
   const make = (renderer: WebGLRenderer) => {
     // (Rebuilt after the iPad took the screen away: the house as it is now, and she's on the porch.)
-    const from: HomeStart = key ? { save: state.current, mode: 'roam', at: 'porch', intro: false } : open.from
-    const w = new SeaHome(
+    const from: HomeStart = key ? { save: state.current, mode: 'roam', at: 'porch', intro: false, door: door.current ?? [] } : { ...open.from, door: door.current ?? [], drawer: pulled.current }
+    let w: SeaHome | undefined
+    w = new SeaHome(
       renderer,
       {
         say: (l, mute?: boolean) => guide.current?.speak(l, mute),
@@ -87,11 +99,24 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
           setMode(m)
           link(m)
         },
+        look: (s) => {
+          saveLook(s)
+          updateStickyParam('look', formatLook(s))
+        },
+        photos: (l) => {
+          door.current = l
+          saveDoor(l)
+        },
+        drawer: (d) => {
+          pulled.current = d
+          setDrawer(d)
+          if (w?.mode === 'wardrobe') link('wardrobe')
+        },
         sleep: setDark,
         over: () => {
           burst()
           onDone()
-          w.go('roam')
+          w?.go('roam')
         },
       },
       from,
@@ -152,7 +177,7 @@ export function SeaHouse({ onDone }: { onDone(): void }) {
           </motion.div>
         )}
       </AnimatePresence>
-      {gl === 'webgl' && <TripGuide ref={guide} corner={close ? { width: '130px', height: '120px' } : undefined} />}
+      {gl === 'webgl' && <TripGuide ref={guide} again={mode !== 'wardrobe' ? undefined : drawer === 'paint' ? L.wardrobe.paint : drawer ? L.wardrobe.drawer : L.wardrobe.open} corner={close ? { width: '130px', height: '120px' } : undefined} />}
     </div>
   )
 }

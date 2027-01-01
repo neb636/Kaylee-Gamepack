@@ -265,17 +265,13 @@ export const STARTS = {
   downstairs: { floor: 0 as const, x: 0.2, z: -1.3, face: 160 },
   upstairs: { floor: 1 as const, x: -2.2, z: -7.6, face: 135 },
   family: { floor: 0 as const, x: 1.05, z: 1.75, face: 0 },
-  /** On the rug in front of her wardrobe, facing the wardrobe's camera (WARDROBE_YAW). */
+  /** On the rug in front of her wardrobe, facing the wardrobe's camera (wardrobe/room.ts). */
   wardrobe: { floor: 1 as const, x: DIM.wardrobe.rug.x, z: DIM.wardrobe.rug.z, face: 52 },
   /** The game table's sections: at its use spot (the Hub starts her seated on her stool, `at=game-table`). */
   ...tableStarts,
 }
 /** Where the cousin sits at the game table (a family spot for House.placeFamily). */
 export const GAME_SEAT = { floor: 1 as const, x: DIM.gameTable.them.x, z: DIM.gameTable.z, face: -90, pose: 'sit' as const, seat: DIM.gameTable.them.seat }
-/** Degrees: where the wardrobe's camera looks from (camera.ts's yaw: from the right, across her room toward the left
- *  wall), and so the way she faces to show off. */
-export const WARDROBE_YAW = 52
-
 /** The family photo on the sidewalk in front of Agong's house: grown-ups behind, each kid in front, beside a parent. */
 export const PHOTO: { back: string[]; front: [string, number][]; backZ: number; frontZ: number; spacing: number } = {
   back: ['bird', 'joy', 'jum', 'agong', 'ji', 'nick', 'ja', 'sri'],
