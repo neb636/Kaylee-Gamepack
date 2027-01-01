@@ -1,3 +1,0 @@
-!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a2d359-bae3-0000-1556-412f3e68b357";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="a42b04bf-d568-5d30-a15f-fc8a2cd28f7a")}catch(e){}}();
-var e=`/Kaylee-Gamepack/assets/toot-BdL2KnMC.mp3`,t=`/Kaylee-Gamepack/assets/knock-BDa7tBEK.mp3`;export{e as n,t};
-//# chunkId=a42b04bf-d568-5d30-a15f-fc8a2cd28f7a
