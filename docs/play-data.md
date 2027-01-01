@@ -16,15 +16,25 @@ because plan mode ignores the rule.
 |---|---|---|
 | **Her** (the target audience) | `target_audience: true` on every event, and one identified person, `target-audience`, for all her devices | everything |
 | **The user** (a tester) | `?tester=1` once per browser (`?tester=0` undoes it), before the `#` or after it (`…/#/world?tester=1`); `tester: true` on its events | errors (`$exception`), performance reports (`perf_report`) and logs only |
+| **Her, on a tester's device** | `target_audience: true` and `borrowed_device: true`, under that device's own id, while its pill says "Her turn" | everything |
+| **A tester, on her device** | `tester: true`, never `target_audience`, while its pill says "Testing" | what a tester sends |
 | Anyone else on the public site | nothing | everything, untagged: leave it out |
 
+- **Who is playing right now** is the pill under the hello on the home screen (`src/shell/PlayingPill.tsx`, `src/playing.ts`;
+  and on the "Let's play!" screen a game link opens, where a tap keeps the link). It's inside the page, so it works in a Home Screen app. Making
+  her play count is one tap; making it stop takes a times table (she can't switch it off by herself). The switch ends
+  after 30 minutes without a touch. Each tap restarts the page, and previews and review tabs have no pill.
+  Her home screen's covers ignore a tester's play on her device; stamps earned there stay.
+- **Never `identify` a borrowed device as her:** it would merge that device's history into hers. `target_audience` on the
+  events is what the dashboards read. Her play on borrowed devices counts since this shipped (January 2027); before that
+  it was never sent.
 - **Her iPad** was found in the data on 2026-11-21: an 820×1180 screen that reports itself as "Mac OS X / Safari"
   (iPads do), in Bangkok while she was there. Its two anonymous ids are listed in `src/posthog.ts`
   (`TARGET_AUDIENCE_IDS`): the iPad tags itself on its next launch. Before that, its events aren't tagged. Find them by
   `distinct_id`:
   - `01a17bf5-be61-78c6-96d3-10f54e01ffb3`: Safari, 2026-10-27 to 2026-11-12
   - `01a1d15e-e84c-7f57-9643-727cd59f29e5`: the Home Screen app, since 2026-11-12
-- **A tester's browser goes quiet**: it sends no play at all, only errors and performance. Each
+- **A tester's browser goes quiet**: it sends no play at all, only errors and performance (unless it's her turn). Each
   browser keeps its own tag: Safari and Chrome each need `?tester=1` once. A Home Screen app has no address bar and
   its own storage, so the link can't reach it: find its anonymous id (`standalone: true` on `app_storage`, the screen
   size) and add it to `TESTER_IDS` in `src/posthog.ts`, which tags it on its next launch (`?tester=0` lasts one launch).

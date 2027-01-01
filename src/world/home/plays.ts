@@ -1,7 +1,7 @@
 // What she has played, remembered on this device: the home screen's covers come from it (picks.ts). It listens to her
 // play diary (diary.ts), so a game counts however she got there: a cover, a link, or walking to it in Agong's house.
 import { savedKey } from '../../sdk/hooks'
-import posthog, { isPostHogEnabled } from '../../posthog'
+import posthog, { isPostHogEnabled, testingOnHers } from '../../posthog'
 import { allGames, gameAt } from '../cards'
 import { onSection } from '../diary'
 import { ends, type EndEvent } from '../ends'
@@ -39,6 +39,7 @@ export function readPlays(): Plays {
 }
 
 function addPlay(key: string, seconds: number, now = Date.now()) {
+  if (testingOnHers) return // her covers stay hers
   const plays = readPlays()
   const before = plays[key]
   plays[key] = { score: Math.round((before ? scoreAt(before, now) : 0) + seconds), last: now }

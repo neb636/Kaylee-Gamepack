@@ -1,5 +1,6 @@
 import posthog, { type BeforeSendFn } from 'posthog-js'
 import { keepOffline, startOutbox } from './analytics-outbox'
+import { clearSwitch, readSwitch, watchSwitch, type Who } from './playing'
 import { reportStorage } from './storage-report'
 
 const apiKey = import.meta.env.VITE_POSTHOG_KEY
@@ -18,6 +19,7 @@ export const sendsPerf = isPostHogEnabled || perfOnly
 // play data decides what gets built, fixed or retired. Testers (the user's own devices) send errors and performance reports only.
 //   ?target_audience=1 / ?target_audience=0   tags or untags this browser as hers
 //   ?tester=1 / ?tester=0                      tags or untags this browser as a tester's
+// The tag is whose device it is. Who is playing on it right now can differ: the pill on the home screen (src/playing.ts).
 // Her iPad was found in the data before there was a tag (2026-11-21): its anonymous ids tag it on its next launch.
 const TARGET_AUDIENCE_IDS = new Set([
   '01a1d15e-e84c-7f57-9643-727cd59f29e5', // her iPad's Home Screen app, since 2026-11-12
@@ -61,6 +63,7 @@ function tag(key: string, param: string): boolean {
       cleared.add(param)
     }
     if (value !== null) {
+      clearSwitch()
       url.searchParams.delete(param)
       hashParams.delete(param)
       const rest = hashParams.toString()
@@ -105,14 +108,29 @@ const hasTag = (key: string) => {
   }
 }
 
+const savedId = sendsPerf ? savedDistinctId() : undefined
 const taggedTester = perfOnly ? hasTag('gamepack.tester') : isPostHogEnabled && tag('gamepack.tester', 'tester')
-const knownTester = sendsPerf && !taggedTester && !cleared.has('tester') && TESTER_IDS.has(savedDistinctId() ?? '')
+const knownTester = sendsPerf && !taggedTester && !cleared.has('tester') && TESTER_IDS.has(savedId ?? '')
 if (knownTester && !perfOnly) saveTag('gamepack.tester')
-export const isTester = taggedTester || knownTester
+const testersDevice = taggedTester || knownTester
+const taggedHers = !testersDevice && (perfOnly ? hasTag('gamepack.target-audience') : isPostHogEnabled && tag('gamepack.target-audience', 'target_audience'))
+const knownHers = !testersDevice && !cleared.has('target_audience') && savedId !== undefined && (savedId === TARGET_AUDIENCE_ID || TARGET_AUDIENCE_IDS.has(savedId))
+
+/** Whose device this is, or null: anyone else's. */
+export const deviceOwner: Who | null = testersDevice ? 'tester' : taggedHers || knownHers ? 'her' : null
+const switched = deviceOwner ? readSwitch() : null
+/** She is playing on a tester's device: her play counts, under the device's own id. Never in a tab that judges a build. */
+const borrowed = deviceOwner === 'tester' && switched === 'her' && isPostHogEnabled && reviewOf === null
+/** A tester has her device: nothing they do counts as hers. */
+export const testingOnHers = deviceOwner === 'her' && switched === 'tester'
+export const isTester = (deviceOwner === 'tester' && !borrowed) || testingOnHers
 /** Also time the GPU and the touch (src/world/engine3d/gpuWatch.ts)? Only where a build is being judged: a PR preview, the
  *  live site opened from a review page, a tester's browser. It's a little extra work, so never while she plays. */
 export const timesLag = perfOnly || reviewOf !== null || isTester
-let isTargetAudience = !isTester && (perfOnly ? hasTag('gamepack.target-audience') : isPostHogEnabled && tag('gamepack.target-audience', 'target_audience'))
+let isTargetAudience = borrowed || (deviceOwner === 'her' && !testingOnHers)
+/** The pill that says who is playing is for these devices, and only where play is sent. */
+export const showsPlaying = isPostHogEnabled && deviceOwner !== null && reviewOf === null
+if (showsPlaying) watchSwitch(switched)
 /** No play data from this tab. */
 const quiet = isTester || reviewOf !== null
 
@@ -120,11 +138,15 @@ const quiet = isTester || reviewOf !== null
 const TESTER_EVENTS = new Set(['$exception', 'perf_report'])
 const noPlayFromTesters: BeforeSendFn = (cr) => (!quiet || TESTER_EVENTS.has(cr.event) ? cr : null)
 
-/** Every event from her devices says so, from the very first pageview. */
+/** Every event she makes says so, from the very first pageview. PostHog remembers the tags (`register`), so after a switch
+ *  the other one is taken off. */
 const markTargetAudience: BeforeSendFn = (cr) => {
   if (!isTester && !isTargetAudience && !cleared.has('target_audience') && TARGET_AUDIENCE_IDS.has(posthog.get_distinct_id())) isTargetAudience = true
-  if (isTargetAudience) cr.properties = { ...cr.properties, target_audience: true }
-  if (isTester) cr.properties = { ...cr.properties, tester: true }
+  const { target_audience: _hers, tester: _testers, ...properties } = cr.properties
+  if (isTargetAudience) properties.target_audience = true
+  if (borrowed) properties.borrowed_device = true
+  if (isTester) properties.tester = true
+  cr.properties = properties
   return cr
 }
 
@@ -156,7 +178,8 @@ if (enabledForBuild) {
       advanced_disable_feature_flags_on_first_load: isTester,
     })
     // An untagged browser forgets the tag everywhere: the saved property, and her shared identity (a fresh anonymous id).
-    if (cleared.has('tester')) {
+    // So does a device that changed hands since the last launch (her own identity stays).
+    if (cleared.has('tester') || (!isTester && posthog.get_property('tester'))) {
       posthog.unregister('tester')
       posthog.resetPersonPropertiesForFlags()
     }
@@ -165,10 +188,12 @@ if (enabledForBuild) {
       if (posthog.get_distinct_id() === TARGET_AUDIENCE_ID) posthog.reset()
     }
     if (isTester) {
+      posthog.unregister('target_audience')
       posthog.register({ tester: true })
       // Testers send no events, so PostHog never stores this on a person: it goes with each flags request instead.
       posthog.setPersonPropertiesForFlags({ tester: true })
-    } else if (isTargetAudience || (!cleared.has('target_audience') && TARGET_AUDIENCE_IDS.has(posthog.get_distinct_id()))) {
+    } else if (!borrowed && (isTargetAudience || (!cleared.has('target_audience') && TARGET_AUDIENCE_IDS.has(posthog.get_distinct_id())))) {
+      // (Never on a borrowed device: it would merge that device's person into hers.)
       // One person for all her devices, so a device whose storage iOS cleared joins her again once it's tagged.
       isTargetAudience = true
       saveTag('gamepack.target-audience')
@@ -176,8 +201,9 @@ if (enabledForBuild) {
       if (posthog.get_distinct_id() !== TARGET_AUDIENCE_ID) posthog.identify(TARGET_AUDIENCE_ID, { target_audience: true })
     }
     // Events saved offline before this browser became a tester's follow today's rule, marked as a tester's.
+    // Play already marked as hers always goes: she made it before the device changed hands.
     // (By the browser's tag, not `quiet`: a review tab must still send the play her browser saved.)
-    startOutbox(apiHost, apiKey, (e) => (!isTester ? e : TESTER_EVENTS.has(e.event) ? { ...e, properties: { ...e.properties, tester: true } } : null))
+    startOutbox(apiHost, apiKey, (e) => (!isTester || e.properties.target_audience === true ? e : TESTER_EVENTS.has(e.event) ? { ...e, properties: { ...e.properties, tester: true } } : null))
     void reportStorage((event, props) => posthog.capture(event, props))
   }
 }

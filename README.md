@@ -61,6 +61,7 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 
 1. **PostHog:** the repository variables and secrets in `docs/play-data.md` (Setup). Open the main site once with
    `?tester=1` in each of your own browsers so they send errors only, not play data.
+   When she plays on one of them, tap the **Testing** pill on its home screen first (`docs/play-data.md`, Who is who).
 2. After the first deploy to `main` creates the `gh-pages` branch:
    Settings → Pages → *Deploy from a branch* → `gh-pages` / `(root)`.
 

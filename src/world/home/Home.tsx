@@ -10,7 +10,7 @@ import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, use
 import { ChristmasSnow, ChristmasTree } from '../../shell/seasonal/Christmas'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { HiKaylee } from '../../shell/Sky'
-import { TesterBadge } from '../../shell/TesterBadge'
+import { PlayingPill } from '../../shell/PlayingPill'
 import { allGames, kindRows, mapShot, nameLine, SURPRISE_ART, type Game } from '../cards'
 import type { KindId } from '../catalog'
 import { Flag, type FlagId } from '../kit/Flag'
@@ -164,7 +164,6 @@ export function Home({ halloween, christmas }: { halloween: boolean; christmas: 
       </Refresh>
 
       <div className="home-topfade" />
-      <TesterBadge />
       <AnimatePresence>{opening && <Grow key="open" {...opening} onSkip={() => leave(opening)} />}</AnimatePresence>
     </div>
   )
@@ -190,7 +189,10 @@ function Header({ halloween, christmas, surprise }: { halloween: boolean; christ
       >
         <SparklePuppet ref={sparkle} height="100%" santaHat={christmas} />
       </button>
-      <HiKaylee fontSize="var(--hello)" style={{ flex: 1, minWidth: 0, color: 'var(--text)', textShadow: 'none' }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <HiKaylee fontSize="var(--hello)" style={{ color: 'var(--text)', textShadow: 'none' }} />
+        <PlayingPill />
+      </div>
       {halloween && (
         <span className="halloween-map-friends" aria-hidden>
           <span>
