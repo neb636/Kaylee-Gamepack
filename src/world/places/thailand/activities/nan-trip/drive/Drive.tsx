@@ -7,6 +7,7 @@
 // family's photo with the 3 behind them and the end card offers ✈️🏠 home (from the airport; from the lookout, 🔁 and 🗺️
 // back to the map). Every drive (and every 🔁) rolls its own
 // weather and traffic (roads.ts rollDrive); a link's `weather` holds for the drive it opens.
+// Once she has driven somewhere (NanTrip.tsx remembers), ⏭ skips that drive to the end of its road.
 import { ends } from '../../../../../ends'
 import { EndCard as HudEnd, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
@@ -21,7 +22,7 @@ import { TripGuide, type TripGuideHandle } from '../../../trip/legs/Guide'
 import { drawPhoto } from '../photo'
 import { Snapshot } from '../Snapshot'
 import { nanRoad, ROAD_IDS, rollDrive, WEATHERS, type RoadId, type Weather } from './roads'
-import { useTimers } from '../../../../../../sdk'
+import { sounds, useTimers } from '../../../../../../sdk'
 
 const hashParam = (k: string) => new URLSearchParams(location.hash.split('?')[1] ?? '').get(k) ?? ''
 /** The weather a link states (`?weather=rain`), read when the drive first opens. */
@@ -37,6 +38,10 @@ interface Props {
   /** Where she's driving to (picked on the Nan map: a stop's id, or `map` to go back to it): it opens by itself at the
    *  end of the road. Empty: the end card. */
   to?: string
+  /** She has driven here before: ⏭ shows. */
+  canSkip?: boolean
+  /** She drove all the way to the end of the road. */
+  onArrive?: () => void
   /** The end card picked a road. */
   onRoad: (road: RoadId) => void
   /** The stop at the end of this road (the valley road's mushroom farm, the sky road's Stop Time Cafe or, by its `stop`
@@ -52,7 +57,7 @@ interface Props {
   onHome?: () => void
 }
 
-export function Drive({ road, view = false, to = '', onRoad, onStop, onMap, onView, onPhoto, onHome }: Props) {
+export function Drive({ road, view = false, to = '', canSkip = false, onArrive, onRoad, onStop, onMap, onView, onPhoto, onHome }: Props) {
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [key, setKey] = useState(0)
   const [run, setRun] = useState(0)
@@ -70,6 +75,9 @@ export function Drive({ road, view = false, to = '', onRoad, onStop, onMap, onVi
   toRef.current = to
   const viewCb = useRef(onView)
   viewCb.current = onView
+  useEffect(() => {
+    if (hud.phase === 'arrive') onArrive?.()
+  }, [hud.phase])
   // Driving to a stop picked on the map: at the end of the road, it opens.
   const going = road !== 'three' && !!to && !!(to === 'map' ? onMap : onStop)
   useEffect(() => {
@@ -132,6 +140,9 @@ export function Drive({ road, view = false, to = '', onRoad, onStop, onMap, onVi
         </button>
       )}
       {mode === 'webgl' && <TripGuide ref={guideRef} hidden={hud.phase === 'end'} />}
+      {canSkip && hud.phase === 'drive' && !view && mode === 'webgl' && (
+        <HudButton role="skip" icon="skip" slot="bottom-right" label="Skip ahead" pop={false} onClick={() => { sounds.whoosh(); worldRef.current?.skip() }} style={{ zIndex: 33 }} />
+      )}
       <CountPop count={hud.count} />
       <AnimatePresence>{photo && mode === 'webgl' && <Snapshot key="three" src={threePhoto} />}</AnimatePresence>
       <AnimatePresence>{hud.phase === 'end' && !going && <EndCard road={road} onRoad={pick} onStop={onStop} onMap={onMap} onHome={view ? onHome : undefined} />}</AnimatePresence>

@@ -1075,6 +1075,41 @@ export class NanDrive implements World3D {
     }
   }
 
+  /** ⏭ (Drive.tsx: she has driven here before): parked at the end of the road, wherever it was (even mid-tumble). The 3
+   *  road's viewpoint still plays its one, two, three. */
+  skip() {
+    if (this.phase !== 'drive') return
+    const { road, cloud, count, id } = this.r
+    const c = this.car
+    this.fall = null
+    this.drop = 0
+    this.finger = null
+    this.stick = this.steerK = 0
+    this.steerLat = road.half - 1.4
+    const p = road.spotAt(road.length - 14, this.steerLat)
+    this.d.place(p.x, p.z, p.heading)
+    this.d.stop()
+    this.d.vx = this.d.vz = 0
+    // (From the start of the road's samples: it's nowhere near where it was.)
+    this.loc.i = 0
+    this.locate()
+    this.y = p.y
+    this.camHeading = p.heading
+    this.pitch.x = this.pitch.v = this.roll.x = this.roll.v = 0
+    c.root.visible = true
+    c.tilt.rotation.set(0, 0, 0)
+    c.body.rotation.set(0, 0, 0)
+    this.poseCar(0)
+    // (Past the cloud and the bends without their moments.)
+    this.cloudK = 0
+    this.wasAbove = !!cloud && this.carY() > cloud.y1 + 1
+    this.counted = count.length
+    this.setPhase(id === 'three' ? 'view' : 'end')
+    if (id === 'three') this.viewT = VIEW_POP - 0.6
+    this.rig.setShot(this.shot(), true)
+    this.emitHud()
+  }
+
   private setPhase(p: DrivePhase, fromStart = false) {
     this.phase = p
     this.phaseT = 0

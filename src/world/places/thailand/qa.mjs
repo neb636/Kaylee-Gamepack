@@ -1903,6 +1903,24 @@ motion.push({
   },
 })
 
+// A drive she has done before: ⏭ in the corner skips to the end of the road (the mushroom farm opens; the 3 road counts
+// its bends from the viewpoint).
+for (const [name, query] of [['nan-skip', 'road=valley&to=mushrooms'], ['nan-skip-three', 'road=three&to=lookout']])
+  motion.push({
+    name,
+    seconds: 7,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/thailand/nan-trip/drive?${query}&driven=1`)
+      await page.waitForFunction(() => window.__thaiNanQA?.().mode, null, { timeout: 30000 })
+      await page.waitForTimeout(1000)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(2000)
+      await page.getByRole('button', { name: 'Skip ahead' }).click()
+      await page.waitForTimeout(5000)
+    },
+  })
+
 // The Nan map's lookout on the 3 road's top bend, open from the start: on a fresh map (no stops yet) she taps it and the
 // little Pajero drives there, then the camera dives into the 3 road. (nan-airport-closed: before the lookout, the
 // airport was the only way to the 3 road, and with no stops it's closed: a tap just flies the tiny plane round.)
