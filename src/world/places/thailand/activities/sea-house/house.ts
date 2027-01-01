@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Bag } from '../../../../engine3d/dispose'
 import { toon, toonGradient } from '../../../../engine3d/toon'
 import { K, LOOKS5, WOOD } from './kit'
-import { BED_Y, BULBS, DECKS, DIVIDER, BOARD, DOOR, EAVE, FRONT_Z, GAP, GAPS, HOLES, JETTY, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
+import { BED_Y, BULBS, DECKS, DIVIDER, BOARD, DOOR, EAVE, FISH_DECK, FISH_POSTS, FRONT_Z, GAP, GAPS, HOLES, JETTY, LADDER, PORCH, RIDGE_H, ROOM, SEA_Y, WALL_H, WALL_T, WINDOWS, type Shape } from './layout'
 import { bulbCap, bulbGlass, gloss } from './tools'
 import { canvas, flooring, Grime, texture, wallpaper, WALL_W, WallPaint, weathered } from './paint'
 
@@ -157,7 +157,8 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   for (const x of inner) for (const z of [rz0 + 0.1, (rz0 + rz1) / 2, rz1 - 0.1]) post(x, z, -0.2)
   for (const x of [PORCH[0] + 0.2, -5.2, -1, 3.45, PORCH[1] - 0.2]) for (const z of [4.1, PORCH[3] - 0.15]) post(x, z, -0.12)
   for (const z of [rz0 + 0.2, -1.4]) post(PORCH[1] - 0.2, z, -0.12)
-  for (const x of [-9, -11, -13]) for (const z of [JETTY[2] + 0.15, JETTY[3] - 0.15]) post(x, z, 0.35)
+  for (const x of [-9, -11, -13]) for (const z of [JETTY[2] + 0.15, JETTY[3] - 0.15]) post(x, z, z > 4 && x > FISH_DECK[0] ? -0.12 : 0.35)
+  for (const [x, z] of FISH_POSTS) post(x, z, 0.3)
   // Cross braces.
   for (const [a, b] of [[inner[0], inner[1]], [inner[2], inner[3]]]) for (const sd of [-1, 1]) under.push(P.box(Math.hypot(b - a, 0.9), 0.1, 0.07, WOOD.dark, { at: [(a + b) / 2, -0.62, 1.82], rot: [0, 0, (sd * 0.9) / (b - a)] }))
   root.add(solid(merge(under), bag))

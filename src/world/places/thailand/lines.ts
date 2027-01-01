@@ -1739,9 +1739,33 @@ export const L = {
       // Mom, once: all twelve are in bloom and the rainbow comes out.
       full: ji('Wow! Look at your garden!'),
     },
+    fishing: {
+      // Sparkle, when she sits down with the rod; then once, when the first one bites; once, when the whole family pulls.
+      start: onDevice('Pick a snack. Slide it to a fish.', 'Pick a snack. Drag it to a fish.'),
+      bite: 'A bite. Pull it in.',
+      heave: 'Pull, pull, pull.',
+      // Who she's caught, from the bench (the first time each, and when she picks them on the board).
+      clown: nick('A clownfish! Boop!'),
+      puffer: nick('A pufferfish! Poof!'),
+      parrot: nick('A parrotfish! It poops sand!'),
+      octopus: ji('An octopus! Nice hat!'),
+      ray: ji('A stingray! It can fly!'),
+      crab: nick('A crab in a boot! Ha ha!'),
+      seahorse: ji('A seahorse! Giddy up!'),
+      unicorn: ji('A real unicorn fish!'),
+      // Five in the paddling pool: they all leap home, and something very big comes.
+      bye: ji('Bye bye, fishies!'),
+      big: nick("Whoa! That's a big one!"),
+      // (Sparkle, if nothing is on her line by then.)
+      hungry: 'It wants a snack.',
+      help: ji("Hold on! We'll help you!"),
+      shark: nick('A whale shark!'),
+      cup: ji('You won the golden fish!'),
+      all: nick('You found them all!'),
+    },
     // Tapped on their bench.
     mom: [ji('Sawasdee ka! I love it here!'), ji('Can you find the treasures?'), ji('Our island needs a garden!')],
-    dad: [nick('Coffee, please!'), nick("Jump off the board! I'll watch!")],
+    dad: [nick('Coffee, please!'), nick("Jump off the board! I'll watch!"), nick('The fish look hungry!')],
     // The stamp screen's sticker, and its tap-to-hear facts (trip/facts.ts SEA_HOUSE_FACTS).
     sticker: 'Sea house sticker. It stands on long legs.',
     facts: {

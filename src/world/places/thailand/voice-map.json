@@ -9499,6 +9499,139 @@
     "file": "a597b5cd4639.mp3"
   },
   {
+    "text": "Pick a snack. Slide it to a fish.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2880,
+    "file": "e75b1259db8a.mp3"
+  },
+  {
+    "text": "Pick a snack. Drag it to a fish.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2520,
+    "file": "7f8439fb4ef7.mp3"
+  },
+  {
+    "text": "A bite. Pull it in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2088,
+    "file": "d6be74a043f1.mp3"
+  },
+  {
+    "text": "Pull, pull, pull.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2328,
+    "file": "74c2362dd15b.mp3"
+  },
+  {
+    "text": "A clownfish! Boop!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1920,
+    "file": "5fb96a297b9a.mp3"
+  },
+  {
+    "text": "A pufferfish! Poof!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2400,
+    "file": "7fe6c145986d.mp3"
+  },
+  {
+    "text": "A parrotfish! It poops sand!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2904,
+    "file": "b580aeb1b2de.mp3"
+  },
+  {
+    "text": "An octopus! Nice hat!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2112,
+    "file": "78ff211e2784.mp3"
+  },
+  {
+    "text": "A stingray! It can fly!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2520,
+    "file": "e97e6b87975a.mp3"
+  },
+  {
+    "text": "A crab in a boot! Ha ha!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2352,
+    "file": "b08abb8fc39e.mp3"
+  },
+  {
+    "text": "A seahorse! Giddy up!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2136,
+    "file": "4ab57210a9c1.mp3"
+  },
+  {
+    "text": "A real unicorn fish!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2280,
+    "file": "2b864ce4610f.mp3"
+  },
+  {
+    "text": "Bye bye, fishies!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1488,
+    "file": "2161c305e910.mp3"
+  },
+  {
+    "text": "Whoa! That's a big one!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2040,
+    "file": "62b57f87b37f.mp3"
+  },
+  {
+    "text": "It wants a snack.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1152,
+    "file": "dcaa48309660.mp3"
+  },
+  {
+    "text": "Hold on! We'll help you!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1824,
+    "file": "94418c51390f.mp3"
+  },
+  {
+    "text": "A whale shark!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1248,
+    "file": "97929d4e6716.mp3"
+  },
+  {
+    "text": "You won the golden fish!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1800,
+    "file": "1e12d990a012.mp3"
+  },
+  {
+    "text": "You found them all!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1392,
+    "file": "f915e603d033.mp3"
+  },
+  {
     "text": "Sawasdee ka! I love it here!",
     "voice": "ji",
     "sig": "ba2e98c34e",
@@ -9532,6 +9665,13 @@
     "sig": "a2881bb105",
     "ms": 2352,
     "file": "e504aacf6ad1.mp3"
+  },
+  {
+    "text": "The fish look hungry!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2112,
+    "file": "0c862916c0d6.mp3"
   },
   {
     "text": "Sea house sticker. It stands on long legs.",

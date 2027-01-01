@@ -42,7 +42,11 @@ export const PALMS: XZ[] = [[-22.4, -0.1], [-16.2, -0.9], [-24.7, 0.9], [-19.2, 
 export const PARASOL: XZ = [-15.3, 7.1]
 /** The mushroom stools by the parasol: x, z, how big. */
 export const STOOLS: [number, number, number][] = [[-16.3, 7.4, 1], [-15.5, 8.0, 0.8]]
-export const DECKS: Rect[] = [PORCH, SIDE, JETTY]
+/** The fishing spot: a little deck of its own on the front of the jetty. */
+export const FISH_DECK: Rect = [-11.5, -8.1, JETTY[3], 6.7]
+/** The posts that stand up at its two outer corners. */
+export const FISH_POSTS: XZ[] = [[FISH_DECK[0] + 0.2, FISH_DECK[3] - 0.15], [FISH_DECK[1] - 0.2, FISH_DECK[3] - 0.15]]
+export const DECKS: Rect[] = [PORCH, SIDE, JETTY, FISH_DECK]
 
 /** The sea's top, how deep she floats in it, and its sandy bed. */
 export const SEA_Y = -1.15
@@ -174,6 +178,28 @@ export const FENCE = { x0: -24.0, x1: -17.5, z0: 1.9, z1: 6.5 }
 export const ARCH = { x: FENCE.x1, z: 4.3, w: 1.5, h: 2.1 }
 /** The path behind the bed where she stands while she gardens. */
 export const GARDEN_AT: XZ = [GARDEN.x, 2.85]
+
+// ---------------------------------------------------------------- fishing off the jetty
+
+/** What she can put on her line, in the order they lie on the raft. */
+export const SNACKS = ['strawberry', 'donut', 'shrimp', 'star'] as const
+export type Snack = (typeof SNACKS)[number]
+/** Who lives there, in the order they hang on the fish board, and the snack each likes best. */
+export const SEA_PETS = ['clown', 'puffer', 'parrot', 'octopus', 'ray', 'crab', 'seahorse', 'unicorn'] as const
+export type SeaPet = (typeof SEA_PETS)[number]
+export const LIKES: Record<SeaPet, Snack> = { clown: 'donut', puffer: 'donut', parrot: 'strawberry', crab: 'strawberry', octopus: 'shrimp', ray: 'shrimp', seahorse: 'star', unicorn: 'star' }
+/** Where she sits (her legs over the edge), and where she gets up to. */
+export const FISH_SEAT: XZ = [-9.7, 6.5]
+export const FISH_AT: XZ = [-9.7, 5.8]
+/** The board with everyone she has met (its middle and its width), and the paddling pool they wait in. */
+export const FISH_BOARD = { x: -10.75, z: 5.22, w: 1.46 }
+export const TUB = { x: -8.68, z: 5.78, r: 0.5 }
+/** Where they swim (x0, x1, z0, z1), and the raft with the snacks, near the camera. */
+export const POND: Rect = [-12, -6.9, 7.3, 9.4]
+export const RAFT = { x: -9.5, z: 10.5, step: 0.78 }
+export const snackAt = (i: number): XZ => [RAFT.x + (i - (SNACKS.length - 1) / 2) * RAFT.step, RAFT.z]
+/** Where Dad and Mom hold on behind her when something very big bites. */
+export const HELPERS: XZ[] = [[-9.72, 5.45], [-9.38, 4.8]]
 
 // ---------------------------------------------------------------- the sea
 

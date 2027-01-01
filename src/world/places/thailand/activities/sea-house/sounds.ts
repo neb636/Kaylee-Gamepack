@@ -11,6 +11,20 @@ import pluck from '../nan-trip/sfx/rice-pluck.mp3'
 import shroom from '../nan-trip/sfx/shroom-pop.mp3'
 import bunny from '../boat-trip/sfx/hill-bunny.mp3'
 import latch from '../../trip/sfx/house-latch.mp3'
+import plopIn from '../../../peru/activities/river/sfx/plop.mp3'
+import nibble from '../../../peru/activities/river/sfx/nibble.mp3'
+import catchFish from '../../../egypt/activities/nile/sfx/nile-catch.mp3'
+import leap from '../../../canada/sfx/salmon-leap.mp3'
+import duck from '../../../canada/sfx/bath-duck.mp3'
+import puffUp from '../../../australia/activities/reef/sfx/puff.mp3'
+import whirr from '../../../canada/sfx/hub-move-spin.mp3'
+import sputter from '../mall-trip/sfx/boxing-bonk.mp3'
+import blow from '../../../canada/sfx/whales-blow.mp3'
+import breach from '../../../canada/sfx/whales-breach.mp3'
+import bigSplash from '../../../canada/sfx/whales-splash.mp3'
+import whaleSong from '../../../canada/sfx/whales-song.mp3'
+import snip from '../boat-trip/sfx/bay-crab.mp3'
+import hoof from '../samet-trip/sfx/speedboat-hoof.mp3'
 import toot from '../boat-trip/sfx/bay-toot.mp3'
 import pour from '../boat-trip/sfx/cafe-pour.mp3'
 import slurp from '../boat-trip/sfx/cafe-slurp.mp3'
@@ -25,6 +39,8 @@ import { houseClip } from './sfx'
 
 /** Its own clip if it's been made, else the stand-in. */
 const own = (id: string, standIn = '') => houseClip(id) || standIn
+/** How long `pfft` is quiet before it sputters (the stand-in has a pause first): ask for it this much early. */
+export const PFFT_LEAD = houseClip('fish-pfft') ? 0 : 0.5
 const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093]
 const hiss = (vol = 0.05) => noise(0.12, vol, 'bandpass', 900, 1400)
 
@@ -65,6 +81,29 @@ export const sfx = {
   bunny: clip(own('garden-bunny', bunny), () => tone(1300, 1800, 0.12, 0.05), { vol: 0.6 }),
   rainbow: clip(own('garden-rainbow'), () => SCALE.slice(0, 8).forEach((n, i) => tone(n, n, 0.5, 0.05, 'sine', i * 0.07)), { vol: 0.8 }),
   shell: clip(sametClip('snorkel-clam'), () => tone(900, 1500, 0.2, 0.07), { vol: 0.7 }),
+  // ---- fishing
+  cast: clip(own('fish-cast', sametClip('samet-whoosh')), sametSfx.whoosh, { vol: 0.5 }),
+  plop: clip(own('fish-plop', plopIn), () => tone(420, 160, 0.12, 0.14), { vol: 0.8, jitter: 0.08 }),
+  nibble: clip(own('fish-nibble', nibble), () => tone(700, 500, 0.07, 0.1), { vol: 0.9, jitter: 0.1 }),
+  gulp: clip(own('fish-gulp', sametClip('samet-pop')), () => tone(300, 90, 0.2, 0.2), { vol: 0.9 }),
+  /** The line running through the rod: higher, the harder it pulls (0..1). */
+  reel: held(own('fish-reel', whirr), (_v: number) => tone(900, 880, 0.03, 0.03, 'square'), (v: number) => ({ rate: 0.9 + v * 0.35, vol: houseClip('fish-reel') ? 0.4 : 0.25 })),
+  thrash: clip(own('fish-thrash', sametClip('samet-splash')), sametSfx.splash, { vol: 0.5, jitter: 0.15 }),
+  leap: clip(leap, sametSfx.splash, { vol: 0.7, jitter: 0.06 }),
+  landed: clip(own('fish-landed', catchFish), sametSfx.splash, { vol: 0.9 }),
+  honk: clip(duck, () => tone(420, 360, 0.16, 0.12, 'sawtooth'), { vol: 0.8 }),
+  puffUp: clip(own('fish-puff', puffUp), () => tone(200, 620, 0.5, 0.12, 'triangle'), { vol: 0.8 }),
+  pfft: clip(own('fish-pfft', sputter), () => noise(0.9, 0.16, 'bandpass', 1900, 300, PFFT_LEAD), { vol: 0.8 }),
+  sand: clip(own('fish-sand', sprinkle), () => noise(0.4, 0.06, 'highpass', 4000, 3000), { vol: 0.8 }),
+  snip: clip(own('fish-snip', snip), () => tone(1600, 1200, 0.05, 0.1, 'square'), { vol: 0.8, jitter: 0.1 }),
+  hoof: clip(hoof, () => tone(500, 300, 0.06, 0.12, 'triangle'), { vol: 0.7, jitter: 0.1 }),
+  flap: clip(sametClip('samet-fwip'), sametSfx.fwip, { vol: 0.7, jitter: 0.1 }),
+  /** The big one: its song from down below, a heave on the line, its leap, its splash, a squirt. */
+  deep: clip(own('fish-deep', whaleSong), () => tone(90, 70, 1.4, 0.16), { vol: 0.8 }),
+  heave: clip(own('fish-heave', creak), () => tone(180, 260, 0.25, 0.1, 'sawtooth'), { vol: 0.8, jitter: 0.1 }),
+  breach: clip(own('fish-breach', breach), sametSfx.whoosh, { vol: 1 }),
+  mega: clip(own('fish-mega', bigSplash), sametSfx.splash, { vol: 1.1 }),
+  squirt: clip(own('fish-squirt', blow), sametSfx.splash, { vol: 0.9 }),
   firework: () => {
     if (playClip(houseClip('sea-firework'), { rate: 0.9 + Math.random() * 0.25, vol: 0.8 })) return
     tone(500, 1700, 0.45, 0.03, 'sine')
