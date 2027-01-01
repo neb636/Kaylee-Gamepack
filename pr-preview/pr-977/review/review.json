@@ -1,0 +1,6 @@
+{"title":"Khaothong Hill: no more flickering strip on the station wall","checkIn":"fix",
+"kaylee":"The broken brown strip behind the plants on the white station wall is gone. Everything else looks the same.",
+"questions":[],
+"links":[{"label":"See the station","hash":"#/world/thailand/boat-trip/truck"}],
+"scenes":[{"label":"The truck at the station","hash":"#/world/thailand/boat-trip/truck"}],
+"pictures":[{"title":"The wall behind the plants","before":"pics/before.jpg","after":"pics/after.jpg","caption":"Look left and right of Dad: the brown strip is gone"}]}
