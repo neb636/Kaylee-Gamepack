@@ -1,0 +1,376 @@
+{
+ "listens": [
+  {
+   "title": "The sea house",
+   "audio": "sfx/house.mp3",
+   "items": [
+    {
+     "text": "Hammer on a nail",
+     "at": 0,
+     "end": 0.6
+    },
+    {
+     "text": "Plank drops in",
+     "at": 1.3,
+     "end": 2.1
+    },
+    {
+     "text": "Paint roller",
+     "at": 2.8,
+     "end": 6.8
+    },
+    {
+     "text": "Soapy sponge on glass",
+     "at": 7.5,
+     "end": 11.5
+    },
+    {
+     "text": "Glass shape clicks in",
+     "at": 12.2,
+     "end": 13.2
+    },
+    {
+     "text": "The roof lifts off",
+     "at": 13.9,
+     "end": 15.26
+    },
+    {
+     "text": "Fridge door",
+     "at": 15.96,
+     "end": 17.16
+    },
+    {
+     "text": "Coffee pouring",
+     "at": 17.86,
+     "end": 21.86
+    },
+    {
+     "text": "Coffee zoomies",
+     "at": 22.56,
+     "end": 24.56
+    },
+    {
+     "text": "Cannonball",
+     "at": 25.26,
+     "end": 27.26
+    },
+    {
+     "text": "Diving board",
+     "at": 27.96,
+     "end": 28.96
+    },
+    {
+     "text": "Shower",
+     "at": 29.66,
+     "end": 33.66
+    },
+    {
+     "text": "Moving box opens",
+     "at": 34.36,
+     "end": 35.24
+    },
+    {
+     "text": "Small firework",
+     "at": 35.94,
+     "end": 37.94
+    },
+    {
+     "text": "Lagoon all round",
+     "at": 38.64,
+     "end": 44.64
+    }
+   ]
+  },
+  {
+   "title": "The garden",
+   "audio": "sfx/garden.mp3",
+   "items": [
+    {
+     "text": "Seeds drop in",
+     "at": 0,
+     "end": 0.6
+    },
+    {
+     "text": "Watering can",
+     "at": 1.3,
+     "end": 5.3
+    },
+    {
+     "text": "A sprout pops up",
+     "at": 6,
+     "end": 6.68
+    },
+    {
+     "text": "A flower opens",
+     "at": 7.38,
+     "end": 8.26
+    },
+    {
+     "text": "Pulled out of the soil",
+     "at": 8.96,
+     "end": 9.64
+    },
+    {
+     "text": "Bunny",
+     "at": 10.34,
+     "end": 11.14
+    },
+    {
+     "text": "The rainbow",
+     "at": 11.84,
+     "end": 13.84
+    }
+   ]
+  },
+  {
+   "title": "Fishing",
+   "audio": "sfx/fishing.mp3",
+   "items": [
+    {
+     "text": "Casting the line",
+     "at": 0,
+     "end": 0.68
+    },
+    {
+     "text": "Plop into the water",
+     "at": 1.38,
+     "end": 2.06
+    },
+    {
+     "text": "A nibble",
+     "at": 2.76,
+     "end": 3.24
+    },
+    {
+     "text": "Gulp",
+     "at": 3.94,
+     "end": 4.62
+    },
+    {
+     "text": "The reel",
+     "at": 5.32,
+     "end": 8.32
+    },
+    {
+     "text": "A fish splashes",
+     "at": 9.02,
+     "end": 9.9
+    },
+    {
+     "text": "Out of the water",
+     "at": 10.6,
+     "end": 11.8
+    },
+    {
+     "text": "Pufferfish puffs up",
+     "at": 12.5,
+     "end": 13.5
+    },
+    {
+     "text": "Pufferfish lets go",
+     "at": 14.2,
+     "end": 15.56
+    },
+    {
+     "text": "Sparkly sand",
+     "at": 16.26,
+     "end": 17.26
+    },
+    {
+     "text": "Crab claws",
+     "at": 17.96,
+     "end": 18.44
+    },
+    {
+     "text": "Something big below",
+     "at": 19.14,
+     "end": 22.14
+    },
+    {
+     "text": "Heave",
+     "at": 22.84,
+     "end": 23.72
+    },
+    {
+     "text": "The big one leaps",
+     "at": 24.42,
+     "end": 26.42
+    },
+    {
+     "text": "The biggest splash",
+     "at": 27.12,
+     "end": 30.12
+    },
+    {
+     "text": "A squirt of water",
+     "at": 30.82,
+     "end": 32.02
+    }
+   ]
+  },
+  {
+   "title": "Santa's Sleigh Ride",
+   "audio": "sfx/sleigh.mp3",
+   "items": [
+    {
+     "text": "Ten make a golden box",
+     "at": 0,
+     "end": 1.48
+    },
+    {
+     "text": "Through a magic arch",
+     "at": 2.18,
+     "end": 3.94
+    },
+    {
+     "text": "The snowman's head pops off",
+     "at": 4.64,
+     "end": 5.92
+    },
+    {
+     "text": "A snowball bursts",
+     "at": 6.62,
+     "end": 7.7
+    },
+    {
+     "text": "A giant cookie",
+     "at": 8.4,
+     "end": 9.6
+    },
+    {
+     "text": "She grows huge",
+     "at": 10.3,
+     "end": 11.5
+    },
+    {
+     "text": "Small again",
+     "at": 12.2,
+     "end": 13.08
+    },
+    {
+     "text": "The toy train",
+     "at": 13.78,
+     "end": 16.78
+    },
+    {
+     "text": "The sleigh takes off",
+     "at": 17.48,
+     "end": 19.96
+    },
+    {
+     "text": "A present falls down the chimney",
+     "at": 20.66,
+     "end": 21.54
+    },
+    {
+     "text": "The star lights the tree",
+     "at": 22.24,
+     "end": 25.72
+    },
+    {
+     "text": "A firework",
+     "at": 26.42,
+     "end": 28.18
+    },
+    {
+     "text": "A reindeer",
+     "at": 28.88,
+     "end": 30.13
+    },
+    {
+     "text": "Someone is home",
+     "at": 30.83,
+     "end": 31.71
+    }
+   ]
+  },
+  {
+   "title": "Hungry Unicorns",
+   "audio": "sfx/hungry.mp3",
+   "items": [
+    {
+     "text": "A treat pops out of the cake",
+     "at": 0,
+     "end": 0.48
+    },
+    {
+     "text": "A new course",
+     "at": 1.18,
+     "end": 2.3
+    },
+    {
+     "text": "The neck stretches",
+     "at": 3,
+     "end": 3.48
+    },
+    {
+     "text": "Her unicorn takes a bite",
+     "at": 4.18,
+     "end": 4.66
+    },
+    {
+     "text": "A cousin's unicorn nibbles",
+     "at": 5.36,
+     "end": 5.84
+    },
+    {
+     "text": "Too far, or the cake is poked",
+     "at": 6.54,
+     "end": 7.22
+    },
+    {
+     "text": "A bubble gives hiccups",
+     "at": 7.92,
+     "end": 8.52
+    },
+    {
+     "text": "The plate is empty",
+     "at": 9.22,
+     "end": 9.9
+    },
+    {
+     "text": "Poke a unicorn",
+     "at": 10.6,
+     "end": 11.48
+    }
+   ]
+  },
+  {
+   "title": "Khaothong Hill storm",
+   "audio": "sfx/storm.mp3",
+   "items": [
+    {
+     "text": "the storm rolls in",
+     "at": 0,
+     "end": 2.47
+    },
+    {
+     "text": "the shower (loop)",
+     "at": 3.17,
+     "end": 7.17
+    }
+   ]
+  }
+ ],
+ "title": "63 missing sounds, recorded",
+ "checkIn": "fix",
+ "kaylee": "The sea house, Santa's Sleigh Ride, Hungry Unicorns and the hill storm have their own real sounds now.",
+ "scenes": false,
+ "questions": [
+  "Which sounds should I redo? Name them by track and number, like \"fishing 4\"."
+ ],
+ "links": [
+  {
+   "label": "The sea house",
+   "hash": "#/world/thailand/sea-house/home"
+  },
+  {
+   "label": "Fishing",
+   "hash": "#/world/thailand/sea-house/fishing"
+  },
+  {
+   "label": "Santa's Sleigh Ride",
+   "hash": "#/world/christmas/ride/lane"
+  }
+ ]
+}
