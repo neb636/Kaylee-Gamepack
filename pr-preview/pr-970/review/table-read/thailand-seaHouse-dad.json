@@ -1,0 +1,70 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "seaHouse.dad",
+  "title": "Thailand › Sea House › Dad",
+  "intro": "",
+  "page": "thailand-seaHouse-dad.html",
+  "audio": null,
+  "lines": 3,
+  "seconds": 4,
+  "missing": 1,
+  "names": 0,
+  "flags": [
+    {
+      "key": "seaHouse.dad.2",
+      "text": "The fish look hungry!",
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "seaHouse",
+        "dad",
+        "0"
+      ],
+      "text": "Coffee, please!",
+      "voice": "nick",
+      "key": "seaHouse.dad.0",
+      "part": "seaHouse › dad",
+      "when": "The sea house (activities/sea-house/): an old house on stilts with Mom and Dad, hers to fix, decorate and live in.",
+      "ms": 1224,
+      "flags": []
+    },
+    {
+      "path": [
+        "seaHouse",
+        "dad",
+        "1"
+      ],
+      "text": "Jump off the board! I'll watch!",
+      "voice": "nick",
+      "key": "seaHouse.dad.1",
+      "part": "seaHouse › dad",
+      "when": "",
+      "ms": 2352,
+      "flags": []
+    },
+    {
+      "path": [
+        "seaHouse",
+        "dad",
+        "2"
+      ],
+      "text": "The fish look hungry!",
+      "voice": "nick",
+      "key": "seaHouse.dad.2",
+      "part": "seaHouse › dad",
+      "when": "",
+      "ms": 0,
+      "flags": [
+        "not recorded",
+        "new"
+      ]
+    }
+  ]
+}
