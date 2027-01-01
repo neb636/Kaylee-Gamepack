@@ -5,7 +5,7 @@
 // front and a gold heart knob, so she can find them without reading. The toy (plugin.ts) swings the doors, slides the
 // drawers and stands the things on the shelves.
 //
-// Built facing +z around its own base, then turned to face into the room (+x) at layout.ts's DIM.wardrobe.
+// Built facing +z around its own base, then stood where its house wants it (room.ts).
 import { CylinderGeometry, Group, Vector3, type BufferGeometry } from 'three'
 import { heart } from '../../../characters/closet/fit'
 import { bake, P, type V3 } from '../../../../../engine3d/geo'
@@ -13,6 +13,7 @@ import { PAL } from '../../../../../engine3d/toon'
 import type { Slot } from '../../../characters/style'
 import { part, poke, scenery, type Kit } from '../build/kit'
 import { DIM } from '../layout'
+import { AGONGS, aroundWardrobe, type WardrobeSpot } from './room'
 
 export type DrawerId = Slot | 'paint'
 /** The drawers, top row then bottom row, left to right as she faces it. */
@@ -97,7 +98,7 @@ function icon(id: DrawerId) {
 
 /** Builds the wardrobe into her room. Its moving parts are in kit.parts: `wardrobe.doorL`, `wardrobe.doorR` and
  *  `wardrobe.drawer.<id>`; `wardrobe.inside` is where the toy stands the things. */
-export function buildWardrobe(kit: Kit): Group {
+export function buildWardrobe(kit: Kit, spot: WardrobeSpot = AGONGS): Group {
   // Polka dots on the back inside, little scallops along the shelves' fronts and the base.
   const dots: BufferGeometry[] = []
   for (let r = 0; r < 6; r++) {
@@ -134,8 +135,8 @@ export function buildWardrobe(kit: Kit): Group {
       heartOn(0.1, 0.03, '#FF6FAE', [0, H + 0.1, 0.105]),
       P.sphere(0.022, '#FFFFFF', { at: [-0.04, H + 0.15, 0.125] }, 10),
     ],
-    [DIM.left + D / 2, DIM.g0, DIM.wardrobe.z],
-    { rotY: Math.PI / 2 },
+    [spot.x, spot.y, spot.z],
+    { rotY: (spot.turn * Math.PI) / 180 },
   )
   // The doors: hinged at the outside edges, a heart on each. Inside the right one, a long mirror: when the doors are
   // open it faces the room, and she sees herself.
@@ -180,13 +181,14 @@ export function buildWardrobe(kit: Kit): Group {
   kit.parts.set('wardrobe.inside', inside)
   root.add(inside)
   // A round rug in front of it, where she stands to dress up: pink with a ring of little hearts.
-  const { rug } = DIM.wardrobe
+  const { rug } = aroundWardrobe(spot)
+  const r = DIM.wardrobe.rug.r
   const hearts = Array.from({ length: 12 }, (_, i) => {
     const a = (i / 12) * Math.PI * 2
-    return P.prism(heart(0.05), 0.006, i % 2 ? '#FF8FB8' : '#C9B5F7', { at: [Math.cos(a) * (rug.r - 0.07), 0.024, Math.sin(a) * (rug.r - 0.07)], rot: [-Math.PI / 2, 0, -a - Math.PI / 2] })
+    return P.prism(heart(0.05), 0.006, i % 2 ? '#FF8FB8' : '#C9B5F7', { at: [Math.cos(a) * (r - 0.07), 0.024, Math.sin(a) * (r - 0.07)], rot: [-Math.PI / 2, 0, -a - Math.PI / 2] })
   })
-  const rugMesh = scenery(kit, [P.cyl(rug.r, rug.r, 0.02, '#FFC2DD', { at: [0, 0.01, 0] }, 32), P.cyl(rug.r - 0.13, rug.r - 0.13, 0.024, '#FFE3EF', { at: [0, 0.012, 0] }, 32), ...hearts])
-  rugMesh.position.set(rug.x, DIM.g0, rug.z)
+  const rugMesh = scenery(kit, [P.cyl(r, r, 0.02, '#FFC2DD', { at: [0, 0.01, 0] }, 32), P.cyl(r - 0.13, r - 0.13, 0.024, '#FFE3EF', { at: [0, 0.012, 0] }, 32), ...hearts])
+  rugMesh.position.copy(rug)
   const both = new Group()
   both.add(root, rugMesh)
   return both

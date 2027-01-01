@@ -139,6 +139,13 @@ export const KITCHEN: Rect = [ROOM[0], COUNTER.x1 + 0.1, ROOM[2], -2.97]
 /** The half-height wall between the living room and the bedroom. */
 export const DIVIDER = { x: 1.85, z0: ROOM[2], z1: -1.67, h: 1.15, t: 0.12 }
 
+/** Her wardrobe (closet.ts): its middle, against the bedroom's back wall, its front to the room (`turn`, degrees). */
+export const WARDROBE = { x: 2.73, y: 0, z: ROOM[2] + 0.3, turn: 0 }
+/** What it stands on: 1.5 m wide and 0.6 m deep. */
+export const WARDROBE_BODY: Rect = [WARDROBE.x - 0.77, WARDROBE.x + 0.77, ROOM[2], ROOM[2] + 0.62]
+/** The floor it keeps to itself: in front for its doors and drawers, beside for her on its rug. */
+export const WARDROBE_FLOOR: Rect = [DIVIDER.x + 0.06, 4.08, ROOM[2], -2.6]
+
 export const SHOWER = { x: 8.2, z: -2.35 }
 export const SHOWER_AT: XZ = [8.2, -2.1]
 /** The hammock hangs on the island, between two palms. */
@@ -154,8 +161,8 @@ export const ITEMS = {
   sofa: { x: 0.25, z: -3.94, r: 0, w: 1.9, d: 0.95 },
   table: { x: -2.3, z: -0.41, r: 0, w: 0.95, d: 0.95 },
   tv: { x: -5.09, z: 0.14, r: 0, w: 1.06, d: 0.95 },
-  bed: { x: 4.59, z: -3.4, r: 0, w: 1.6, d: 2.2 },
-  lamp: { x: 3.05, z: -4.14, r: 0, w: 0.5, d: 0.5 },
+  bed: { x: 4.88, z: -3.4, r: 0, w: 1.6, d: 2.2 },
+  lamp: { x: 5.42, z: -2.02, r: 0, w: 0.5, d: 0.5 },
   tank: { x: 4.92, z: 0.72, r: 0, w: 1.2, d: 0.6 },
   shelf: { x: 2.85, z: -1.5, r: 0, w: 1.15, d: 0.45 },
   plant: { x: 5.34, z: -1.02, r: 0, w: 0.55, d: 0.55 },

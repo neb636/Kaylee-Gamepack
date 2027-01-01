@@ -20,6 +20,7 @@ async function stroke(page, y) {
 /** Screenshots (scripts/qa-screens.mjs). */
 export const screens = [
   { name: 'thailand-sea-house-old', hash: `${LINK}/home?at=porch&fixed=none`, reset: true, wait: 2500 },
+  { name: 'thailand-sea-house-wardrobe-hats', hash: `${LINK}/wardrobe?drawer=head`, reset: true, wait: 3000 },
   { name: 'thailand-sea-house-garden-bloom', hash: `${LINK}/garden?garden=bloom`, reset: true, wait: 3500 },
   { name: 'thailand-sea-house-fishing-all', hash: `${LINK}/fishing?fish=all`, reset: true, wait: 3500 },
   { name: 'thailand-sea-house-islet', hash: `${LINK}/home?at=islet`, reset: true, wait: 2500 },
@@ -57,6 +58,37 @@ export const motion = [
       }
       await tap(page, 'hammock')
       await page.waitForFunction(() => window.__thaiSeaHouseQA().pose === 'sit', null, { timeout: 30000 })
+    },
+  },
+  {
+    name: 'thailand-sea-house-wardrobe',
+    seconds: 15,
+    setup: async (page, base) => {
+      await page.goto(`${base}${LINK}/home`)
+      await ready(page, 'roam')
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      // Over to it, the doors open, the hats, the crown dragged onto her, wings with a tap, and done.
+      await tap(page, 'wardrobe')
+      await ready(page, 'wardrobe')
+      await page.waitForTimeout(1500)
+      await tap(page, 'trip:ward:drawer:head')
+      await page.waitForTimeout(1200)
+      const from = await page.locator('[data-anchor="trip:ward:thing:crown"]').boundingBox()
+      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+      await page.mouse.down()
+      const her = await page.evaluate(() => window.__thaiSeaHouseQA().her)
+      const box = await page.locator('canvas').first().boundingBox()
+      await page.mouse.move(box.x + her.x, box.y + her.y, { steps: 24 })
+      await page.mouse.up()
+      await page.waitForTimeout(1800)
+      await tap(page, 'trip:ward:drawer:back')
+      await page.waitForTimeout(1000)
+      await tap(page, 'trip:ward:thing:fairy')
+      await page.waitForTimeout(2200)
+      await page.getByRole('button', { name: 'Done', exact: true }).click()
+      await ready(page, 'roam')
     },
   },
   {

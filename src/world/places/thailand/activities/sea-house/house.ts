@@ -2,7 +2,7 @@
 // the roof lifts off (`open`) and whichever walls stand between her and the camera sink to a low sill (`front`, `left`,
 // `right`). The front wall wears the canvas she paints; the roof's front slope has five holes the shape of a heart, a
 // star, a moon, a flower and a circle; the porch is missing five planks.
-import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, Quaternion, Vector3, Color, type Texture } from 'three'
+import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, Quaternion, Vector3, Color, type Object3D, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Bag } from '../../../../engine3d/dispose'
 import { toon, toonGradient } from '../../../../engine3d/toon'
@@ -134,6 +134,8 @@ export interface House {
   glow(k: number): void
   walls: Mesh[]
   floor: Mesh
+  /** The half-height wall by the bedroom (out of the way while her wardrobe is open). */
+  divider: Object3D
   /** The porch's front rail and the string lights (out of the way for a close-up). */
   rails: Group
   lights: Group
@@ -345,7 +347,8 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
   floor.userData.pick = 'floor'
   floor.userData.castShadow = false
   root.add(floor)
-  root.add(solid(merge([P.rbox(DIVIDER.t, DIVIDER.h, DIVIDER.z1 - DIVIDER.z0, 0.03, '#FFF3E6', { at: [DIVIDER.x, DIVIDER.h / 2, (DIVIDER.z0 + DIVIDER.z1) / 2] }), P.rbox(DIVIDER.t + 0.1, 0.08, DIVIDER.z1 - DIVIDER.z0 + 0.06, 0.03, WOOD.pale, { at: [DIVIDER.x, DIVIDER.h, (DIVIDER.z0 + DIVIDER.z1) / 2] })]), bag))
+  const divider = solid(merge([P.rbox(DIVIDER.t, DIVIDER.h, DIVIDER.z1 - DIVIDER.z0, 0.03, '#FFF3E6', { at: [DIVIDER.x, DIVIDER.h / 2, (DIVIDER.z0 + DIVIDER.z1) / 2] }), P.rbox(DIVIDER.t + 0.1, 0.08, DIVIDER.z1 - DIVIDER.z0 + 0.06, 0.03, WOOD.pale, { at: [DIVIDER.x, DIVIDER.h, (DIVIDER.z0 + DIVIDER.z1) / 2] })]), bag)
+  root.add(divider)
 
   // ---------------------------------------------------------------- the roof: rows of round shingles
   const roof = new Group()
@@ -486,7 +489,7 @@ export function buildHouse(bag: Bag, saved: { paint: string | null; wall: number
 
   const low = 0.07
   return {
-    root, paint, grime, blooms, door, planks: fixed, shapes, bulbs, holeAt, tilt: lie, sidePaint, setWalls, setFloor, floor, rails, lights,
+    root, paint, grime, blooms, door, planks: fixed, shapes, bulbs, holeAt, tilt: lie, sidePaint, setWalls, setFloor, floor, divider, rails, lights,
     walls: [bin, left.inn, right.inn],
     open(k, yaw) {
       const e = k * k * (3 - 2 * k)

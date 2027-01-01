@@ -55,11 +55,13 @@ interface Props {
   patio?: boolean
   /** What tapping Sparkle says before she has said anything (the bay: how to drive); none: she just hops. */
   idle?: Line
+  /** What tapping Sparkle says now, whatever she said last (a toy's how-to: the wardrobe's open drawer). */
+  again?: Line
   /** Buttons in the bottom-right corner (CSS sizes): the bubble stops short of them, or goes above them on a narrow phone. */
   corner?: { width: string; height: string }
 }
 
-export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({ hidden, raised, patio, idle, corner }, ref) {
+export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({ hidden, raised, patio, idle, again, corner }, ref) {
   const timers = useTimers()
   const sparkle = useRef<PuppetHandle>(null)
   const [line, setLine] = useState<{ l: Line; n: number } | null>(null)
@@ -112,7 +114,7 @@ export const TripGuide = forwardRef<TripGuideHandle, Props>(function TripGuide({
         aria-label="Sparkle"
         onClick={() => {
           void sparkle.current?.play('hop')
-          const l = last.current ?? idle
+          const l = again ?? last.current ?? idle
           if (!l) return sounds.sparkle()
           setLine((cur) => ({ l, n: (cur?.n ?? 0) + 1 }))
           clearTimeout(hide.current)

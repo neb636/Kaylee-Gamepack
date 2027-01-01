@@ -90,6 +90,39 @@ try {
           }
           go('in at the door', q => q.inside && q.at.z < 1.2, 'door')
           for (const item of ['bed', 'sofa', 'bed']) go('onto the ' + item, q => q.pose !== 'stand' && q.at.y > 0.3, 'item:' + item)
+          // Her wardrobe: off the bed and over to its rug, the doors open, a drawer out, something on, and closed again.
+          const { WARDROBE_BODY } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
+          for (const x of [WARDROBE_BODY[0] + 0.1, WARDROBE_BODY[1] - 0.1]) if (world.nav.free(x, WARDROBE_BODY[3] - 0.1)) throw Error('Sea house: walk through the wardrobe')
+          go('to her wardrobe', q => q.mode === 'wardrobe' && q.pose === 'stand', 'wardrobe')
+          go('the hats', q => q.closet.drawer === 'head', 'trip:ward:drawer:head')
+          world.tap(0, 0, 'trip:ward:thing:crown')
+          for (let i = 0; i < 60; i++) world.update(0.05)
+          if (world.k.myLook.on.head !== 'crown') throw Error('Sea house: the crown is not on')
+          world.go('roam')
+          go('the wardrobe closes', q => q.mode === 'roam' && !q.closet.wardrobe)
+          // Walled off by her own furniture she still gets there, and out again.
+          const loose = world.nav.path
+          world.nav.path = () => null
+          world.go('wardrobe')
+          go('the wardrobe behind furniture', q => q.mode === 'wardrobe')
+          world.go('roam')
+          go('out from behind it', q => Math.hypot(q.at.x, q.at.z - 1.35) < 0.3)
+          world.nav.path = loose
+          // Furniture left where the wardrobe is now steps aside onto free floor, and nothing else moves.
+          const home = { items: world.s.items }
+          for (const at of [{ bed: [4.59, -3.4, 0], lamp: [3.05, -4.14, 0] }, { bed: [2.75, -3.4, 2] }, { sofa: [3.0, -3.9, 1], tv: [2.6, -3.1, 0] }]) {
+            world.s.items = { ...at }
+            world.makeWay()
+            for (const id of world.pieces.keys()) {
+              const [x, z, look] = world.placeOf(id)
+              if (!world.fits(id, x, z)) throw Error(`Sea house: the ${id} is in the way at ${x}, ${z}`)
+              if (at[id] && look !== at[id][2]) throw Error(`Sea house: the ${id} lost its look`)
+              if (at[id] && ['bed', 'lamp'].includes(id) && x < 1.85) throw Error(`Sea house: the ${id} left the bedroom`)
+            }
+          }
+          world.s.items = home.items
+          for (const id of world.pieces.keys()) world.make(id)
+          world.furnish()
           go('up and out at the door', q => !q.inside && q.at.z > 2.8, 'door')
           // All of the island. One push left from the jetty must carry her right across to the beach.
           const { ARCH, BALL, GARDEN_AT, ISLET, isletOut, ISLET_FLOORS, JETTY, LANDING, POND, SANDCASTLE, SEA_Y, START, STOOLS, TRAILS } = await import('/src/world/places/thailand/activities/sea-house/layout.ts')
@@ -241,7 +274,9 @@ try {
           for (const mix of [Object.keys(old), ['bed', 'tank', 'slide', 'tv'], []]) {
             world.s.items = Object.fromEntries(mix.map((id) => [id, [...moveOut(id, ...old[id]), 0]]))
             world.pieces = new Map(Object.keys(old).map((id) => [id, null]))
-            for (const id of Object.keys(old)) if (!world.fits(id, ...world.placeOf(id))) throw Error('Sea house: the ' + id + ' from the old room does not fit at ' + world.placeOf(id))
+            // (Her wardrobe came later still: what stood in its place steps aside.)
+            world.makeWay()
+            for (const id of Object.keys(old)) if (!world.fits(id, ...world.placeOf(id).slice(0, 2))) throw Error('Sea house: the ' + id + ' from the old room does not fit at ' + world.placeOf(id))
           }
           world.s.items = kept.items
           world.pieces = kept.pieces
