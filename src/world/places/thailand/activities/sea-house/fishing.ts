@@ -755,6 +755,8 @@ export class Fishing {
     this.later(0.2 + out.length * 0.22 + 1, () => {
       this.enterPhase('shadow')
       this.big.root.visible = true
+      // (Not still on its way home from last time.)
+      this.bigGoal = null
       this.bigAt.set(this.tall() ? -14.5 : -15.5, SEA_Y - 1.35, 9.5)
       this.bigYaw = Math.PI / 2
       sfx.deep()
