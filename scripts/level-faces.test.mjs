@@ -1,7 +1,7 @@
 // The flicker check's math (lib/level-faces.mjs), on the kinds of clash the user kept finding by playing.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, Scene } from 'three'
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, Scene } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { levelFaces } from './lib/level-faces.mjs'
 
@@ -104,6 +104,45 @@ test('a one-sided wall seen from behind hides nothing; from its front it does', 
 test('two colors that differ are found beside a third between them', () => {
   const flat = (color, x) => new Mesh(new PlaneGeometry(1, 1).translate(x, 0, 0), new MeshToonMaterial({ color }))
   assert.equal(check(flat('#646464', -10), flat('#6d6d6d', 0), flat('#5b5b5b', 0)).length, 1)
+})
+
+test('blended vertex colors are compared where they overlap, not by their average', () => {
+  const tri = (...colors) => {
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3))
+    g.setAttribute('color', new BufferAttribute(new Float32Array(colors.flat()), 3))
+    return new Mesh(g, new MeshToonMaterial({ vertexColors: true }))
+  }
+  const [r, g, b] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  const found = check(tri(r, g, b), tri(b, r, g))
+  assert.equal(found.length, 1)
+  assert.ok(found[0].a.blended && found[0].b.blended)
+  assert.equal(check(tri(r, g, b), tri(r, g, b)).length, 0)
+})
+
+test('one blend cut into different triangles is one color', () => {
+  // The same ramp from black to red over a square, its diagonal turned the other way.
+  const square = (index) => {
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3))
+    g.setAttribute('color', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0]), 3))
+    g.setIndex(index)
+    return new Mesh(g, new MeshToonMaterial({ vertexColors: true }))
+  }
+  assert.equal(check(square([0, 1, 2, 0, 2, 3]), square([0, 1, 3, 1, 2, 3])).length, 0)
+})
+
+test('nearly parallel faces are found in either order, whichever bucket they share', () => {
+  const tilted = (nx, color) => {
+    const m = new Mesh(new PlaneGeometry(0.2, 0.2), new MeshToonMaterial({ color }))
+    m.rotation.y = Math.asin(nx)
+    return m
+  }
+  for (const [p, q] of [[0.0018, 0.0026], [0.0026, 0.0018]]) {
+    const found = check(tilted(p, '#ffffff'), tilted(q, '#ff4f9a'))
+    assert.equal(found.length, 1, `${p} then ${q}`)
+    assert.ok(Math.abs(found[0].area - 0.04) < 0.001, `${found[0].area}`) // once, not once per bucket
+  }
 })
 
 test('one pair of meshes level in two places gives both', () => {

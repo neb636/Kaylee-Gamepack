@@ -7,7 +7,7 @@
  * @param scene a three.js Scene with its world matrices up to date
  * @param camera the game's camera, to tell what is on screen now (optional)
  * @returns {{ triangles: number, findings: object[] }} the biggest first. Each finding is one pair of colors on one pair
- *   of meshes: { a, b: { name, color, mesh }, area (m²), places, at, spots: [{ at, area }] (16 at most),
+ *   of meshes: { a, b: { name, color (its average, when `blended` across a face), mesh }, area (m²), places, at, spots: [{ at, area }] (16 at most),
  *   normal, span, onScreen }
  */
 export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minColor = 10, reach = 1 } = {}) {
@@ -41,7 +41,9 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   })
   const P = new Float64Array(count * 9)
   const N = new Float64Array(count * 3)
-  const C = new Uint8Array(count * 3)
+  const C = new Uint8Array(count * 3) // the average color
+  const K = new Float32Array(count * 9) // each corner's, linear, as the GPU blends them
+  const LO = new Uint8Array(count * 3), HI = new Uint8Array(count * 3) // the range of the corners
   const J = new Uint16Array(count)
   let T = 0
   const mul = (a, b) => {
@@ -62,14 +64,13 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       const tint = o.isInstancedMesh && o.instanceColor ? o.instanceColor.array.subarray(k * 3, k * 3 + 3) : [1, 1, 1]
       for (let i = from; i + 2 < to; i += 3) {
         const q = T * 9
-        let r = 0, g = 0, b = 0
         for (let v = 0; v < 3; v++) {
           const at = geo.index ? geo.index.getX(i + v) : i + v
           const x = pos.getX(at), y = pos.getY(at), z = pos.getZ(at)
           for (let c = 0; c < 3; c++) P[q + v * 3 + c] = m[c] * x + m[4 + c] * y + m[8 + c] * z + m[12 + c]
-          r += col ? col.getX(at) / 3 : 1 / 3
-          g += col ? col.getY(at) / 3 : 1 / 3
-          b += col ? col.getZ(at) / 3 : 1 / 3
+          K[q + v * 3] = (col ? col.getX(at) : 1) * base.r * tint[0]
+          K[q + v * 3 + 1] = (col ? col.getY(at) : 1) * base.g * tint[1]
+          K[q + v * 3 + 2] = (col ? col.getZ(at) : 1) * base.b * tint[2]
         }
         const ux = P[q + 3] - P[q], uy = P[q + 4] - P[q + 1], uz = P[q + 5] - P[q + 2]
         const vx = P[q + 6] - P[q], vy = P[q + 7] - P[q + 1], vz = P[q + 8] - P[q + 2]
@@ -79,9 +80,12 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
         N[T * 3] = (nx / len) * flip
         N[T * 3 + 1] = (ny / len) * flip
         N[T * 3 + 2] = (nz / len) * flip
-        C[T * 3] = srgb(r * base.r * tint[0])
-        C[T * 3 + 1] = srgb(g * base.g * tint[1])
-        C[T * 3 + 2] = srgb(b * base.b * tint[2])
+        for (let c = 0; c < 3; c++) {
+          const [x, y, z] = [K[q + c], K[q + 3 + c], K[q + 6 + c]]
+          C[T * 3 + c] = srgb((x + y + z) / 3)
+          LO[T * 3 + c] = col ? srgb(Math.min(x, y, z)) : C[T * 3 + c]
+          HI[T * 3 + c] = col ? srgb(Math.max(x, y, z)) : C[T * 3 + c]
+        }
         J[T] = j
         T++
       }
@@ -93,27 +97,45 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   const SLACK = 0.0005
   const keyOf = (x, y, z) => ((Math.round(x * STEP) + 300) * 601 + Math.round(y * STEP) + 300) * 601 + Math.round(z * STEP) + 300
   const buckets = new Map()
-  const put = (t, s) => {
+  /** The buckets a face is in, by its signed number (minus: its back). */
+  const keysOf = (id) => {
+    const t = Math.abs(id) - 1, s = Math.sign(id)
     const x = N[t * 3] * s, y = N[t * 3 + 1] * s, z = N[t * 3 + 2] * s
     const one = keyOf(x - SLACK, y - SLACK, z - SLACK)
     const keys = new Set([one])
     // (Nearly every face sits well inside one bucket; only one near an edge goes in its neighbors too.)
     if (Math.round((x - SLACK) * STEP) !== Math.round((x + SLACK) * STEP) || Math.round((y - SLACK) * STEP) !== Math.round((y + SLACK) * STEP) || Math.round((z - SLACK) * STEP) !== Math.round((z + SLACK) * STEP)) for (const i of [-SLACK, SLACK]) for (const j of [-SLACK, SLACK]) for (const k of [-SLACK, SLACK]) keys.add(keyOf(x + i, y + j, z + k))
-    for (const k of keys) {
+    return keys
+  }
+  const put = (id) => {
+    for (const k of keysOf(id)) {
       const l = buckets.get(k)
-      if (l) l.push(s * (t + 1))
-      else buckets.set(k, [s * (t + 1)])
+      if (l) l.push(id)
+      else buckets.set(k, [id])
     }
   }
   for (let t = 0; t < T; t++) {
-    put(t, 1)
-    if (jobs[J[t]].mat.side === 2) put(t, -1)
+    put(t + 1)
+    if (jobs[J[t]].mat.side === 2) put(-t - 1)
   }
-  const differs = (a, b) => {
+  const otherKind = (a, b) => {
     const A = jobs[J[a]].mat, B = jobs[J[b]].mat
-    if ((A.map ?? null) !== (B.map ?? null) || A.type !== B.type) return true
-    for (let c = 0; c < 3; c++) if (Math.abs(C[a * 3 + c] - C[b * 3 + c]) >= minColor) return true
+    return (A.map ?? null) !== (B.map ?? null) || A.type !== B.type
+  }
+  /** Whether two faces could differ anywhere, from the range of their corners: quick, before they are laid over each other. */
+  const mayDiffer = (a, b) => {
+    if (otherKind(a, b)) return true
+    for (let c = 0; c < 3; c++) if (Math.max(HI[a * 3 + c] - LO[b * 3 + c], HI[b * 3 + c] - LO[a * 3 + c]) >= minColor) return true
     return false
+  }
+  const blended = (t) => [0, 1, 2].some((c) => HI[t * 3 + c] - LO[t * 3 + c] >= minColor)
+  /** A face's color at a point of the plane, blended from its corners (`flat`: the corners in the plane). */
+  const colorAt = (k, flat, [x, y]) => {
+    const [p, q, r] = flat
+    const whole = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    const v = ((x - p[0]) * (r[1] - p[1]) - (y - p[1]) * (r[0] - p[0])) / whole
+    const w = ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / whole
+    return [0, 1, 2].map((c) => srgb(K[k * 9 + c] * (1 - v - w) + K[k * 9 + 3 + c] * v + K[k * 9 + 6 + c] * w))
   }
   const pairs = new Map()
   const hex = (t) => '#' + [0, 1, 2].map((c) => C[t * 3 + c].toString(16).padStart(2, '0')).join('')
@@ -121,7 +143,8 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     // Clip b by a's three sides, flat in the plane (axes s and t).
     const flat = (k) => [0, 3, 6].map((v) => [P[k * 9 + v] * s[0] + P[k * 9 + v + 1] * s[1] + P[k * 9 + v + 2] * s[2], P[k * 9 + v] * t[0] + P[k * 9 + v + 1] * t[1] + P[k * 9 + v + 2] * t[2]])
     const A = flat(a)
-    let poly = flat(b)
+    const B = flat(b)
+    let poly = B
     const turn = Math.sign((A[1][0] - A[0][0]) * (A[2][1] - A[0][1]) - (A[1][1] - A[0][1]) * (A[2][0] - A[0][0]))
     for (let i = 0; i < 3 && poly.length; i++) {
       const [p, q] = [A[i], A[(i + 1) % 3]]
@@ -151,6 +174,15 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       return (m[0] * P[k * 9] + m[1] * P[k * 9 + 1] + m[2] * P[k * 9 + 2] - x * dot(s) - y * dot(t)) / dot(n)
     }
     for (const c of poly) if (Math.abs(lift(a, c) - lift(b, c)) > gap) return
+    // Do they differ here, on average around the overlap?
+    if (!otherKind(a, b)) {
+      const off = [0, 0, 0]
+      for (const c of poly) {
+        const u = colorAt(a, A, c), v = colorAt(b, B, c)
+        for (let i = 0; i < 3; i++) off[i] += Math.abs(u[i] - v[i]) / poly.length
+      }
+      if (Math.max(...off) < minColor - 1e-6) return
+    }
     const c = [cx / area, cy / area]
     const h = lift(a, c)
     return { area, at: [0, 1, 2].map((i) => s[i] * c[0] + t[i] * c[1] + n[i] * h) }
@@ -185,11 +217,10 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       const layer = items.slice(i, j).sort((a, b) => a.s0 - b.s0)
       i = j
       // All one color (by the whole range: two can each be close to a third and still differ from each other).
-      const first = jobs[J[layer[0].k]].mat
-      const sameKind = layer.every((a) => (jobs[J[a.k]].mat.map ?? null) === (first.map ?? null) && jobs[J[a.k]].mat.type === first.type)
+      const sameKind = !layer.some((a) => otherKind(a.k, layer[0].k))
       const ranged = (c) => {
         let lo = 255, hi = 0
-        for (const a of layer) (lo = Math.min(lo, C[a.k * 3 + c])), (hi = Math.max(hi, C[a.k * 3 + c]))
+        for (const a of layer) (lo = Math.min(lo, LO[a.k * 3 + c])), (hi = Math.max(hi, HI[a.k * 3 + c]))
         return hi - lo >= minColor
       }
       if (sameKind && ![0, 1, 2].some(ranged)) continue
@@ -205,10 +236,11 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
           open = open.filter((a) => a.s1 > b.s0 + 1e-4)
           for (const a of open) {
             if (stripOf(Math.max(a.t0, b.t0)) !== strip) continue // counted in another strip
-            if (a.t1 < b.t0 + 1e-4 || b.t1 < a.t0 + 1e-4 || a.d1 + gap < b.d0 || b.d1 + gap < a.d0 || a.k === b.k || !differs(a.k, b.k)) continue
-            const low = a.k < b.k ? a : b
-            const z = Math.sign(low.id)
-            if (keyOf(N[low.k * 3] * z, N[low.k * 3 + 1] * z, N[low.k * 3 + 2] * z) !== key) continue // counted in another bucket
+            if (a.t1 < b.t0 + 1e-4 || b.t1 < a.t0 + 1e-4 || a.d1 + gap < b.d0 || b.d1 + gap < a.d0 || a.k === b.k || !mayDiffer(a.k, b.k)) continue
+            // Near a bucket's edge a pair can share several: counted in the lowest.
+            a.keys ??= keysOf(a.id)
+            b.keys ??= keysOf(b.id)
+            if (a.keys.size > 1 && b.keys.size > 1 && [...a.keys].some((k) => k < key && b.keys.has(k))) continue
             const hit = overlap(a.k, b.k, n, s, t)
             if (!hit) continue
             const [x, y] = J[a.k] < J[b.k] || (J[a.k] === J[b.k] && hex(a.k) < hex(b.k)) ? [a.k, b.k] : [b.k, a.k]
@@ -329,7 +361,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     const best = on ?? seen[0]
     // Undersides: the camera looks down on nearly everything, so only when it sees one now.
     if (camera && !on && seen.every((s) => s.n[1] < -0.7)) continue
-    const side = (k) => ({ name: name(jobs[J[k]].o), color: hex(k), mesh: jobs[J[k]].o.id, textured: !!jobs[J[k]].mat.map })
+    const side = (k) => ({ name: name(jobs[J[k]].o), color: hex(k), blended: blended(k), mesh: jobs[J[k]].o.id, textured: !!jobs[J[k]].mat.map })
     findings.push({
       a: side(p.x),
       b: side(p.y),

@@ -12,7 +12,7 @@
 // ringed. "On screen" ones are in the game camera's view right now; the rest need her to walk or the camera to turn.
 // `--strict` exits 1 when anything is found. The rule and the fix: docs/3d.md, "Nothing level with anything else".
 import { execFileSync } from 'node:child_process'
-import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, loadavg } from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -28,13 +28,39 @@ const routes = flag('routes')?.split(',')
 const dir = path.join(out, 'flicker')
 
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)
-/** Whether any code in a folder uses the 3D engine. A country without it has nothing to open. */
-const uses3D = (folder) => globSync(`${folder}**/*.{ts,tsx}`, { cwd: root }).some((f) => /engine3d\/|View3D/.test(readFileSync(path.join(root, f), 'utf8')))
+const imports = new Map()
+/** The repo files a file imports (types don't count). */
+function importsOf(file) {
+  if (!imports.has(file)) {
+    const code = readFileSync(path.join(root, file), 'utf8')
+    const from = [...code.matchAll(/^\s*(?:import|export)\s+(?!type\b)[^'"]*?from\s*['"](\.[^'"]+)['"]|\bimport\(\s*['"](\.[^'"]+)['"]/gm)].map((m) => path.join(path.dirname(file), m[1] ?? m[2]))
+    imports.set(file, from.flatMap((f) => [f, `${f}.tsx`, `${f}.ts`, `${f}/index.tsx`, `${f}/index.ts`].find((x) => /\.tsx?$/.test(x) && existsSync(path.join(root, x))) ?? []))
+  }
+  return imports.get(file)
+}
+/** Whether the code in these folders puts a 3D world on screen: it, or something it imports, imports View3D. */
+function draws3D(...folders) {
+  const seen = new Set(folders.flatMap((f) => globSync(`${f}**/*.{ts,tsx}`, { cwd: root })))
+  for (const file of seen) {
+    if (file === 'src/world/engine3d/View3D.tsx') return true
+    for (const f of importsOf(file)) seen.add(f)
+  }
+  return false
+}
+const world = await loadWorld()
+/** Whether a link is known to open a 2D section, so no 3D world is fine there. Anywhere else, none coming up is a failure. */
+function is2D(hash) {
+  const [, place, activity = 'hub'] = hash.match(/^#\/world\/([^/?]+)(?:\/([^/?]+))?/) ?? []
+  const file = world.find((p) => p.id === place)?.defs.find((d) => d.activity === activity)?.file
+  if (!file) return false
+  // (A lone Party.sections.ts, with no folder of its own, is a 2D card. A story's code is beside the activities: places/canada/story/.)
+  return path.basename(file) !== 'sections.ts' || !draws3D(`${path.dirname(file)}/`, `src/world/places/${place}/${activity}/`)
+}
 
 let list
 if (flag('hashes')) list = flag('hashes').split('|').map((hash) => ({ name: hash.replace(/^#\/world\//, ''), hash }))
 else {
-  const places = (await loadWorld()).filter((p) => uses3D(`src/world/places/${p.id}/`))
+  const places = world.filter((p) => draws3D(`src/world/places/${p.id}/`))
   list = places.flatMap((p) => p.defs.flatMap((d) => d.sections.map((s) => ({ name: `${p.id}/${d.activity}/${s.id}`, folder: path.dirname(d.file) + '/', hash: worldLink(p.id, d.activity, s.id, d.activity === 'party' ? { stamps: 'all' } : {}) }))))
   if (routes) list = list.filter((s) => routes.some((r) => s.name.includes(r)))
   else if (!args.includes('--all')) {
@@ -106,9 +132,10 @@ try {
         await page.goto(`${base}#/blank`)
         await page.goto(`${base}${s.hash}`)
         await page.getByRole('button', { name: /let's play/i }).click({ timeout: 700 }).catch(() => {})
-        // A 2D section never has one. But a slow 3D one may not be up yet, so an activity with 3D code gets a second, longer go at the end.
+        // A 2D section never has one. A 3D one may only be slow, so it gets a second, longer go at the end; then it has failed.
         if (!(await page.waitForFunction(() => !!window.__kaylee3d, null, { timeout: s.row ? 20000 : 6000 }).catch(() => null))) {
-          if (s.row || (s.folder && !uses3D(s.folder))) row.flat = true
+          if (is2D(s.hash)) row.flat = true
+          else if (s.row) throw new Error('no 3D world came up')
           else queue.push({ ...s, row })
           continue
         }
@@ -163,13 +190,14 @@ const also = (c) => {
   const rest = c.spots.filter((p) => Math.hypot(...p.at.map((v, i) => v - c.at[i])) >= 0.5)
   return rest.length ? ` (also at ${rest.slice(0, 6).map((p) => p.at.join(', ')).join('; ')}${rest.length > 6 ? `; ${rest.length - 6} more in report.json` : ''})` : ''
 }
-const line = (c) => `${c.n}. **${c.a.color} over ${c.b.color}**${c.a.name || c.b.name ? ` (${c.a.name || '?'} / ${c.b.name || '?'})` : ''}, ${size(c.area)} in ${c.places} place${c.places > 1 ? 's' : ''}, at ${c.at.join(', ')}, facing ${c.normal.join(', ')}${also(c)}: ${[...c.sections].slice(0, 4).join(', ')}${c.sections.size > 4 ? ` and ${c.sections.size - 4} more` : ''}`
+const shade = (s) => `${s.color}${s.blended ? ' (a blend)' : ''}`
+const line = (c) => `${c.n}. **${shade(c.a)} over ${shade(c.b)}**${c.a.name || c.b.name ? ` (${c.a.name || '?'} / ${c.b.name || '?'})` : ''}, ${size(c.area)} in ${c.places} place${c.places > 1 ? 's' : ''}, at ${c.at.join(', ')}, facing ${c.normal.join(', ')}${also(c)}: ${[...c.sections].slice(0, 4).join(', ')}${c.sections.size > 4 ? ` and ${c.sections.size - 4} more` : ''}`
 const failed = report.filter((r) => r.error)
 const solid = report.filter((r) => !r.flat && !r.error)
 const md = [
   `# Level faces: ${all.length} in ${solid.length} 3D sections`,
   '',
-  `No 3D world came up in: ${report.filter((r) => r.flat).map((r) => r.name).join(', ') || 'none'}.${failed.length ? ` **${failed.length} could not be checked:** ${failed.map((r) => `${r.name} (${r.error})`).join(', ')}` : ''}`,
+  `2D, nothing to check: ${report.filter((r) => r.flat).map((r) => r.name).join(', ') || 'none'}.${failed.length ? ` **${failed.length} could not be checked:** ${failed.map((r) => `${r.name} (${r.error})`).join(', ')}` : ''}`,
   '',
   '## On screen',
   ...all.filter((c) => c.onScreen).map(line),
@@ -182,13 +210,14 @@ const md = [
 writeFileSync(path.join(dir, 'summary.md'), md)
 writeFileSync(path.join(dir, 'report.json'), JSON.stringify({ sections: report, clashes: all.map(({ picture, ...c }) => ({ ...c, sections: [...c.sections] })) }, null, 1))
 
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 const W = 420, H = 292, PER = 12
 const shots = all.filter((c) => c.picture)
 for (let i = 0; i * PER < shots.length; i++) {
   const group = shots.slice(i * PER, (i + 1) * PER)
   const tiles = await Promise.all(group.map(async (c) => {
     const text = `${c.n}. ${c.a.color} / ${c.b.color} ${size(c.area)}  ${[...c.sections][0]}`
-    const over = Buffer.from(`<svg width="${W}" height="${H}"><circle cx="${W / 2}" cy="${H / 2}" r="26" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${W / 2}" cy="${H / 2}" r="26" fill="none" stroke="#e0004d" stroke-width="2"/><rect width="${W}" height="24" fill="#2E2233"/><rect x="${W - 46}" y="4" width="18" height="16" fill="${c.a.color}"/><rect x="${W - 24}" y="4" width="18" height="16" fill="${c.b.color}"/><text x="6" y="17" font-family="sans-serif" font-size="12" fill="#fff">${text}</text></svg>`)
+    const over = Buffer.from(`<svg width="${W}" height="${H}"><circle cx="${W / 2}" cy="${H / 2}" r="26" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${W / 2}" cy="${H / 2}" r="26" fill="none" stroke="#e0004d" stroke-width="2"/><rect width="${W}" height="24" fill="#2E2233"/><rect x="${W - 46}" y="4" width="18" height="16" fill="${c.a.color}"/><rect x="${W - 24}" y="4" width="18" height="16" fill="${c.b.color}"/><text x="6" y="17" font-family="sans-serif" font-size="12" fill="#fff">${esc(text)}</text></svg>`)
     return sharp(Buffer.from(c.picture.split(',')[1], 'base64')).resize(W, H, { fit: 'cover' }).composite([{ input: over }]).png().toBuffer()
   }))
   await sharp({ create: { width: 3 * (W + 6), height: Math.ceil(group.length / 3) * (H + 6), channels: 3, background: '#ffffff' } })
