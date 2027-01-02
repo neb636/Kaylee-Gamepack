@@ -286,7 +286,8 @@ export function buildPark(bag: Bag): Park {
   const mid = new Vector3((top.x + foot.x) / 2, (top.y + foot.y) / 2, (top.z + foot.z) / 2)
   // Turned toward the foot, then tilted down (about its own x).
   const runQ = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), tilt))
-  const run: BufferGeometry[] = [P.box(1.6, 0.16, len, ICE, {}), P.box(0.16, 0.4, len, '#D2A67E', { at: [0.85, 0.15, 0] }), P.box(0.16, 0.4, len, '#D2A67E', { at: [-0.85, 0.15, 0] })]
+  // (The rails run a little past the ice, and the back leg stops inside the platform: level faces flicker.)
+  const run: BufferGeometry[] = [P.box(1.6, 0.16, len, ICE, {}), P.box(0.16, 0.4, len + 0.04, '#D2A67E', { at: [0.85, 0.15, 0] }), P.box(0.16, 0.4, len + 0.04, '#D2A67E', { at: [-0.85, 0.15, 0] })]
   const runG = solid(merge(run), bag)
   runG.position.copy(mid)
   runG.quaternion.copy(runQ)
@@ -297,7 +298,7 @@ export function buildPark(bag: Bag): Park {
     legs.push(P.box(0.2, y, 0.2, '#B8895F', { at: [top.x + dx * k, y / 2, top.z + dz * k] }))
   }
   legs.push(P.box(2.6, 0.3, 2.6, '#D2A67E', { at: [top.x - Math.sin(yaw) * 1.1, top.y - 0.15, top.z - Math.cos(yaw) * 1.1] }))
-  legs.push(P.box(0.2, top.y, 0.2, '#B8895F', { at: [top.x - Math.sin(yaw) * 1.9, top.y / 2, top.z - Math.cos(yaw) * 1.9] }))
+  legs.push(P.box(0.2, top.y - 0.1, 0.2, '#B8895F', { at: [top.x - Math.sin(yaw) * 1.9, top.y / 2 - 0.05, top.z - Math.cos(yaw) * 1.9] }))
   slide.add(solid(merge(legs), bag))
   root.add(slide)
 

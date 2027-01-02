@@ -276,10 +276,11 @@ export function buildItem(id: ItemId, bag: Bag): Group {
     case 'watermelon': {
       // A half-moon slice: green rind, a white band, a juicy red middle and black seeds.
       const arc = (r: number, flatY: number): [number, number][] => Array.from({ length: 17 }, (_, i) => [Math.cos(Math.PI + (i / 16) * Math.PI) * r, Math.sin(Math.PI + (i / 16) * Math.PI) * r * 0.95 + flatY])
+      // (Each layer's flat top sits a little above the one round it: level, the three colors flicker.)
       one([
         P.prism(arc(0.17, 0.2), 0.07, '#4CB868', { at: [0, 0, 0] }),
-        P.prism(arc(0.15, 0.2), 0.074, '#F4FBE8', { at: [0, 0, 0] }),
-        P.prism(arc(0.133, 0.2), 0.078, '#FF4B5C', { at: [0, 0, 0] }),
+        P.prism(arc(0.15, 0.204), 0.074, '#F4FBE8', { at: [0, 0, 0] }),
+        P.prism(arc(0.133, 0.208), 0.078, '#FF4B5C', { at: [0, 0, 0] }),
       ])
       for (const [x, y, r] of [[-0.06, 0.1, 0.3], [0.06, 0.1, -0.3], [0, 0.06, 0], [-0.08, 0.15, 0.5], [0.08, 0.15, -0.5], [0, 0.14, 0]]) g.add(solid(merge([P.sphere(0.013, PAL.ink, { at: [x, y, 0.04], scale: [0.6, 1.1, 0.4], rot: [0, 0, r] }, 8)]), bag))
       break

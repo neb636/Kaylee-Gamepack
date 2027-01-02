@@ -196,12 +196,14 @@ export function buildDivider(kit: Kit): Divider {
   // ---- The band across the top of everything, the glass cabinets and the crown ----
   high.push(
     P.box(W, 0.1, d + 0.06, ROSE_DARK, { at: [cx, BAND - 0.05, z] }),
-    P.box(W, TOP - BAND, 0.03, FRAME_DARK, { at: [cx, (BAND + TOP) / 2, zb + 0.015] }),
+    P.box(W - 0.02, TOP - BAND, 0.03, FRAME_DARK, { at: [cx, (BAND + TOP) / 2, zb + 0.015] }),
     P.box(W, g0 - TOP, d + 0.08, ROSE_DARK, { at: [cx, (TOP + g0) / 2, z] }),
     P.box(W, 0.035, 0.02, ROSE_LIGHT, { at: [cx, TOP + 0.04, zf + 0.05] }),
   )
+  // (The row stops a centimeter inside the end posts: level with their ends, the two browns flicker.)
+  const row = W - 0.02
   const n = Math.round(W / 0.75)
-  const dw = W / n
+  const dw = row / n
   const ch = TOP - BAND
   const glass: BufferGeometry[] = []
   const treasures = [
@@ -212,7 +214,7 @@ export function buildDivider(kit: Kit): Divider {
     (x: number) => [P.sphere(0.08, '#CFE6F2', { at: [x, BAND + 0.08, z], scale: [1, 0.8, 1] })],
   ]
   for (let i = 0; i < n; i++) {
-    const x = x0 + dw * (i + 0.5)
+    const x = x0 + 0.01 + dw * (i + 0.5)
     const cy = (BAND + TOP) / 2
     const zd = zf - 0.02
     high.push(

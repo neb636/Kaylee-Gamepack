@@ -273,10 +273,10 @@ export function buildStation(bag: Bag, solids: CollisionWorld, grow: (id: 'fern'
   const mid = (HOLE.u0 + HOLE.u1) / 2
   const wide = HOLE.u1 - HOLE.u0
   out.push(
-    // (Dark behind the gaps between the boards.)
-    onWall(HOLE.u0, TOP - DECK, 0.03, '#5B2F1E', HOLE.u0 / 2, (TOP + DECK) / 2, -0.04),
-    onWall(LONG - HOLE.u1, TOP - DECK, 0.03, '#5B2F1E', (LONG + HOLE.u1) / 2, (TOP + DECK) / 2, -0.04),
-    onWall(wide, TOP - HOLE.y1, 0.03, '#5B2F1E', mid, (TOP + HOLE.y1) / 2, -0.04),
+    // (Dark behind the gaps between the boards, its top edge just under theirs so the two don't flicker.)
+    onWall(HOLE.u0, TOP - DECK - 0.02, 0.03, '#5B2F1E', HOLE.u0 / 2, (TOP + DECK) / 2 - 0.01, -0.04),
+    onWall(LONG - HOLE.u1, TOP - DECK - 0.02, 0.03, '#5B2F1E', (LONG + HOLE.u1) / 2, (TOP + DECK) / 2 - 0.01, -0.04),
+    onWall(wide, TOP - HOLE.y1 - 0.02, 0.03, '#5B2F1E', mid, (TOP + HOLE.y1) / 2 - 0.01, -0.04),
     onWall(wide, HOLE.y0 - DECK, 0.03, '#5B2F1E', mid, (HOLE.y0 + DECK) / 2, -0.04),
     onWall(wide + 0.16, 0.09, 0.17, OAK, mid, HOLE.y1 + 0.02, 0.01),
     ...[HOLE.u0 - 0.03, HOLE.u1 + 0.03].map((at) => onWall(0.09, HOLE.y1 - HOLE.y0 + 0.06, 0.17, OAK, at, (HOLE.y0 + HOLE.y1) / 2, 0.01)),

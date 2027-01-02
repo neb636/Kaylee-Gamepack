@@ -399,7 +399,8 @@ export function buildDropOff(bag: Bag): Group {
   // The road and the turning circle at its end by the river: flat.
   const asphalt = [
     P.box(X1 - X0, 0.1, far + 0.4, ASPHALT, { at: [(X0 + X1) / 2, -0.05, (far - 0.4) / 2] }),
-    P.cyl(turn.r, turn.r, 0.1, ASPHALT, { at: [turn.x, -0.05, turn.z] }, 40),
+    // (A hair above the river walk's paving, which runs in under it: level, the two flicker.)
+    P.cyl(turn.r, turn.r, 0.1, ASPHALT, { at: [turn.x, -0.044, turn.z] }, 40),
   ]
   const ground: BufferGeometry[] = [
     // The island in the turning circle.
@@ -425,9 +426,11 @@ export function buildDropOff(bag: Bag): Group {
     // Round the turning circle's far side, and round its island.
     const a = -Math.PI / 2 + (i / 25) * Math.PI
     const r = turn.r + 0.2
-    ground.push(P.box(0.4, 0.18, 0.62, i % 2 ? WHITE : KERB_RED, { at: [turn.x + Math.cos(a) * r, 0.09, turn.z + Math.sin(a) * r], rot: [0, -a, 0] }))
+    // (Neighbors overlap on the bend, so the white ones stand a centimeter proud all round.)
+    const up = (i % 2) * 0.01
+    ground.push(P.box(0.4 + up * 2, 0.18 + up, 0.62, i % 2 ? WHITE : KERB_RED, { at: [turn.x + Math.cos(a) * r, 0.09 + up / 2, turn.z + Math.sin(a) * r], rot: [0, -a, 0] }))
     const b = (i / 26) * Math.PI * 2
-    ground.push(P.box(0.25, 0.24, 0.42, i % 2 ? WHITE : KERB_RED, { at: [turn.x + 0.6 + Math.cos(b) * 1.55, 0.12, turn.z + Math.sin(b) * 1.55], rot: [0, -b, 0] }))
+    ground.push(P.box(0.25 + up * 2, 0.24 + up, 0.42, i % 2 ? WHITE : KERB_RED, { at: [turn.x + 0.6 + Math.cos(b) * 1.55, 0.12 + up / 2, turn.z + Math.sin(b) * 1.55], rot: [0, -b, 0] }))
   }
   // Hedges in beds along the plaza, leafy with pink bougainvillea; the doors and the columns clear.
   const solids = bag.collisions

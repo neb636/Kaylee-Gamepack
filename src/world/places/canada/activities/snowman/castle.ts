@@ -83,7 +83,8 @@ export function buildOldTown(bag: Bag): OldTown {
   for (let x = -54; x <= 54; x += 1.6) {
     if (Math.abs(x) < TERRACE_HALF) continue
     cliff.push(P.box(0.8, 0.5, 0.8, STONE, { at: [x, CLIFF_Y + 1.35, WALL_Z] }))
-    cliff.push(P.box(0.8, 0.1, 0.8, SNOW, { at: [x, CLIFF_Y + 1.64, WALL_Z] }))
+    // (The snow overhangs its block a little, or their faces flicker.)
+    cliff.push(P.box(0.84, 0.1, 0.84, SNOW, { at: [x, CLIFF_Y + 1.64, WALL_Z] }))
   }
   // The terrace: a boardwalk under snow from the wall back to the castle, a railing, two pavilions with green roofs.
   cliff.push(P.box(TERRACE_HALF * 2, 0.08, 4.4, '#EFE6F4', { at: [0, CLIFF_Y + 0.29, TERRACE_Z + 0.4] }))

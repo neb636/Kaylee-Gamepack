@@ -78,7 +78,8 @@ export function restingLongtail(c: HullPaint, canopy: string, len = 7.6): Buffer
   )
   // Ribbons knotted round the prow's neck, their ends hanging.
   for (const [i, color] of [PAL.hotpink, PAL.butter, '#5FA7E8'].entries()) {
-    parts.push(P.box(0.24 * s, 0.09 * s, 0.42 * s, color, { at: at(0, 1.52 + i * 0.09, 3.68 + i * 0.03), rot: [-0.3, 0, 0] }))
+    // (Each knot is a little narrower than the one under it: they overlap, and level sides flicker.)
+    parts.push(P.box((0.24 - i * 0.02) * s, 0.09 * s, (0.42 - i * 0.02) * s, color, { at: at(0, 1.52 + i * 0.09, 3.68 + i * 0.03), rot: [-0.3, 0, 0] }))
     for (const x of [-1, 1]) parts.push(P.box(0.03, (0.55 + i * 0.08) * s, 0.1 * s, color, { at: at(x * (0.13 + i * 0.012), 1.22, 3.62 + (i - 1) * 0.1), rot: [0, 0, x * 0.12] }))
   }
   for (const [x, color] of [[-0.42, PAL.butter], [0.42, '#5FB4E8']] as const) parts.push(P.cyl(0.015, 0.015, 1 * s, '#E9E3D8', { at: at(x, 1.2, -2.6) }, 4), P.box(0.02, 0.24 * s, 0.36 * s, color, { at: at(x, 1.56, -2.8) }))

@@ -25,7 +25,8 @@ export function flagString(a: At, b: At, sag: number, n: number, from = 0): Buff
     const m = p.clone().add(q).multiplyScalar(0.5)
     const rise = Math.asin(d.y / d.length())
     parts.push(P.box(d.length() + 0.02, 0.025, 0.025, FRAME, { at: [m.x, m.y, m.z], rot: [0, turn, rise], order: 'YXZ' }))
-    parts.push(P.prism([[-0.19, 0], [0.19, 0], [0, -0.46]], 0.025, CLOTH[(i + from) % CLOTH.length], { at: [m.x, m.y, m.z], rot: [(i % 3) * 0.12 - 0.12, turn, rise], order: 'YXZ' }))
+    // (Thinner than the string it hangs from, so the string shows in front of it and the two don't flicker.)
+    parts.push(P.prism([[-0.19, 0], [0.19, 0], [0, -0.46]], 0.01, CLOTH[(i + from) % CLOTH.length], { at: [m.x, m.y, m.z], rot: [(i % 3) * 0.12 - 0.12, turn, rise], order: 'YXZ' }))
   }
   return parts
 }

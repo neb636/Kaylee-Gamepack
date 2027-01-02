@@ -59,7 +59,8 @@ export class NailStop implements BayPart {
           P.cyl(n.r * 0.85, n.r * 0.8, 1.4, NOTCH, { at: [n.x, 0.5, n.z] }, 12),
           P.cyl(n.r * 1.25, n.r, n.h * 0.45, ROCK, { at: [n.x, 1.2 + n.h * 0.225, n.z] }, 12),
           P.cyl(n.top, n.r * 1.25, n.h * 0.45, ROCK, { at: [n.x + 0.6, 1.2 + n.h * 0.675, n.z] }, 12),
-          P.cyl(n.top * 0.5, n.top * 0.6, n.h * 0.4, ROCK_DARK, { at: [n.x - 1.6, 1.2 + n.h * 0.7, n.z + 1] }, 8),
+          // (Its top is a step below the big one's: level, the two grays flicker.)
+          P.cyl(n.top * 0.5, n.top * 0.6, n.h * 0.4, ROCK_DARK, { at: [n.x - 1.6, 1.05 + n.h * 0.7, n.z + 1] }, 8),
           ...[0, 1, 2].map((i) => P.box(0.3, n.h * 0.4, 0.3, '#AFA3C2', { at: [n.x + Math.cos(i * 2.2) * n.top * 0.9, n.h * 0.7, n.z + Math.sin(i * 2.2) * n.top * 0.9] })),
           P.sphere(n.top * 0.95, JUNGLE, { at: [n.x + 0.6, n.h + 1.4, n.z], scale: [1, 0.4, 1] }, 10),
           P.sphere(n.top * 0.5, JUNGLE_DARK, { at: [n.x - 0.8, n.h + 2.4, n.z + 0.6], scale: [1, 0.8, 1] }, 8),

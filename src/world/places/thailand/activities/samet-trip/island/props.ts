@@ -593,7 +593,8 @@ export function resortDeck(yOf: (p: XZ) => number, basket = true): { parts: Buff
   place.push(P.rbox(D.d, 0.22, D.w, 0.05, '#B07D52', { at: L(0, 0, -0.11), rot: [0, D.face + Math.PI / 2, 0] }))
   for (let u = -D.w / 2 + 0.3; u <= D.w / 2; u += 2.1) for (const v of [-D.d / 2 + 0.3, D.d / 2 - 0.3]) {
     const p = at(D, u, v)
-    place.push(P.cyl(0.12, 0.12, y - yOf(p) + 0.5, '#8A5E3C', { at: [p.x, (y + yOf(p)) / 2 - 0.25, p.z] }, 7))
+    // (They end inside the deck: level with its top, they flicker through it.)
+    place.push(P.cyl(0.12, 0.12, y - yOf(p) + 0.4, '#8A5E3C', { at: [p.x, (y + yOf(p)) / 2 - 0.3, p.z] }, 7))
   }
   // The steps: wooden blocks from the gap in the sea rail down the slope to the sand.
   const S = D.steps

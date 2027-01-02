@@ -50,13 +50,14 @@ export function buildGround(kit: Kit): Ground {
   room.add(scenery(kit, [P.box(right - left, 0.2, depth, FLOOR, { at: [0, -0.1, back / 2] })]), shopFloor(kit, right - left, depth, 0, back / 2))
   room.add(
     scenery(kit, [
-      P.box(0.15, g0, depth, WALL, { at: [left - 0.075, g0 / 2, back / 2] }),
+      // (The side walls stop just under the top of the floor above: see upper.ts.)
+      P.box(0.15, g0 - 0.01, depth, WALL, { at: [left - 0.075, (g0 - 0.01) / 2, back / 2] }),
       P.box(0.03, 0.12, depth, WOOD_DARK, { at: [left + 0.015, 0.06, back / 2] }),
       P.box(right - left + 0.3, g0, 0.15, WALL_BACK, { at: [0, g0 / 2, back - 0.075] }),
       P.box(right - left, 0.12, 0.03, WOOD_DARK, { at: [0, 0.06, back + 0.015] }),
     ]),
   )
-  rightWall.add(scenery(kit, [P.box(0.15, g0, depth, WALL, { at: [right + 0.075, g0 / 2, back / 2] })]))
+  rightWall.add(scenery(kit, [P.box(0.15, g0 - 0.01, depth, WALL, { at: [right + 0.075, (g0 - 0.01) / 2, back / 2] })]))
   // The wall behind the stairs, from the left wall to a little past their foot, between them and the kitchen.
   const stairWall = new Group()
   const { x1: wx1, t } = DIM.stairWall
