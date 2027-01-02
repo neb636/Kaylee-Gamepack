@@ -1,0 +1,13 @@
+{
+  "title": "Ten flickering spots fixed",
+  "checkIn": "fix",
+  "kaylee": "The watermelon, the mall's road, the boat's ribbons and seven more spots stop flickering as the camera moves. Nothing else should look different.",
+  "questions": [],
+  "reels": [{ "name": "flicker" }],
+  "scenes": [
+    { "label": "The cafe's watermelon", "hash": "#/world/thailand/mall-trip/cafe" },
+    { "label": "Arriving at the mall", "hash": "#/world/thailand/mall-trip/arrive" },
+    { "label": "The boat trip's bay", "hash": "#/world/thailand/boat-trip/bay" },
+    { "label": "Agong's house", "hash": "#/world/thailand/hub/downstairs" }
+  ]
+}
