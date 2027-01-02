@@ -1,7 +1,7 @@
 // The flicker check's math (lib/level-faces.mjs), on the kinds of clash the user kept finding by playing.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, Scene } from 'three'
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, Scene, Texture } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { levelFaces } from './lib/level-faces.mjs'
 
@@ -143,6 +143,42 @@ test('nearly parallel faces are found in either order, whichever bucket they sha
     assert.equal(found.length, 1, `${p} then ${q}`)
     assert.ok(Math.abs(found[0].area - 0.04) < 0.001, `${found[0].area}`) // once, not once per bucket
   }
+})
+
+test('two parts of one picture are found, the same part is fine', () => {
+  const map = new Texture()
+  const half = (from) => {
+    const m = new Mesh(new PlaneGeometry(1, 1), new MeshToonMaterial({ map }))
+    const uv = m.geometry.attributes.uv
+    for (let i = 0; i < uv.count; i++) uv.setX(i, from + uv.getX(i) / 2)
+    return m
+  }
+  assert.equal(check(half(0), half(0.5)).length, 1)
+  assert.equal(check(half(0), half(0)).length, 0)
+})
+
+test('sixteen buried spots do not hide a smaller one in the open', () => {
+  const many = (w) => mergeGeometries(Array.from({ length: 17 }, (_, i) => new PlaneGeometry(i ? w : w / 2, i ? w : w / 2).translate(i * 3, 0, 0)))
+  const mesh = (color, w) => new Mesh(many(w), new MeshToonMaterial({ color }))
+  const lids = Array.from({ length: 16 }, (_, i) => box(2.5, 2.5, 0.1, '#a8dcff', (i + 1) * 3, 0, 0.06))
+  const found = check(mesh('#ffffff', 0.45), mesh('#ff4f9a', 0.4), ...lids).filter((f) => f.b.color === '#ff4f9a')
+  assert.equal(found.length, 1)
+  assert.ok(found[0].spots.every((s) => Math.abs(s.at[0]) < 0.5), JSON.stringify(found[0].spots)) // only the open one
+})
+
+test('what is nearer than the near plane hides nothing', () => {
+  const cam = new PerspectiveCamera(40, 1, 0.3, 300)
+  cam.position.set(0, 0, 6)
+  const at = (z) => {
+    const front = new Mesh(new PlaneGeometry(9, 9), new MeshToonMaterial({ color: '#a8dcff' }))
+    front.position.z = z
+    const scene = new Scene().add(box(1, 1, 0.2, '#ffffff', 0, 0, -0.1), box(0.5, 0.5, 0.1, '#ff4f9a', 0, 0, -0.05), front)
+    scene.updateMatrixWorld(true)
+    cam.updateMatrixWorld(true)
+    return levelFaces(scene, cam).findings[0].onScreen
+  }
+  assert.equal(at(5.9), true)
+  assert.equal(at(5), false)
 })
 
 test('one pair of meshes level in two places gives both', () => {

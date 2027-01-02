@@ -43,6 +43,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   const N = new Float64Array(count * 3)
   const C = new Uint8Array(count * 3) // the average color
   const K = new Float32Array(count * 9) // each corner's, linear, as the GPU blends them
+  const U = new Float32Array(count * 6) // and where on its picture
   const LO = new Uint8Array(count * 3), HI = new Uint8Array(count * 3) // the range of the corners
   const J = new Uint16Array(count)
   let T = 0
@@ -54,6 +55,9 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   for (const [j, { o, mat, from, to, copies }] of jobs.entries()) {
     const geo = o.geometry
     const pos = geo.attributes.position
+    const uv = mat.map ? geo.attributes[mat.map.channel ? `uv${mat.map.channel}` : 'uv'] : undefined
+    if (uv && mat.map.matrixAutoUpdate) mat.map.updateMatrix()
+    const um = mat.map?.matrix.elements
     const col = mat.vertexColors ? geo.attributes.color : undefined
     const base = mat.color ?? { r: 1, g: 1, b: 1 }
     const w = o.matrixWorld.elements
@@ -68,6 +72,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
           const at = geo.index ? geo.index.getX(i + v) : i + v
           const x = pos.getX(at), y = pos.getY(at), z = pos.getZ(at)
           for (let c = 0; c < 3; c++) P[q + v * 3 + c] = m[c] * x + m[4 + c] * y + m[8 + c] * z + m[12 + c]
+          if (uv) for (let c = 0; c < 2; c++) U[T * 6 + v * 2 + c] = um[c] * uv.getX(at) + um[3 + c] * uv.getY(at) + um[6 + c]
           K[q + v * 3] = (col ? col.getX(at) : 1) * base.r * tint[0]
           K[q + v * 3 + 1] = (col ? col.getY(at) : 1) * base.g * tint[1]
           K[q + v * 3 + 2] = (col ? col.getZ(at) : 1) * base.b * tint[2]
@@ -124,18 +129,27 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   }
   /** Whether two faces could differ anywhere, from the range of their corners: quick, before they are laid over each other. */
   const mayDiffer = (a, b) => {
-    if (otherKind(a, b)) return true
+    if (otherKind(a, b) || jobs[J[a]].mat.map) return true
     for (let c = 0; c < 3; c++) if (Math.max(HI[a * 3 + c] - LO[b * 3 + c], HI[b * 3 + c] - LO[a * 3 + c]) >= minColor) return true
     return false
   }
   const blended = (t) => [0, 1, 2].some((c) => HI[t * 3 + c] - LO[t * 3 + c] >= minColor)
-  /** A face's color at a point of the plane, blended from its corners (`flat`: the corners in the plane). */
-  const colorAt = (k, flat, [x, y]) => {
+  /** How much of each corner is in a point of the plane (`flat`: the corners in the plane). */
+  const mix = (flat, [x, y]) => {
     const [p, q, r] = flat
     const whole = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
     const v = ((x - p[0]) * (r[1] - p[1]) - (y - p[1]) * (r[0] - p[0])) / whole
     const w = ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / whole
-    return [0, 1, 2].map((c) => srgb(K[k * 9 + c] * (1 - v - w) + K[k * 9 + 3 + c] * v + K[k * 9 + 6 + c] * w))
+    return [1 - v - w, v, w]
+  }
+  const colorAt = (k, [u, v, w]) => [0, 1, 2].map((c) => srgb(K[k * 9 + c] * u + K[k * 9 + 3 + c] * v + K[k * 9 + 6 + c] * w))
+  /** How far apart two faces are on the picture they share, here (a repeating one: on its nearest copy). */
+  const shift = (a, b, m, o) => {
+    const map = jobs[J[a]].mat.map
+    return Math.hypot(...[0, 1].map((c) => {
+      const d = [0, 1, 2].reduce((sum, v) => sum + U[a * 6 + v * 2 + c] * m[v] - U[b * 6 + v * 2 + c] * o[v], 0)
+      return (c ? map.wrapT : map.wrapS) === 1000 ? d - Math.round(d) : d
+    }))
   }
   const pairs = new Map()
   const hex = (t) => '#' + [0, 1, 2].map((c) => C[t * 3 + c].toString(16).padStart(2, '0')).join('')
@@ -174,14 +188,17 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       return (m[0] * P[k * 9] + m[1] * P[k * 9 + 1] + m[2] * P[k * 9 + 2] - x * dot(s) - y * dot(t)) / dot(n)
     }
     for (const c of poly) if (Math.abs(lift(a, c) - lift(b, c)) > gap) return
-    // Do they differ here, on average around the overlap?
+    // Do they differ here, on average around the overlap: in color, or in the part of the picture they show?
     if (!otherKind(a, b)) {
       const off = [0, 0, 0]
+      let apart = 0
       for (const c of poly) {
-        const u = colorAt(a, A, c), v = colorAt(b, B, c)
+        const m = mix(A, c), o = mix(B, c)
+        if (jobs[J[a]].mat.map) apart += shift(a, b, m, o) / poly.length
+        const u = colorAt(a, m), v = colorAt(b, o)
         for (let i = 0; i < 3; i++) off[i] += Math.abs(u[i] - v[i]) / poly.length
       }
-      if (Math.max(...off) < minColor - 1e-6) return
+      if (Math.max(...off) < minColor - 1e-6 && apart < 0.01) return
     }
     const c = [cx / area, cy / area]
     const h = lift(a, c)
@@ -217,7 +234,8 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       const layer = items.slice(i, j).sort((a, b) => a.s0 - b.s0)
       i = j
       // All one color (by the whole range: two can each be close to a third and still differ from each other).
-      const sameKind = !layer.some((a) => otherKind(a.k, layer[0].k))
+      const first = jobs[J[layer[0].k]].mat
+      const sameKind = !first.map && !layer.some((a) => otherKind(a.k, layer[0].k))
       const ranged = (c) => {
         let lo = 255, hi = 0
         for (const a of layer) (lo = Math.min(lo, LO[a.k * 3 + c])), (hi = Math.max(hi, HI[a.k * 3 + c]))
@@ -286,7 +304,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     if (!spots.length) continue
     const f = { p, spots }
     found.push(f)
-    for (const s of spots.slice(0, 16)) {
+    for (const s of spots) {
       s.from = s.at.map((v, i) => v + s.n[i] * 0.002)
       s.near = []
       tests.push(s)
@@ -341,10 +359,15 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     const m = mul(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements)
     const q = [0, 1, 3].map((i) => m[i] * s.at[0] + m[4 + i] * s.at[1] + m[8 + i] * s.at[2] + m[12 + i])
     if (q[2] <= 0 || Math.abs(q[0]) > q[2] || Math.abs(q[1]) > q[2]) return false
+    // What is nearer than the near plane isn't drawn, so the look back to the eye stops there.
+    const view = camera.matrixWorldInverse.elements
+    const depth = -(view[2] * s.from[0] + view[6] * s.from[1] + view[10] * s.from[2] + view[14])
+    if (depth <= camera.near || depth >= camera.far) return false
+    const stop = 1 - camera.near / depth
     for (let k = 0; k < T; k++) {
       // A one-sided face seen from behind isn't drawn (a cutaway wall), so it hides nothing.
       if (jobs[J[k]].mat.side !== 2 && d[0] * N[k * 3] + d[1] * N[k * 3 + 1] + d[2] * N[k * 3 + 2] <= 0) continue
-      if (ray(k, s.from, d, 1)) return false
+      if (ray(k, s.from, d, stop)) return false
     }
     return true
   }
@@ -355,9 +378,10 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   }
   const findings = []
   for (const { p, spots } of found) {
-    const seen = spots.slice(0, 16).filter((s) => open(s) || inView(s))
+    // (Only what can be seen counts toward the 16: the biggest may all be buried. One on screen leads.)
+    const on = spots.find(inView)
+    const seen = spots.filter((s) => s === on || open(s) || inView(s))
     if (!seen.length) continue
-    const on = seen.find(inView)
     const best = on ?? seen[0]
     // Undersides: the camera looks down on nearly everything, so only when it sees one now.
     if (camera && !on && seen.every((s) => s.n[1] < -0.7)) continue
@@ -366,9 +390,9 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       a: side(p.x),
       b: side(p.y),
       area: seen.reduce((sum, s) => sum + s.area, 0),
-      places: spots.length > 16 ? spots.length : seen.length,
+      places: seen.length,
       at: best.at.map((v) => +v.toFixed(3)),
-      spots: seen.map((s) => ({ at: s.at.map((v) => +v.toFixed(3)), area: s.area })),
+      spots: [best, ...seen.filter((s) => s !== best)].slice(0, 16).map((s) => ({ at: s.at.map((v) => +v.toFixed(3)), area: s.area })),
       normal: best.n.map((v) => +v.toFixed(3)),
       span: +Math.sqrt(best.area).toFixed(3),
       onScreen: !!on,
