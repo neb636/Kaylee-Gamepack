@@ -123,13 +123,13 @@ try {
         for (const f of r.findings) {
           const key = [s.name.split('/').slice(0, 2).join('/'), f.a.color, f.b.color, f.a.name, f.b.name].join('|')
           const known = clashes.get(key)
-          const spot = { at: f.at, area: f.area, onScreen: f.onScreen, section: s.name }
+          // Every spot is listed, once per half meter: other meshes in the same colors, and other places on the same ones.
+          const spots = known?.spots ?? []
+          for (const p of f.spots) if (!spots.some((q) => Math.hypot(...q.at.map((v, i) => v - p.at[i])) < 0.5)) spots.push({ ...p, section: s.name })
           if (known) {
             known.sections.add(s.name)
-            // (Other meshes in the same colors are other clashes: every spot is listed, once per half meter.)
-            if (!known.spots.some((p) => Math.hypot(...p.at.map((v, i) => v - f.at[i])) < 0.5)) known.spots.push(spot)
             // (Keep the one she can see now, then the biggest.)
-            if (f.onScreen > known.onScreen || (f.onScreen === known.onScreen && f.area > known.area)) Object.assign(known, f, { hash: s.hash })
+            if (f.onScreen > known.onScreen || (f.onScreen === known.onScreen && f.area > known.area)) Object.assign(known, f, { spots, hash: s.hash })
             else continue
             if (known.onScreen || known.picture) {
               known.picture = await page.evaluate(closeUp, f).catch(() => undefined)
@@ -137,7 +137,7 @@ try {
             continue
           }
           row.found++
-          const c = { ...f, sections: new Set([s.name]), spots: [spot], hash: s.hash }
+          const c = { ...f, sections: new Set([s.name]), spots, hash: s.hash }
           clashes.set(key, c)
           // The ones on screen always get a picture; the rest while they last.
           if (f.onScreen || pictures++ < PICTURES) c.picture = await page.evaluate(closeUp, f).catch(() => undefined)
@@ -160,7 +160,7 @@ const all = [...clashes.values()].sort((a, b) => b.onScreen - a.onScreen || b.ar
 all.forEach((c, i) => (c.n = i + 1))
 const size = (m2) => (m2 >= 0.1 ? `${m2.toFixed(1)} m²` : `${Math.round(m2 * 1e4)} cm²`)
 const also = (c) => {
-  const rest = c.spots.filter((p) => p.at.some((v, i) => v !== c.at[i]))
+  const rest = c.spots.filter((p) => Math.hypot(...p.at.map((v, i) => v - c.at[i])) >= 0.5)
   return rest.length ? ` (also at ${rest.slice(0, 6).map((p) => p.at.join(', ')).join('; ')}${rest.length > 6 ? `; ${rest.length - 6} more in report.json` : ''})` : ''
 }
 const line = (c) => `${c.n}. **${c.a.color} over ${c.b.color}**${c.a.name || c.b.name ? ` (${c.a.name || '?'} / ${c.b.name || '?'})` : ''}, ${size(c.area)} in ${c.places} place${c.places > 1 ? 's' : ''}, at ${c.at.join(', ')}, facing ${c.normal.join(', ')}${also(c)}: ${[...c.sections].slice(0, 4).join(', ')}${c.sections.size > 4 ? ` and ${c.sections.size - 4} more` : ''}`

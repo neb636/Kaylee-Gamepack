@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, Scene } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { levelFaces } from './lib/level-faces.mjs'
 
 const box = (w, h, d, color, x, y, z, more = {}) => {
@@ -98,6 +99,18 @@ test('a one-sided wall seen from behind hides nothing; from its front it does', 
   }
   assert.equal(withWall(Math.PI)[0]?.onScreen, true)
   assert.equal(withWall(0).length, 0)
+})
+
+test('two colors that differ are found beside a third between them', () => {
+  const flat = (color, x) => new Mesh(new PlaneGeometry(1, 1).translate(x, 0, 0), new MeshToonMaterial({ color }))
+  assert.equal(check(flat('#646464', -10), flat('#6d6d6d', 0), flat('#5b5b5b', 0)).length, 1)
+})
+
+test('one pair of meshes level in two places gives both', () => {
+  const two = (color, w) => new Mesh(mergeGeometries([new PlaneGeometry(w, w), new PlaneGeometry(w, w).translate(4, 0, 0)]), new MeshToonMaterial({ color }))
+  const [f] = check(two('#ffffff', 1), two('#ff4f9a', 0.4))
+  const xs = f.spots.map((s) => Math.round(s.at[0]))
+  assert.ok(xs.includes(0) && xs.includes(4), xs.join())
 })
 
 test('says what is on screen now', () => {

@@ -7,7 +7,8 @@
  * @param scene a three.js Scene with its world matrices up to date
  * @param camera the game's camera, to tell what is on screen now (optional)
  * @returns {{ triangles: number, findings: object[] }} the biggest first. Each finding is one pair of colors on one pair
- *   of meshes: { a, b: { name, color, mesh }, area (m²), places, at, normal, span, onScreen }
+ *   of meshes: { a, b: { name, color, mesh }, area (m²), places, at, spots: [{ at, area }] (16 at most),
+ *   normal, span, onScreen }
  */
 export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minColor = 10, reach = 1 } = {}) {
   const shown = (o) => {
@@ -183,7 +184,15 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       while (j < items.length && items[j].d0 <= end) end = Math.max(end, items[j++].d1 + gap)
       const layer = items.slice(i, j).sort((a, b) => a.s0 - b.s0)
       i = j
-      if (!layer.some((a) => differs(a.k, layer[0].k))) continue // all one color
+      // All one color (by the whole range: two can each be close to a third and still differ from each other).
+      const first = jobs[J[layer[0].k]].mat
+      const sameKind = layer.every((a) => (jobs[J[a.k]].mat.map ?? null) === (first.map ?? null) && jobs[J[a.k]].mat.type === first.type)
+      const ranged = (c) => {
+        let lo = 255, hi = 0
+        for (const a of layer) (lo = Math.min(lo, C[a.k * 3 + c])), (hi = Math.max(hi, C[a.k * 3 + c]))
+        return hi - lo >= minColor
+      }
+      if (sameKind && ![0, 1, 2].some(ranged)) continue
       // A big plane (a lawn, a tiled floor) is walked in strips, so each piece meets only its neighbors.
       let t0 = Infinity, t1 = -Infinity
       for (const a of layer) (t0 = Math.min(t0, a.t0)), (t1 = Math.max(t1, a.t1))
@@ -327,6 +336,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       area: seen.reduce((sum, s) => sum + s.area, 0),
       places: spots.length > 16 ? spots.length : seen.length,
       at: best.at.map((v) => +v.toFixed(3)),
+      spots: seen.map((s) => ({ at: s.at.map((v) => +v.toFixed(3)), area: s.area })),
       normal: best.n.map((v) => +v.toFixed(3)),
       span: +Math.sqrt(best.area).toFixed(3),
       onScreen: !!on,
