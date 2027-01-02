@@ -166,6 +166,28 @@ test('sixteen buried spots do not hide a smaller one in the open', () => {
   assert.ok(found[0].spots.every((s) => Math.abs(s.at[0]) < 0.5), JSON.stringify(found[0].spots)) // only the open one
 })
 
+test('a face that glows over one that does not', () => {
+  const black = (emissive, emissiveIntensity = 1) => new Mesh(new PlaneGeometry(1, 1), new MeshToonMaterial({ color: '#000000', emissive, emissiveIntensity }))
+  assert.equal(check(black('#000000'), black('#ff0000')).length, 1)
+  assert.equal(check(black('#ff0000'), black('#ff0000', 0.3)).length, 1)
+  assert.equal(check(black('#ff0000'), black('#ff0000')).length, 0)
+})
+
+test('a small cover over the middle of a big clash does not hide it', () => {
+  const tri = (color) => {
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array([-5, -5, 0, 5, -5, 0, -5, 5, 0]), 3))
+    return new Mesh(g, new MeshToonMaterial({ color }))
+  }
+  const cam = new PerspectiveCamera(60, 1, 0.3, 300)
+  cam.position.set(0, 0, 12)
+  const cover = box(0.2, 0.2, 0.02, '#a8dcff', -5 / 3, -5 / 3, 0.02)
+  const scene = new Scene().add(tri('#ffffff'), tri('#ff4f9a'), cover)
+  scene.updateMatrixWorld(true)
+  cam.updateMatrixWorld(true)
+  assert.equal(levelFaces(scene, cam).findings[0]?.onScreen, true)
+})
+
 test('what is nearer than the near plane hides nothing', () => {
   const cam = new PerspectiveCamera(40, 1, 0.3, 300)
   cam.position.set(0, 0, 6)

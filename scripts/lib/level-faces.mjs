@@ -123,9 +123,11 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     put(t + 1)
     if (jobs[J[t]].mat.side === 2) put(-t - 1)
   }
-  const otherKind = (a, b) => {
-    const A = jobs[J[a]].mat, B = jobs[J[b]].mat
-    return (A.map ?? null) !== (B.map ?? null) || A.type !== B.type
+  /** The light a material gives off by itself. */
+  for (const j of jobs) j.glow = ['r', 'g', 'b'].map((c) => srgb((j.mat.emissive?.[c] ?? 0) * (j.mat.emissiveIntensity ?? 1)))
+  const otherKind = (a, b, glowBy = minColor) => {
+    const A = jobs[J[a]], B = jobs[J[b]]
+    return (A.mat.map ?? null) !== (B.mat.map ?? null) || A.mat.type !== B.mat.type || (A.mat.emissiveMap ?? null) !== (B.mat.emissiveMap ?? null) || A.glow.some((v, c) => Math.abs(v - B.glow[c]) >= glowBy)
   }
   /** Whether two faces could differ anywhere, from the range of their corners: quick, before they are laid over each other. */
   const mayDiffer = (a, b) => {
@@ -201,8 +203,12 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       if (Math.max(...off) < minColor - 1e-6 && apart < 0.01) return
     }
     const c = [cx / area, cy / area]
-    const h = lift(a, c)
-    return { area, at: [0, 1, 2].map((i) => s[i] * c[0] + t[i] * c[1] + n[i] * h) }
+    const world = (p) => {
+      const h = lift(a, p)
+      return [0, 1, 2].map((i) => s[i] * p[0] + t[i] * p[1] + n[i] * h)
+    }
+    // `around`: toward each corner of the overlap, for when something small covers its middle.
+    return { area, at: world(c), around: () => poly.map((p) => world([0, 1].map((i) => c[i] + (p[i] - c[i]) * 0.7))) }
   }
   for (const [key, list] of buckets) {
     if (list.length < 2) continue
@@ -235,7 +241,7 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
       i = j
       // All one color (by the whole range: two can each be close to a third and still differ from each other).
       const first = jobs[J[layer[0].k]].mat
-      const sameKind = !first.map && !layer.some((a) => otherKind(a.k, layer[0].k))
+      const sameKind = !first.map && !layer.some((a) => otherKind(a.k, layer[0].k, 1))
       const ranged = (c) => {
         let lo = 255, hi = 0
         for (const a of layer) (lo = Math.min(lo, LO[a.k * 3 + c])), (hi = Math.max(hi, HI[a.k * 3 + c]))
@@ -268,10 +274,10 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
             // One spot per half meter of each plane.
             const cell = [...hit.at.map((v) => Math.floor(v * 2)), ...n.map((v) => Math.round(v * 4))].join()
             const spot = p.spots.get(cell)
-            if (!spot) p.spots.set(cell, { area: hit.area, best: hit.area, at: hit.at, n })
+            if (!spot) p.spots.set(cell, { area: hit.area, best: hit.area, at: hit.at, around: hit.around, n })
             else {
               spot.area += hit.area
-              if (hit.area > spot.best) Object.assign(spot, { best: hit.area, at: hit.at })
+              if (hit.area > spot.best) Object.assign(spot, { best: hit.area, at: hit.at, around: hit.around })
             }
           }
           open.push(b)
@@ -298,40 +304,40 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     return t > 0 && t < far
   }
   const found = []
-  const tests = []
   for (const p of pairs.values()) {
     const spots = [...p.spots.values()].filter((s) => s.area >= minArea).sort((a, b) => b.area - a.area)
     if (!spots.length) continue
-    const f = { p, spots }
-    found.push(f)
-    for (const s of spots) {
+    found.push({ p, spots })
+  }
+  /** Gives each point to test the triangles within reach of it. */
+  const gather = (tests) => {
+    for (const s of tests) {
       s.from = s.at.map((v, i) => v + s.n[i] * 0.002)
       s.near = []
-      tests.push(s)
     }
-  }
-  const cells = new Map()
-  for (const s of tests) {
-    const c = s.at.map((v) => Math.floor(v / reach))
-    const id = c.join()
-    if (!cells.has(id)) cells.set(id, { c, tests: [] })
-    cells.get(id).tests.push(s)
-  }
-  const places = [...cells.values()]
-  const columns = new Map()
-  for (const p of places) columns.set(p.c[0], [...(columns.get(p.c[0]) ?? []), p])
-  for (let k = 0; k < T && places.length; k++) {
-    const lo = [0, 0, 0], hi = [0, 0, 0]
-    for (let c = 0; c < 3; c++) {
-      lo[c] = Math.floor(Math.min(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) - 1
-      hi[c] = Math.floor(Math.max(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) + 1
+    const cells = new Map()
+    for (const s of tests) {
+      const c = s.at.map((v) => Math.floor(v / reach))
+      const id = c.join()
+      if (!cells.has(id)) cells.set(id, { c, tests: [] })
+      cells.get(id).tests.push(s)
     }
-    const visit = (row) => {
-      for (const { c, tests } of row) if (c[0] >= lo[0] && c[0] <= hi[0] && c[1] >= lo[1] && c[1] <= hi[1] && c[2] >= lo[2] && c[2] <= hi[2]) for (const s of tests) s.near.push(k)
+    const places = [...cells.values()]
+    const columns = new Map()
+    for (const p of places) columns.set(p.c[0], [...(columns.get(p.c[0]) ?? []), p])
+    for (let k = 0; k < T && places.length; k++) {
+      const lo = [0, 0, 0], hi = [0, 0, 0]
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.floor(Math.min(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) - 1
+        hi[c] = Math.floor(Math.max(P[k * 9 + c], P[k * 9 + 3 + c], P[k * 9 + 6 + c]) / reach) + 1
+      }
+      const visit = (row) => {
+        for (const { c, tests } of row) if (c[0] >= lo[0] && c[0] <= hi[0] && c[1] >= lo[1] && c[1] <= hi[1] && c[2] >= lo[2] && c[2] <= hi[2]) for (const s of tests) s.near.push(k)
+      }
+      // A small triangle looks up only the places level with it; a big one is held against them all.
+      if (hi[0] - lo[0] < columns.size) for (let x = lo[0]; x <= hi[0]; x++) columns.has(x) && visit(columns.get(x))
+      else visit(places)
     }
-    // A small triangle looks up only the places level with it; a big one is held against them all.
-    if (hi[0] - lo[0] < columns.size) for (let x = lo[0]; x <= hi[0]; x++) columns.has(x) && visit(columns.get(x))
-    else visit(places)
   }
   // (Every face counts as solid here, seen from behind too: past it is usually the inside of something. What the camera
   // really sees now is inView's to say, and that alone is enough to list a clash.)
@@ -371,6 +377,18 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
     }
     return true
   }
+  // The middle of each spot first; then, where that is covered or off screen, the points around it.
+  const every = found.flatMap((f) => f.spots)
+  gather(every)
+  for (const s of every) s.on = inView(s), s.seen = s.on || open(s)
+  const more = every.filter((s) => !s.on).flatMap((s) => s.around().map((at) => ({ s, at, n: s.n })))
+  gather(more)
+  for (const m of more) {
+    const s = m.s
+    if (s.on) continue
+    const on = inView(m)
+    if (on || (!s.seen && open(m))) Object.assign(s, { at: m.at, on, seen: true })
+  }
   const name = (o) => {
     const names = []
     for (let p = o; p && p !== scene; p = p.parent) if (p.name) names.unshift(p.name)
@@ -379,8 +397,8 @@ export function levelFaces(scene, camera, { gap = 0.0005, minArea = 5e-4, minCol
   const findings = []
   for (const { p, spots } of found) {
     // (Only what can be seen counts toward the 16: the biggest may all be buried. One on screen leads.)
-    const on = spots.find(inView)
-    const seen = spots.filter((s) => s === on || open(s) || inView(s))
+    const seen = spots.filter((s) => s.seen)
+    const on = seen.find((s) => s.on)
     if (!seen.length) continue
     const best = on ?? seen[0]
     // Undersides: the camera looks down on nearly everything, so only when it sees one now.
